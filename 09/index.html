@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9本目 微分方程式を ode45 で解く｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="9本目「微分方程式を ode45 で解く」で使った MATLAB のコード。微分方程式を ode45 で数値的に解く回です。4本目の Simulink の回と同じ DCモーターで、一定のトルクで回">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 9本目</p>
+<p class="badge">MATLAB入門 9本目</p>
+<h1>微分方程式を ode45 で解く</h1>
+<div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead">微分方程式を <code>ode45</code> で数値的に解く回です。4本目の Simulink の回と同じ DCモーターで、一定のトルクで回したときの回転の速さと、電圧をかけたときの電流と回転の速さ（連立微分方程式）を計算します。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/nG1PnlZN7Js" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="09_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">モーターの数字は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。MATLAB では、<code>ode45</code> が返す点の数や時刻、数値の最後の桁が少し違うことがあります。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>motor_ode.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_09</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>motor_ode</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="motor_ode.m" download><code>motor_ode.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。電圧をかけたモーターの電流と回転の速さを解き、グラフを2つ描きます。</td></tr><tr><td><a href="torque_ode.m" download><code>torque_ode.m</code></a></td><td>一定のトルクで回したときの回転の速さを <code>ode45</code> で解き、手で解いた答えと比べます（動画の前半）</td></tr><tr><td><a href="euler_motor.m" download><code>euler_motor.m</code></a></td><td>同じ式を、オイラー法（少しずつ進める計算）を for で書いて解きます</td></tr><tr><td><a href="compare_J.m" download><code>compare_J.m</code></a></td><td>慣性モーメント J を 0.01・0.02・0.04 に変えて、グラフを重ねて比べます</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（モーターの式から計算します）。</p>
+<h3>今回の式</h3>
+<ul><li>ω：回転の速さ（角速度）[rad/s]、i：電流 [A]。コードでは ω のかわりに <code>w</code> と書きます。</li><li>一定のトルクで回す：J dω/dt = T − bω（T = 1 N·m、J = 0.01 kg·m²、ブレーキの係数（粘性摩擦係数）b = 0.01 N·m·s/rad、最初は ω = 0）。手で解いた答えは ω = 100(1 − exp(−t))。</li><li>電圧をかける：L di/dt = V − Ri − Kω、J dω/dt = Ki − bω（V = 10 V、R = 1 Ω、L = 0.05 H、K = 0.1 N·m/A = 0.1 V·s/rad）</li></ul>
+<h2 id="s2">動画の最後の形（<code>motor_ode.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=1053" target="_blank" rel="noopener">▶ 動画の 17:33〜「スクリプトにまとめる」</a></p>
+<p>現在のフォルダーに保存し、「実行」ボタンか、コマンドウィンドウで <code>motor_ode</code> と打って実行します。回転の速さと電流のグラフが、別々の窓に出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_ode.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="motor_ode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/motor_ode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 電圧をかけた DCモーターの電流と回転の速さを ode45 で解く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」</span>
+</span><span class="ln"><span class="c">% モーターの数字（説明用の例）</span>
+</span><span class="ln">V = <span class="n">10</span>;     <span class="c">% 電圧 [V]</span>
+</span><span class="ln">R = <span class="n">1</span>;      <span class="c">% 抵抗 [Ω]</span>
+</span><span class="ln">L = <span class="n">0.05</span>;   <span class="c">% インダクタンス [H]</span>
+</span><span class="ln">K = <span class="n">0.1</span>;    <span class="c">% トルクと逆起電力の係数</span>
+</span><span class="ln">J = <span class="n">0.01</span>;   <span class="c">% 慣性モーメント</span>
+</span><span class="ln">b = <span class="n">0.01</span>;   <span class="c">% ブレーキの係数</span>
+</span><span class="ln"><span class="c">% 増え方の式（x(1)：電流、x(2)：回転の速さ）</span>
+</span><span class="ln hl">f = @(t, x) [(V - R*x(<span class="n">1</span>) - K*x(<span class="n">2</span>))/L; ...
+</span><span class="ln hl">             (K*x(<span class="n">1</span>) - b*x(<span class="n">2</span>))/J];
+</span><span class="ln"><span class="c">% 0秒から3秒まで解く（最初は電流も速さも0）</span>
+</span><span class="ln hl">[t, X] = ode45(f, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span>; <span class="n">0</span>]);
+</span><span class="ln"><span class="c">% 回転の速さのグラフ</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, X(:, <span class="n">2</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln"><span class="c">% 電流のグラフ</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, X(:, <span class="n">1</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電流 [A]&#x27;</span>)
+</span></code></pre></div>
+<p>11〜12行目の「...」は、命令が次の行に続く印です。答えの <code>X</code> は、1行が1つの時刻で、1列目が電流、2列目が回転の速さです。初期値は、式の数と同じ2つ（<code>[0; 0]</code>）を渡します。</p>
+<p>このとおりに動かすと、3秒後に電流は 5.010 A、回転の速さは 49.90 rad/s で、電流 5 A・毎秒 50 rad に近づきます。<code>ode45</code> が返した点では、電流の最大は約 0.17 秒で約 8.9 A（始動電流）です。実行した後に、次のように打つと確かめられます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">X(<span class="k">end</span>, :)              <span class="c">% 3秒後の 電流、回転の速さ</span>
+</span><span class="ln">[m, i] = max(X(:, <span class="n">1</span>))  <span class="c">% 電流の最大と、その番号</span>
+</span><span class="ln">t(i)                   <span class="c">% そのときの時刻</span>
+</span></code></pre></div>
+<p>電圧を変えるときは、4行目の <code>V = 10;</code> を直して、また実行します。数字を決めた後に <code>f</code> を作る（11行目）ので、スクリプトなら直した値で計算されます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>少しずつ進める（オイラー法）</h3>
+<p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=212" target="_blank" rel="noopener">▶ 動画の 3:32〜「少しずつ進める」</a></p>
+<p>「次の値 ＝ 今の値 ＋ 増え方 × 時間」をくり返す計算を、for で書いたものです。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">euler_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="euler_motor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/euler_motor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 一定のトルクで回したモーターを、オイラー法で少しずつ進めて解く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」</span>
+</span><span class="ln">T = <span class="n">1</span>;
+</span><span class="ln">J = <span class="n">0.01</span>;
+</span><span class="ln">b = <span class="n">0.01</span>;
+</span><span class="ln">dt = <span class="n">0.1</span>;                 <span class="c">% 進める時間の幅 [s]</span>
+</span><span class="ln">t = <span class="n">0</span>:dt:<span class="n">10</span>;
+</span><span class="ln">w = zeros(size(t));       <span class="c">% t と同じ数の 0 を並べた入れ物</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(t)-<span class="n">1</span>
+</span><span class="ln">    dw = (T - b*w(k))/J;          <span class="c">% 今の増え方</span>
+</span><span class="ln">    w(k+<span class="n">1</span>) = w(k) + dw*dt;        <span class="c">% 今の値に、増え方かける時間を足す</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">plot(t, w)
+</span><span class="ln">hold on
+</span><span class="ln">plot(t, <span class="n">100</span>*(<span class="n">1</span> - exp(-t)))
+</span><span class="ln">hold off
+</span><span class="ln">legend(<span class="s">&#x27;オイラー法&#x27;</span>, <span class="s">&#x27;本当の答え&#x27;</span>)
+</span><span class="ln">w(<span class="n">11</span>)
+</span></code></pre></div>
+<p><code>w(2:4)</code> は 10、19、27.1。<code>dt = 0.1</code> では、1秒後の <code>w(11)</code> が 65.13（本当は約 63.21）です。6行目を <code>dt = 0.5;</code> にすると、1秒後は <code>w(3)</code> で 75 になり、ずれが大きくなります。</p>
+<h3>増え方の式を関数にして、ode45 で解く</h3>
+<p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=316" target="_blank" rel="noopener">▶ 動画の 5:16〜「増え方の式を関数にする」</a></p>
+<p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=434" target="_blank" rel="noopener">▶ 動画の 7:14〜「ode45で解く」</a></p>
+<p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=584" target="_blank" rel="noopener">▶ 動画の 9:44〜「答え合わせ」</a></p>
+<p>コマンドウィンドウに打った順に並べたスクリプトです（グラフが重ならないように <code>figure</code> を足しました）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">torque_ode.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="torque_ode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/torque_ode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 一定のトルクで回したモーターの回転の速さを ode45 で解く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」</span>
+</span><span class="ln"><span class="c">% 式：J dω/dt = T - bω（コードでは ω のかわりに w と書く）</span>
+</span><span class="ln">T = <span class="n">1</span>;      <span class="c">% 回すトルク [N·m]</span>
+</span><span class="ln">J = <span class="n">0.01</span>;   <span class="c">% 慣性モーメント [kg·m²]</span>
+</span><span class="ln">b = <span class="n">0.01</span>;   <span class="c">% ブレーキの係数</span>
+</span><span class="ln"><span class="c">% 増え方の式を無名関数にする（材料は、時刻 t と今の値 w の2つ）</span>
+</span><span class="ln hl">f = @(t, w) (T - b*w)/J;
+</span><span class="ln">f(<span class="n">0</span>, <span class="n">0</span>)
+</span><span class="ln"><span class="c">% 0秒から10秒まで解く（最初は w = 0）</span>
+</span><span class="ln hl">[t, w] = ode45(f, [<span class="n">0</span> <span class="n">10</span>], <span class="n">0</span>);
+</span><span class="ln">figure
+</span><span class="ln">plot(t, w)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">w(<span class="k">end</span>)
+</span><span class="ln"><span class="c">% 答え合わせ：0.5秒ごとの値を出して、手で解いた答え 100(1 - exp(-t)) と重ねる</span>
+</span><span class="ln hl">[t, w] = ode45(f, <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">10</span>, <span class="n">0</span>);
+</span><span class="ln">figure
+</span><span class="ln">plot(t, w, <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">hold on
+</span><span class="ln">tt = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">10</span>;
+</span><span class="ln">plot(tt, <span class="n">100</span>*(<span class="n">1</span> - exp(-tt)))
+</span><span class="ln">hold off
+</span><span class="ln">w(<span class="n">3</span>)
+</span></code></pre></div>
+<ul><li><code>f(0, 0)</code> は 100（<code>f(0, 50)</code> なら 50、<code>f(0, 100)</code> なら 0）。止まっているときがいちばん速く増えます。</li><li><code>[0 10]</code> で解くと、10秒後の <code>w(end)</code> は 99.995。値が返る時刻は <code>ode45</code> が決めます。</li><li><code>0:0.5:10</code> で解くと、並べた 21 個の時刻の値が返り、1秒後の <code>w(3)</code> は 63.212（手で解いた答えは 63.21）。計算の刻みは、どちらも自動です。</li></ul>
+<h3>条件を変えて比べる</h3>
+<p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=676" target="_blank" rel="noopener">▶ 動画の 11:16〜「条件を変えて比べる」</a></p>
+<p>無名関数は、作ったときの T・J・b の値を覚えています。<code>torque_ode.m</code> を実行した後に J だけ変えても、答えは変わりません（99.995 のまま）。<code>f</code> を作り直すと、10秒後は 99.326 になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">J = <span class="n">0.02</span>;
+</span><span class="ln">f = @(t, w) (T - b*w)/J;    <span class="c">% 作り直す</span>
+</span><span class="ln">[t, w] = ode45(f, [<span class="n">0</span> <span class="n">10</span>], <span class="n">0</span>);
+</span><span class="ln">w(<span class="k">end</span>)
+</span></code></pre></div>
+<p>J の候補を for で順に試して、グラフを重ねるのが <code>compare_J.m</code> です。for の中で、毎回 <code>f</code> を作り直しています。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">compare_J.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="compare_J.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/compare_J.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 慣性モーメント J を変えて、回転の速さの上がり方を比べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」</span>
+</span><span class="ln">T = <span class="n">1</span>;
+</span><span class="ln">b = <span class="n">0.01</span>;
+</span><span class="ln">Js = [<span class="n">0.01</span> <span class="n">0.02</span> <span class="n">0.04</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(Js)
+</span><span class="ln">    J = Js(k);
+</span><span class="ln hl">    f = @(t, w) (T - b*w)/J;
+</span><span class="ln">    [t, w] = ode45(f, [<span class="n">0</span> <span class="n">10</span>], <span class="n">0</span>);
+</span><span class="ln">    plot(t, w)
+</span><span class="ln">    hold on
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;J = 0.01&#x27;</span>, <span class="s">&#x27;J = 0.02&#x27;</span>, <span class="s">&#x27;J = 0.04&#x27;</span>)
+</span></code></pre></div>
+<p>J = 0.04 では、10秒後も 91.79 rad/s で、まだ 100 に届きません（重いほど、ゆっくり上がる）。</p>
+<h3>式が2つになったら</h3>
+<p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=815" target="_blank" rel="noopener">▶ 動画の 13:35〜「式が2つになったら」</a></p>
+<p>電流と回転の速さの2つの式は、上の <code>motor_ode.m</code> です。<code>f</code> は、2つの増え方を縦に並べて返します（<code>x(1)</code> が電流、<code>x(2)</code> が回転の速さ）。</p>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<p>この回のコードは、GNU Octave 11.3 でもそのまま動きました（2026年11月に確認）。<code>ode45</code> の計算は MATLAB と同じ考え方ですが、<code>[0 10]</code> のように範囲だけを渡したときに返ってくる点の数や時刻、表示の形、数値の最後の桁は、MATLAB と少し違うことがあります。</p>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>@(t, w)</code> の <code>t</code> と <code>w</code> は、<code>ode45</code> が入れてくる材料です。1つ目が時刻、2つ目が今の値です。式で時刻を使わなくても、材料は2つ書きます（<code>@(w, t)</code> と逆にすると、まちがった答えになります）。</li><li>T・J・b を変えたら、<code>f = @(t, w) (T - b*w)/J;</code> の行をもう一度実行して、<code>f</code> を作り直してください（作ったときの値を覚えているため）。</li><li><code>ode45</code> は、4次と5次の2つの公式の組（Dormand-Prince のルンゲ・クッタ (4,5) 公式）で、一歩ごとにずれを見積もり、刻みを自動で決めます。</li><li><code>[0 10]</code> では値が返る時刻を <code>ode45</code> が決め、<code>0:0.5:10</code> では並べた時刻の値が返ります。計算の刻みは、どちらも自動です。</li><li>式が2つ以上のときは、初期値も式の数だけ渡します（<code>[0; 0]</code>）。<code>0</code> だけにすると、<code>x(2)</code> がないのでエラーになります。</li><li>変化がおだやかな所でも細かい刻みが続いて、とても遅いときは、スティッフな式かもしれません。<code>ode15s</code> など、スティッフな式に向いたソルバーを試してください。</li><li><code>zeros(size(t))</code> は、<code>t</code> と同じ数の 0 を並べた入れ物です。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：前回</li><li><a href="../04/index.html">4本目「Simulinkってなに？」</a>：同じ DCモーターの例（Simulink）</li><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：行列の作り方</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：セミコロン、コロン、スクリプト</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for、関数のしくみ</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：plot、hold on、legend</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：答えを2つ受け取る書き方</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/ode45.html" target="_blank" rel="noopener">ode45（MATLAB ドキュメント。関数・時間の範囲・初期値の渡し方、(4,5) 公式、最初に試すソルバー）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/anonymous-functions.html" target="_blank" rel="noopener">無名関数（MATLAB ドキュメント。作ったときの値を取り込む）</a></li><li><a href="https://www.mathworks.com/help/matlab/math/choose-an-ode-solver.html" target="_blank" rel="noopener">ODE ソルバーの選択（MATLAB ドキュメント。スティッフな式と ode15s）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/continue-long-statements-on-multiple-lines.html" target="_blank" rel="noopener">長い命令を次の行に続ける（MATLAB ドキュメント。省略記号 ...）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

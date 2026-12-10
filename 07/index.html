@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7本目 近似直線と近似曲線｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="7本目「近似直線と近似曲線」で使った MATLAB のコード。ばねにおもりをつるして測った長さ（直線）と、冷めていくコーヒーの温度（曲線）に、polyfit で近似直線・近似曲線を当">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 7本目</p>
+<p class="badge">MATLAB入門 7本目</p>
+<h1>近似直線と近似曲線</h1>
+<div class="tags"><span class="tag tE">データに合う式を探す</span></div>
+<p class="lead">ばねにおもりをつるして測った長さ（直線）と、冷めていくコーヒーの温度（曲線）に、<code>polyfit</code> で近似直線・近似曲線を当てはめ、<code>polyval</code> で式の値を計算する回です。合い具合を表す決定係数（R²）と、測った範囲の外を見積もるときの注意も扱います。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/jM06tJCoxH4" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="07_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">ばねとコーヒーの数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました（Octave にない <code>readtable</code> と <code>S.rsquared</code> の所は、同じ計算を別の書き方で確かめています）。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>spring_fit.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_07</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>spring_fit</code> と打てば、そのまま動きます。データの CSV も同じフォルダーに入っています。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="spring_fit.m" download><code>spring_fit.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。ばねの長さに近似直線を引き、係数と決定係数を出します。</td></tr><tr><td><a href="coffee_fit.m" download><code>coffee_fit.m</code></a></td><td>コーヒーの温度に、近似直線と2次の近似曲線を引きます（動画の中ほどでコマンドウィンドウに打った順）。</td></tr><tr><td><a href="spring_fit_octave.m" download><code>spring_fit_octave.m</code></a></td><td><code>spring_fit.m</code> を GNU Octave や R2024a より前の MATLAB で動かす版（<code>csvread</code> と決定係数の式）</td></tr><tr><td><a href="spring.csv" download><code>spring.csv</code></a></td><td>ばねのデータ（weight：おもりの重さ [g]、len：ばねの長さ [cm]）</td></tr><tr><td><a href="coffee.csv" download><code>coffee.csv</code></a></td><td>コーヒーのデータ（time：時間 [分]、temp：温度 [℃]）</td></tr></tbody></table>
+<h3>データ</h3>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=95" target="_blank" rel="noopener">▶ 動画の 1:35〜「ばねのデータを用意する」</a></p>
+<p>1行目が見出し、2行目からがデータです。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spring.csv</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="spring.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/spring.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln">weight,len
+</span><span class="ln">0,10.1
+</span><span class="ln">50,10.9
+</span><span class="ln">100,12.1
+</span><span class="ln">150,12.9
+</span><span class="ln">200,14.1
+</span><span class="ln">250,15.0
+</span><span class="ln">300,15.9
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee.csv</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="coffee.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/coffee.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln">time,temp
+</span><span class="ln">0,90
+</span><span class="ln">5,73
+</span><span class="ln">10,61
+</span><span class="ln">15,51
+</span><span class="ln">20,45
+</span><span class="ln">25,40
+</span><span class="ln">30,36
+</span></code></pre></div>
+<h2 id="s2">動画の最後の形（<code>spring_fit.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=923" target="_blank" rel="noopener">▶ 動画の 15:23〜「スクリプトにまとめる」</a></p>
+<p>CSV とスクリプトを同じフォルダーに置き、そこを現在のフォルダーにして実行します。点と近似の線のグラフが出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_fit.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="spring_fit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/spring_fit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% ばねの長さに近似直線を引く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」</span>
+</span><span class="ln"><span class="c">% データを読み込む</span>
+</span><span class="ln hl">T = readtable(<span class="s">&#x27;spring.csv&#x27;</span>);
+</span><span class="ln hl">x = T.weight;
+</span><span class="ln hl">y = T.len;
+</span><span class="ln"><span class="c">% 何次の式で近似するか</span>
+</span><span class="ln hl">n = <span class="n">1</span>;
+</span><span class="ln"><span class="c">% 係数と合い具合を求める</span>
+</span><span class="ln">[p, S] = polyfit(x, y, n)
+</span><span class="ln">S.rsquared
+</span><span class="ln"><span class="c">% 点と、近似の線を描く</span>
+</span><span class="ln hl">xx = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">300</span>;
+</span><span class="ln">yy = polyval(p, xx);
+</span><span class="ln">plot(x, y, <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(xx, yy)
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;おもりの重さ [g]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;ばねの長さ [cm]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;測定&#x27;</span>, <span class="s">&#x27;近似の線&#x27;</span>)
+</span></code></pre></div>
+<p>このとおりに動かすと、<code>p</code> は <code>0.0197  10.0429</code>（傾き 0.0197 cm/g、切片 10.0429 cm）、決定係数 <code>S.rsquared</code> は 0.9980 になります。</p>
+<p>黄色の行は、変えて使う所です。8行目を <code>n = 2;</code> にすると、2次の曲線になります。ほかのデータで使うときは、ファイルの名前、x と y の列の名前、<code>xx</code> の範囲（測った範囲）を変えてください。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>ばね：式で値を見積もる</h3>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=448" target="_blank" rel="noopener">▶ 動画の 7:28〜「式で値を見積もる」</a></p>
+<p><code>spring_fit.m</code> を実行した後に、コマンドウィンドウで続けて打ちます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">polyval(p, <span class="n">120</span>)     <span class="c">% 120 g のとき → 12.4086</span>
+</span><span class="ln">polyval(p, <span class="n">1000</span>)    <span class="c">% 1000 g のとき（測った範囲の外）→ 29.7571</span>
+</span></code></pre></div>
+<h3>コーヒー：近似直線と2次の近似曲線</h3>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=498" target="_blank" rel="noopener">▶ 動画の 8:18〜「コーヒーに直線を引くと」</a></p>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=577" target="_blank" rel="noopener">▶ 動画の 9:37〜「2次の近似曲線」</a></p>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=718" target="_blank" rel="noopener">▶ 動画の 11:58〜「合い具合を数で見る」</a></p>
+<p>コマンドウィンドウに打った順に並べたスクリプトです。<code>coffee_fit</code> と打つと、上から順に実行されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_fit.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="coffee_fit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/coffee_fit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% コーヒーの温度に近似直線と2次の近似曲線を引く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」</span>
+</span><span class="ln">T = readtable(<span class="s">&#x27;coffee.csv&#x27;</span>)
+</span><span class="ln"><span class="c">% 1次の式（直線）</span>
+</span><span class="ln">p1 = polyfit(T.time, T.temp, <span class="n">1</span>)
+</span><span class="ln">f1 = polyval(p1, T.time);
+</span><span class="ln">plot(T.time, T.temp, <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(T.time, f1)
+</span><span class="ln"><span class="c">% 2次の式（曲線）。細かい時間ごとに式の値を計算して描く</span>
+</span><span class="ln">p2 = polyfit(T.time, T.temp, <span class="n">2</span>)
+</span><span class="ln">tt = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">30</span>;
+</span><span class="ln">f2 = polyval(p2, tt);
+</span><span class="ln">plot(tt, f2)
+</span><span class="ln">legend(<span class="s">&#x27;測定&#x27;</span>, <span class="s">&#x27;直線&#x27;</span>, <span class="s">&#x27;2次の曲線&#x27;</span>)
+</span><span class="ln">hold off
+</span><span class="ln"><span class="c">% 合い具合（決定係数）</span>
+</span><span class="ln">[p2, S] = polyfit(T.time, T.temp, <span class="n">2</span>)
+</span><span class="ln">S.rsquared
+</span><span class="ln">[p1, S1] = polyfit(T.time, T.temp, <span class="n">1</span>);
+</span><span class="ln">S1.rsquared
+</span><span class="ln"><span class="c">% 測った範囲（30分まで）の外を見積もると</span>
+</span><span class="ln">polyval(p2, <span class="n">60</span>)
+</span><span class="ln">polyval(p1, <span class="n">60</span>)
+</span></code></pre></div>
+<ul><li>直線：<code>p1</code> = −1.7429、82.7143（傾きがマイナス → 温度が下がっていく）</li><li>2次の曲線：<code>p2</code> = 0.0514、−3.2857、89.1429（x² の係数、x の係数、定数の順）</li><li>決定係数：2次の曲線で 0.9980、直線で 0.9368</li></ul>
+<h3>測った範囲の外に気をつける</h3>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=809" target="_blank" rel="noopener">▶ 動画の 13:29〜「測った範囲の外に気をつける」</a></p>
+<p><code>coffee_fit.m</code> の最後の2行で、測っていない 60 分後を見積もります。2次の曲線では 77.1429（冷めたコーヒーがまた温まる）、直線では −21.8571 と、どちらもありえない値になります。式は、測った範囲（30 分まで）の中で使いましょう。</p>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<ul><li>GNU Octave 11.3 には <code>readtable</code> がありません（2026年11月に確認）。<code>csvread(&#x27;spring.csv&#x27;, 1, 0)</code> のように、数の行列として読み込みます（「1, 0」は1行目の見出しを飛ばす指定。ここでは行と列を0から数えます）。列は <code>D(:, 2)</code> のように番号で取り出します。</li><li><code>[p, S] = polyfit(…)</code> の <code>S.rsquared</code>（決定係数）は R2024a から使えます。Octave の <code>polyfit</code> の <code>S</code> にはありません。下の式で同じ値を計算できます。</li><li>表示の形（<code>p</code> の数の桁など）は、MATLAB と少し違います。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">S.rsquared の行の代わり（R2024a より前の MATLAB・Octave）</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">yfit = polyval(p, x);
+</span><span class="ln">R2 = <span class="n">1</span> - sum((y - yfit).^<span class="n">2</span>) / sum((y - mean(y)).^<span class="n">2</span>)
+</span></code></pre></div>
+<p>この2つを入れたのが <code>spring_fit_octave.m</code> です（黄色の行が <code>spring_fit.m</code> から変えた所）。Octave では R2 = 0.9980 になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_fit_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="spring_fit_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/spring_fit_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% ばねの長さに近似直線を引く：GNU Octave・R2024a より前の MATLAB 用（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」</span>
+</span><span class="ln"><span class="c">% データを読み込む（1, 0：1行目の見出しを飛ばす。ここでは行と列を0から数える）</span>
+</span><span class="ln hl">D = csvread(<span class="s">&#x27;spring.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln hl">x = D(:, <span class="n">1</span>);    <span class="c">% weight（おもりの重さ [g]）</span>
+</span><span class="ln hl">y = D(:, <span class="n">2</span>);    <span class="c">% len（ばねの長さ [cm]）</span>
+</span><span class="ln"><span class="c">% 何次の式で近似するか</span>
+</span><span class="ln">n = <span class="n">1</span>;
+</span><span class="ln"><span class="c">% 係数と合い具合を求める（決定係数は式で計算する）</span>
+</span><span class="ln hl">p = polyfit(x, y, n)
+</span><span class="ln hl">yfit = polyval(p, x);
+</span><span class="ln hl">R2 = <span class="n">1</span> - sum((y - yfit).^<span class="n">2</span>) / sum((y - mean(y)).^<span class="n">2</span>)
+</span><span class="ln"><span class="c">% 点と、近似の線を描く</span>
+</span><span class="ln">xx = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">300</span>;
+</span><span class="ln">yy = polyval(p, xx);
+</span><span class="ln">plot(x, y, <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(xx, yy)
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;おもりの重さ [g]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;ばねの長さ [cm]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;測定&#x27;</span>, <span class="s">&#x27;近似の線&#x27;</span>)
+</span></code></pre></div>
+<p><code>coffee_fit.m</code> を Octave で試すときは、1行目の <code>T = readtable(&#x27;coffee.csv&#x27;)</code> を次の3行に替えます。T は表（table）ではなく構造体になりますが、<code>T.time</code>・<code>T.temp</code> の書き方はそのまま使えます。<code>S.rsquared</code> と <code>S1.rsquared</code> の行は、決定係数の式に替えます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">readtable の代わり</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">D = csvread(<span class="s">&#x27;coffee.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">T.time = D(:, <span class="n">1</span>);
+</span><span class="ln">T.temp = D(:, <span class="n">2</span>);
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">2次の曲線の決定係数（直線なら p2 を p1 に）</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">R2 = <span class="n">1</span> - sum((T.temp - polyval(p2, T.time)).^<span class="n">2</span>) / sum((T.temp - mean(T.temp)).^<span class="n">2</span>)
+</span></code></pre></div>
+<h2 id="s5">ポイント</h2>
+<ul><li><strong>最小二乗法</strong>：点と線の縦のずれを2乗して足し、それが一番小さくなる線を求めます。<code>polyfit</code> はこの方法で係数を求めます。</li><li><code>polyfit(x, y, 次数)</code> の3つ目の数が次数です（1なら直線、2なら2次の曲線）。答えの係数は、次数が高い方から並びます（直線なら 傾き、切片 の順）。</li><li>1つ目が横軸、2つ目が縦軸のデータです。逆にすると別の線になります（<code>polyfit(T.len, T.weight, 1)</code> は 50.6236、−508.1071）。</li><li><code>polyval(p, x)</code> で式の値を計算します。曲線をなめらかに描くときは、<code>0:0.1:30</code> のような細かい x で計算します。</li><li>決定係数は、式が近似に使った点にどれだけ合っているかの目安です。1に近くても、測った範囲の外まで当たるとは限りません。同じデータなら、次数を上げても決定係数はふつう下がらないので、次数は決定係数だけで決めず、点の並びや予想される変化の形を見て選んでください。</li><li>測った範囲の中を見積もるのが内挿、外を見積もるのが外挿です。外挿は、式が当たる保証がありません。</li><li><code>hold on</code> のままだと、次の <code>plot</code> が前のグラフに重なります。描き終わったら <code>hold off</code>。前のグラフを残しておきたいときは、<code>plot</code> の前に <code>figure</code> と打つと、新しいグラフの窓が開きます。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：前回（同じコーヒーのデータ）</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コロンで数を並べる、セミコロン、スクリプトの保存</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：関数のしくみ</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：CSVファイル、readtable、plot、hold on、legend</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。パソコンのファイルを画面にドラッグしても、現在のフォルダーに入ります。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。<code>spring_fit_octave.m</code> は GNU Octave 11.3 で動きました（<code>spring_fit.m</code>・<code>coffee_fit.m</code> は、上の「MATLAB と Octave の違い」のように書き替えます）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/polyfit.html" target="_blank" rel="noopener">polyfit（MATLAB ドキュメント。係数の順番、2つ目の答え S と rsquared、高い次数と外挿の注意）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/polyval.html" target="_blank" rel="noopener">polyval（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/data_analysis/programmatic-fitting.html" target="_blank" rel="noopener">プログラムによる近似（MATLAB ドキュメント。polyfit は偏差の二乗和を最小にする）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/readtable.html" target="_blank" rel="noopener">readtable（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_env/access-files-in-matlab-online.html" target="_blank" rel="noopener">Access Files in MATLAB Online（MATLAB ドキュメント。ファイルのアップロード）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

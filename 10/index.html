@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10本目 FFT で周波数を調べる｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="10本目「FFT で周波数を調べる」で使った MATLAB のコード。信号にどんな周波数の波が混ざっているかを、fft（高速フーリエ変換）で調べる回です。5 Hz と 50 Hz の波を足し">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 10本目</p>
+<p class="badge">MATLAB入門 10本目</p>
+<h1>FFT で周波数を調べる</h1>
+<div class="tags"><span class="tag tF">測定波形を調べる</span></div>
+<p class="lead">信号にどんな周波数の波が混ざっているかを、<code>fft</code>（高速フーリエ変換）で調べる回です。5 Hz と 50 Hz の波を足した信号で、<code>fft</code> の答えを振幅にそろえ（片側の振幅スペクトル）、ピークの周波数を <code>max</code>・<code>find</code> で読みます。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/TdXcIkYdecA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="10_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">信号の数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>fft_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_10</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>fft_check</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="fft_check.m" download><code>fft_check.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。信号を作って振幅スペクトルを描き、振幅が 0.3 より大きい周波数を出します。</td></tr><tr><td><a href="fft_steps.m" download><code>fft_steps.m</code></a></td><td>動画の前半でコマンドウィンドウに打った順に、1つずつ調べるスクリプト</td></tr><tr><td><a href="fft_sensor.m" download><code>fft_sensor.m</code></a></td><td>測ったデータ（<code>sensor.csv</code>）を読み込んで調べる版</td></tr><tr><td><a href="sensor.csv" download><code>sensor.csv</code></a></td><td><code>fft_sensor.m</code> で読む例のデータ（time：時刻 [s]、volt：電圧。上と同じ信号を小数3けたにしたもの、1000 行）</td></tr></tbody></table>
+<h2 id="s2">動画の最後の形（<code>fft_check.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/TdXcIkYdecA?t=674" target="_blank" rel="noopener">▶ 動画の 11:14〜「スクリプトにまとめる」</a></p>
+<p>現在のフォルダーに <code>fft_check.m</code> の名前で保存して、コマンドウィンドウで <code>fft_check</code> と打つと動きます。振幅スペクトルのグラフが出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">fft_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="fft_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=10/fft_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 信号にどんな周波数の波が混ざっているかを FFT で調べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 10本目「FFT で周波数を調べる」</span>
+</span><span class="ln"><span class="c">% 信号を用意する（説明用の例）</span>
+</span><span class="ln hl">Fs = <span class="n">1000</span>;      <span class="c">% サンプリング周波数 [Hz]</span>
+</span><span class="ln hl">N = <span class="n">1000</span>;       <span class="c">% 点の数</span>
+</span><span class="ln">t = (<span class="n">0</span>:N-<span class="n">1</span>)/Fs;
+</span><span class="ln hl">x = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t) + <span class="n">0.5</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*t);
+</span><span class="ln"><span class="c">% FFT で振幅スペクトルを求める（N が偶数のとき）</span>
+</span><span class="ln">Y = fft(x);
+</span><span class="ln">P2 = abs(Y/N);
+</span><span class="ln">P1 = P2(<span class="n">1</span>:N/<span class="n">2</span>+<span class="n">1</span>);
+</span><span class="ln">P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = <span class="n">2</span>*P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);
+</span><span class="ln">f = Fs/N*(<span class="n">0</span>:N/<span class="n">2</span>);
+</span><span class="ln"><span class="c">% グラフに描く</span>
+</span><span class="ln">plot(f, P1)
+</span><span class="ln">xlabel(<span class="s">&#x27;周波数 [Hz]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;振幅&#x27;</span>)
+</span><span class="ln"><span class="c">% 振幅が 0.3 より大きい点の周波数</span>
+</span><span class="ln">idx = find(P1 &gt; <span class="n">0.3</span>);
+</span><span class="ln">f(idx)
+</span></code></pre></div>
+<p>このとおりに動かすと、最後の <code>f(idx)</code> は <code>5  50</code> になります（5 Hz と 50 Hz の波が混ざっている）。黄色の行（<code>Fs</code>・<code>N</code>・信号の <code>x</code>）を変えると、下の「目盛りの細かさ」「測る速さ」の章と同じことを試せます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>信号を作る〜ピークを数で読む</h3>
+<p class="time"><a href="https://youtu.be/TdXcIkYdecA?t=159" target="_blank" rel="noopener">▶ 動画の 2:39〜「信号を作る」</a></p>
+<p class="time"><a href="https://youtu.be/TdXcIkYdecA?t=289" target="_blank" rel="noopener">▶ 動画の 4:49〜「fftで周波数を調べる」</a></p>
+<p class="time"><a href="https://youtu.be/TdXcIkYdecA?t=442" target="_blank" rel="noopener">▶ 動画の 7:22〜「高さを振幅にそろえる」</a></p>
+<p class="time"><a href="https://youtu.be/TdXcIkYdecA?t=582" target="_blank" rel="noopener">▶ 動画の 9:42〜「ピークを数で読む」</a></p>
+<p>コマンドウィンドウに打った順に並べたスクリプトです（グラフが重ならないように <code>figure</code> を足しました）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">fft_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="fft_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=10/fft_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 信号を作って、fft で周波数を1つずつ調べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 10本目「FFT で周波数を調べる」</span>
+</span><span class="ln"><span class="c">% 信号を作る（5 Hz・振幅 1 の波 ＋ 50 Hz・振幅 0.5 の波）</span>
+</span><span class="ln">Fs = <span class="n">1000</span>;      <span class="c">% サンプリング周波数（1秒に何回測るか）</span>
+</span><span class="ln">N = <span class="n">1000</span>;       <span class="c">% 点の数</span>
+</span><span class="ln">t = (<span class="n">0</span>:N-<span class="n">1</span>)/Fs;
+</span><span class="ln">x = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t) + <span class="n">0.5</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*t);
+</span><span class="ln">figure
+</span><span class="ln">plot(t, x)
+</span><span class="ln">xlim([<span class="n">0</span> <span class="n">0.4</span>])
+</span><span class="ln"><span class="c">% fft で調べる（Y(1) が 0 Hz で、1 Hz ずつ上がる。Y(6) が 5 Hz、Y(51) が 50 Hz）</span>
+</span><span class="ln">Y = fft(x);
+</span><span class="ln">abs(Y(<span class="n">6</span>))
+</span><span class="ln">abs(Y(<span class="n">51</span>))
+</span><span class="ln">fAll = (<span class="n">0</span>:N-<span class="n">1</span>)*Fs/N;
+</span><span class="ln">figure
+</span><span class="ln">plot(fAll, abs(Y))
+</span><span class="ln"><span class="c">% 高さを振幅にそろえる（片側の振幅スペクトル）</span>
+</span><span class="ln">P2 = abs(Y/N);
+</span><span class="ln">P1 = P2(<span class="n">1</span>:N/<span class="n">2</span>+<span class="n">1</span>);
+</span><span class="ln">P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = <span class="n">2</span>*P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);
+</span><span class="ln">f = Fs/N*(<span class="n">0</span>:N/<span class="n">2</span>);
+</span><span class="ln">figure
+</span><span class="ln">plot(f, P1)
+</span><span class="ln">xlabel(<span class="s">&#x27;周波数 [Hz]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;振幅&#x27;</span>)
+</span><span class="ln">xlim([<span class="n">0</span> <span class="n">100</span>])
+</span><span class="ln"><span class="c">% ピークを数で読む</span>
+</span><span class="ln">[m, k] = max(P1)
+</span><span class="ln">f(k)
+</span><span class="ln">idx = find(P1 &gt; <span class="n">0.3</span>)
+</span><span class="ln">f(idx)
+</span></code></pre></div>
+<ul><li><code>abs(Y(6))</code> は 500、<code>abs(Y(51))</code> は 250。<code>Y</code> の1番目が 0 Hz で、目盛りは <code>Fs/N</code>（ここでは 1 Hz）ずつ上がります。</li><li><code>fAll</code> で全部を描くと、後ろ半分にも山が出ます。後ろ半分は、マイナスの周波数にあたる部分です。</li><li><code>N</code> で割り、前半を取り出して、両端（0 Hz と 500 Hz）以外を2倍すると、高さが振幅（1 と 0.5）にそろいます。</li><li><code>[m, k] = max(P1)</code> は 1 と 6、<code>f(k)</code> は 5。<code>find(P1 &gt; 0.3)</code> は 6 と 51、<code>f(idx)</code> は 5 と 50 です。</li></ul>
+<h3>目盛りの細かさ（0.5 秒だけ測ると）</h3>
+<p class="time"><a href="https://youtu.be/TdXcIkYdecA?t=739" target="_blank" rel="noopener">▶ 動画の 12:19〜「目盛りの細かさ」</a></p>
+<p><code>fft_check.m</code> の5行目を次のようにします。目盛りが 2 Hz 刻みになり、5 Hz の成分が周りの目盛りに漏れて、<code>f(idx)</code> は <code>2  4  6  50</code> になります（4 Hz が 0.707、6 Hz が 0.579、2 Hz が 0.303）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">5行目</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">N = <span class="n">500</span>;        <span class="c">% 点の数</span>
+</span></code></pre></div>
+<h3>測る速さに気をつける（エイリアシング）</h3>
+<p class="time"><a href="https://youtu.be/TdXcIkYdecA?t=852" target="_blank" rel="noopener">▶ 動画の 14:12〜「測る速さに気をつける」</a></p>
+<p>4・5・7行目を次のようにします。1秒に 80 回しか測らないと、50 Hz の波が 30 Hz に見えます（<code>f(idx)</code> は 30）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">4〜7行目</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">Fs = <span class="n">80</span>;        <span class="c">% サンプリング周波数 [Hz]</span>
+</span><span class="ln">N = <span class="n">80</span>;         <span class="c">% 点の数</span>
+</span><span class="ln">t = (<span class="n">0</span>:N-<span class="n">1</span>)/Fs;
+</span><span class="ln">x = sin(<span class="n">2</span>*pi*<span class="n">50</span>*t);
+</span></code></pre></div>
+<h3>測ったデータで使うとき</h3>
+<p class="time"><a href="https://youtu.be/TdXcIkYdecA?t=938" target="_blank" rel="noopener">▶ 動画の 15:38〜「測ったデータで使うとき」</a></p>
+<p>スクリプトの「信号を用意する」の4行を、読み込みに替えたのが <code>fft_sensor.m</code> です（黄色の行）。ファイルの名前・列の名前は例です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">fft_sensor.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="fft_sensor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=10/fft_sensor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 測ったデータ（sensor.csv）の周波数を FFT で調べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 10本目「FFT で周波数を調べる」</span>
+</span><span class="ln"><span class="c">% 測ったデータを読み込む（ファイル名と列の名前は例）</span>
+</span><span class="ln hl">T = readtable(<span class="s">&#x27;sensor.csv&#x27;</span>);
+</span><span class="ln hl">x = T.volt;
+</span><span class="ln hl">Fs = <span class="n">1000</span>;      <span class="c">% 測ったときのサンプリング周波数 [Hz]</span>
+</span><span class="ln hl">N = numel(x);   <span class="c">% 点の数</span>
+</span><span class="ln hl">x = x - mean(x);   <span class="c">% 揺れだけを見たいとき</span>
+</span><span class="ln"><span class="c">% FFT で振幅スペクトルを求める（N が偶数のとき）</span>
+</span><span class="ln">Y = fft(x);
+</span><span class="ln">P2 = abs(Y/N);
+</span><span class="ln">P1 = P2(<span class="n">1</span>:N/<span class="n">2</span>+<span class="n">1</span>);
+</span><span class="ln">P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = <span class="n">2</span>*P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);
+</span><span class="ln">f = Fs/N*(<span class="n">0</span>:N/<span class="n">2</span>);
+</span><span class="ln"><span class="c">% グラフに描く</span>
+</span><span class="ln">plot(f, P1)
+</span><span class="ln">xlabel(<span class="s">&#x27;周波数 [Hz]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;振幅&#x27;</span>)
+</span><span class="ln"><span class="c">% 振幅が 0.3 より大きい点の周波数</span>
+</span><span class="ln">idx = find(P1 &gt; <span class="n">0.3</span>);
+</span><span class="ln">f(idx)
+</span></code></pre></div>
+<p><code>sensor.csv</code> は、上と同じ信号を小数3けたで書いたものなので、<code>f(idx)</code> は <code>5  50</code> になります。（動画のボードでは3行目を 0.356 と書きましたが、四捨五入すると 0.357 なので、ファイルは 0.357 です。）自分のデータで使うときは、同じ時間間隔で測った数の並びを使い、<code>Fs</code> に測ったときのサンプリング周波数を入れます。途中で記録が抜けていないか、NaN がないかも確かめてください。</p>
+<p>信号全体が 0 からずれていると、0 Hz に大きな山ができます。<code>fft_check.m</code> の7行目の後に次の1行を入れると、0 Hz に高さ 2 の山ができ、<code>x = x - mean(x);</code> で平均を引くと消えます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">7行目の後に入れる</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">x = x + <span class="n">2</span>;
+</span></code></pre></div>
+<p>ばらばらなノイズを足すときは、7行目を次のようにします。乱数なので、出る数は動画と少し違い、作るたびに変わります（Octave で何回か試したときも、5 Hz と 50 Hz の山ははっきり残り、<code>f(idx)</code> は <code>5  50</code> でした）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">7行目</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button></div></div><pre><code id="code7"><span class="ln">x = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t) + <span class="n">0.5</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*t) + randn(size(t));
+</span></code></pre></div>
+<h3>点の数が奇数のとき</h3>
+<p><code>P1 = …</code> から <code>f = …</code> までの3行（11〜13行目）は、N が偶数のときの書き方です。奇数のときは、この3行を次に替えます（奇数のときは、最後の点にもマイナス側の相手があるので2倍します）。999 点で試すと、ピークは 5.005 Hz・振幅 1.000 でした。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">11〜13行目の代わり</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">last = floor(N/<span class="n">2</span>) + <span class="n">1</span>;
+</span><span class="ln">P1 = P2(<span class="n">1</span>:last);
+</span><span class="ln"><span class="k">if</span> mod(N, <span class="n">2</span>) == <span class="n">0</span>
+</span><span class="ln">    P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = <span class="n">2</span>*P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    P1(<span class="n">2</span>:<span class="k">end</span>) = <span class="n">2</span>*P1(<span class="n">2</span>:<span class="k">end</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">f = (<span class="n">0</span>:last-<span class="n">1</span>)*Fs/N;
+</span></code></pre></div>
+<h3>窓関数を使うとき</h3>
+<p>fft の前に、信号の両端を 0 に近づける重み（窓関数）を掛けると、漏れの広がり方が変わります。たとえばハン窓なら、<code>Y = fft(x);</code> と <code>P2 = abs(Y/N);</code> の2行（9〜10行目）を、次の3行に替えます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">9〜10行目の代わり</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">w = <span class="n">0.5</span> - <span class="n">0.5</span>*cos(<span class="n">2</span>*pi*(<span class="n">0</span>:N-<span class="n">1</span>)/N);
+</span><span class="ln">w = reshape(w, size(x));
+</span><span class="ln">P2 = abs(fft(x.*w)/sum(w));
+</span></code></pre></div>
+<p><code>reshape</code> で <code>w</code> を <code>x</code> と同じ形（横か縦か）にそろえてから掛けます。窓で下がる高さを補正するため、<code>N</code> の代わりに <code>sum(w)</code> で割ります。0.5 秒の例（<code>N = 500</code>）では、遠くへの漏れが小さくなり（20 Hz で 0.017 → 0.0006）、4 Hz・6 Hz の高さは約 0.85 になりました。周波数が目盛りの間にあると、補正しても山は元の振幅より低く出ることがあります。山の幅は広がるので、目的に合わせて選んでください。</p>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<p>自作の信号の例（<code>fft_check.m</code>・<code>fft_steps.m</code>）は、GNU Octave 11.3 でもそのまま動きました（2026年11月に確認）。Octave には <code>readtable</code> が入っていないので、<code>fft_sensor.m</code> は、読み込みの2行（4〜5行目）を次に替えます（1行目が見出しで、2列目が電圧）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">4〜5行目の代わり（Octave）</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">A = csvread(<span class="s">&#x27;sensor.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">x = A(:, <span class="n">2</span>);
+</span></code></pre></div>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>Fs</code> はサンプリング周波数（1秒に何回測るか）、<code>N</code> は点の数です。周波数の目盛りの細かさは <code>Fs/N</code> です。</li><li><code>P1</code> が片側の振幅スペクトルです（MathWorks の fft のページの例と同じ書き方）。</li><li>測る時間が短いと目盛りが粗くなり、目盛りの間にある周波数は、周りの目盛りに漏れて低く見えます。</li><li>調べたい波の2倍より、十分速く測ります（1秒に <code>Fs</code> 回測ると、わかるのは <code>Fs/2</code> まで。ナイキスト周波数）。それより速い波は、遅い波のふりをして見えます（エイリアシング）。</li><li>ピークが思った周波数とずれていたら、まず <code>Fs</code> を確かめます（本当は 1000 なのに 500 と書くと、5 Hz の山が 2.5 Hz に見えます）。</li><li>0 Hz に大きな山があるときは、信号の平均が 0 からずれています。揺れだけを見たいなら、平均を引いてから fft をします。</li><li>日本の電気の周波数は、おおまかに東日本が 50 Hz、西日本が 60 Hz です（境界の周辺には、混ざっている地区もあります）。測定データに電源のノイズが混ざっていないかを調べるときにも、fft が使えます。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：前回</li><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：番号は1から</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コロンで数を並べる、plot、スクリプトの保存</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：readtable、xlabel、xlim</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：比べる式、find</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：答えを2つ受け取る書き方</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。<code>fft_check.m</code>・<code>fft_steps.m</code> は GNU Octave 11.3 で動きました（<code>fft_sensor.m</code> は、上の「MATLAB と Octave の違い」のように2行を替えます）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/fft.html" target="_blank" rel="noopener">fft（MATLAB ドキュメント。片側振幅スペクトルの求め方、周波数分解能は Fs/L、後半は負の周波数）</a></li><li><a href="https://energy-kyoiku.meti.go.jp/assets/114/m_energy_p48-51.pdf" target="_blank" rel="noopener">エネルギーと技術（経済産業省 資源エネルギー庁 エネルギー教育の資料。東日本は 50Hz、西日本は 60Hz）</a></li><li><a href="https://miraiz.chuden.co.jp/business/electric/contract/electric/payment/frequency/" target="_blank" rel="noopener">お届けする電気の周波数（中部電力ミライズ。境界の周辺で 50Hz と 60Hz が混ざる地区）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

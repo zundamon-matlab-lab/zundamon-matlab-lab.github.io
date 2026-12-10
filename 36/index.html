@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>36本目 測定データの50 Hzの電源ノイズを取り除く｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="36本目「測定データの50 Hzの電源ノイズを取り除く」で使った MATLAB のコード。測ったデータに混ざった 50 Hz の電源ノイズ（ハム）を、MATLAB で取り除く回です。説明用の信号を FFT で調">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 36本目</p>
+<p class="badge">MATLAB入門 36本目</p>
+<h1>測定データの50 Hzの電源ノイズを取り除く</h1>
+<div class="tags"><span class="tag tF">測定波形を調べる</span></div>
+<p class="lead">測ったデータに混ざった 50 Hz の電源ノイズ（ハム）を、MATLAB で取り除く回です。説明用の信号を FFT で調べてから、移動平均・butter で作るローパスフィルター（filter と filtfilt）・バンドストップフィルターを順に試してくらべます。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/IF4ya7ovDXk" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="36_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">信号は説明用に作ったものです（本物の測定ではありません）。細かいばらつきを乱数（<code>rng(7)</code>）で作るので、ばらつきによる数（RMSE など）は動画と少し違います（動画は別の乱数の作り方で作りました。MATLAB と GNU Octave でも少し違います）。このページの数は、GNU Octave 11.3（signal パッケージ）で動かした例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>hum_filter.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_36</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>hum_filter</code> と打てば動きます。どのファイルも、最初に <code>make_signal.m</code> を呼んで説明用の信号を作るので、同じフォルダーに置いたまま使ってください。</p>
+<p>MATLAB では Signal Processing Toolbox の関数（<code>butter</code>・<code>filtfilt</code>・<code>freqz</code> など）を使います。GNU Octave では、先にコマンドウィンドウで <code>pkg load signal</code> を実行してください。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="hum_filter.m" download><code>hum_filter.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。50 Hz と 150 Hz の所だけを止めて、かける前とかけた後の波形とスペクトルを描きます。</td></tr><tr><td><a href="make_signal.m" download><code>make_signal.m</code></a></td><td>説明用の信号（時刻 <code>t</code>、本当の信号 <code>s</code>、測った信号 <code>x</code>）を作る。ほかのファイルが最初に呼びます</td></tr><tr><td><a href="fft_check.m" download><code>fft_check.m</code></a></td><td>波形を見て、FFT でノイズの周波数を確かめる</td></tr><tr><td><a href="movmean_check.m" download><code>movmean_check.m</code></a></td><td>移動平均（20 点）でノイズを消す。60 Hz のときも</td></tr><tr><td><a href="lowpass_check.m" download><code>lowpass_check.m</code></a></td><td>butter のローパスフィルター（4 次、20 Hz）と、filter・filtfilt の違い</td></tr><tr><td><a href="bandstop_check.m" download><code>bandstop_check.m</code></a></td><td>50 Hz 付近と 150 Hz 付近だけを止めるバンドストップフィルター</td></tr><tr><td><a href="compare_filters.m" download><code>compare_filters.m</code></a></td><td>3 つの方法を、ずれ・50 Hz の振幅・段差の形でくらべる</td></tr><tr><td><a href="pitfalls_check.m" download><code>pitfalls_check.m</code></a></td><td>つまずきやすい所（Fs の確かめ方、次数が大きすぎるとき、NaN があるとき）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（信号は <code>make_signal.m</code> で作ります）。</p>
+<h2 id="s2">動画の最後の形（<code>hum_filter.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=1453" target="_blank" rel="noopener">▶ 動画の 24:13〜「スクリプトにまとめる」</a></p>
+<p>等間隔の時刻 <code>t</code>（秒）と、同じ長さの測った信号 <code>x</code>（縦 1 列）を用意してから動かすスクリプトです。ここでは、黄色の行で説明用の信号を作っています。自分のデータに使うときは、この行を <code>t</code> と <code>x</code> の読み込みに置きかえてください。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">hum_filter.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="hum_filter.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=36/hum_filter.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 測った信号から、電源のノイズ（50 Hz とその高調波）だけを止める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 36本目「測定データの50 Hzの電源ノイズを取り除く」</span>
+</span><span class="ln"><span class="c">% MATLAB は Signal Processing Toolbox。GNU Octave は先に pkg load signal を実行する。</span>
+</span><span class="ln"><span class="c">% 等間隔の時刻 t [s] と、同じ長さの測った信号 x（縦 1 列）を用意する。</span>
+</span><span class="ln hl">make_signal                     <span class="c">% ここでは説明用の信号を作る（自分のデータは、ここで t と x を読み込む）</span>
+</span><span class="ln">Fs = <span class="n">1</span>/median(diff(t));         <span class="c">% 1 秒に何回記録したか</span>
+</span><span class="ln">fp = <span class="n">50</span>;                        <span class="c">% 電源の周波数（例：西日本は 60）</span>
+</span><span class="ln">w = <span class="n">2</span>;                          <span class="c">% 止める幅の半分 [Hz]</span>
+</span><span class="ln">y = x;                          <span class="c">% 元の x は残しておく</span>
+</span><span class="ln"><span class="k">for</span> k = [<span class="n">1</span> <span class="n">3</span>]                   <span class="c">% この例の高調波。実際は FFT で確かめる</span>
+</span><span class="ln">    band = k*fp + [-w w];
+</span><span class="ln">    [bs, as] = butter(<span class="n">2</span>, band/(Fs/<span class="n">2</span>), <span class="s">&#x27;stop&#x27;</span>);
+</span><span class="ln">    y = filtfilt(bs, as, y);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">figure; plot(t, x, t, y)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); legend(<span class="s">&#x27;かける前&#x27;</span>, <span class="s">&#x27;かけた後&#x27;</span>)
+</span><span class="ln"><span class="c">% かける前とかけた後を FFT で確かめる（片側の振幅スペクトル）</span>
+</span><span class="ln">N = numel(x);
+</span><span class="ln">f = Fs*(<span class="n">0</span>:N/<span class="n">2</span>)&#x27;/N;
+</span><span class="ln">Px = abs(fft(x)/N);  Px = Px(<span class="n">1</span>:N/<span class="n">2</span>+<span class="n">1</span>);  Px(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = <span class="n">2</span>*Px(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);
+</span><span class="ln">Py = abs(fft(y)/N);  Py = Py(<span class="n">1</span>:N/<span class="n">2</span>+<span class="n">1</span>);  Py(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = <span class="n">2</span>*Py(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);
+</span><span class="ln">figure; plot(f, Px, f, Py); xlim([<span class="n">0</span> <span class="n">200</span>])
+</span><span class="ln">xlabel(<span class="s">&#x27;周波数 [Hz]&#x27;</span>); ylabel(<span class="s">&#x27;振幅&#x27;</span>); legend(<span class="s">&#x27;かける前&#x27;</span>, <span class="s">&#x27;かけた後&#x27;</span>)
+</span><span class="ln">idx = round([<span class="n">3</span> fp <span class="n">3</span>*fp]/(Fs/N)) + <span class="n">1</span>;   <span class="c">% 3 Hz・fp・3fp が何番目か</span>
+</span><span class="ln">[Px(idx) Py(idx)]               <span class="c">% 行：3 Hz・50 Hz・150 Hz、列：かける前・かけた後</span>
+</span></code></pre></div>
+<p>GNU Octave 11.3 で動かすと、50 Hz の振幅は 0.80 → 0.0090、150 Hz は 0.20 → 0.0033 になり、3 Hz の揺れの振幅は 1.00 のまま残ります（動画では 50 Hz が 0.0077。ばらつきの乱数が違うためです）。</p>
+<p>西日本の 60 Hz なら <code>fp = 60;</code> に変えます。どの高調波（2 倍・3 倍…）があるかは、かける前の FFT で確かめてから、<code>for k = [1 3]</code> の数を決めてください。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>説明用の信号を作る（<code>make_signal.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=111" target="_blank" rel="noopener">▶ 動画の 1:51〜「データを見る」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">make_signal.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="make_signal.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=36/make_signal.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 説明用の信号を作る：3 Hz の揺れ＋1 秒で段差＋50 Hz・150 Hz の電源ノイズ＋ばらつき（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 36本目「測定データの50 Hzの電源ノイズを取り除く」</span>
+</span><span class="ln"><span class="c">% ほかのファイルは、最初にこのファイルを呼んで t・s・x を作る。</span>
+</span><span class="ln">Fs = <span class="n">1000</span>;                      <span class="c">% 1 秒に何回記録したか</span>
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">1</span>/Fs:<span class="n">2</span>-<span class="n">1</span>/Fs)&#x27;;           <span class="c">% 0〜1.999 秒の 2000 点</span>
+</span><span class="ln">rng(<span class="n">7</span>)                          <span class="c">% 乱数の並びを決める（動画とは数が少し違う）</span>
+</span><span class="ln">s = sin(<span class="n">2</span>*pi*<span class="n">3</span>*t) + <span class="n">0.5</span>*(t &gt;= <span class="n">1</span>);    <span class="c">% 本当の信号（3 Hz の揺れ＋1 秒で段差）</span>
+</span><span class="ln">x = s + <span class="n">0.8</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*t + <span class="n">0.3</span>) ...
+</span><span class="ln">      + <span class="n">0.2</span>*sin(<span class="n">2</span>*pi*<span class="n">150</span>*t + <span class="n">1.1</span>) ...
+</span><span class="ln">      + <span class="n">0.05</span>*randn(size(t));         <span class="c">% 測った信号</span>
+</span></code></pre></div>
+<p>本当の信号 <code>s</code>（3 Hz の揺れ＋1 秒で 0.5 の段差）に、50 Hz（振幅 0.8）と 150 Hz（振幅 0.2）の電源ノイズ、ばらつき（標準偏差 0.05）を足して <code>x</code> にします。<code>t &gt;= 1</code> は、1 秒から後だけ 1 になる式です。</p>
+<h3>FFT で確かめる（<code>fft_check.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=277" target="_blank" rel="noopener">▶ 動画の 4:37〜「FFTで確かめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">fft_check.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="fft_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=36/fft_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 測った信号を見て、FFT でノイズの周波数を確かめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 36本目「測定データの50 Hzの電源ノイズを取り除く」</span>
+</span><span class="ln">make_signal                     <span class="c">% t・s・x を作る</span>
+</span><span class="ln">figure; plot(t, x)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;測った信号&#x27;</span>)
+</span><span class="ln">figure; plot(t, x); xlim([<span class="n">0.4</span> <span class="n">0.5</span>])   <span class="c">% 拡大すると、0.1 秒に 5 回くり返す → 50 Hz</span>
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">rmse = @(y) sqrt(mean((y - s).^<span class="n">2</span>));  <span class="c">% 本当の信号とのずれ（RMSE）</span>
+</span><span class="ln">rmse(x)                         <span class="c">% かける前のずれ</span>
+</span><span class="ln"><span class="c">% FFT（片側の振幅スペクトル。10本目と同じ形）</span>
+</span><span class="ln">N = numel(x);
+</span><span class="ln">Y = fft(x);
+</span><span class="ln">P2 = abs(Y/N);
+</span><span class="ln">P1 = P2(<span class="n">1</span>:N/<span class="n">2</span>+<span class="n">1</span>);
+</span><span class="ln">P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = <span class="n">2</span>*P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);
+</span><span class="ln">f = Fs*(<span class="n">0</span>:N/<span class="n">2</span>)/N;               <span class="c">% 0.5 Hz きざみ（2 秒の記録）</span>
+</span><span class="ln">figure; plot(f, P1); xlim([<span class="n">0</span> <span class="n">200</span>])
+</span><span class="ln">xlabel(<span class="s">&#x27;周波数 [Hz]&#x27;</span>); ylabel(<span class="s">&#x27;振幅&#x27;</span>)
+</span><span class="ln">k = round([<span class="n">3</span> <span class="n">50</span> <span class="n">150</span>]/(Fs/N)) + <span class="n">1</span>;   <span class="c">% 3・50・150 Hz が何番目か（0 Hz が 1 番目）</span>
+</span><span class="ln">P1(k)&#x27;                          <span class="c">% 3・50・150 Hz の山の高さ</span>
+</span></code></pre></div>
+<p>かける前の RMSE（本当の信号とのずれ）は 0.587（動画は 0.58）。3・50・150 Hz の山の高さは 1.00・0.80・0.20 で、作ったときの大きさと合います。2 秒の記録なので、周波数は 0.5 Hz きざみです。</p>
+<h3>移動平均（<code>movmean_check.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=385" target="_blank" rel="noopener">▶ 動画の 6:25〜「まずは移動平均」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">movmean_check.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="movmean_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=36/movmean_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 移動平均で電源のノイズを消す：50 Hz の 1 周期ぶん（20 点）で平均する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 36本目「測定データの50 Hzの電源ノイズを取り除く」</span>
+</span><span class="ln">make_signal                     <span class="c">% t・s・x を作る</span>
+</span><span class="ln">rmse = @(y) sqrt(mean((y - s).^<span class="n">2</span>));  <span class="c">% 本当の信号とのずれ（RMSE）</span>
+</span><span class="ln">y1 = movmean(x, <span class="n">20</span>);            <span class="c">% 1 周期 20 ms × 1 秒に 1000 回 = 20 点（端では窓が短くなる）</span>
+</span><span class="ln">[rmse(x) rmse(y1)]              <span class="c">% かける前・かけた後</span>
+</span><span class="ln">figure; plot(t, x, t, y1, t, s)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); legend(<span class="s">&#x27;測った信号&#x27;</span>, <span class="s">&#x27;移動平均（20 点）&#x27;</span>, <span class="s">&#x27;本当の信号&#x27;</span>)
+</span><span class="ln">figure; plot(t, y1, t, s); xlim([<span class="n">0.95</span> <span class="n">1.06</span>])   <span class="c">% 段差がなまる</span>
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); legend(<span class="s">&#x27;移動平均（20 点）&#x27;</span>, <span class="s">&#x27;本当の信号&#x27;</span>)
+</span><span class="ln"><span class="c">% 西日本の 60 Hz だと、1 周期は 1000/60 = 16.7 点で、整数にならない</span>
+</span><span class="ln">x60 = s + <span class="n">0.8</span>*sin(<span class="n">2</span>*pi*<span class="n">60</span>*t + <span class="n">0.3</span>) + <span class="n">0.05</span>*randn(size(t));
+</span><span class="ln">[rmse(movmean(x60, <span class="n">20</span>)) rmse(movmean(x60, <span class="n">17</span>)) rmse(movmean(x60, <span class="n">50</span>))]   <span class="c">% 20・17・50 点</span>
+</span></code></pre></div>
+<p>50 Hz の 1 周期ぶん（20 点）で平均すると、RMSE は 0.587 → 0.037（動画は 0.039）。最後の行は 60 Hz のノイズのときで、20 点では 0.094 と消え残り、17 点で 0.035、60 Hz の 3 周期ぶんの 50 点で 0.048 です（50 点では、段差がもっとなまります）。</p>
+<h3>ローパスフィルター（<code>lowpass_check.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=610" target="_blank" rel="noopener">▶ 動画の 10:10〜「ローパスフィルターを作る」</a></p>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=786" target="_blank" rel="noopener">▶ 動画の 13:06〜「filtfiltで遅れをなくす」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">lowpass_check.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="lowpass_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=36/lowpass_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% butter でローパスフィルター（4 次、20 Hz）を作り、filter と filtfilt でかける（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 36本目「測定データの50 Hzの電源ノイズを取り除く」</span>
+</span><span class="ln"><span class="c">% MATLAB は Signal Processing Toolbox。GNU Octave は先に pkg load signal を実行する。</span>
+</span><span class="ln">make_signal                     <span class="c">% t・s・x を作る</span>
+</span><span class="ln">rmse = @(y) sqrt(mean((y - s).^<span class="n">2</span>));  <span class="c">% 本当の信号とのずれ（RMSE）</span>
+</span><span class="ln">[b, a] = butter(<span class="n">4</span>, <span class="n">20</span>/(Fs/<span class="n">2</span>));  <span class="c">% 周波数は Fs/2 で割った 0〜1 の数で渡す</span>
+</span><span class="ln">h = freqz(b, a, [<span class="n">3</span> <span class="n">20</span> <span class="n">50</span> <span class="n">150</span>], Fs);
+</span><span class="ln"><span class="n">20</span>*log10(abs(h))                <span class="c">% 1 回通したときの dB（3・20・50・150 Hz）</span>
+</span><span class="ln">yf = filter(b, a, x);           <span class="c">% 今と過去の点だけで計算 → 遅れる</span>
+</span><span class="ln">yff = filtfilt(b, a, x);        <span class="c">% 前から 1 回 ＋ 後ろから 1 回 → 遅れない</span>
+</span><span class="ln">[rmse(x) rmse(yf) rmse(yff)]
+</span><span class="ln">delay3 = -angle(h(<span class="n">1</span>)) / (<span class="n">2</span>*pi*<span class="n">3</span>)    <span class="c">% filter の 3 Hz での遅れ [s]</span>
+</span><span class="ln">figure; plot(t, yf, t, yff, t, s)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); legend(<span class="s">&#x27;filter（遅れる）&#x27;</span>, <span class="s">&#x27;filtfilt（遅れない）&#x27;</span>, <span class="s">&#x27;本当の信号&#x27;</span>)
+</span><span class="ln">max(abs(yff(<span class="n">1</span>:<span class="n">10</span>) - s(<span class="n">1</span>:<span class="n">10</span>)))   <span class="c">% 最初の 10 点は、端のずれが残る</span>
+</span></code></pre></div>
+<p>1 回通したときの大きさは、3 Hz が 0 dB、20 Hz が −3 dB、50 Hz が −32 dB、150 Hz が −73 dB です。RMSE は <code>filter</code> で 0.283、<code>filtfilt</code> で 0.029。<code>delay3</code> は <code>filter</code> の 3 Hz での遅れで、約 0.021 秒（21 ミリ秒）です。最後の行は、<code>filtfilt</code> の最初の 10 点のずれ（約 0.43）で、端のずれが残ることがわかります。</p>
+<h3>バンドストップフィルター（<code>bandstop_check.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=936" target="_blank" rel="noopener">▶ 動画の 15:36〜「バンドストップで50Hzだけを止める」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">bandstop_check.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="bandstop_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=36/bandstop_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% butter でバンドストップフィルターを作り、50 Hz 付近と 150 Hz 付近だけを止める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 36本目「測定データの50 Hzの電源ノイズを取り除く」</span>
+</span><span class="ln"><span class="c">% MATLAB は Signal Processing Toolbox。GNU Octave は先に pkg load signal を実行する。</span>
+</span><span class="ln">make_signal                     <span class="c">% t・s・x を作る</span>
+</span><span class="ln">rmse = @(y) sqrt(mean((y - s).^<span class="n">2</span>));  <span class="c">% 本当の信号とのずれ（RMSE）</span>
+</span><span class="ln">[bs, as] = butter(<span class="n">2</span>, [<span class="n">48</span> <span class="n">52</span>]/(Fs/<span class="n">2</span>), <span class="s">&#x27;stop&#x27;</span>);      <span class="c">% 48〜52 Hz を止める（できるのは 4 次）</span>
+</span><span class="ln"><span class="n">20</span>*log10(abs(freqz(bs, as, [<span class="n">3</span> <span class="n">48</span> <span class="n">50</span> <span class="n">52</span> <span class="n">150</span>], Fs)))  <span class="c">% 1 回通したときの dB</span>
+</span><span class="ln">y50 = filtfilt(bs, as, x);
+</span><span class="ln">[bs3, as3] = butter(<span class="n">2</span>, [<span class="n">148</span> <span class="n">152</span>]/(Fs/<span class="n">2</span>), <span class="s">&#x27;stop&#x27;</span>);  <span class="c">% 148〜152 Hz を止める</span>
+</span><span class="ln">y = filtfilt(bs3, as3, y50);    <span class="c">% 2 つのフィルターを順にかける</span>
+</span><span class="ln">[rmse(x) rmse(y50) rmse(y)]
+</span><span class="ln">figure; plot(t, x, t, y)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); legend(<span class="s">&#x27;かける前&#x27;</span>, <span class="s">&#x27;かけた後&#x27;</span>)
+</span><span class="ln"><span class="c">% かけた後の FFT で、50 Hz の山が消えたか確かめる</span>
+</span><span class="ln">N = numel(y);
+</span><span class="ln">P1 = abs(fft(y)/N);  P1 = P1(<span class="n">1</span>:N/<span class="n">2</span>+<span class="n">1</span>);  P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = <span class="n">2</span>*P1(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);
+</span><span class="ln">k = round([<span class="n">3</span> <span class="n">50</span> <span class="n">150</span>]/(Fs/N)) + <span class="n">1</span>;   <span class="c">% 3・50・150 Hz が何番目か</span>
+</span><span class="ln">P1(k)&#x27;                          <span class="c">% 3・50・150 Hz の振幅</span>
+</span></code></pre></div>
+<p>1 回通したときの大きさは、50 Hz が −69 dB、48 Hz と 52 Hz が −3 dB、3 Hz と 150 Hz はほぼ 0 dB です。RMSE は、50 Hz だけ止めて 0.155、150 Hz も止めて 0.065（動画は 0.15・0.062）。残ったずれは、入れたばらつき（標準偏差 0.05）に近い大きさです。</p>
+<h3>3 つの方法をくらべる（<code>compare_filters.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=1115" target="_blank" rel="noopener">▶ 動画の 18:35〜「3つの方法を比べる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">compare_filters.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="compare_filters.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=36/compare_filters.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 移動平均・ローパス・バンドストップを、同じ信号でくらべる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 36本目「測定データの50 Hzの電源ノイズを取り除く」</span>
+</span><span class="ln"><span class="c">% MATLAB は Signal Processing Toolbox。GNU Octave は先に pkg load signal を実行する。</span>
+</span><span class="ln">make_signal                     <span class="c">% t・s・x を作る</span>
+</span><span class="ln">[b, a] = butter(<span class="n">4</span>, <span class="n">20</span>/(Fs/<span class="n">2</span>));                     <span class="c">% ローパス（4 次、20 Hz）</span>
+</span><span class="ln">[bs, as] = butter(<span class="n">2</span>, [<span class="n">48</span> <span class="n">52</span>]/(Fs/<span class="n">2</span>), <span class="s">&#x27;stop&#x27;</span>);      <span class="c">% バンドストップ（48〜52 Hz）</span>
+</span><span class="ln">[bs3, as3] = butter(<span class="n">2</span>, [<span class="n">148</span> <span class="n">152</span>]/(Fs/<span class="n">2</span>), <span class="s">&#x27;stop&#x27;</span>);  <span class="c">% バンドストップ（148〜152 Hz）</span>
+</span><span class="ln">f1 = @(z) movmean(z, <span class="n">20</span>);                          <span class="c">% 移動平均（20 点）</span>
+</span><span class="ln">f2 = @(z) filtfilt(b, a, z);                       <span class="c">% ローパス</span>
+</span><span class="ln">f3 = @(z) filtfilt(bs3, as3, filtfilt(bs, as, z)); <span class="c">% バンドストップ 2 つ</span>
+</span><span class="ln"><span class="c">% 1. 測った信号にかけて、本当の信号とのずれ（RMSE）と 50 Hz の振幅を見る</span>
+</span><span class="ln">Y = [f1(x) f2(x) f3(x)];        <span class="c">% 列が、移動平均・ローパス・バンドストップ</span>
+</span><span class="ln">RMSE = sqrt(mean((Y - s).^<span class="n">2</span>))
+</span><span class="ln">P = <span class="n">2</span>*abs(fft(Y))/numel(t);     <span class="c">% 振幅スペクトル（0 Hz 以外の所）</span>
+</span><span class="ln">A50 = P(round(<span class="n">50</span>/(Fs/numel(t))) + <span class="n">1</span>, :)   <span class="c">% 50 Hz の振幅</span>
+</span><span class="ln"><span class="c">% 2. 段差だけの信号にかけて、10% → 90% に上がるまでの時間を見る</span>
+</span><span class="ln">st = <span class="n">0.5</span>*(t &gt;= <span class="n">1</span>);
+</span><span class="ln">S = [f1(st) f2(st) f3(st)];
+</span><span class="ln">rise = zeros(<span class="n">1</span>, <span class="n">3</span>);
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:<span class="n">3</span>
+</span><span class="ln">    rise(i) = t(find(S(:, i) &gt;= <span class="n">0.45</span>, <span class="n">1</span>)) - t(find(S(:, i) &gt;= <span class="n">0.05</span>, <span class="n">1</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">rise*<span class="n">1000</span>                       <span class="c">% [ms]（0 は 1 ms の記録の間隔より短いということ）</span>
+</span><span class="ln"><span class="c">% 3. 細かいばらつきのない信号にかけて、段差のまわりの形の変わり方を見る</span>
+</span><span class="ln">x0 = s + <span class="n">0.8</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*t + <span class="n">0.3</span>) + <span class="n">0.2</span>*sin(<span class="n">2</span>*pi*<span class="n">150</span>*t + <span class="n">1.1</span>);
+</span><span class="ln">Y0 = [f1(x0) f2(x0) f3(x0)];
+</span><span class="ln">near = t &gt;= <span class="n">0.95</span> &amp; t &lt;= <span class="n">1.06</span>;   <span class="c">% 段差のまわり</span>
+</span><span class="ln">max(abs(Y0(near, :) - s(near))) <span class="c">% 本当の信号とのいちばん大きい差</span>
+</span><span class="ln">figure; plot(t, Y0, t, s, <span class="s">&#x27;k--&#x27;</span>); xlim([<span class="n">0.95</span> <span class="n">1.06</span>])
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); legend(<span class="s">&#x27;移動平均&#x27;</span>, <span class="s">&#x27;ローパス&#x27;</span>, <span class="s">&#x27;バンドストップ&#x27;</span>, <span class="s">&#x27;本当の信号&#x27;</span>)
+</span></code></pre></div>
+<ul><li>移動平均（20 点）：RMSE 0.037、50 Hz の振幅 0.0016、立ち上がり 16 ms、段差のまわりの最大の差 0.26</li><li>ローパス（filtfilt）：RMSE 0.029、50 Hz の振幅 0.0010、立ち上がり 22 ms、段差のまわりの最大の差 0.24</li><li>バンドストップ（filtfilt）：RMSE 0.065、50 Hz の振幅 0.0090、立ち上がり 1 ms 未満（<code>rise</code> は 0）、段差のまわりの最大の差 0.014</li></ul>
+<p>立ち上がり（10% → 90% にかかる時間）は段差だけの信号で、段差のまわりの差は細かいばらつきのない信号で測っているので、乱数によらず動画と同じ数になります。</p>
+<h3>MATLAB の便利な関数（MATLAB のみ）</h3>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=1177" target="_blank" rel="noopener">▶ 動画の 19:37〜「MATLABの便利な関数」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">MATLAB（Signal Processing Toolbox）</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">y = bandstop(x, [<span class="n">48</span> <span class="n">52</span>], Fs);        <span class="c">% 止める範囲をヘルツで書く（R2018a から）</span>
+</span><span class="ln">y = lowpass(x, <span class="n">20</span>, Fs);              <span class="c">% 20 は通す範囲の端の周波数</span>
+</span><span class="ln">[y, d] = bandstop(x, [<span class="n">48</span> <span class="n">52</span>], Fs);   <span class="c">% 2 つ目の出力 d は、使ったフィルター</span>
+</span></code></pre></div>
+<p>MathWorks の公式ページによると、<code>bandstop</code> は止める範囲の減衰量が 60 dB になるフィルターを自動で選び、フィルターで生まれる遅れも補正します。<code>lowpass</code> も遅れを補正します。もっと細かく決めたいときは <code>designfilt</code> もあります。どれも GNU Octave の signal パッケージにはないので、このページでは動かしていません。</p>
+<h3>つまずきやすい所（<code>pitfalls_check.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/IF4ya7ovDXk?t=1264" target="_blank" rel="noopener">▶ 動画の 21:04〜「つまずきやすい所」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">pitfalls_check.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="pitfalls_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=36/pitfalls_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% つまずきやすい所を試す：Fs の確かめ方・次数が大きすぎるとき・NaN があるとき（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 36本目「測定データの50 Hzの電源ノイズを取り除く」</span>
+</span><span class="ln"><span class="c">% MATLAB は Signal Processing Toolbox。GNU Octave は先に pkg load signal を実行する。</span>
+</span><span class="ln">make_signal                     <span class="c">% t・s・x を作る</span>
+</span><span class="ln"><span class="c">% butter(4, 20) はエラー。周波数はヘルツのままではなく、Fs/2 で割った 0〜1 の数で渡す</span>
+</span><span class="ln"><span class="n">1</span>/(t(<span class="n">2</span>) - t(<span class="n">1</span>))                 <span class="c">% Fs を時刻の間隔から確かめる → 1000</span>
+</span><span class="ln"><span class="c">% 次数 12、カットオフ 5 Hz のローパスを、b と a の形で作ってかける</span>
+</span><span class="ln">[b12, a12] = butter(<span class="n">12</span>, <span class="n">5</span>/(Fs/<span class="n">2</span>));
+</span><span class="ln">y12 = filter(b12, a12, x);
+</span><span class="ln">max(abs(y12))                   <span class="c">% とても大きな数になり、計算がこわれる</span>
+</span><span class="ln"><span class="c">% 2 次ずつに分けた形（sos）にしてかける</span>
+</span><span class="ln">[z, p, k] = butter(<span class="n">12</span>, <span class="n">5</span>/(Fs/<span class="n">2</span>));
+</span><span class="ln">sos = zp2sos(z, p, k);
+</span><span class="ln">ysos = sosfilt(sos, x);
+</span><span class="ln">max(abs(ysos))                  <span class="c">% こわれない</span>
+</span><span class="ln"><span class="c">% NaN が 1 つあると、フィルターの結果に広がる</span>
+</span><span class="ln">[b, a] = butter(<span class="n">4</span>, <span class="n">20</span>/(Fs/<span class="n">2</span>));
+</span><span class="ln">xn = x;  xn(<span class="n">500</span>) = NaN;         <span class="c">% 500 点目を欠けにする</span>
+</span><span class="ln">sum(isnan(filter(b, a, xn)))    <span class="c">% 500 点目から後ろが全部 NaN</span>
+</span><span class="ln"><span class="k">try</span>
+</span><span class="ln">    sum(isnan(filtfilt(b, a, xn)))   <span class="c">% 後ろからも計算するので、前にも広がる</span>
+</span><span class="ln"><span class="k">catch</span> err
+</span><span class="ln">    disp(err.message)           <span class="c">% NaN があるとエラーで止まる場合も、ここで表示して続ける</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>GNU Octave 11.3 では、次数 12 のローパスを <code>b</code> と <code>a</code> の形でかけると、出力の大きさが約 3.1 × 10^37 になって、計算がこわれました。2 次ずつに分けた形（<code>zp2sos</code> で作った <code>sos</code> を <code>sosfilt</code> でかける）では 1.58 で、こわれません。NaN が 1 つあると、<code>filter</code> では 500 点目から後ろの 1501 点、<code>filtfilt</code> では 2000 点全部が NaN になりました。どちらも GNU Octave での例です。</p>
+<h2 id="s4">MATLAB と GNU Octave の違い</h2>
+<ul><li>GNU Octave では、先に <code>pkg load signal</code> を実行します（<code>butter</code>・<code>filtfilt</code>・<code>freqz</code>・<code>zp2sos</code>・<code>sosfilt</code> は signal パッケージにあります）。</li><li><code>bandstop</code>・<code>lowpass</code>・<code>designfilt</code> は GNU Octave にありません。<code>butter</code> と <code>filtfilt</code> の手順なら、同じことができます。</li><li><code>rng(7)</code> で乱数の並びを決めても、MATLAB と GNU Octave では出る数が違います。ばらつきによる数（RMSE・50 Hz の振幅など）は少し変わります。</li><li><code>pitfalls_check.m</code> の、NaN のあるデータに <code>filtfilt</code> をかける所は、MATLAB での動きを確かめていないので、エラーで止まっても最後まで動くように <code>try</code> で囲んであります。</li><li>結果の表示の形（<code>ans =</code> の桁など）は、MATLAB と少し違います。</li></ul>
+<h2 id="s5">ポイント</h2>
+<ul><li>フィルターを作る前に、FFT でノイズの周波数を確かめます。見ないでかけると、ほしい信号まで消したり、ノイズが残ったりしても気づけません。</li><li><code>butter</code> の周波数は、Fs/2（ナイキスト周波数）で割った 0 と 1 の間の数で渡します（<code>butter(4, 20)</code> はエラー）。Fs は、時刻の間隔から <code>1/(t(2) - t(1))</code> などで確かめます。</li><li><code>filter</code> は今と過去の点だけを使うので遅れます（この例の 3 Hz の揺れで約 21 ms。周波数で変わる）。<code>filtfilt</code> は前後から通すのでゼロ位相ですが、記録し終わったデータに使います。応答の大きさは元の 2 乗（dB は 2 倍）になり、段差の前後やデータの端では形が変わることがあります。</li><li>移動平均は、点の数がノイズの周期にぴったり合うときだけ、うまく消せます（60 Hz は 16.7 点で整数にならない）。</li><li>ローパスは細かいばらつきも減らしますが、段差のようなすばやい変化もなまります。バンドストップは止めた範囲の近くを弱めます（その範囲にある本当の信号も弱まります）。何を残したいかで選びます。</li><li><code>b</code> と <code>a</code> の形で次数を大きくすると、計算が不安定になることがあります。次数を下げるか、2 次ずつに分けた形を使います（MATLAB では <code>butter</code> に <code>&#x27;ctf&#x27;</code> をつける形（R2024b 以降）や <code>zp2sos</code> が、公式ページで紹介されています）。</li><li>NaN が 1 つでもあると、フィルターの結果に広がります。先に埋めるか、区間を分けます（区間の端のずれにも注意）。</li><li>記録の間隔が粗いと、ノイズが折り返して、ほしい周波数に重なります。あとからは分けられないので、記録の前にアナログのフィルターで落とします。</li><li>どのフィルターを、どの設定（種類・次数・周波数・filter か filtfilt か）でかけたかを、論文や報告に書きましょう。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../35/index.html">35本目「DCモーターの速度制御を要求仕様から論文の図まで」</a>：前回</li><li><a href="../10/index.html">10本目「FFT で周波数を調べる」</a>：FFT で周波数を調べる</li><li><a href="../11/index.html">11本目「測定データのノイズを減らす」</a>：移動平均と filter</li><li><a href="../15/index.html">15本目「測ったデータの欠け（NaN）の扱い」</a>：欠けたデータ（NaN）の扱い</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで。Signal Processing Toolbox も入っています（2026年11月の公式ページ）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。signal パッケージ（<code>pkg load signal</code>）を使えば、このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/signal/ref/butter.html" target="_blank" rel="noopener">butter（Signal Processing Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/signal/ref/filtfilt.html" target="_blank" rel="noopener">filtfilt（Signal Processing Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/signal/ref/bandstop.html" target="_blank" rel="noopener">bandstop（Signal Processing Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/signal/ref/lowpass.html" target="_blank" rel="noopener">lowpass（Signal Processing Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online のバージョン（MathWorks）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18本目 データに式を当てはめる｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="18本目「データに式を当てはめる」で使った MATLAB のコード。DCモーターの回転の速さの立ち上がり（13点）に、式 w = a(1 − e^(−t/τ)) を当てはめて、落ち着く速さ">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 18本目</p>
+<p class="badge">MATLAB入門 18本目</p>
+<h1>データに式を当てはめる</h1>
+<div class="tags"><span class="tag tE">データに合う式を探す</span></div>
+<p class="lead">DCモーターの回転の速さの立ち上がり（13点）に、式 w = a(1 − e^(−t/τ)) を当てはめて、落ち着く速さ a と時定数 τ を、無名関数・最小二乗法・fminsearch で求めます。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/HlRPOX9tSzM" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="18_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">13点のデータは、9本目の DCモーター（10 V）の計算結果に、手で決めた揺れを足して丸めた説明用のデータです。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<p class="note"><code>fminsearch</code> は MATLAB 本体の関数で、ツールボックスは要りません。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>fit_motor.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">もっと進んだ方法（この動画では使っていません）</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_18</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>fit_motor</code> と打てば、そのまま動きます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="fit_motor.m" download><code>fit_motor.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。a と τ を表示して、点と当てはめた曲線・残差のグラフを描きます。</td></tr><tr><td><a href="fit_steps.m" download><code>fit_steps.m</code></a></td><td>動画と同じ順番で、直線を当てはめる → 式を書く → ずれを1つの数に → fminsearch → グラフと残差、を1つずつ確かめる</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（13点の時刻と速さは、コードの中に書いてあります）。</p>
+<h2 id="s2">動画の最後の形（<code>fit_motor.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=626" target="_blank" rel="noopener">▶ 動画の 10:26〜「スクリプトにまとめる」</a></p>
+<p>現在のフォルダーに <code>fit_motor.m</code> の名前で保存して、コマンドウィンドウで <code>fit_motor</code> と打つと動きます。グラフは上下に2つ（上が点と当てはめた曲線、下が残差）出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">fit_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="fit_motor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/fit_motor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% モーターの回転の速さに、式を当てはめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">0.25</span>:<span class="n">3</span>;                          <span class="c">% 時刻 [s]</span>
+</span><span class="ln">w = [<span class="n">0.0</span> <span class="n">17.5</span> <span class="n">29.6</span> <span class="n">38.9</span> <span class="n">44.3</span> <span class="n">45.3</span> ...  <span class="c">% 速さ [rad/s]</span>
+</span><span class="ln">     <span class="n">48.0</span> <span class="n">47.6</span> <span class="n">50.0</span> <span class="n">49.1</span> <span class="n">50.6</span> <span class="n">49.2</span> <span class="n">50.1</span>];
+</span><span class="ln">t = t(:);  w = w(:);   <span class="c">% 縦の並びにそろえる</span>
+</span><span class="ln"><span class="c">% 式（p(1) が a、p(2) が τ）と、ずれの2乗の合計</span>
+</span><span class="ln">model = @(p, t) p(<span class="n">1</span>) .* (<span class="n">1</span> - exp(-t ./ p(<span class="n">2</span>)));
+</span><span class="ln">E = @(p) sum((w - model(p, t)).^<span class="n">2</span>);
+</span><span class="ln"><span class="c">% 初期値は、グラフから読んだ値</span>
+</span><span class="ln">[p, fval, exitflag] = fminsearch(E, [<span class="n">50</span> <span class="n">0.5</span>]);
+</span><span class="ln">fprintf(<span class="s">&#x27;a = %.2f rad/s, tau = %.3f s\n&#x27;</span>, p(<span class="n">1</span>), p(<span class="n">2</span>));
+</span><span class="ln">exitflag
+</span><span class="ln"><span class="c">% 上：点と当てはめた曲線、下：残差</span>
+</span><span class="ln">t2 = linspace(<span class="n">0</span>, <span class="n">3</span>, <span class="n">200</span>);
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">1</span>)
+</span><span class="ln">plot(t, w, <span class="s">&#x27;o&#x27;</span>, t2, model(p, t2))
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln">plot(t, w - model(p, t), <span class="s">&#x27;o&#x27;</span>, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span> <span class="n">0</span>], <span class="s">&#x27;--&#x27;</span>)
+</span></code></pre></div>
+<p>このとおりに動かすと、<code>a = 50.48 rad/s, tau = 0.537 s</code> と <code>exitflag = 1</code> が出ます（GNU Octave 11.3 での例）。</p>
+<p>初期値は、グラフから読んだ <code>[50 0.5]</code> にしてあります（終わりの速さが約 50 rad/s、その約63%に達するのが約 0.5 秒）。データを変えたら、初期値も読み直して、先頭から実行します。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが <code>fit_steps.m</code> です。セミコロン（<code>;</code>）のない行は、結果がコマンドウィンドウに出ます。グラフは、1つずつ別のウィンドウ（<code>figure</code>）に描くようにしてあります。</p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=67" target="_blank" rel="noopener">▶ 動画の 1:07〜「回転の速さのデータ」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=114" target="_blank" rel="noopener">▶ 動画の 1:54〜「直線では合わない」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=201" target="_blank" rel="noopener">▶ 動画の 3:21〜「式を無名関数で書く」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=276" target="_blank" rel="noopener">▶ 動画の 4:36〜「ずれを1つの数にする」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=396" target="_blank" rel="noopener">▶ 動画の 6:36〜「fminsearchで当てはめる」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=471" target="_blank" rel="noopener">▶ 動画の 7:51〜「グラフと残差で確かめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">fit_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="fit_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/fit_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% モーターの回転の速さに式を当てはめる手順を、1つずつ確かめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」</span>
+</span><span class="ln"><span class="c">% 動画の 1:07〜9:04 と同じ順番。セミコロン（;）のない行は、結果がコマンドウィンドウに出る</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">0.25</span>:<span class="n">3</span>;                          <span class="c">% 時刻 [s]（0〜3 秒、0.25 秒ごとの13個）</span>
+</span><span class="ln">w = [<span class="n">0.0</span> <span class="n">17.5</span> <span class="n">29.6</span> <span class="n">38.9</span> <span class="n">44.3</span> <span class="n">45.3</span> ...  <span class="c">% 速さ [rad/s]</span>
+</span><span class="ln">     <span class="n">48.0</span> <span class="n">47.6</span> <span class="n">50.0</span> <span class="n">49.1</span> <span class="n">50.6</span> <span class="n">49.2</span> <span class="n">50.1</span>];
+</span><span class="ln">figure
+</span><span class="ln">plot(t, w, <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln"><span class="c">% 直線では合わない</span>
+</span><span class="ln">c = polyfit(t, w, <span class="n">1</span>)
+</span><span class="ln">figure
+</span><span class="ln">plot(t, w, <span class="s">&#x27;o&#x27;</span>, t, polyval(c, t))
+</span><span class="ln"><span class="c">% 式 w = a(1 - exp(-t/τ)) を無名関数で書く（p(1) が a、p(2) が τ）</span>
+</span><span class="ln">model = @(p, t) p(<span class="n">1</span>) .* (<span class="n">1</span> - exp(-t ./ p(<span class="n">2</span>)));
+</span><span class="ln">figure
+</span><span class="ln">plot(t, w, <span class="s">&#x27;o&#x27;</span>, t, model([<span class="n">40</span> <span class="n">1</span>], t))   <span class="c">% a = 40、τ = 1 で試しに描く</span>
+</span><span class="ln"><span class="c">% ずれを1つの数にする（ずれの2乗の合計）</span>
+</span><span class="ln">E = @(p) sum((w - model(p, t)).^<span class="n">2</span>);
+</span><span class="ln">E([<span class="n">40</span> <span class="n">1</span>])
+</span><span class="ln">E([<span class="n">50</span> <span class="n">0.5</span>])
+</span><span class="ln"><span class="c">% fminsearch で、E が小さくなる p を探す（動画では、わざと [40 1] から始める）</span>
+</span><span class="ln hl">[p, fval, exitflag] = fminsearch(E, [<span class="n">40</span> <span class="n">1</span>])
+</span><span class="ln"><span class="c">% グラフと残差で確かめる</span>
+</span><span class="ln">t2 = linspace(<span class="n">0</span>, <span class="n">3</span>, <span class="n">200</span>);
+</span><span class="ln">figure
+</span><span class="ln">plot(t, w, <span class="s">&#x27;o&#x27;</span>, t2, model(p, t2))
+</span><span class="ln">r = w - model(p, t);                   <span class="c">% 残差 = データ − 曲線の値</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, r, <span class="s">&#x27;o&#x27;</span>, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span> <span class="n">0</span>], <span class="s">&#x27;--&#x27;</span>)
+</span></code></pre></div>
+<p>GNU Octave 11.3 で動かすと、次のような数になります。</p>
+<ul><li>直線 <code>c = polyfit(t, w, 1)</code> は、傾き 12.9099、切片 20.6505。グラフを見ると全然合っていません。</li><li><code>E([40 1])</code> は 2616.4、グラフから読んだ <code>E([50 0.5])</code> は 13.516 で、ずっと小さくなります。</li><li>黄色の行の <code>fminsearch(E, [40 1])</code> は、<code>p</code> = 50.4753、0.5368、<code>fval</code> = 9.8187、<code>exitflag</code> = 1 を返します。a ≒ 50.5 rad/s、τ ≒ 0.54 s で、どちらも正の数です。</li><li>残差の絶対値の最大は約 1.7 rad/s で、同じ符号がずっと続くような偏りは目立ちません。</li></ul>
+<h3>並びの向きがそろっていないと（つまずきやすいところ）</h3>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=583" target="_blank" rel="noopener">▶ 動画の 9:43〜「つまずきやすいところ」</a></p>
+<p><code>t</code> が横の並び（1×13）、<code>w</code> が縦の並び（13×1）のままだと、引き算が 13×13 の表に広がって、<code>E</code> が1つの数になりません（<code>fminsearch</code> はエラーになります）。<code>fit_steps.m</code> を実行したあとで、次の1行目を打つと確かめられます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">並びの向き</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">size(w(:) - t)     <span class="c">% 13×13 の表に広がる</span>
+</span><span class="ln">t = t(:);  w = w(:);   <span class="c">% 両方を縦の並びにそろえる</span>
+</span></code></pre></div>
+<h2 id="s4">MATLAB と GNU Octave の違い</h2>
+<p>GNU Octave 11.3 でも、この回のコードとスクリプトはそのまま動きました（2026年11月に確認）。<code>fminsearch</code> の答えは決まった細かさまで探した「約」の値で、表示される値や反復の回数は、MATLAB と GNU Octave で違うことがあります。</p>
+<h2 id="s5">ポイント</h2>
+<ul><li>式 w = a(1 − e^(−t/τ)) は、τ が正のとき、時刻 0 で 0 から始まり、落ち着く速さ a に近づく形です。t = τ で a の約63%、3τ で約95%、5τ で約99% になります。τ を時定数と呼びます。今回の τ ≒ 0.54 s は、9本目で計算したモーターの立ち上がりを、この簡単な式で近似したときの時定数です。</li><li><code>model = @(p, t) …</code> は無名関数です。<code>@</code> の後ろのかっこに、関数に渡す値を書きます。<code>p(1)</code> が a、<code>p(2)</code> が τ です。点の付いた <code>.*</code> と <code>./</code> は、1つずつかける・割る記号です。</li><li><code>E = @(p) …</code> は、作ったときの <code>t</code>、<code>w</code>、<code>model</code> を覚えます。だから <code>E</code> に渡すのは <code>p</code> だけです。データや式を変えたら、<code>E</code> の行も実行し直します。</li><li><code>fminsearch(E, 初期値)</code> は、初期値から候補を試して、<code>E</code> の局所的な最小点を探します。全体で一番小さい所が見つかるとは限らず、初期値によって返る値が変わることがあります。初期値はグラフから読みます（終盤の約 50 rad/s と、その約63%に達する時刻の約 0.5 s から <code>[50 0.5]</code>）。動画では、よくなる様子を見るために <code>[40 1]</code> から始めています。</li><li><code>fval</code> は返った <code>p</code> での残差の2乗和 <code>E(p)</code>、<code>exitflag</code> は止まった理由です。1 は収束の条件を満たした、0 は反復回数か関数を計算する回数の上限に達したという意味です。0 のときは、そのまま使わずに見直します。1 でも、曲線と残差を確かめます。</li><li><code>fminsearch</code> は a や τ を正の数に限って探すわけではありません。答えが正の数かを確かめます。残差（データの値から、同じ時刻の曲線の値を引いた差）が正なら点は曲線より上、負なら下です。同じ符号が長く続くような偏りがあれば、式の形を見直します。</li><li><code>t</code> と <code>w</code> の並びの向き（横か縦か）はそろえます。片方が縦だと差が表の形に広がり、<code>E</code> が1つの数になりません。<code>t = t(:); w = w(:);</code> で両方を縦の並びにそろえられます。時刻と速さは、同じ点数を同じ順に並べます。</li></ul>
+<h2 id="s6">もっと進んだ方法（この動画では使っていません）</h2>
+<p>この回のコードは MATLAB 本体の <code>fminsearch</code> で動きます。ほかの方法に、Optimization Toolbox の <code>lsqcurvefit</code> や、Curve Fitting Toolbox の <code>fit</code> があります（どちらも MATLAB 本体とは別の製品）。</p>
+<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：前回</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：<code>polyfit</code>・<code>polyval</code>、最小二乗法</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：無名関数、DCモーター</li><li><a href="../14/index.html">14本目「論文・発表に使えるグラフ」</a>：<code>subplot</code></li></ul>
+<h2 id="s8">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s9">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/fminsearch.html" target="_blank" rel="noopener">fminsearch（MATLAB ドキュメント。局所的最小化、Nelder-Mead、TolX・TolFun）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/anonymous-functions.html" target="_blank" rel="noopener">無名関数（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/polyfit.html" target="_blank" rel="noopener">polyfit（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20本目 関数ファイルを作る｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="20本目「関数ファイルを作る」で使った MATLAB のコード。何度も使う計算（測定値の平均・標準偏差・平均の標準誤差）を、自分で作った関数ファイル spread_stats.m にま">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 20本目</p>
+<p class="badge">MATLAB入門 20本目</p>
+<h1>関数ファイルを作る</h1>
+<div class="tags"><span class="tag tA">プログラムの書き方</span></div>
+<p class="lead">何度も使う計算（測定値の平均・標準偏差・平均の標準誤差）を、自分で作った関数ファイル spread_stats.m にまとめ、コマンドウィンドウや別のスクリプトから呼び出します。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/36dcHuzsgk0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="20_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">測定値は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">関数ファイル（<code>spread_stats.m</code>）</a></li><li><a href="#s3">動画の最後の形（<code>compare_samples.m</code>）</a></li><li><a href="#s4">動画の各章と同じにするには</a></li><li><a href="#s5">MATLAB と GNU Octave の違い</a></li><li><a href="#s6">ポイント</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_20</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>compare_samples</code> と打てば、そのまま動きます。関数ファイル <code>spread_stats.m</code> が同じフォルダーにあるので、スクリプトから呼び出せます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="spread_stats.m" download><code>spread_stats.m</code></a></td><td>自作の関数ファイル。平均・標準偏差・平均の標準誤差を返します（これだけを実行するものではありません）</td></tr><tr><td><a href="compare_samples.m" download><code>compare_samples.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。3つの試料をセル配列と <code>for</code> で、まとめて計算します</td></tr><tr><td><a href="try_spread_stats.m" download><code>try_spread_stats.m</code></a></td><td>動画と同じ順番で、<code>spread_stats</code> をいろいろな受け取り方で呼び出す（出力を1つだけ、<code>~</code>、<code>help</code>）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（測定値は、コードの中に書いてあります）。</p>
+<h2 id="s2">関数ファイル（<code>spread_stats.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=92" target="_blank" rel="noopener">▶ 動画の 1:32〜「関数ファイルを作る」</a></p>
+<p>1行目に <code>function [m, s, se] = spread_stats(x)</code> と書き、関数名と同じ名前 <code>spread_stats.m</code> で保存します。<code>[m, s, se]</code> が出力（返す値）、<code>(x)</code> が入力（呼び出すときに渡す値）です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spread_stats.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="spread_stats.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/spread_stats.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="k">function</span> [m, s, se] = spread_stats(x)
+</span><span class="ln hl"><span class="c">% SPREAD_STATS 平均・標準偏差・平均の標準誤差</span>
+</span><span class="ln hl"><span class="c">%   [m, s, se] = spread_stats(x)</span>
+</span><span class="ln hl"><span class="c">%   x：1つの試料の測定値（1行か1列）</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%   平均・標準偏差・標準誤差を返す関数（説明用の例）</span>
+</span><span class="ln"><span class="c">%   ずんだもんmatlab研究室 20本目「関数ファイルを作る」</span>
+</span><span class="ln">n = numel(x);        <span class="c">% 値の数</span>
+</span><span class="ln">m = mean(x);         <span class="c">% 平均</span>
+</span><span class="ln">s = std(x);          <span class="c">% 標準偏差</span>
+</span><span class="ln">se = s / sqrt(n);    <span class="c">% 平均の標準誤差</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>黄色の行は、<code>help spread_stats</code> で表示される使い方のメモです（宣言のすぐ下に続けて書いたコメント）。6・7 行目は、このサイトで足した出どころのメモです。空行をはさんでいるので、<code>help</code> には出ません。</p>
+<p>この関数には、1つの試料の測定値を、欠けた値のない1行か1列の並び（2個以上）で渡します。</p>
+<h2 id="s3">動画の最後の形（<code>compare_samples.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=443" target="_blank" rel="noopener">▶ 動画の 7:23〜「スクリプトから使う」</a></p>
+<p><code>spread_stats.m</code> と同じフォルダーに <code>compare_samples.m</code> の名前で保存して、コマンドウィンドウで <code>compare_samples</code> と打つと動きます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">compare_samples.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="compare_samples.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/compare_samples.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 3つの試料をまとめて計算する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 20本目「関数ファイルを作る」</span>
+</span><span class="ln">names = {<span class="s">&#x27;A&#x27;</span>, <span class="s">&#x27;B&#x27;</span>, <span class="s">&#x27;C&#x27;</span>};
+</span><span class="ln">data = {[<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>], ...
+</span><span class="ln">        [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>], ...
+</span><span class="ln">        [<span class="n">11.0</span> <span class="n">11.3</span> <span class="n">10.8</span> <span class="n">11.1</span> <span class="n">11.2</span>]};
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(data)
+</span><span class="ln">    [m, s, se] = spread_stats(data{k});
+</span><span class="ln">    fprintf(<span class="s">&#x27;%s: m = %.2f, s = %.2f, se = %.2f (n = %d)\n&#x27;</span>, ...
+</span><span class="ln">            names{k}, m, s, se, numel(data{k}));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>3つの試料の結果が1行ずつ出ます（GNU Octave 11.3 での例）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">A: m = 10.17, s = 0.35, se = 0.20 (n = 3)
+</span><span class="ln">B: m = 12.25, s = 0.31, se = 0.16 (n = 4)
+</span><span class="ln">C: m = 11.08, s = 0.19, se = 0.09 (n = 5)
+</span></code></pre></div>
+<p>実行したあとで <code>data{2}</code> と打つと、試料 B の4個の値（12.1、12.6、11.9、12.4）が見えます。波かっこ <code>{}</code> は中の数値、丸かっこ <code>data(2)</code> はセルごと（セル配列のまま）取り出します。</p>
+<p>スクリプトは手順だけを書き、計算の中身は関数にまとめてあるので、式を直すときは <code>spread_stats.m</code> の1か所だけで済みます。</p>
+<h2 id="s4">動画の各章と同じにするには</h2>
+<h3>呼び出し方と、出力の受け取り方（<code>try_spread_stats.m</code>）</h3>
+<p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが <code>try_spread_stats.m</code> です。<code>spread_stats.m</code> と同じフォルダーで実行します。</p>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=164" target="_blank" rel="noopener">▶ 動画の 2:44〜「保存して呼び出す」</a></p>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=265" target="_blank" rel="noopener">▶ 動画の 4:25〜「出力の受け取り方」</a></p>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=363" target="_blank" rel="noopener">▶ 動画の 6:03〜「使い方のメモを書く」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">try_spread_stats.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="try_spread_stats.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/try_spread_stats.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 自作の関数 spread_stats を、いろいろな受け取り方で呼び出す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 20本目「関数ファイルを作る」</span>
+</span><span class="ln"><span class="c">% spread_stats.m と同じフォルダーで実行する。動画の 2:44〜6:35 と同じ順番</span>
+</span><span class="ln">x = [<span class="n">5.01</span> <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">4.98</span> ...   <span class="c">% 17本目の、20回測った電圧 [V]</span>
+</span><span class="ln">     <span class="n">5.01</span> <span class="n">5.03</span> <span class="n">5.00</span> <span class="n">4.99</span> <span class="n">5.01</span> ...
+</span><span class="ln">     <span class="n">5.00</span> <span class="n">5.02</span> <span class="n">4.97</span> <span class="n">5.01</span> <span class="n">5.00</span> ...
+</span><span class="ln">     <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">5.01</span> <span class="n">4.98</span>];
+</span><span class="ln">[m, s, se] = spread_stats(x)        <span class="c">% 呼び出し1行で、3つの結果</span>
+</span><span class="ln">y = [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>];          <span class="c">% 16本目の試料 B の4回の値</span>
+</span><span class="ln">[my, sy, sey] = spread_stats(y)     <span class="c">% 受け取る変数の名前は自由</span>
+</span><span class="ln">m2 = spread_stats(x)                <span class="c">% 1つだけ受け取ると、1番目（平均）</span>
+</span><span class="ln">[~, s2] = spread_stats(x)           <span class="c">% ~ で1番目を飛ばして、2番目（標準偏差）だけ</span>
+</span><span class="ln">help spread_stats                   <span class="c">% 宣言のすぐ下のコメントが出る</span>
+</span></code></pre></div>
+<ul><li><code>[m, s, se] = spread_stats(x)</code> で、平均 5.0020、標準偏差 0.0154、標準誤差 0.0034 が出ます。</li><li>試料 B の <code>y</code> では、12.2500、0.3109、0.1555 です。外で <code>y</code> を渡しても、関数の中では <code>x</code> として使われます。</li><li><code>m2 = spread_stats(x)</code> は1番目（平均）だけ、<code>[~, s2] = spread_stats(x)</code> は2番目（標準偏差）だけを受け取ります。</li><li><code>help spread_stats</code> で、宣言のすぐ下に書いたコメントが表示されます。</li></ul>
+<h3>わざとエラーを見る例</h3>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=311" target="_blank" rel="noopener">▶ 動画の 5:11〜「関数の中の変数」</a></p>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=395" target="_blank" rel="noopener">▶ 動画の 6:35〜「つまずきやすいところ」</a></p>
+<p>次の行は、わざとエラーにする例なので、ファイルには入れていません。1行ずつ試してください。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">エラーを確かめる例</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">clear n
+</span><span class="ln">n                 <span class="c">% 関数の中の n は、外からは見えない → エラー</span>
+</span><span class="ln">spread_stats()    <span class="c">% x を渡していない → 関数の中の numel(x) の行で止まる</span>
+</span></code></pre></div>
+<h2 id="s5">MATLAB と GNU Octave の違い</h2>
+<p>GNU Octave 11.3 でも、2つのファイルと呼び出しの例はそのまま動きました（2026年11月に確認）。<code>spread_stats()</code> は、MATLAB では入力引数が足りないエラー、Octave では「&#x27;x&#x27; undefined」と表示されます。数値の表示桁や <code>help</code> の見た目は、環境によって変わります。</p>
+<h2 id="s6">ポイント</h2>
+<ul><li>関数ファイルの最初の実行できる行に <code>function [m, s, se] = spread_stats(x)</code> と書き、関数名に .m を付けた <code>spread_stats.m</code> として保存します。この例では、関数の終わりを示す <code>end</code> を書きます（このような関数では省略もできます）。関数名は英字で始め、英字・数字・_ が使えます。</li><li>現在のフォルダーはコマンドを実行するときの作業場所、検索パスは MATLAB が関数を探すフォルダーの一覧です。関数ファイルはどちらかに置きます。見つからないときは、保存した名前と <code>pwd</code> で表示される作業場所を確かめます（<code>which spread_stats</code> で、どのファイルが使われるかがわかります）。</li><li>この関数には、1つの試料の測定値を、欠けた値のない1行か1列の並び（2個以上）で渡します。入力のチェックは省いています。<code>std(x)</code> は既定で n−1 で割り、<code>s / sqrt(n)</code> で平均の標準誤差を求めます。表のような行列を渡すと、<code>mean</code> と <code>std</code> は列ごと、<code>numel</code> は全部の数を数えるので、正しい標準誤差になりません。</li><li>出力は左から順に受け取ります。<code>m2 = spread_stats(x)</code> は1番目（平均）だけ、<code>[~, s2] = spread_stats(x)</code> は2番目（標準偏差）だけを受け取ります。この <code>spread_stats</code> では、受け取る出力を減らしても3つの値を計算します。</li><li>関数の中の変数（<code>n</code> など）は、関数専用のワークスペースに置かれ、コマンドウィンドウからは見えません。外の変数も関数の中からは見えないので、必要な値は入力で渡します。</li><li>宣言のすぐ下に <code>%</code> で続けて書いたコメントは、<code>help 関数名</code> で表示されます。最初の行（H1 行）には、関数名と何をするかを短く書きます。</li><li>現在のフォルダーなどに自作の <code>mean.m</code> があると、そちらが優先され、意図した <code>mean</code> が呼ばれないことがあります（MATLAB では <code>which mean -all</code> で同じ名前の候補を確かめられます）。</li><li>MATLAB では、スクリプトの中にも、そのファイルの中から呼べるローカル関数を書けます（R2024a より前はスクリプトの処理の後に置く）。この回は、コマンドウィンドウと別のスクリプトの両方から呼ぶため、<code>spread_stats.m</code> に分けています。</li></ul>
+<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../19/index.html">19本目「方程式を fzero で解く」</a>：前回</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：<code>x</code> の電圧データと計算（平均・標準偏差・標準誤差）</li><li><a href="../16/index.html">16本目「構造体とセル配列」</a>：試料 B、セル配列の <code>{ }</code></li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：<code>for</code></li></ul>
+<h2 id="s8">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。関数を使うスクリプトは、<code>spread_stats.m</code> があるフォルダーを現在のフォルダーにしてから実行してください。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s9">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/function.html" target="_blank" rel="noopener">function（MATLAB ドキュメント。宣言の書き方、関数名、ファイル名）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/ignore-function-outputs.html" target="_blank" rel="noopener">関数の出力の無視（MATLAB ドキュメント。~）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/add-help-for-your-program.html" target="_blank" rel="noopener">プログラムへのヘルプの追加（MATLAB ドキュメント。H1 行）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

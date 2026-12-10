@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12本目 測定データを積分・微分する｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="12本目「測定データを積分・微分する」で使った MATLAB のコード。1秒ごとに測った電力を trapz で積分して電力量を、0.1 秒ごとに測った台車の位置を diff と gradien">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 12本目</p>
+<p class="badge">MATLAB入門 12本目</p>
+<h1>測定データを積分・微分する</h1>
+<div class="tags"><span class="tag tF">測定波形を調べる</span></div>
+<p class="lead">1秒ごとに測った電力を trapz で積分して電力量を、0.1 秒ごとに測った台車の位置を diff と gradient で微分して速度を求めます。微分するとノイズが目立つこと、積分するとずれがたまることも確かめます。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/ZIbbwWRetVQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="12_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">電力・位置・加速度の数字は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>energy_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_12</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>energy_check</code> など。最後の <code>.m</code> は付けない）を打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="energy_check.m" download><code>energy_check.m</code></a></td><td>動画の最後の形（電力から電力量を求める）。<strong>まずこれを実行</strong>します。たまっていく電力量のグラフが出ます。</td></tr><tr><td><a href="velocity_check.m" download><code>velocity_check.m</code></a></td><td>台車の位置から速度を求める（diff と gradient）</td></tr><tr><td><a href="noise_diff.m" download><code>noise_diff.m</code></a></td><td>ノイズのある位置を、そのまま微分したときと、移動平均でならしてから微分したときを比べる</td></tr><tr><td><a href="drift_check.m" download><code>drift_check.m</code></a></td><td>止まっているのに加速度にずれがあると、積分した速度と位置がどれだけずれるか</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（測った数はスクリプトの中に書いてあります）。</p>
+<h2 id="s2">動画の最後の形（<code>energy_check.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=350" target="_blank" rel="noopener">▶ 動画の 5:50〜「スクリプトにまとめる」</a></p>
+<p>1秒ごとに10秒間測った電力 <code>P</code> [W] を、時刻 <code>t</code> [s] といっしょに <code>trapz</code> に渡して、使った電力量を求めます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">energy_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="energy_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/energy_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 測った電力から電力量を求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">10</span>;     <span class="c">% 時刻 [s]</span>
+</span><span class="ln">P = [<span class="n">0</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">0</span>];   <span class="c">% [W]</span>
+</span><span class="ln"><span class="c">% 電力量（全部の合計）</span>
+</span><span class="ln">E = trapz(t, P)       <span class="c">% [J]</span>
+</span><span class="ln">Ewh = E/<span class="n">3600</span>          <span class="c">% [Wh]</span>
+</span><span class="ln"><span class="c">% たまっていく電力量</span>
+</span><span class="ln">Ec = cumtrapz(t, P);
+</span><span class="ln">plot(t, Ec, <span class="s">&#x27;-o&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電力量 [J]&#x27;</span>)
+</span></code></pre></div>
+<p>動かすと、<code>E = 420</code>（J）と <code>Ewh = 0.1167</code>（Wh）が表示され、たまっていく電力量のグラフが出ます。<code>cumtrapz(t, P)</code> の答えは <code>0 10 40 90 150 210 270 330 380 410 420</code> で、最後は <code>trapz</code> の答えと同じです。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>時刻を渡すのを忘れない</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=193" target="_blank" rel="noopener">▶ 動画の 3:13〜「時刻を渡すのを忘れない」</a></p>
+<p>同じ電力の数を、0.5 秒ごとに測っていたとします。<code>energy_check</code> を動かした後に、続けてコマンドウィンドウで打ちます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">t2 = <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">5</span>;
+</span><span class="ln">trapz(t2, P)    <span class="c">% 210（区間の幅が半分なので、面積も半分）</span>
+</span><span class="ln">trapz(P)        <span class="c">% 420（時刻を省くと、点の間隔を 1 として計算する）</span>
+</span></code></pre></div>
+<p><code>trapz(P)</code> はエラーにならないので、まちがいに気づきにくいです。<code>trapz</code>・<code>cumtrapz</code>・<code>gradient</code> には、いつも時刻もいっしょに渡します。</p>
+<h3>単位をそろえる</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=246" target="_blank" rel="noopener">▶ 動画の 4:06〜「単位をそろえる」</a></p>
+<p>ワット × 秒 ＝ ジュールです。1 Wh ＝ 3600 J なので、<code>energy_check.m</code> の <code>Ewh = E/3600</code> で Wh に直しています。時刻が分のときは、秒に直してから積分すると、電力 [W] から電力量 [J] が求まります。</p>
+<h3>位置から速度を求める（diff と gradient）</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=396" target="_blank" rel="noopener">▶ 動画の 6:36〜「位置から速さを求める」</a></p>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=539" target="_blank" rel="noopener">▶ 動画の 8:59〜「同じ数で返すgradient」</a></p>
+<p>0.1 秒ごとに測った台車の位置 <code>x = 0.5*t.^2</code>（説明用に式で作ったので、本当の速度は時刻と同じ数）を微分します。動画のボードの図と同じように、本当の速度を破線で重ねて描きます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">velocity_check.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="velocity_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/velocity_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 台車の位置から速度を求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">2</span>;          <span class="c">% 時刻 [s]（0.1 秒ごとに 21 個）</span>
+</span><span class="ln">x = <span class="n">0.5</span>*t.^<span class="n">2</span>;         <span class="c">% 位置 [m]（説明用に式で作ったデータ。本当の速度は時刻と同じ数）</span>
+</span><span class="ln"><span class="c">% 隣どうしの差（x より1つ少ない 20 個）</span>
+</span><span class="ln">diff(x)
+</span><span class="ln"><span class="c">% 区間ごとの平均の速度</span>
+</span><span class="ln">v = diff(x)./diff(t);
+</span><span class="ln">v(<span class="n">1</span>:<span class="n">3</span>)
+</span><span class="ln"><span class="c">% plot(t, v) は数が合わずエラーになるので、区間の真ん中の時刻で描く</span>
+</span><span class="ln">tm = (t(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>) + t(<span class="n">2</span>:<span class="k">end</span>))/<span class="n">2</span>;
+</span><span class="ln">figure
+</span><span class="ln">plot(tm, v, <span class="s">&#x27;-o&#x27;</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(t, t, <span class="s">&#x27;--&#x27;</span>)      <span class="c">% 本当の速度</span>
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;速度 [m/s]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;diff（区間の真ん中）&#x27;</span>, <span class="s">&#x27;本当の速度&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;northwest&#x27;</span>)
+</span><span class="ln"><span class="c">% 測った時刻ごとの傾き（x と同じ 21 個）</span>
+</span><span class="ln">v2 = gradient(x, t);
+</span><span class="ln">v2(<span class="n">11</span>)                <span class="c">% 1 秒のところ</span>
+</span><span class="ln">v2([<span class="n">1</span> <span class="k">end</span>])           <span class="c">% 両端は片側の点との差</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, v2, <span class="s">&#x27;-o&#x27;</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(t, t, <span class="s">&#x27;--&#x27;</span>)
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;速度 [m/s]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;gradient&#x27;</span>, <span class="s">&#x27;本当の速度&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;northwest&#x27;</span>)
+</span></code></pre></div>
+<ul><li><code>diff(x)</code> は隣どうしの差で、答えは <code>x</code> より1つ少ない 20 個（0.005、0.015、…、0.195）です。</li><li><code>v = diff(x)./diff(t)</code> は区間ごとの平均の速度で、<code>v(1:3)</code> は 0.05、0.15、0.25 です。区間の真ん中の時刻 <code>tm</code> で描くと、本当の速度の線にぴったり乗ります。</li><li><code>gradient(x, t)</code> は、測った時刻ごとに前後の点から傾きを見積もり、<code>x</code> と同じ 21 個を返します。<code>v2(11)</code>（1 秒）は 1、両端は片側の点との差で 0.05 と 1.95 です（本当は 0 と 2）。</li></ul>
+<p><code>diff</code> の答えをそのまま時刻 <code>t</code> で描くと、数が合わずエラーになります（動画の「うまくいかないとき」）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">エラーになる例</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">plot(t, v)      <span class="c">% エラー（t は 21 個、v は 20 個）</span>
+</span></code></pre></div>
+<h3>微分するとノイズが目立つ</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=593" target="_blank" rel="noopener">▶ 動画の 9:53〜「微分するとノイズが目立つ」</a></p>
+<p>0.01 秒ごとの位置に 2 mm くらいのノイズを足して微分します。ノイズは <code>randn</code>（乱数）で作るので、図は動かすたびに少し変わります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">noise_diff.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="noise_diff.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/noise_diff.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% ノイズのある位置を微分する（説明用の例。ノイズは乱数なので、図は毎回少し変わる）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」</span>
+</span><span class="ln">tn = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">2</span>;                              <span class="c">% 時刻 [s]（0.01 秒ごと）</span>
+</span><span class="ln">xn = <span class="n">0.5</span>*tn.^<span class="n">2</span> + <span class="n">0.002</span>*randn(size(tn));     <span class="c">% 位置 [m]（2 mm くらいのノイズを足した）</span>
+</span><span class="ln">vRaw = gradient(xn, tn);                    <span class="c">% そのまま微分</span>
+</span><span class="ln">vSmooth = gradient(movmean(xn, <span class="n">11</span>), tn);    <span class="c">% 11 点の移動平均でならしてから微分</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(tn, vRaw, tn, vSmooth)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;速度 [m/s]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;なめらかにする前&#x27;</span>, <span class="s">&#x27;なめらかにした後&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;northwest&#x27;</span>)
+</span></code></pre></div>
+<p>そのまま微分すると、隣どうしのノイズの違いを短い時間で割るので、ぎざぎざが大きくなります。<code>movmean</code>（移動平均）で先になめらかにしてから微分すると、ずっと小さくなります。ならしすぎると、急な変化まで丸まります。</p>
+<h3>積分するとずれがたまる</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=650" target="_blank" rel="noopener">▶ 動画の 10:50〜「積分するとずれがたまる」</a></p>
+<p>止まっているのに、加速度にずっと 0.01 m/s² の一定のずれがあるセンサーを、最初の速度と位置を 0 として 60 秒積分します。動画ではグラフだけを見せたので、そのグラフを <code>cumtrapz</code> で描くコードにしました。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">drift_check.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="drift_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/drift_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 加速度の小さなずれを積分すると、どれだけずれるか（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">60</span>;                  <span class="c">% 時刻 [s]</span>
+</span><span class="ln">a = <span class="n">0.01</span>*ones(size(t));        <span class="c">% 止まっているのに出る加速度のずれ [m/s^2]</span>
+</span><span class="ln">dv = cumtrapz(t, a);           <span class="c">% 速度のずれ [m/s]（最初は 0）</span>
+</span><span class="ln">dx = cumtrapz(t, dv);          <span class="c">% 位置のずれ [m]（最初は 0）</span>
+</span><span class="ln">dv(<span class="k">end</span>)                        <span class="c">% 60 秒後の速度のずれ</span>
+</span><span class="ln">dx(<span class="k">end</span>)                        <span class="c">% 60 秒後の位置のずれ</span>
+</span><span class="ln">figure
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">1</span>)
+</span><span class="ln">plot(t, dv)
+</span><span class="ln">ylabel(<span class="s">&#x27;速度のずれ [m/s]&#x27;</span>)
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln">plot(t, dx)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;位置のずれ [m]&#x27;</span>)
+</span></code></pre></div>
+<p>60 秒後に、速度は 0.6 m/s、位置は 18 m ずれます（速度のずれの三角形の面積 60 × 0.6 ÷ 2）。止まっているとわかる間の平均を引くなど、ずれを取ってから積分します。</p>
+<h2 id="s4">ポイント</h2>
+<ul><li>積分はグラフの下の面積、微分はグラフの傾きです。測ったデータはとびとびの点なので、点の並びから近似で求めます。</li><li><code>trapz</code> は、隣の点を直線でつないで、その下の面積（台形）を足します（台形則）。</li><li><code>cumtrapz</code> は、最初の時刻から各時刻までの積分値を順に返します。</li><li><code>diff(x)./diff(t)</code> は区間ごとの平均の速度（答えは1つ少ない）、<code>gradient(x, t)</code> は測った時刻ごとの傾き（点と同じ数）です。この台車は前に進むだけなので、速度と速さは同じです。</li><li><code>trapz</code>・<code>cumtrapz</code>・<code>gradient</code> は、時刻を省くと点の間隔を 1 として計算します。時刻もいっしょに渡してください。</li><li>時刻の単位（秒・分）と、量の単位（J と Wh など）をそろえてください。</li><li>微分するとノイズが目立ち、積分するとずれがたまります。</li></ul>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../11/index.html">11本目「測定データのノイズを減らす」</a>：前回。movmean（移動平均）</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コロンで数を並べる、plot、スクリプトの保存</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：&#x27;-o&#x27;、xlabel・ylabel</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：.^ と ./ の1つずつの計算</li></ul>
+<h2 id="s6">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。GNU Octave 11.3 にも trapz・cumtrapz・diff・gradient・movmean があり、このページのコードはそのまま動きました（表示の桁の出し方は MATLAB と違うことがあります）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s7">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/trapz.html" target="_blank" rel="noopener">trapz（MATLAB ドキュメント。台形則、trapz(Y) は単位間隔）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/cumtrapz.html" target="_blank" rel="noopener">cumtrapz（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.diff.html" target="_blank" rel="noopener">diff（MATLAB ドキュメント。差分と近似微分）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/gradient.html" target="_blank" rel="noopener">gradient（MATLAB ドキュメント。内部は中心差分、端は片側差分）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

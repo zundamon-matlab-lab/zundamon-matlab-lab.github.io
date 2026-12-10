@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4本目 Simulinkってなに？｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="4本目「Simulinkってなに？」で使った MATLAB のコード。Simulink のブロック線図で、DCモーターが回り始めて速くなっていく様子を計算した回です。このページでは、動画のモ">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 4本目</p>
+<p class="badge">MATLAB入門 4本目</p>
+<h1>Simulinkってなに？</h1>
+<div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead">Simulink のブロック線図で、DCモーターが回り始めて速くなっていく様子を計算した回です。このページでは、動画のモデルの作り方（ブロックと設定）と、同じ計算をする MATLAB のコードを置いています。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/YkqpJ5HHofk" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="04_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">モーターの数字（トルク 1 N·m、慣性モーメント 0.01 kg·m²、ブレーキの係数 0.01）は、説明しやすいように選んだ例です。</p>
+<p class="note">Simulink のモデルのファイル（.slx）は置いていません。下の「Simulink でモデルを作るには」の手順で作れます。コードの結果の数は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">今回のモデルの式</a></li><li><a href="#s3">Simulink でモデルを作るには</a></li><li><a href="#s4">同じ計算を MATLAB のコードで（<code>motor_euler.m</code>）</a></li><li><a href="#s5">J を変えて比べる（<code>motor_ode45.m</code>）</a></li><li><a href="#s6">ポイント</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_04</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（最後の <code>.m</code> は付けない）を打つと動きます。どちらも Simulink のモデルと同じ式を、MATLAB のコードで計算します（Simulink がなくても動きます）。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="motor_euler.m" download><code>motor_euler.m</code></a></td><td>0.01 秒ずつ時間を進めて、回転の速さを計算する（「どうやって計算している？」の章の考え方）</td></tr><tr><td><a href="motor_ode45.m" download><code>motor_ode45.m</code></a></td><td>慣性モーメント J を 0.01 と 0.02 にして、<code>ode45</code> で計算して比べる（「MATLABと組み合わせる」の章のグラフ）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません。</p>
+<h2 id="s2">今回のモデルの式</h2>
+<ul><li>止まっている DCモーターの軸を、一定のトルク T = 1 N·m で回します（ずっと一定と仮定）。回る部分の慣性モーメントは J = 0.01 kg·m²。</li><li>回転の運動の式：J × (回転の速さの増え方) = 軸にかかるトルクの合計</li><li>ブレーキなし：回転の速さ = T ÷ J × 時間（10 秒で毎秒 1000 rad、1分に約 9500 回転）</li><li>ブレーキあり：軸の摩擦のうち、速く回るほど強くなる分を、回転の速さに比例するブレーキのトルク（0.01 × 回転の速さ）として単純化。J × (回転の速さの増え方) = T − 0.01 × 回転の速さ → 毎秒 100 rad（1分に約 955 回転）に近づきます。</li><li>1回転は約 6.28 rad。1分あたりの回転数は「rad/s × 60 ÷ 2π」です。</li></ul>
+<h2 id="s3">Simulink でモデルを作るには</h2>
+<p>MATLAB のコマンドウィンドウで <code>simulink</code> と打つとスタートページが開きます。「空のモデル」を選ぶと、白い作業スペースが開きます。ブロックは、ライブラリブラウザーの棚からドラッグして置き、出口（右）から入口（左）へ線を引いてつなぎます。</p>
+<h3>ブレーキなしのモデル</h3>
+<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=195" target="_blank" rel="noopener">▶ 動画の 3:15〜「作ってみる：モーターの回転の速さ」</a></p>
+<p>左から次の順に置いて、線を3本引きます。</p>
+<ul><li><strong>Constant</strong>（Sources）：決まった数。1 を入れる（トルク 1 N·m）</li><li><strong>Gain</strong>（Math Operations）：何倍かにする。100 を入れる（慣性モーメント 0.01 で割る ＝ 100 倍）</li><li><strong>Integrator</strong>（Continuous）：増え方を時間で積み上げる（積分）。初期条件は 0（止まっている）</li><li><strong>Scope</strong>（Sinks）：回転の速さをグラフで見る</li></ul>
+<p>終了時間を 10（秒）にして「実行」を押すと、回転の速さがまっすぐ増え、10 秒で毎秒 1000 rad になります。</p>
+<h3>ブレーキを足す（フィードバック）</h3>
+<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=318" target="_blank" rel="noopener">▶ 動画の 5:18〜「ブレーキを足す（フィードバック）」</a></p>
+<ul><li>Constant と Gain の間に <strong>Sum</strong>（Math Operations）を置き、入口の符号を ＋ と − にします（Sum ブロックの List of signs に <code>+-</code> と書く。既定は <code>|++</code>）。トルクからブレーキを引きます。</li><li>Integrator の出口の線を分けて、もう一つの <strong>Gain</strong>（0.01）へつなぎ、その出口を Sum の − の入口へ戻します。</li><li>初期条件は 0 のまま、もう一度実行すると、毎秒 100 rad に近づいて落ち着きます。</li></ul>
+<p>今の回転の速さからブレーキの強さを出して戻す、この戻り道が「フィードバック」です。</p>
+<h3>MATLAB の変数を使う</h3>
+<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「MATLABと組み合わせる」</a></p>
+<p>100 倍の Gain を <code>1/J</code> に、ブレーキの Gain の 0.01 を <code>b</code> に書きかえ、コマンドウィンドウで変数を用意してから実行します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button></div></div><pre><code id="code1"><span class="ln">J = <span class="n">0.01</span>;
+</span><span class="ln">b = <span class="n">0.01</span>;
+</span></code></pre></div>
+<p><code>J = 0.02;</code> と打ち直して実行すると、慣性モーメントを2倍にした結果がすぐに出ます。最後に近づく速さ（毎秒 100 rad）は同じで、そこに近づくまでの時間が長くなります。</p>
+<h3>結果を MATLAB へ渡す（To Workspace）</h3>
+<p>Integrator の出口の線を <strong>To Workspace</strong>（Sinks）にも分けてつなぎます。保存の形式（Save format）が Timeseries（既定）なら、計算のあと MATLAB で次のように描けます（既定の名前 <code>simout</code>、シミュレーションの出力 <code>out</code> の場合）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">計算のあと、コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">plot(out.simout.Time, out.simout.Data)
+</span></code></pre></div>
+<p>名前や形式は、ブロックやモデルの設定で変わります（モデルの設定で、結果を <code>out</code> にまとめないようにしているときは <code>plot(simout.Time, simout.Data)</code> です）。</p>
+<p>ブロックが増えてきたら、まとめて選んで「サブシステム」という1つの箱にすると、図がすっきりします。</p>
+<h2 id="s4">同じ計算を MATLAB のコードで（<code>motor_euler.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=550" target="_blank" rel="noopener">▶ 動画の 9:10〜「どうやって計算している？」</a></p>
+<p>時間を 0.01 秒ずつ進めて、「次の速さ ≈ 今の速さ ＋ 増え方 × 0.01 秒」を 10 秒ぶんくり返します（前進オイラー法）。ブレーキありのモデルと同じ式です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_euler.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="motor_euler.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/motor_euler.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% DCモーターの回転の速さを、0.01 秒ずつ進めて計算する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」</span>
+</span><span class="ln"><span class="c">% Simulink のモデル（トルク → 引き算 → ÷J → 積分 → グラフ、積分の出力を b 倍して引き算へ戻す）と同じ式</span>
+</span><span class="ln">T = <span class="n">1</span>;          <span class="c">% モーターが軸を回すトルク [N·m]（ずっと一定と仮定）</span>
+</span><span class="ln">J = <span class="n">0.01</span>;       <span class="c">% 回る部分の慣性モーメント [kg·m²]</span>
+</span><span class="ln">b = <span class="n">0.01</span>;       <span class="c">% ブレーキの係数（回転の速さに比例。b = 0 でブレーキなし）</span>
+</span><span class="ln">dt = <span class="n">0.01</span>;      <span class="c">% 時間の刻み [s]</span>
+</span><span class="ln">t = <span class="n">0</span>:dt:<span class="n">10</span>;    <span class="c">% 0〜10 秒（終了時間 10 秒）</span>
+</span><span class="ln">w = zeros(size(t));          <span class="c">% 回転の速さ [rad/s]（初期条件 0：止まっている）</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(t)-<span class="n">1</span>
+</span><span class="ln hl">    dw = (T - b*w(k)) / J;   <span class="c">% 増え方 = (トルク − ブレーキ) ÷ J</span>
+</span><span class="ln hl">    w(k+<span class="n">1</span>) = w(k) + dw*dt;   <span class="c">% 次の速さ ≈ 今の速さ + 増え方 × 0.01 s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">w(<span class="k">end</span>)                       <span class="c">% 10 秒後の回転の速さ [rad/s]</span>
+</span><span class="ln">rpm = w(<span class="k">end</span>) * <span class="n">60</span> / (<span class="n">2</span>*pi)   <span class="c">% 1分に何回転か</span>
+</span><span class="ln">plot(t, w)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">grid on
+</span></code></pre></div>
+<p>このとおりに動かすと、10 秒後の回転の速さは 99.9957 rad/s（1分に約 955 回転）です。式から求めた値 100 × (1 − e^(−10)) ＝ 99.9955 と、ほぼ同じになります。</p>
+<p>6行目をこう変えるとブレーキなしになり、10 秒後に 1000 rad/s（1分に約 9549 回転）になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">6行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">b = <span class="n">0</span>;
+</span></code></pre></div>
+<h2 id="s5">J を変えて比べる（<code>motor_ode45.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「MATLABと組み合わせる」</a></p>
+<p><code>ode45</code> で、J = 0.01 と J = 0.02 の2通りを計算して、グラフを重ねます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_ode45.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="motor_ode45.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/motor_ode45.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 慣性モーメント J を変えて、回転の速さを ode45 で計算して比べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」</span>
+</span><span class="ln"><span class="c">% 式：J × (回転の速さの増え方) = T − b × (回転の速さ)</span>
+</span><span class="ln">T = <span class="n">1</span>;          <span class="c">% トルク [N·m]</span>
+</span><span class="ln">b = <span class="n">0.01</span>;       <span class="c">% ブレーキの係数</span>
+</span><span class="ln">Js = [<span class="n">0.01</span> <span class="n">0.02</span>];            <span class="c">% 慣性モーメントを 2 通り</span>
+</span><span class="ln">figure; hold on
+</span><span class="ln"><span class="k">for</span> J = Js
+</span><span class="ln">    f = @(t, w) (T - b*w) / J;          <span class="c">% 回転の速さの増え方</span>
+</span><span class="ln">    [t, w] = ode45(f, [<span class="n">0</span> <span class="n">10</span>], <span class="n">0</span>);       <span class="c">% 0〜10 秒、最初は 0（止まっている）</span>
+</span><span class="ln">    plot(t, w)
+</span><span class="ln">    fprintf(<span class="s">&#x27;J = %.2f : 10 秒後 %.4f rad/s（式で求めた値 %.4f）\n&#x27;</span>, ...
+</span><span class="ln">            J, w(<span class="k">end</span>), T/b * (<span class="n">1</span> - exp(-b*<span class="n">10</span>/J)))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;J = 0.01&#x27;</span>, <span class="s">&#x27;J = 0.02&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;southeast&#x27;</span>)
+</span><span class="ln">grid on
+</span></code></pre></div>
+<p>10 秒後の値は、J = 0.01 で 99.9954 rad/s（式 99.9955）、J = 0.02 で 99.3262 rad/s（式 99.3262）です。<code>ode45</code> と <code>@(t, w)</code> の書き方は、9本目でくわしく説明しています。</p>
+<h2 id="s6">ポイント</h2>
+<ul><li>Simulink は、ブロックを線でつないで、時間とともに変わるものを計算するツールです。</li><li>ブロックの数字には MATLAB の変数が使え、結果も MATLAB に渡せます。</li><li>フィードバックのループを図でそのまま描けるのが得意なところです。</li><li>中では、ソルバーが時間を進めながら計算しています。ふつうは「自動」に任せてよく、可変ステップの方式なら、計算の誤差の見積もりに合わせて時間の刻みを調整します。0.01 秒ずつ進める方法は、考え方を説明するための、いちばん単純な方法です。</li><li>Simulink では、時間はふつう秒として扱います（終了時間も秒）。</li><li>実際のモーターの研究では、電圧をかけたときの電流の式や、回ると生まれる逆起電力の式、狙った速さに合わせる制御の式を足していきます。</li></ul>
+<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：前回。for で繰り返す（<code>motor_euler.m</code> で使っています）</li><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：MATLAB の紹介</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：ode45 と無名関数（<code>motor_ode45.m</code> で使っています）。同じ DCモーターに、電圧と電流の式を足して解きます</li></ul>
+<h2 id="s8">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで。Simulink も入っています（2026年11月時点、公式ページの記載）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li>MathWorks の自己学習コース「Simulink 入門」（Simulink Onramp）：受講完了までの目安は約 2 時間（2026年11月にコースのページで確認）。受講条件は公式ページで確かめてください。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。Simulink はありませんが、このページの2つのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s9">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://jp.mathworks.com/products/simulink.html" target="_blank" rel="noopener">Simulink 製品ページ（MathWorks）</a></li><li><a href="https://matlabacademy.mathworks.com/jp/details/simulink-onramp/simulink" target="_blank" rel="noopener">Simulink 入門（MathWorks 自己学習コース）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/integrator.html" target="_blank" rel="noopener">Integrator（Simulink ドキュメント。初期条件）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/toworkspace.html" target="_blank" rel="noopener">To Workspace（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/simulink/gui/stoptime.html" target="_blank" rel="noopener">Stop time（Simulink ドキュメント。終了時間は秒）</a></li><li><a href="https://www.mathworks.com/help/simulink/ug/choose-a-solver.html" target="_blank" rel="noopener">Choose a Solver（Simulink ドキュメント。ソルバーの自動選択と可変ステップ）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

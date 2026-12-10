@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16本目 構造体とセル配列｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="16本目「構造体とセル配列」で使った MATLAB のコード。試料 A（25 ℃で3回）と B（40 ℃で4回）の実験の、試料名・温度・測った値を、構造体（struct）とセル配列に">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 16本目</p>
+<p class="badge">MATLAB入門 16本目</p>
+<h1>構造体とセル配列</h1>
+<div class="tags"><span class="tag tA">プログラムの書き方</span></div>
+<p class="lead">試料 A（25 ℃で3回）と B（40 ℃で4回）の実験の、試料名・温度・測った値を、構造体（struct）とセル配列にまとめます。構造体の配列で実験ごとの平均を出し、セル配列の ( ) と { } の違い、save と load での保存・読み込みまで扱います。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/y695miXogFU" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="16_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">試料と測った値の数字は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>samples_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>struct_cell_steps.m</code>）</a></li><li><a href="#s4">うまくいかないとき</a></li><li><a href="#s5">MATLAB だけで試せる例</a></li><li><a href="#s6">GNU Octave で試すとき</a></li><li><a href="#s7">ポイント</a></li><li><a href="#s8">この回で使う内容をくわしく説明した回</a></li><li><a href="#s9">無料で試すには</a></li><li><a href="#s10">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_16</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>samples_check</code> など。最後の <code>.m</code> は付けない）を打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="samples_check.m" download><code>samples_check.m</code></a></td><td>動画の最後の形。2つの実験を構造体の配列にまとめ、平均を表示して保存します。<strong>まずこれを実行</strong>します</td></tr><tr><td><a href="struct_cell_steps.m" download><code>struct_cell_steps.m</code></a></td><td>動画の章の順に、構造体・構造体の配列・セル配列・保存と読み込みを1行ずつ試す</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（測った値はスクリプトの中に書いてあります）。どちらのファイルも、動かすと現在のフォルダーに <code>results.mat</code> ができます（同じ名前のファイルは置き換わります）。</p>
+<h2 id="s2">動画の最後の形（<code>samples_check.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/y695miXogFU?t=475" target="_blank" rel="noopener">▶ 動画の 7:55〜「スクリプトにまとめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">samples_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="samples_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/samples_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 実験ごとに、試料名・温度・測った値をまとめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」</span>
+</span><span class="ln">s = struct();
+</span><span class="ln">s(<span class="n">1</span>).name = <span class="s">&#x27;A&#x27;</span>;
+</span><span class="ln">s(<span class="n">1</span>).temp = <span class="n">25</span>;                 <span class="c">% 温度 [℃]</span>
+</span><span class="ln">s(<span class="n">1</span>).data = [<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>];
+</span><span class="ln">s(<span class="n">2</span>).name = <span class="s">&#x27;B&#x27;</span>;
+</span><span class="ln">s(<span class="n">2</span>).temp = <span class="n">40</span>;
+</span><span class="ln">s(<span class="n">2</span>).data = [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>];
+</span><span class="ln"><span class="c">% 実験ごとの平均</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(s)
+</span><span class="ln">    fprintf(<span class="s">&#x27;%s: %.2f\n&#x27;</span>, s(k).name, mean(s(k).data));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="c">% 温度を並べて取り出す</span>
+</span><span class="ln">temps = [s.temp]
+</span><span class="ln"><span class="c">% 保存する（Octave で MATLAB でも読める形式にするなら save(&#x27;-v7&#x27;, &#x27;results.mat&#x27;, &#x27;s&#x27;)）</span>
+</span><span class="ln">save(<span class="s">&#x27;results.mat&#x27;</span>, <span class="s">&#x27;s&#x27;</span>)
+</span></code></pre></div>
+<p>動かすと、実験ごとの平均と、温度の並びが表示されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">A: 10.17
+</span><span class="ln">B: 12.25
+</span><span class="ln">temps =
+</span><span class="ln">    25    40
+</span></code></pre></div>
+<p>3件目を足すときは、<code>s(3).name</code>・<code>s(3).temp</code>・<code>s(3).data</code> の全部の引き出しに入れます。</p>
+<h2 id="s3">動画の各章と同じにするには（<code>struct_cell_steps.m</code>）</h2>
+<p>動画で1行ずつ打ったコードを、章の順に1つにしました。上から順に答えが表示されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">struct_cell_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="struct_cell_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/struct_cell_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 試料の名前・温度・測った値を、構造体とセル配列にまとめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」</span>
+</span><span class="ln"><span class="c">% 構造体：名前のついた引き出し（フィールド）にデータを入れる</span>
+</span><span class="ln">s = struct();
+</span><span class="ln">s.name = <span class="s">&#x27;A&#x27;</span>;
+</span><span class="ln">s.temp = <span class="n">25</span>;                    <span class="c">% 温度 [℃]</span>
+</span><span class="ln">s.data = [<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>];       <span class="c">% 測った値</span>
+</span><span class="ln">s
+</span><span class="ln">s.temp
+</span><span class="ln">mean(s.data)
+</span><span class="ln">fieldnames(s)
+</span><span class="ln"><span class="c">% 構造体の配列：2番目の実験（試料 B）を足す</span>
+</span><span class="ln">s(<span class="n">2</span>).name = <span class="s">&#x27;B&#x27;</span>;
+</span><span class="ln">s(<span class="n">2</span>).temp = <span class="n">40</span>;
+</span><span class="ln">s(<span class="n">2</span>).data = [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(s)
+</span><span class="ln">    fprintf(<span class="s">&#x27;%s: %.2f\n&#x27;</span>, s(k).name, mean(s(k).data));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="c">% 温度だけを並べる</span>
+</span><span class="ln">s.temp                          <span class="c">% 1つずつ別々に返る</span>
+</span><span class="ln">temps = [s.temp]                <span class="c">% 角かっこで横につなぐと、1つの並びになる</span>
+</span><span class="ln">[s.data]                        <span class="c">% A と B の測った値 7 個が1本につながってしまう</span>
+</span><span class="ln"><span class="c">% セル配列：番号のついた箱の並び</span>
+</span><span class="ln">c = {<span class="s">&#x27;A&#x27;</span>, <span class="n">25</span>, [<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>]}
+</span><span class="ln">c(<span class="n">2</span>)                            <span class="c">% 2番目の箱（1×1 のセル配列）</span>
+</span><span class="ln">c{<span class="n">2</span>}                            <span class="c">% 箱の中身の 25</span>
+</span><span class="ln"><span class="c">% c(2) + 1 はエラーになる</span>
+</span><span class="ln">c{<span class="n">2</span>} + <span class="n">1</span>                        <span class="c">% 26</span>
+</span><span class="ln">c{<span class="n">3</span>}
+</span><span class="ln">c{<span class="n">3</span>}(<span class="n">2</span>)                         <span class="c">% 3番目の箱の中身の、2番目</span>
+</span><span class="ln"><span class="c">% 長さの違う名前を並べる</span>
+</span><span class="ln">names = {<span class="s">&#x27;glass&#x27;</span>, <span class="s">&#x27;mug&#x27;</span>, <span class="s">&#x27;stainless&#x27;</span>};
+</span><span class="ln">names{<span class="n">3</span>}
+</span><span class="ln"><span class="c">% 保存して、あとで読み込む</span>
+</span><span class="ln">save(<span class="s">&#x27;results.mat&#x27;</span>, <span class="s">&#x27;s&#x27;</span>)        <span class="c">% Octave で MATLAB でも読める形式にするなら save(&#x27;-v7&#x27;, &#x27;results.mat&#x27;, &#x27;s&#x27;)</span>
+</span><span class="ln">saved = load(<span class="s">&#x27;results.mat&#x27;</span>);
+</span><span class="ln">saved.s(<span class="n">2</span>).name
+</span></code></pre></div>
+<p class="time"><a href="https://youtu.be/y695miXogFU?t=107" target="_blank" rel="noopener">▶ 動画の 1:47〜「構造体を作る」</a></p>
+<p>4〜11行目：<code>s.name</code> のように、ドットのあとに引き出し（フィールド）の名前を書いて、データを入れます。取り出すときもドットで書きます（<code>s.temp</code> は 25、<code>mean(s.data)</code> は 10.1667）。<code>fieldnames(s)</code> で引き出しの名前の一覧が出ます。</p>
+<p class="time"><a href="https://youtu.be/y695miXogFU?t=188" target="_blank" rel="noopener">▶ 動画の 3:08〜「構造体の配列」</a></p>
+<p>13〜18行目：<code>s(2)</code> に試料 B を入れると、構造体の配列になります。番号で実験を選び、ドットで項目を選びます（<code>s(2).temp</code>）。測った値の数が違っても（A は3個、B は4個）かまいません。<code>for</code> で、A: 10.17、B: 12.25 と表示されます。</p>
+<p class="time"><a href="https://youtu.be/y695miXogFU?t=271" target="_blank" rel="noopener">▶ 動画の 4:31〜「温度だけを並べて取り出す」</a></p>
+<p>20〜22行目：B を足した後の <code>s.temp</code> は、25 と 40 を1つずつ別々に返します。<code>[s.temp]</code> のように角かっこで横につなぐと、<code>[25 40]</code> の1つの並びになります。<code>[s.data]</code> は A と B の測った値 7 個が1本につながってしまうので、実験ごとの平均は <code>mean(s(k).data)</code> で1件ずつ求めます。</p>
+<p class="time"><a href="https://youtu.be/y695miXogFU?t=315" target="_blank" rel="noopener">▶ 動画の 5:15〜「セル配列」</a></p>
+<p>24〜30行目：セル配列は、波かっこ <code>{ }</code> で作る、番号のついた箱（セル）の並びです。<code>c(2)</code> は箱ごと（セル配列のまま）、<code>c{2}</code> は箱の中身の 25 です。計算に使うのは中身の <code>c{2}</code> で、<code>c{2} + 1</code> は 26 です。<code>c{3}(2)</code> は、3番目の箱の中身の2番目（9.8）です。</p>
+<p class="time"><a href="https://youtu.be/y695miXogFU?t=393" target="_blank" rel="noopener">▶ 動画の 6:33〜「長さの違う名前を並べる」</a></p>
+<p>32〜33行目：長さの違う名前は、セル配列で並べると扱いやすいです。<code>names{3}</code> は <code>&#x27;stainless&#x27;</code> です。</p>
+<p class="time"><a href="https://youtu.be/y695miXogFU?t=427" target="_blank" rel="noopener">▶ 動画の 7:07〜「保存して、あとで読み込む」</a></p>
+<p>35〜37行目：<code>save(&#x27;results.mat&#x27;, &#x27;s&#x27;)</code> で、現在のフォルダーの <code>results.mat</code> に <code>s</code> を保存します。<code>saved = load(&#x27;results.mat&#x27;)</code> のように受け取ると、<code>saved.s</code> で元の <code>s</code> を取り出せます（<code>saved.s(2).name</code> は <code>&#x27;B&#x27;</code>）。</p>
+<h2 id="s4">うまくいかないとき</h2>
+<div class="codebox"><div class="code-head"><div class="code-title">エラーになる例（struct_cell_steps のあとに打つ）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">c(<span class="n">2</span>) + <span class="n">1</span>      <span class="c">% エラー（箱ごとでは計算できない。c{2} + 1 にする）</span>
+</span><span class="ln">s.tmp         <span class="c">% エラー（tmp という引き出しはない。fieldnames(s) で名前を確かめる）</span>
+</span></code></pre></div>
+<h2 id="s5">MATLAB だけで試せる例</h2>
+<p>次の2つは、MATLAB で試す例です（GNU Octave 11.3 の標準機能にはありません）。<code>struct_cell_steps</code> か <code>samples_check</code> を動かした後に打ちます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">string 配列（MATLAB）</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">cupNames = [<span class="s">&quot;glass&quot;</span>, <span class="s">&quot;mug&quot;</span>, <span class="s">&quot;stainless&quot;</span>];   <span class="c">% 二重引用符で並べると string 配列</span>
+</span><span class="ln">strings(<span class="n">1</span>, <span class="n">3</span>)                               <span class="c">% 空の文字列 &quot;&quot; が3つ入った 1×3 の string 配列</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">表（table）にする（MATLAB）</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">T = struct2table(s)    <span class="c">% 1試料が1行の表（table）。測定回数が違うので T.data はセル配列</span>
+</span><span class="ln">T.data{<span class="n">2</span>}              <span class="c">% B の測定値</span>
+</span></code></pre></div>
+<h2 id="s6">GNU Octave で試すとき</h2>
+<ul><li>構造体・セル配列と、この回の2つのファイルは、GNU Octave 11.3 でそのまま動きました。</li><li>Octave の <code>save</code> の既定は、拡張子が <code>.mat</code> でも Octave のテキスト形式です。MATLAB でも読める形式にするなら <code>save(&#x27;-v7&#x27;, &#x27;results.mat&#x27;, &#x27;s&#x27;)</code> と書きます。</li><li>Octave で二重引用符を並べると、string 配列ではなく1本の文字になります。名前は <code>names = {&#x27;glass&#x27;, &#x27;mug&#x27;, &#x27;stainless&#x27;};</code> のようにセル配列で並べてください。</li><li>表示の形（構造体やセル配列の見え方）は、MATLAB と違います。</li></ul>
+<h2 id="s7">ポイント</h2>
+<ul><li>構造体は、フィールド（名前のついた引き出し）にデータを入れる入れ物です。フィールド名は半角英字で始め、続きに半角英数字や <code>_</code> を使えます。</li><li>構造体の配列では、番号で実験を選び、ドットで項目を選びます（<code>s(2).temp</code>）。どの実験も同じフィールド名ですが、中身の大きさは実験ごとに違ってかまいません。</li><li><code>[s.temp]</code> は温度を横に並べます。<code>[s.data]</code> は測定値が全部つながるので、実験ごとの計算は1件ずつします。</li><li>セル配列の <code>c(2)</code> は箱ごと（セル配列のまま）、<code>c{2}</code> は箱の中身です。</li><li><code>saved = load(&#x27;results.mat&#x27;)</code> の <code>saved</code> は、保存した変数の名前をフィールドに持つ構造体になります。</li></ul>
+<h2 id="s8">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../15/index.html">15本目「測ったデータの欠け（NaN）の扱い」</a>：前回</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：table</li><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：コップの名前、strings</li></ul>
+<h2 id="s9">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのファイルは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s10">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/struct.html" target="_blank" rel="noopener">struct（MATLAB ドキュメント。フィールド、ドット表記、フィールド名の決まり）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/access-data-in-a-cell-array.html" target="_blank" rel="noopener">cell 配列のデータへのアクセス（MATLAB ドキュメント。( ) と { }）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/save.html" target="_blank" rel="noopener">save（MATLAB ドキュメント。MAT ファイル）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/struct2table.html" target="_blank" rel="noopener">struct2table（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

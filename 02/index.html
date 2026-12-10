@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2本目 MATLABを動かしてみる｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="2本目「MATLABを動かしてみる」で使った MATLAB のコード。コマンドウィンドウでの計算、変数、セミコロン、行列の掛け算、グラフ、スクリプトへの保存まで、MATLAB の基本操作を動">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 2本目</p>
+<p class="badge">MATLAB入門 2本目</p>
+<h1>MATLABを動かしてみる</h1>
+<div class="tags"><span class="tag tA">プログラムの書き方</span></div>
+<p class="lead">コマンドウィンドウでの計算、変数、セミコロン、行列の掛け算、グラフ、スクリプトへの保存まで、MATLAB の基本操作を動かしてみる回です。最後にサインとコサインのグラフを描く <code>mygraph.m</code> を作ります。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/-qyyPI2Taog" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="02_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">結果の数は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>mygraph.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_02</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（最後の <code>.m</code> は付けない）を打つと動きます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="mygraph.m" download><code>mygraph.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。サインとコサインのグラフが出ます。</td></tr><tr><td><a href="calc_basics.m" download><code>calc_basics.m</code></a></td><td>電卓として計算する・変数に入れる・セミコロン（「電卓として使う」の章）</td></tr><tr><td><a href="matrix_mult.m" download><code>matrix_mult.m</code></a></td><td>行列の掛け算 <code>*</code> と、同じ場所どうしの掛け算 <code>.*</code>（「行列を計算する」の章）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません。</p>
+<h2 id="s2">動画の最後の形（<code>mygraph.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=364" target="_blank" rel="noopener">▶ 動画の 6:04〜「ファイルに保存する」</a></p>
+<p>現在のフォルダーに <code>mygraph.m</code> の名前で保存して、コマンドウィンドウで <code>mygraph</code> と打つか、エディターの「実行」ボタンを押すと動きます。上から順番にまとめて実行されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">mygraph.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="mygraph.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/mygraph.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% サインとコサインのグラフを重ねて描く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」</span>
+</span><span class="ln">x = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">2</span>*pi;
+</span><span class="ln">plot(x, sin(x))
+</span><span class="ln">hold on
+</span><span class="ln">plot(x, cos(x))
+</span><span class="ln">title(<span class="s">&#x27;サインとコサイン&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;sin&#x27;</span>, <span class="s">&#x27;cos&#x27;</span>)
+</span><span class="ln">grid on
+</span><span class="ln">hold off
+</span></code></pre></div>
+<ul><li><code>x = 0:0.1:2*pi;</code> は「始まり : 刻み : 終わり」。0, 0.1, 0.2, …, 6.2 の 63 個の数が並びます（2π ≈ 6.28 を超えない所で止まる）。</li><li><code>plot(横軸の値, 縦軸の値)</code>。<code>sin</code> の中はラジアン（2π で1周）です。</li><li><code>hold on</code> で今のグラフを残したまま次を描き、<code>hold off</code> で重ね描きを終えます（次の <code>plot</code> は置き換えて描く）。</li><li><code>title</code> は題名、<code>legend</code> は線の名前、<code>grid on</code> は目盛りの線です。</li></ul>
+<p>3行目の 0.1 を 0.5 にすると、点が 13 個になり、カクカクした線になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">3行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">x = <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">2</span>*pi;
+</span></code></pre></div>
+<p>ファイルの名前（<code>.m</code> の前）は、英字で始めて、英字・数字・アンダーバー（<code>_</code>）だけにします。<code>mygraph</code>・<code>graph_2</code> は使えますが、<code>my graph</code>・<code>1graph</code>・<code>グラフ</code> は使えません。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>電卓として使う（<code>calc_basics.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=62" target="_blank" rel="noopener">▶ 動画の 1:02〜「電卓として使う」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">calc_basics.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="calc_basics.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/calc_basics.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 電卓として計算する・変数に入れる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」</span>
+</span><span class="ln"><span class="n">1</span> + <span class="n">2</span>              <span class="c">% 名前をつけない計算の結果は ans に入る → ans = 3</span>
+</span><span class="ln">x = <span class="n">5</span>              <span class="c">% 変数 x に 5 を入れる</span>
+</span><span class="ln">x + <span class="n">2</span>              <span class="c">% → ans = 7</span>
+</span><span class="ln"><span class="n">3</span> * <span class="n">4</span>              <span class="c">% 掛け算 → 12</span>
+</span><span class="ln"><span class="n">10</span> / <span class="n">4</span>             <span class="c">% 割り算 → 2.5000</span>
+</span><span class="ln"><span class="n">2</span> ^ <span class="n">10</span>             <span class="c">% 何乗 → 1024</span>
+</span><span class="ln">y = <span class="n">3</span>;             <span class="c">% 最後の「;」→ 結果を表示しない（計算はされている）</span>
+</span><span class="ln">y                  <span class="c">% 名前だけ打つと中身が出る → y = 3</span>
+</span></code></pre></div>
+<ul><li>名前をつけずに計算した結果は <code>ans</code> に入ります（answer の略）。</li><li>行の最後に <code>;</code> を付けると、結果を表示しません。計算はされているので、<code>y</code> と打つと中身が出ます。</li><li>大文字と小文字は別物です。<code>x</code> に 5 を入れても、<code>X</code> はまだないので、<code>X</code> と打つとエラーになります。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">わざとエラーを出す（大文字の X はまだない）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">X
+</span></code></pre></div>
+<h3>行列を計算する（<code>matrix_mult.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=189" target="_blank" rel="noopener">▶ 動画の 3:09〜「行列を計算する」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">matrix_mult.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matrix_mult.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/matrix_mult.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 行列の掛け算と、同じ場所どうしの掛け算（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」</span>
+</span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>]     <span class="c">% [ ] の中の「;」→ 次の行へ</span>
+</span><span class="ln">B = [<span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span>]
+</span><span class="ln">A * B              <span class="c">% 行列の掛け算 → [19 22; 43 50]（左上は 1×5 + 2×7 = 19）</span>
+</span><span class="ln">A .* B             <span class="c">% 同じ場所どうしの掛け算 → [5 12; 21 32]</span>
+</span></code></pre></div>
+<p><code>;</code> の意味は場所で変わります。行の最後なら「表示しない」、<code>[ ]</code> の中なら「次の行へ」です。<code>A * B</code> の左上は、A の1行目と B の1列目を組み合わせて 1×5 ＋ 2×7 ＝ 19 になります。</p>
+<h3>グラフを描く</h3>
+<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=273" target="_blank" rel="noopener">▶ 動画の 4:33〜「グラフを描く」</a></p>
+<p>コマンドウィンドウで、<code>mygraph.m</code> の3行目から1行ずつ打っても、同じグラフが描けます。</p>
+<h3>困ったときは</h3>
+<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=438" target="_blank" rel="noopener">▶ 動画の 7:18〜「困ったときは」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">使い方を調べる</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">help plot
+</span><span class="ln">doc plot
+</span></code></pre></div>
+<p><code>help</code> はコマンドウィンドウに説明を出し、<code>doc</code> は例のついた説明のページを開きます。エラーが出たら、全角の文字（全角のかっこ <code>（）</code> など）が混ざっていないか、つづりが合っているかを確かめましょう。</p>
+<h2 id="s4">ポイント</h2>
+<ul><li>打って Enter → すぐに結果が出ます。行の頭の <code>&gt;&gt;</code> は入力を待っている印で、打たなくてよいものです。</li><li>最後の <code>;</code> → 計算結果を表示しない。</li><li><code>*</code> は行列の掛け算、<code>.*</code> は同じ場所どうしの掛け算。</li><li>コロンで数を並べて <code>plot</code> → 何度も使うコードはスクリプト（<code>.m</code> ファイル）に保存。</li></ul>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：前回。行列、<code>A * B</code> のクイズ</li></ul>
+<h2 id="s6">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s7">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/ans.html" target="_blank" rel="noopener">ans</a>・<a href="https://www.mathworks.com/help/matlab/ref/semicolon.html" target="_blank" rel="noopener">semicolon</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.colon.html" target="_blank" rel="noopener">colon</a>・<a href="https://www.mathworks.com/help/matlab/ref/plot.html" target="_blank" rel="noopener">plot</a>・<a href="https://www.mathworks.com/help/matlab/ref/hold.html" target="_blank" rel="noopener">hold</a>・<a href="https://www.mathworks.com/help/matlab/ref/help.html" target="_blank" rel="noopener">help</a>・<a href="https://www.mathworks.com/help/matlab/ref/doc.html" target="_blank" rel="noopener">doc</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/variable-names.html" target="_blank" rel="noopener">Variable Names（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/learn_matlab/scripts.html" target="_blank" rel="noopener">Programming and Scripts（MATLAB ドキュメント）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

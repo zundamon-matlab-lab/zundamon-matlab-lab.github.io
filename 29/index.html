@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29本目 sort で並べ替える｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="29本目「sort で並べ替える」で使った MATLAB のコード。MATLAB の sort と sortrows で、測ったデータを並べ替えます。2つ目の出力 idx（元の何番目か）で">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 29本目</p>
+<p class="badge">MATLAB入門 29本目</p>
+<h1>sort で並べ替える</h1>
+<div class="tags"><span class="tag tB">測定データの整理</span></div>
+<p class="lead">MATLAB の <code>sort</code> と <code>sortrows</code> で、測ったデータを並べ替えます。2つ目の出力 <code>idx</code>（元の何番目か）で、試料の名前や条件もいっしょに並べる方法と、行の組をこわさずに並べる方法が中心です。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/vKccjlHiGxQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="29_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">試料の強さと温度の値は、説明のために選んだ例です。結果は GNU Octave 11.3 で確かめました（<code>table</code> と <code>&#x27;MissingPlacement&#x27;</code> は MATLAB だけの書き方です）。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>rank_samples.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_29</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>rank_samples</code> など）を打つと動きます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="rank_samples.m" download><code>rank_samples.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。強い順に上位3つの試料を表示します。</td></tr><tr><td><a href="sort_basics.m" download><code>sort_basics.m</code></a></td><td><code>sort</code> で並べ、<code>idx</code> で名前と温度もいっしょに並べる（1〜3章）</td></tr><tr><td><a href="sort_rows.m" download><code>sort_rows.m</code></a></td><td>行列に <code>sort</code> を使うと組がこわれる例と、<code>sortrows</code> で行ごと・2つの列で並べる（4〜6章）</td></tr><tr><td><a href="sort_names.m" download><code>sort_names.m</code></a></td><td>名前（文字）を並べる。<code>run1</code>・<code>run10</code>・<code>run2</code> の落とし穴と <code>%02d</code>（7章）</td></tr><tr><td><a href="sort_pitfalls.m" download><code>sort_pitfalls.m</code></a></td><td>同じ値・NaN があるとき、一番だけなら <code>max</code>・<code>min</code>（8・9章）</td></tr><tr><td><a href="sort_table.m" download><code>sort_table.m</code></a></td><td>CSV を <code>table</code> で読み込み、列の名前で並べる（<strong>MATLAB 用</strong>。6章の終わり）</td></tr><tr><td><a href="samples.csv" download><code>samples.csv</code></a></td><td><code>sort_table.m</code> で読むデータ（試料の名前 <code>name</code>、温度 <code>temp</code>、強さ <code>strength</code>）</td></tr></tbody></table>
+<h2 id="s2">動画の最後の形（<code>rank_samples.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/vKccjlHiGxQ?t=854" target="_blank" rel="noopener">▶ 動画の 14:14〜「スクリプトにまとめる」</a></p>
+<p>名前・強さ・温度を同じ試料の順番で入れておき、強さの大きい順の <code>idx</code> で、上から3つを表示します。<code>names{j}</code> の波かっこは、セル配列の中身（文字そのもの）を取り出す書き方です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">rank_samples.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="rank_samples.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=29/rank_samples.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 試料を強い順に並べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 29本目「sort で並べ替える」</span>
+</span><span class="ln">names = {<span class="s">&#x27;A&#x27;</span>, <span class="s">&#x27;B&#x27;</span>, <span class="s">&#x27;C&#x27;</span>, <span class="s">&#x27;D&#x27;</span>, <span class="s">&#x27;E&#x27;</span>};
+</span><span class="ln">x = [<span class="n">312</span> <span class="n">287</span> <span class="n">345</span> <span class="n">298</span> <span class="n">330</span>];   <span class="c">% 強さ [MPa]</span>
+</span><span class="ln">T = [<span class="n">800</span> <span class="n">750</span> <span class="n">900</span> <span class="n">700</span> <span class="n">850</span>];   <span class="c">% 焼いた温度 [℃]</span>
+</span><span class="ln">[s, idx] = sort(x, <span class="s">&#x27;descend&#x27;</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">3</span>
+</span><span class="ln">    j = idx(k);
+</span><span class="ln">    fprintf(<span class="s">&#x27;%d位：%s（%d MPa、%d ℃）\n&#x27;</span>, ...
+</span><span class="ln">            k, names{j}, x(j), T(j));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>実行すると、次のように表示されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">実行した結果</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">1位：C（345 MPa、900 ℃）
+</span><span class="ln">2位：E（330 MPa、850 ℃）
+</span><span class="ln">3位：A（312 MPa、800 ℃）
+</span></code></pre></div>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>sort で並べる・どの試料かを知る・条件もいっしょに並べる</h3>
+<p class="time"><a href="https://youtu.be/vKccjlHiGxQ?t=77" target="_blank" rel="noopener">▶ 動画の 1:17〜「sortで並べる」</a></p>
+<p class="time"><a href="https://youtu.be/vKccjlHiGxQ?t=185" target="_blank" rel="noopener">▶ 動画の 3:05〜「どの試料かを知る」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">sort_basics.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="sort_basics.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=29/sort_basics.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% sort で並べ、idx で名前や条件もいっしょに並べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 29本目「sort で並べ替える」</span>
+</span><span class="ln">x = [<span class="n">312</span> <span class="n">287</span> <span class="n">345</span> <span class="n">298</span> <span class="n">330</span>];     <span class="c">% 試料 A〜E の強さ [MPa]</span>
+</span><span class="ln">sort(x)                        <span class="c">% 小さい順（昇順）</span>
+</span><span class="ln">sort(x, <span class="s">&#x27;descend&#x27;</span>)             <span class="c">% 大きい順（降順）</span>
+</span><span class="ln">x                              <span class="c">% 元の x はそのまま</span>
+</span><span class="ln">[s, idx] = sort(x, <span class="s">&#x27;descend&#x27;</span>)  <span class="c">% idx は「元の何番目か」</span>
+</span><span class="ln">x(idx)                         <span class="c">% s と同じ</span>
+</span><span class="ln">names = {<span class="s">&#x27;A&#x27;</span>, <span class="s">&#x27;B&#x27;</span>, <span class="s">&#x27;C&#x27;</span>, <span class="s">&#x27;D&#x27;</span>, <span class="s">&#x27;E&#x27;</span>};   <span class="c">% 試料の名前（セル配列）</span>
+</span><span class="ln">names(idx)                     <span class="c">% 強い順の名前：C E A D B</span>
+</span><span class="ln">idx(<span class="n">1</span>)                         <span class="c">% 1位の、元の位置は 3</span>
+</span><span class="ln">names(idx(<span class="n">1</span>:<span class="n">3</span>))                <span class="c">% 上位3つ：C E A</span>
+</span><span class="ln">names(idx(<span class="k">end</span>-<span class="n">1</span>:<span class="k">end</span>))          <span class="c">% 下の2つ：D B</span>
+</span><span class="ln">T = [<span class="n">800</span> <span class="n">750</span> <span class="n">900</span> <span class="n">700</span> <span class="n">850</span>];     <span class="c">% 焼いた温度 [℃]（x と同じ試料の順番）</span>
+</span><span class="ln">T(idx)                         <span class="c">% 温度も強い順に：900 850 800 700 750</span>
+</span></code></pre></div>
+<p><code>sort</code> は新しい並びを返すだけで、元の <code>x</code> は変わりません。<code>x = sort(x)</code> と書くと上書きされて、元の順番がわからなくなるので、並べた結果は別の名前（<code>s</code> など）に入れます。</p>
+<p><code>idx</code> は 3 5 1 4 2 で、「この順番で取り出せば並べた結果になる番号」です。<code>names(idx)</code> は C E A D B、<code>T(idx)</code> は 900 850 800 700 750 になります。</p>
+<h3>行列に sort を使うと・sortrows で行ごと並べる・2つの列で並べる</h3>
+<p class="time"><a href="https://youtu.be/vKccjlHiGxQ?t=423" target="_blank" rel="noopener">▶ 動画の 7:03〜「行列にsortを使うと」</a></p>
+<p class="time"><a href="https://youtu.be/vKccjlHiGxQ?t=480" target="_blank" rel="noopener">▶ 動画の 8:00〜「sortrowsで行ごと並べる」</a></p>
+<p class="time"><a href="https://youtu.be/vKccjlHiGxQ?t=539" target="_blank" rel="noopener">▶ 動画の 8:59〜「2つの列で並べる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">sort_rows.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="sort_rows.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=29/sort_rows.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 行列は sortrows で行ごと並べる・2つの列で並べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 29本目「sort で並べ替える」</span>
+</span><span class="ln"><span class="c">% 1列目：番号、2列目：焼いた温度 [℃]、3列目：強さ [MPa]</span>
+</span><span class="ln">M = [<span class="n">1</span> <span class="n">800</span> <span class="n">312</span>; <span class="n">2</span> <span class="n">750</span> <span class="n">287</span>; <span class="n">3</span> <span class="n">900</span> <span class="n">345</span>; ...
+</span><span class="ln">     <span class="n">4</span> <span class="n">700</span> <span class="n">298</span>; <span class="n">5</span> <span class="n">850</span> <span class="n">330</span>];
+</span><span class="ln hl">sort(M)                        <span class="c">% 列ごとにばらばらに並ぶ（行の組がこわれる）</span>
+</span><span class="ln">sortrows(M, <span class="n">3</span>)                 <span class="c">% 3列目（強さ）の小さい順に、行ごと並べる</span>
+</span><span class="ln">sortrows(M, -<span class="n">3</span>)                <span class="c">% マイナスで大きい順</span>
+</span><span class="ln">sortrows(M, <span class="n">2</span>)                 <span class="c">% 2列目（温度）の低い順</span>
+</span><span class="ln">[B, k] = sortrows(M, -<span class="n">3</span>);      <span class="c">% k は元の何行目か</span>
+</span><span class="ln">k&#x27;                             <span class="c">% 3 5 1 4 2</span>
+</span><span class="ln"><span class="c">% 同じ温度の試料があるとき：温度の低い順、同じ温度の中は強い順</span>
+</span><span class="ln">K = [<span class="n">1</span> <span class="n">800</span> <span class="n">312</span>; <span class="n">2</span> <span class="n">750</span> <span class="n">287</span>; <span class="n">3</span> <span class="n">800</span> <span class="n">345</span>; ...
+</span><span class="ln">     <span class="n">4</span> <span class="n">750</span> <span class="n">298</span>; <span class="n">5</span> <span class="n">800</span> <span class="n">330</span>];
+</span><span class="ln">sortrows(K, [<span class="n">2</span> -<span class="n">3</span>])
+</span></code></pre></div>
+<p>黄色の行の <code>sort(M)</code> は、列ごとに別々に並べるので、1行目が「1、700、287」になり、番号・温度・強さの組がこわれます。エラーは出ないので気づきにくい所です。行ごと並べるのは <code>sortrows</code> で、列の番号にマイナスを付けると大きい順、<code>[2 -3]</code> で「2列目で小さい順、同じなら3列目で大きい順」になります。</p>
+<h3>列に名前のついた table を並べる（MATLAB 用）</h3>
+<p><code>readtable</code> で読んだ <code>table</code> は、列の番号のかわりに列の名前で並べられます。GNU Octave には <code>table</code> がないので、このファイルは MATLAB で実行してください。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">sort_table.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="sort_table.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=29/sort_table.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% CSV を table で読み込み、列の名前で行ごと並べる（MATLAB 用。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 29本目「sort で並べ替える」</span>
+</span><span class="ln"><span class="c">% GNU Octave には table がないので、このファイルは MATLAB で実行する</span>
+</span><span class="ln">tbl = readtable(<span class="s">&#x27;samples.csv&#x27;</span>);          <span class="c">% 列：name、temp、strength</span>
+</span><span class="ln">sortrows(tbl, <span class="s">&#x27;strength&#x27;</span>, <span class="s">&#x27;descend&#x27;</span>)     <span class="c">% 強い順（列の名前で書ける）</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">samples.csv</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="samples.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=29/samples.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln">name,temp,strength
+</span><span class="ln">A,800,312
+</span><span class="ln">B,750,287
+</span><span class="ln">C,900,345
+</span><span class="ln">D,700,298
+</span><span class="ln">E,850,330
+</span></code></pre></div>
+<h3>名前を並べる</h3>
+<p class="time"><a href="https://youtu.be/vKccjlHiGxQ?t=625" target="_blank" rel="noopener">▶ 動画の 10:25〜「名前を並べる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">sort_names.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="sort_names.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=29/sort_names.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 名前（文字）を sort で並べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 29本目「sort で並べ替える」</span>
+</span><span class="ln">sort({<span class="s">&#x27;C&#x27;</span>, <span class="s">&#x27;A&#x27;</span>, <span class="s">&#x27;B&#x27;</span>})                 <span class="c">% A B C</span>
+</span><span class="ln">sort({<span class="s">&#x27;run1&#x27;</span>, <span class="s">&#x27;run2&#x27;</span>, <span class="s">&#x27;run10&#x27;</span>})       <span class="c">% run1 run10 run2（文字として1文字ずつくらべる）</span>
+</span><span class="ln">sort({<span class="s">&#x27;run01&#x27;</span>, <span class="s">&#x27;run02&#x27;</span>, <span class="s">&#x27;run10&#x27;</span>})     <span class="c">% 桁をそろえると run01 run02 run10</span>
+</span><span class="ln">sprintf(<span class="s">&#x27;run%02d&#x27;</span>, <span class="n">2</span>)                 <span class="c">% run02（足りない桁を 0 で埋める）</span>
+</span><span class="ln">sprintf(<span class="s">&#x27;run%03d&#x27;</span>, <span class="n">2</span>)                 <span class="c">% run002（100 番まで使うなら3桁に）</span>
+</span><span class="ln">sort({<span class="s">&#x27;b&#x27;</span>, <span class="s">&#x27;B&#x27;</span>, <span class="s">&#x27;a&#x27;</span>, <span class="s">&#x27;A&#x27;</span>})            <span class="c">% 大文字が先：A B a b</span>
+</span></code></pre></div>
+<p>文字は左から1文字ずつくらべるので、4文字目の「1」と「2」で決まり、<code>run10</code> が <code>run2</code> より先になります。名前は <code>sprintf(&#x27;run%02d&#x27;, 2)</code> のように桁をそろえて作ります。英字は大文字が小文字より先です。</p>
+<h3>つまずきやすい所・一番だけなら max</h3>
+<p class="time"><a href="https://youtu.be/vKccjlHiGxQ?t=721" target="_blank" rel="noopener">▶ 動画の 12:01〜「つまずきやすい所」</a></p>
+<p class="time"><a href="https://youtu.be/vKccjlHiGxQ?t=824" target="_blank" rel="noopener">▶ 動画の 13:44〜「一番だけならmax」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">sort_pitfalls.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="sort_pitfalls.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=29/sort_pitfalls.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% sort のつまずきやすい所（同じ値・NaN）と、一番だけなら max・min（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 29本目「sort で並べ替える」</span>
+</span><span class="ln">[sz, iz] = sort([<span class="n">3</span> <span class="n">1</span> <span class="n">2</span> <span class="n">1</span>])     <span class="c">% 同じ値（1 と 1）は元の順番のまま：iz = 2 4 3 1</span>
+</span><span class="ln">names = {<span class="s">&#x27;A&#x27;</span>, <span class="s">&#x27;B&#x27;</span>, <span class="s">&#x27;C&#x27;</span>, <span class="s">&#x27;D&#x27;</span>, <span class="s">&#x27;E&#x27;</span>};
+</span><span class="ln">T = [<span class="n">800</span> <span class="n">750</span> <span class="n">900</span> <span class="n">700</span> <span class="n">850</span>];
+</span><span class="ln">y = [<span class="n">312</span> NaN <span class="n">345</span> <span class="n">298</span> <span class="n">330</span>];     <span class="c">% 試料 B が測れなかった</span>
+</span><span class="ln">sort(y)                        <span class="c">% 小さい順では NaN が最後</span>
+</span><span class="ln">sort(y, <span class="s">&#x27;descend&#x27;</span>)             <span class="c">% 大きい順では NaN が最初</span>
+</span><span class="ln">keep = ~isnan(y)               <span class="c">% NaN でない所が 1</span>
+</span><span class="ln">y(keep)
+</span><span class="ln">names(keep)                    <span class="c">% 名前も温度も、同じ印で取り出す</span>
+</span><span class="ln">T(keep)
+</span><span class="ln"><span class="c">% 一番だけなら max・min</span>
+</span><span class="ln">x = [<span class="n">312</span> <span class="n">287</span> <span class="n">345</span> <span class="n">298</span> <span class="n">330</span>];
+</span><span class="ln">[m, i] = max(x)                <span class="c">% 345、3番目（試料 C）</span>
+</span><span class="ln">[m, i] = min(x)                <span class="c">% 287、2番目（試料 B）</span>
+</span></code></pre></div>
+<p>大きい順に並べると NaN が先頭に来るので、1番目が NaN になります。取り除くときは <code>keep = ~isnan(y)</code> を作り、<code>y(keep)</code>・<code>names(keep)</code>・<code>T(keep)</code> と同じ印で取り出します。</p>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<ul><li>GNU Octave には <code>table</code> と <code>readtable</code> がありません（<code>sort_table.m</code> は MATLAB 用）。Octave では、数の行列にして <code>sortrows</code>（<code>sort_rows.m</code>）で並べてください。</li><li>大きい順で NaN を最後にしたいとき、MATLAB では <code>&#x27;MissingPlacement&#x27;, &#x27;last&#x27;</code> を付けられます。GNU Octave 11.3 の <code>sort</code> は、この指定を受け付けませんでした。</li><li><code>sort</code> の既定で、NaN が小さい順で最後・大きい順で最初になるのは、MATLAB（公式ページ）も GNU Octave 11.3 も同じでした。</li><li>セル配列の表示の形が違います（MATLAB は <code>{&#x27;C&#x27;}    {&#x27;E&#x27;} …</code>、Octave は <code>[1,1] = C</code> のように1つずつ）。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">MATLAB だけの書き方</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">sort(y, <span class="s">&#x27;descend&#x27;</span>, <span class="s">&#x27;MissingPlacement&#x27;</span>, <span class="s">&#x27;last&#x27;</span>)   <span class="c">% 345 330 312 298 NaN</span>
+</span></code></pre></div>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>sort(x)</code> は小さい順（昇順）、<code>sort(x, &#x27;descend&#x27;)</code> は大きい順（降順）。新しい並びを返すだけで、元の <code>x</code> は変わりません。<code>x = sort(x)</code> と書くと上書きされるので、元のデータは別の名前で残します。</li><li><code>[s, idx] = sort(...)</code> の <code>idx</code> は「元の何番目か」。<code>x(idx)</code> は <code>s</code> と同じです。<code>names(idx)</code>・<code>T(idx)</code> で、名前や条件も同じ順に並べます。<code>x</code>、<code>names</code>、<code>T</code> は同じ試料の順番で作っておきます。</li><li>行列に <code>sort</code> を使うと、列ごとに別々に並べ替えるので、行の組（番号・温度・強さ）がこわれます。エラーは出ません。行ごと並べるのは <code>sortrows</code>。列の番号にマイナスで大きい順、<code>[2 -3]</code> で「2列目で小さい順、同じなら3列目で大きい順」。<code>[B, k] = sortrows(M, -3)</code> の <code>k</code> は元の行番号で、<code>M(k, :)</code> は <code>B</code> と同じです。</li><li><code>readtable</code> で読んだ <code>table</code> は、MATLAB では <code>sortrows(tbl, &#x27;列の名前&#x27;, &#x27;descend&#x27;)</code> のように列の名前で並べられます。</li><li>文字は左から1文字ずつくらべるので、<code>run1</code>、<code>run10</code>、<code>run2</code> の順になります。名前は <code>sprintf(&#x27;run%02d&#x27;, 2)</code> のように桁をそろえて作ります（100 以上になるなら <code>%03d</code> のように、最大の番号に合わせます）。英字は大文字が小文字より先です。</li><li>同じ値は元の順番のまま並びます（大きい順でも）。</li><li>並べて関係がありそうに見えても、5つだけで「温度が強さを決めている」とまでは言えません。確かめるなら、ほかの条件をそろえて、同じ温度でも何回か測ります。</li><li>一番だけなら <code>max</code>・<code>min</code> でも十分です（<code>[m, i] = max(x)</code> の <code>i</code> がその位置）。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../28/index.html">28本目「誤差の伝わり方を調べる」</a>：前回</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：readtable で CSV を読み込む</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：max、論理インデックス</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：出力を2つ受け取る</li><li><a href="../15/index.html">15本目「測ったデータの欠け（NaN）の扱い」</a>：NaN、isnan</li><li><a href="../16/index.html">16本目「構造体とセル配列」</a>：セル配列</li><li><a href="../24/index.html">24本目「fprintf と sprintf」</a>：%02d で桁をそろえる</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは、<code>sort_table.m</code> 以外は GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/double.sort.html" target="_blank" rel="noopener">sort（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.sortrows.html" target="_blank" rel="noopener">sortrows（MATLAB ドキュメント）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

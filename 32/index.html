@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>32本目 for を使わずにまとめて計算｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="32本目「for を使わずにまとめて計算」で使った MATLAB のコード。5回測った電圧と電流から電力を計算する例で、for を使わずにたくさんの値をまとめて計算する書き方（ベクトル化）を試しま">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 32本目</p>
+<p class="badge">MATLAB入門 32本目</p>
+<h1>for を使わずにまとめて計算</h1>
+<div class="tags"><span class="tag tA">プログラムの書き方</span></div>
+<p class="lead">5回測った電圧と電流から電力を計算する例で、for を使わずにたくさんの値をまとめて計算する書き方（ベクトル化）を試します。点のついた <code>.*</code>・<code>./</code>・<code>.^</code>、点を忘れたときの落とし穴、合計や条件との組み合わせ、形のつまずきまで扱います。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/tOcr2njvlYU" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="32_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">電圧と電流の値は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>power_vec.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_32</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>power_vec</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="power_vec.m" download><code>power_vec.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。5回分の電力の合計・平均・回数を表示します。</td></tr><tr><td><a href="power_for.m" download><code>power_for.m</code></a></td><td>for で1つずつ計算して、<code>V .* I</code> のまとめた計算とくらべる</td></tr><tr><td><a href="dot_ops.m" download><code>dot_ops.m</code></a></td><td>点のついた計算（<code>.*</code> <code>./</code> <code>.^</code>）と、点を忘れたときの落とし穴</td></tr><tr><td><a href="sum_and_conditions.m" download><code>sum_and_conditions.m</code></a></td><td>sum・mean・cumsum・比べる式・any・all と組み合わせる</td></tr><tr><td><a href="replace_negative.m" download><code>replace_negative.m</code></a></td><td>マイナスの所を 0 にする：for と if で書く・まとめて書く</td></tr><tr><td><a href="formula_vec.m" download><code>formula_vec.m</code></a></td><td><code>y = x.^2 + 1</code> を式のまま書く</td></tr><tr><td><a href="shape_check.m" download><code>shape_check.m</code></a></td><td>横と縦がまじると表になる：size で形を確かめる</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（数はスクリプトの中に書いてあります）。どのスクリプトも、ほかのファイルを使わずに1つで動きます。</p>
+<h2 id="s2">動画の最後の形（<code>power_vec.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=675" target="_blank" rel="noopener">▶ 動画の 11:15〜「スクリプトにまとめる」</a></p>
+<p>電圧と電流を入れて、size で形を確かめてから、点のついたかけ算で5回分の電力を出し、電力値の合計と平均、0.5 W より大きかった回数を fprintf で表示します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">power_vec.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="power_vec.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/power_vec.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 5回分の電力をまとめて計算する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
+</span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];       <span class="c">% 電圧 [V]</span>
+</span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];  <span class="c">% 電流 [A]</span>
+</span><span class="ln">disp(size(V)), disp(size(I))     <span class="c">% 形を確かめる</span>
+</span><span class="ln">P = V .* I;                      <span class="c">% 5回分の電力 [W]</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;電力値の合計：%.4f W\n&#x27;</span>, sum(P));
+</span><span class="ln">fprintf(<span class="s">&#x27;平均：%.4f W\n&#x27;</span>, mean(P));
+</span><span class="ln">fprintf(<span class="s">&#x27;0.5 W より大きい：%d 回\n&#x27;</span>, sum(P &gt; <span class="n">0.5</span>));
+</span></code></pre></div>
+<p>このとおりに動かすと、size はどちらも 1 5（1行5列）、電力値の合計 2.5940 W、平均 0.5188 W、0.5 W より大きいのは 3 回と表示されます。動画の画面では「合計：」と表示していましたが、時間で積分したエネルギーではないので、説明欄に合わせて「電力値の合計：」にしています。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>for で計算する</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=63" target="_blank" rel="noopener">▶ 動画の 1:03〜「forで計算する」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">power_for.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="power_for.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/power_for.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 5回分の電力を for で計算して、点のついた .* のまとめた計算とくらべる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
+</span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];        <span class="c">% 電圧 [V]（5回測った例）</span>
+</span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];   <span class="c">% 電流 [A]（同じ番目が同じ1回の測定）</span>
+</span><span class="ln"><span class="c">% for で1つずつ</span>
+</span><span class="ln">P = zeros(size(V));               <span class="c">% 答えの入れ物（V と同じ大きさの 0）</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(V)
+</span><span class="ln">    P(k) = V(k) * I(k);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">P                                 <span class="c">% 0.5000 0.5760 0.4590 0.5390 0.5200</span>
+</span><span class="ln"><span class="c">% まとめて（ベクトル化）</span>
+</span><span class="ln">P2 = V .* I                       <span class="c">% 同じ位置どうしをかける → 同じ答え</span>
+</span><span class="ln">isequal(P, P2)                    <span class="c">% 1（大きさも中身も同じ）</span>
+</span></code></pre></div>
+<p><code>V .* I</code> は同じ位置どうしをかけるので、for で1つずつかけたのと同じ答えになります。<code>isequal</code> が 1 なら、大きさも中身も同じです。</p>
+<h3>点のついた計算・点を忘れると</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=165" target="_blank" rel="noopener">▶ 動画の 2:45〜「点のついた計算」</a></p>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=259" target="_blank" rel="noopener">▶ 動画の 4:19〜「点を忘れると」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">dot_ops.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="dot_ops.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/dot_ops.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 点のついた計算（.* ./ .^）と、点を忘れたときの落とし穴（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
+</span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];        <span class="c">% 電圧 [V]</span>
+</span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];   <span class="c">% 電流 [A]</span>
+</span><span class="ln">V ./ I                            <span class="c">% 5回分の抵抗 [Ω]：50 40 56.6667 44.5455 52</span>
+</span><span class="ln">x = [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>];
+</span><span class="ln">x.^<span class="n">2</span>                              <span class="c">% 1 4 9（1つずつ2乗）</span>
+</span><span class="ln">V * <span class="n">2</span>                             <span class="c">% 1つだけの数とのかけ算は、点なしでよい</span>
+</span><span class="ln">V / <span class="n">50</span>                            <span class="c">% 1つだけの数で割るのも、点なしでよい</span>
+</span><span class="ln">sqrt([<span class="n">4</span> <span class="n">9</span> <span class="n">16</span>])                    <span class="c">% 2 3 4（関数も1つずつ計算する）</span>
+</span><span class="ln"><span class="c">% 点を忘れると</span>
+</span><span class="ln hl"><span class="c">% V * I                           % エラー（行列のかけ算。1行5列どうしは大きさが合わない）</span>
+</span><span class="ln">Icol = I.&#x27;                        <span class="c">% 縦と横を入れかえる（5行1列）</span>
+</span><span class="ln">V * Icol                          <span class="c">% 2.5940（エラーにならずに、1つの数になる）</span>
+</span></code></pre></div>
+<p>黄色の行の <code>%</code> を消して実行すると、<code>V * I</code> がエラーになるのを確かめられます（1行5列どうしの行列のかけ算は、大きさが合わない）。こわいのは、縦にした <code>Icol</code> を使った <code>V * Icol</code> のように、エラーにならずに1つの数（2.594）が出てくるときです。</p>
+<h3>合計や条件も</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=336" target="_blank" rel="noopener">▶ 動画の 5:36〜「合計や条件も」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">sum_and_conditions.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="sum_and_conditions.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/sum_and_conditions.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% まとめて計算した電力を、合計・平均・比べる式と組み合わせる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
+</span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];        <span class="c">% 電圧 [V]</span>
+</span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];   <span class="c">% 電流 [A]</span>
+</span><span class="ln">P2 = V .* I;                      <span class="c">% 5回分の電力 [W]</span>
+</span><span class="ln">sum(P2)                           <span class="c">% 2.5940（5回分の電力値の合計）</span>
+</span><span class="ln">mean(P2)                          <span class="c">% 0.5188</span>
+</span><span class="ln">max(P2)                           <span class="c">% 0.5760</span>
+</span><span class="ln">cumsum(P2)                        <span class="c">% 0.5000 1.0760 1.5350 2.0740 2.5940（途中までの合計）</span>
+</span><span class="ln">P2 &gt; <span class="n">0.5</span>                          <span class="c">% 0 1 0 1 1（1 が true、0 が false）</span>
+</span><span class="ln">P2(P2 &gt; <span class="n">0.5</span>)                      <span class="c">% 0.5760 0.5390 0.5200（0.5 より大きい電力だけ）</span>
+</span><span class="ln">sum(P2 &gt; <span class="n">0.5</span>)                     <span class="c">% 3（回数）</span>
+</span><span class="ln">mean(P2 &gt; <span class="n">0.5</span>)                    <span class="c">% 0.6000（割合）</span>
+</span><span class="ln">any(P2 &gt; <span class="n">0.5</span>)                     <span class="c">% 1（1つでも合えば 1）</span>
+</span><span class="ln">all(P2 &gt; <span class="n">0.5</span>)                     <span class="c">% 0（全部が合わないと 0）</span>
+</span></code></pre></div>
+<p><code>P2 &gt; 0.5</code> は、0.5 より大きい所が 1（true）、ほかが 0（false）の並びです。1回目は 0.5 ちょうどなので、0.5 より大きくありません。</p>
+<h3>if のかわりに</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=439" target="_blank" rel="noopener">▶ 動画の 7:19〜「ifのかわりに」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">replace_negative.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="replace_negative.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/replace_negative.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% マイナスになった所を 0 にする：for と if で書く・まとめて書く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
+</span><span class="ln">x = [<span class="n">1.2</span> -<span class="n">0.3</span> <span class="n">0.8</span> -<span class="n">1.1</span> <span class="n">0.5</span>];
+</span><span class="ln"><span class="c">% for と if で書くと</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(x)
+</span><span class="ln">    <span class="k">if</span> x(k) &lt; <span class="n">0</span>
+</span><span class="ln">        x(k) = <span class="n">0</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">x                                 <span class="c">% 1.2 0 0.8 0 0.5</span>
+</span><span class="ln"><span class="c">% まとめて書くと（x を元に戻してから）</span>
+</span><span class="ln">x = [<span class="n">1.2</span> -<span class="n">0.3</span> <span class="n">0.8</span> -<span class="n">1.1</span> <span class="n">0.5</span>];
+</span><span class="ln">x &lt; <span class="n">0</span>                             <span class="c">% 0 1 0 1 0（マイナスの所が 1）</span>
+</span><span class="ln">x(x &lt; <span class="n">0</span>) = <span class="n">0</span>                      <span class="c">% 1.2 0 0.8 0 0.5（1 の所に右の 0 を入れる）</span>
+</span></code></pre></div>
+<h3>式もそのまま</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=504" target="_blank" rel="noopener">▶ 動画の 8:24〜「式もそのまま」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">formula_vec.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="formula_vec.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/formula_vec.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 式をそのまま書く：y = x^2 + 1 をまとめて計算する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
+</span><span class="ln">x = linspace(<span class="n">0</span>, <span class="n">1</span>, <span class="n">5</span>)             <span class="c">% 0 0.25 0.5 0.75 1（両はしを入れて等しい間かく）</span>
+</span><span class="ln">y = x.^<span class="n">2</span> + <span class="n">1</span>                      <span class="c">% 1 1.0625 1.25 1.5625 2</span>
+</span></code></pre></div>
+<h3>形のつまずき</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=550" target="_blank" rel="noopener">▶ 動画の 9:10〜「形のつまずき」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">shape_check.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="shape_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/shape_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 横の並びと縦の並びがまじると表になる：size で形を確かめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
+</span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];        <span class="c">% 電圧 [V]（1行5列）</span>
+</span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];   <span class="c">% 電流 [A]（1行5列）</span>
+</span><span class="ln">Icol = I.&#x27;;                       <span class="c">% 電流を縦に並べかえる（5行1列）</span>
+</span><span class="ln hl">V .* Icol                         <span class="c">% エラーにならずに、5行5列の表になる</span>
+</span><span class="ln">size(V)                           <span class="c">% 1 5（行の数、列の数）</span>
+</span><span class="ln">size(Icol)                        <span class="c">% 5 1</span>
+</span><span class="ln">size(Icol.&#x27;)                      <span class="c">% 1 5（横に戻した）</span>
+</span><span class="ln">V .* Icol.&#x27;                       <span class="c">% 向きがそろうと、5回分の電力 5つ</span>
+</span><span class="ln">V(:) .* I(:)                      <span class="c">% 両方を縦にそろえても、5つ（縦に並ぶ）</span>
+</span></code></pre></div>
+<p>黄色の行は、点が付いているのに、5つではなく 5行5列の表になる例です。1行目は、1回目の電流 0.10 を電圧5つ全部にかけた結果です。最後の2行は、向きをそろえて5つの電力にする書き方です。</p>
+<h3>for が向いているとき</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=622" target="_blank" rel="noopener">▶ 動画の 10:22〜「forが向いているとき」</a></p>
+<p>前の結果を使って次を計算するとき（26本目のニュートン法など）は、for や while が自然です。足し算を積み重ねるだけなら、<code>cumsum</code> のようにまとめてできる関数もあります（<code>sum_and_conditions.m</code>）。</p>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<ul><li>このページのコードは、MATLAB と GNU Octave で同じ計算になります。違うのは表示の形です（Octave では <code>isequal</code> などの答えが <code>ans = 1</code>、小数の桁の出し方も少し違う）。</li><li><code>V * I</code> のエラーの文は、MATLAB と Octave で違います（Octave 11.3 では <code>operator *: nonconformant arguments</code>）。</li><li>横の並びと縦の並びを <code>.*</code> すると表になるのは、MATLAB R2016b 以降の「互換性のある配列サイズ」の決まりです。GNU Octave も同じです。</li></ul>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>V .* I</code> は同じ位置どうしをかけます（<code>./</code> は要素ごとの割り算、<code>.^</code> は要素ごとのべき乗。<code>x.^2</code> で各要素を2乗）。1つだけの数とのかけ算・割り算（<code>V * 2</code>、<code>V / 50</code>）は点なしでかまいません。足し算と引き算は、並んだ値どうしでも <code>+</code> と <code>-</code> です。</li><li>点のない <code>V * I</code> は行列のかけ算。1行5列どうしは大きさが合わずエラーです。<code>I.&#x27;</code>（縦と横を入れかえる）で縦にした <code>Icol</code> を使うと、<code>V * Icol</code> は5つの積を全部足した1つの数（2.594）になり、エラーになりません。</li><li><code>sum(P2)</code> は5回分の電力値の合計、<code>cumsum(P2)</code> は途中までの合計です（時間で積分したエネルギーではありません）。</li><li><code>P2 &gt; 0.5</code> は、0.5 より大きい所が 1（true）、ほかが 0（false）。<code>sum</code> で回数、<code>mean</code> で割合、<code>P2(P2 &gt; 0.5)</code> で取り出せます。</li><li>for と if で書く「マイナスなら 0 にする」は、<code>x(x &lt; 0) = 0</code> の1行で書けます。</li><li>行ベクトル（1行5列）と列ベクトル（5行1列）を <code>.*</code> すると、エラーにならずに 5行5列の表になります。計算する前に <code>size</code> で形を確かめます。測定を1組ずつかけたいなら、<code>V(:) .* I(:)</code> のように向きをそろえます。</li><li>前の結果を使って次を計算する（ニュートン法など）なら、for や while が自然です。足し算を積み重ねるだけなら <code>cumsum</code> が使えます。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../31/index.html">31本目「ファイル名から条件を読む」</a>：前回</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for、if</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：比べる式、論理インデックス、any、all</li><li><a href="../12/index.html">12本目「測定データを積分・微分する」</a>：たまっていく量</li><li><a href="../26/index.html">26本目「while で収束するまで繰り返す」</a>：ニュートン法</li><li><a href="../27/index.html">27本目「式を integral で積分する」</a>：.^</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/vectorization.html" target="_blank" rel="noopener">Vectorization（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/array-vs-matrix-operations.html" target="_blank" rel="noopener">配列演算と行列演算（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/compatible-array-sizes-for-basic-operations.html" target="_blank" rel="noopener">基本的な演算の互換性のある配列サイズ（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

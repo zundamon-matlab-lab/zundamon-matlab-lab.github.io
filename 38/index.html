@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>38本目 熱の伝わり方を差分法で｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="38本目「熱の伝わり方を差分法で」で使った MATLAB のコード。最初 20 ℃の長さ 10 cm の棒の左の端を 100 ℃、右の端を 20 ℃に保ったとき、棒の温度が時間とともにどう">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 38本目</p>
+<p class="badge">MATLAB入門 38本目</p>
+<h1>熱の伝わり方を差分法で</h1>
+<div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead">最初 20 ℃の長さ 10 cm の棒の左の端を 100 ℃、右の端を 20 ℃に保ったとき、棒の温度が時間とともにどう変わるかを、熱伝導方程式と差分法（陽解法）で計算する回です。答え合わせ、時間の刻みと安定条件、右の端を断熱にする方法、行列で解く陰解法まで入っています。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/nWVP_JgsBXM" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="38_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">棒の長さ・熱拡散率 α（1e-4 m²/s）・温度は、説明用の例です。実際の材料で計算するときは、熱伝導率・密度・比熱をデータ集で調べてください（α = 熱伝導率 ÷（密度 × 比熱））。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>heat_rod.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_38</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>heat_rod</code> と打てば動きます。ツールボックスは使いません。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="heat_rod.m" download><code>heat_rod.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。両端を 100 ℃・20 ℃に保ち、1 秒ごとの温度をためて、線のグラフと色の図を描きます。</td></tr><tr><td><a href="heat_explicit.m" download><code>heat_explicit.m</code></a></td><td>最初に書いた形（120 秒後の温度だけを描く）</td></tr><tr><td><a href="heat_check.m" download><code>heat_check.m</code></a></td><td>手で解いた式（フーリエ級数）とくらべて答え合わせ（先に <code>heat_rod.m</code> を呼びます）</td></tr><tr><td><a href="heat_unstable.m" download><code>heat_unstable.m</code></a></td><td>時間の刻み dt を大きくしすぎると、計算が壊れる</td></tr><tr><td><a href="heat_refine.m" download><code>heat_refine.m</code></a></td><td>点の数を 11・21・41 にして、答えとのずれをくらべる</td></tr><tr><td><a href="heat_insulated.m" download><code>heat_insulated.m</code></a></td><td>右の端を断熱にする（熱が出ていかない）</td></tr><tr><td><a href="heat_implicit.m" download><code>heat_implicit.m</code></a></td><td>陰解法（<code>A\T</code> で次の時刻の温度を求める）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません。</p>
+<h2 id="s2">動画の最後の形（<code>heat_rod.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=1081" target="_blank" rel="noopener">▶ 動画の 18:01〜「スクリプトにまとめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_rod.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="heat_rod.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_rod.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 棒の熱伝導（陽解法）：両端を 100 ℃・20 ℃に保ち、1 秒ごとの温度をためて描く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
+</span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;              <span class="c">% 長さ [m]、熱拡散率 [m^2/s]</span>
+</span><span class="ln">N = <span class="n">21</span>;  dt = <span class="n">0.1</span>;  tend = <span class="n">120</span>;  <span class="c">% 点の数、時間の刻み [s]、計算する時間 [s]</span>
+</span><span class="ln">dx = L/(N-<span class="n">1</span>);  x = (<span class="n">0</span>:dx:L)&#x27;;
+</span><span class="ln">r = a*dt/dx^<span class="n">2</span>                    <span class="c">% 0.4</span>
+</span><span class="ln"><span class="k">if</span> r &gt; <span class="n">0.5</span>, error(<span class="s">&#x27;r = %.2f：dt を小さくする&#x27;</span>, r); <span class="k">end</span>
+</span><span class="ln">T = <span class="n">20</span>*ones(N, <span class="n">1</span>);  T(<span class="n">1</span>) = <span class="n">100</span>;  T(<span class="k">end</span>) = <span class="n">20</span>;
+</span><span class="ln">nsave = round(<span class="n">1</span>/dt);             <span class="c">% 1 秒ごとにためる（dt は 1/dt が整数になる値に）</span>
+</span><span class="ln">Thist = zeros(N, tend + <span class="n">1</span>);  Thist(:, <span class="n">1</span>) = T;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:round(tend/dt)
+</span><span class="ln">    Told = T;
+</span><span class="ln">    T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = Told(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + r*(Told(<span class="n">1</span>:<span class="k">end</span>-<span class="n">2</span>) ...
+</span><span class="ln">                 - <span class="n">2</span>*Told(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + Told(<span class="n">3</span>:<span class="k">end</span>));
+</span><span class="ln">    <span class="k">if</span> mod(k, nsave) == <span class="n">0</span>, Thist(:, k/nsave + <span class="n">1</span>) = T; <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">figure; plot(x*<span class="n">100</span>, Thist(:, [<span class="n">11</span> <span class="n">31</span> <span class="n">61</span> <span class="n">121</span>]))   <span class="c">% 10・30・60・120 秒（横軸は cm）</span>
+</span><span class="ln">xlabel(<span class="s">&#x27;場所 [cm]&#x27;</span>); ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>); legend(<span class="s">&#x27;10 秒&#x27;</span>, <span class="s">&#x27;30 秒&#x27;</span>, <span class="s">&#x27;60 秒&#x27;</span>, <span class="s">&#x27;120 秒&#x27;</span>)
+</span><span class="ln">figure; imagesc(x*<span class="n">100</span>, <span class="n">0</span>:tend, Thist.&#x27;); axis xy; colorbar
+</span><span class="ln">xlabel(<span class="s">&#x27;場所 [cm]&#x27;</span>); ylabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">Thist(<span class="n">11</span>, [<span class="n">11</span> <span class="n">31</span> <span class="n">61</span>])            <span class="c">% 真ん中（5 cm）の 10・30・60 秒の温度</span>
+</span></code></pre></div>
+<p>このとおりに動かすと、真ん中（5 cm）の温度は 10 秒後に 41.1 ℃、30 秒後に 57.4 ℃、60 秒後に 59.9 ℃。120 秒後には、100 ℃と 20 ℃を結ぶまっすぐな線とほとんど重なります（定常状態）。</p>
+<p>棒の長さ・α・点の数・dt・計算する時間は、3・4 行目で変えられます。<code>r</code> が 0.5 を超えると、7 行目で止まるようにしてあります。</p>
+<p>真ん中が初めて 50 ℃以上になる時刻（16.5 秒）を出すには、次の 2 行を足します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_rod.m に足す</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">t50 = NaN;                                      <span class="c">% for の前に</span>
+</span><span class="ln"><span class="k">if</span> isnan(t50) &amp;&amp; T(<span class="n">11</span>) &gt;= <span class="n">50</span>, t50 = k*dt; <span class="k">end</span>   <span class="c">% for の中（T を計算した後）に</span>
+</span></code></pre></div>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>MATLAB で解く（<code>heat_explicit.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=292" target="_blank" rel="noopener">▶ 動画の 4:52〜「MATLABで解く」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_explicit.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="heat_explicit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_explicit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 棒の熱伝導を差分法（陽解法）で計算する：左の端を 100 ℃、右の端を 20 ℃に保つ（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
+</span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;              <span class="c">% 棒の長さ [m]、熱拡散率 [m^2/s]</span>
+</span><span class="ln">N = <span class="n">21</span>;  dx = L/(N-<span class="n">1</span>);           <span class="c">% 点の数、点の間隔 [m]（0.5 cm）</span>
+</span><span class="ln">x = (<span class="n">0</span>:dx:L)&#x27;;
+</span><span class="ln">dt = <span class="n">0.1</span>;  r = a*dt/dx^<span class="n">2</span>         <span class="c">% 時間の刻み [s]。r = 0.4</span>
+</span><span class="ln">T = <span class="n">20</span>*ones(N, <span class="n">1</span>);               <span class="c">% 最初は全体が 20 ℃</span>
+</span><span class="ln">T(<span class="n">1</span>) = <span class="n">100</span>;                      <span class="c">% 左の端を 100 ℃に（右の端は 20 ℃のまま）</span>
+</span><span class="ln hl"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">1200</span>                   <span class="c">% 0.1 秒 × 1200 回 = 120 秒（1:1 にすると、最初の 0.1 秒だけ）</span>
+</span><span class="ln">    T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + r*(T(<span class="n">1</span>:<span class="k">end</span>-<span class="n">2</span>) ...
+</span><span class="ln">                 - <span class="n">2</span>*T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + T(<span class="n">3</span>:<span class="k">end</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">plot(x*<span class="n">100</span>, T)                   <span class="c">% 横軸は cm</span>
+</span><span class="ln">xlabel(<span class="s">&#x27;場所 [cm]&#x27;</span>); ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
+</span></code></pre></div>
+<p><code>r = a*dt/dx^2</code> は 0.4 です。黄色の行を <code>for k = 1:1</code> にして1回だけ回すと、<code>T(1:4)&#x27;</code> は 100 52 20 20 で、手計算（20 ＋ 0.4 ×（100 ＋ 20 − 2 × 20）＝ 52）と同じになります。<code>T(2:end-1)</code> は両端を除いた点、<code>T(1:end-2)</code> が左どなり、<code>T(3:end)</code> が右どなりです（32本目の、まとめて計算する書き方）。</p>
+<h3>手で解いた式で答え合わせ（<code>heat_check.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=490" target="_blank" rel="noopener">▶ 動画の 8:10〜「手で解いた式で答え合わせ」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_check.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="heat_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 差分法の結果を、手で解いた式（フーリエ級数）とくらべて答え合わせする（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
+</span><span class="ln"><span class="c">% T = 100 − 80x/L − Σ 160/(nπ) × sin(nπx/L) × exp(−α(nπ/L)² t)（x と L は m、t は s、n = 1, 2, 3, …）</span>
+</span><span class="ln">heat_rod                         <span class="c">% 先に heat_rod.m で 0〜120 秒を計算する（Thist・x・a・L ができる）</span>
+</span><span class="ln hl">t1 = <span class="n">10</span>;                         <span class="c">% くらべる時刻 [s]（60 にも変えて試す）</span>
+</span><span class="ln">n = <span class="n">1</span>:<span class="n">50</span>;                        <span class="c">% 級数の項の数</span>
+</span><span class="ln">c = <span class="n">160.</span>/(n*pi) .* exp(-a*(n*pi/L).^<span class="n">2</span>*t1);
+</span><span class="ln">Tex = <span class="n">100</span> - <span class="n">80</span>*x/L - sin(x*n*pi/L)*c&#x27;;
+</span><span class="ln">max(abs(Thist(:, t1 + <span class="n">1</span>) - Tex)) <span class="c">% いちばん大きいずれ [℃]</span>
+</span><span class="ln">figure; plot(x*<span class="n">100</span>, Thist(:, t1 + <span class="n">1</span>), <span class="s">&#x27;o&#x27;</span>, x*<span class="n">100</span>, Tex)
+</span><span class="ln">xlabel(<span class="s">&#x27;場所 [cm]&#x27;</span>); ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>); legend(<span class="s">&#x27;差分法&#x27;</span>, <span class="s">&#x27;手で解いた式&#x27;</span>)
+</span></code></pre></div>
+<p>手で解いた式は T = 100 − 80x/L − Σ 160/(nπ) × sin(nπx/L) × exp(−α(nπ/L)² t)（x と L はメートル、t は秒、n = 1, 2, 3, …）です。21 個の点のずれのいちばん大きい所は、10 秒後で 0.10 ℃、黄色の行を <code>t1 = 60;</code> にすると 0.003 ℃です。</p>
+<h3>時間の刻みと安定（<code>heat_unstable.m</code>・<code>heat_refine.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=539" target="_blank" rel="noopener">▶ 動画の 8:59〜「時間の刻みと安定」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_unstable.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="heat_unstable.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_unstable.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 時間の刻み dt を大きくしすぎると、陽解法の計算が壊れる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
+</span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;  N = <span class="n">21</span>;
+</span><span class="ln">dx = L/(N-<span class="n">1</span>);  x = (<span class="n">0</span>:dx:L)&#x27;;
+</span><span class="ln">dt = <span class="n">0.15</span>;  r = a*dt/dx^<span class="n">2</span>        <span class="c">% r = 0.6（0.5 を超えている）</span>
+</span><span class="ln">T = <span class="n">20</span>*ones(N, <span class="n">1</span>);  T(<span class="n">1</span>) = <span class="n">100</span>;
+</span><span class="ln">T2 = zeros(<span class="n">1</span>, <span class="n">40</span>);               <span class="c">% 2 番目の点の温度</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">40</span>                     <span class="c">% 0.15 秒 × 40 回 = 6 秒</span>
+</span><span class="ln">    T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + r*(T(<span class="n">1</span>:<span class="k">end</span>-<span class="n">2</span>) - <span class="n">2</span>*T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + T(<span class="n">3</span>:<span class="k">end</span>));
+</span><span class="ln">    T2(k) = T(<span class="n">2</span>);
+</span><span class="ln">    <span class="k">if</span> k == <span class="n">20</span>, T3 = T; <span class="k">end</span>      <span class="c">% 3 秒後の温度を取っておく</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T2(<span class="n">1</span>:<span class="n">3</span>)                          <span class="c">% 上がったり下がったりする</span>
+</span><span class="ln">[max(T3) min(T3)]                <span class="c">% 3 秒後のいちばん高い・低い温度</span>
+</span><span class="ln">max(abs(T))                      <span class="c">% 6 秒後</span>
+</span><span class="ln">figure; plot(x*<span class="n">100</span>, T3, <span class="s">&#x27;o-&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;場所 [cm]&#x27;</span>); ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
+</span><span class="ln"><span class="c">% r = 0.5（dt 0.125 秒）と r = 0.52（dt 0.13 秒）で、約 30 秒計算してくらべる</span>
+</span><span class="ln"><span class="k">for</span> dt = [<span class="n">0.125</span> <span class="n">0.13</span>]
+</span><span class="ln">    r = a*dt/dx^<span class="n">2</span>;
+</span><span class="ln">    T = <span class="n">20</span>*ones(N, <span class="n">1</span>);  T(<span class="n">1</span>) = <span class="n">100</span>;
+</span><span class="ln">    <span class="k">for</span> k = <span class="n">1</span>:round(<span class="n">30</span>/dt)
+</span><span class="ln">        T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + r*(T(<span class="n">1</span>:<span class="k">end</span>-<span class="n">2</span>) - <span class="n">2</span>*T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + T(<span class="n">3</span>:<span class="k">end</span>));
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    fprintf(<span class="s">&#x27;r = %.2f：%.2f 秒後のいちばん大きい温度の大きさ %.4g ℃\n&#x27;</span>, r, k*dt, max(abs(T)));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>dt を 0.15 秒にすると r = 0.6。2 番目の点は 68・58.4・77.6 ℃と上がったり下がったりし、3 秒後には 518 ℃と −407 ℃、6 秒後には約 20 万度になります。後半は r = 0.5（dt 0.125 秒）なら大丈夫で、r = 0.52（dt 0.13 秒）にしただけで、約 30 秒後に 100 万度を超えることを確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_refine.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="heat_refine.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_refine.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 点の数を 11・21・41 にして、60 秒後の真ん中の温度を答えとくらべる（r は 0.4 にそろえる。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
+</span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;  t1 = <span class="n">60</span>;
+</span><span class="ln">n = <span class="n">1</span>:<span class="n">400</span>;                       <span class="c">% 級数の項の数</span>
+</span><span class="ln">Tex = <span class="n">100</span> - <span class="n">80</span>*<span class="n">0.5</span> - sum(<span class="n">160.</span>/(n*pi) .* sin(n*pi*<span class="n">0.5</span>) .* exp(-a*(n*pi/L).^<span class="n">2</span>*t1));   <span class="c">% 真ん中（x = L/2）の答え</span>
+</span><span class="ln"><span class="k">for</span> N = [<span class="n">11</span> <span class="n">21</span> <span class="n">41</span>]
+</span><span class="ln">    dx = L/(N-<span class="n">1</span>);
+</span><span class="ln">    dt = <span class="n">0.4</span>*dx^<span class="n">2</span>/a;             <span class="c">% r = 0.4 になる dt</span>
+</span><span class="ln">    r = a*dt/dx^<span class="n">2</span>;
+</span><span class="ln">    T = <span class="n">20</span>*ones(N, <span class="n">1</span>);  T(<span class="n">1</span>) = <span class="n">100</span>;
+</span><span class="ln">    <span class="k">for</span> k = <span class="n">1</span>:round(t1/dt)
+</span><span class="ln">        T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + r*(T(<span class="n">1</span>:<span class="k">end</span>-<span class="n">2</span>) - <span class="n">2</span>*T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + T(<span class="n">3</span>:<span class="k">end</span>));
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    fprintf(<span class="s">&#x27;点 %2d 個（dx %.2f cm、dt %.3f 秒）：答えとのずれ %.4f ℃\n&#x27;</span>, N, dx*<span class="n">100</span>, dt, abs(T((N+<span class="n">1</span>)/<span class="n">2</span>) - Tex));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>r を 0.4 にそろえて点を 11・21・41 個にすると、60 秒後の真ん中の答えとのずれは 0.010・0.0026・0.0007 ℃で、dx を半分にするたびに約 4 分の 1 になります。そのかわり dt も 4 分の 1 になり、計算の量はおよそ 8 倍です。</p>
+<h3>右の端を断熱にする（<code>heat_insulated.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=707" target="_blank" rel="noopener">▶ 動画の 11:47〜「右の端を断熱にする」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_insulated.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="heat_insulated.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_insulated.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 右の端を断熱にする（熱が出ていかない）：左の端は 100 ℃に保つ（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
+</span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;              <span class="c">% 長さ [m]、熱拡散率 [m^2/s]</span>
+</span><span class="ln">N = <span class="n">21</span>;  dt = <span class="n">0.1</span>;  tend = <span class="n">600</span>;  <span class="c">% 点の数、時間の刻み [s]、計算する時間 [s]</span>
+</span><span class="ln">dx = L/(N-<span class="n">1</span>);  x = (<span class="n">0</span>:dx:L)&#x27;;
+</span><span class="ln">r = a*dt/dx^<span class="n">2</span>;
+</span><span class="ln">T = <span class="n">20</span>*ones(N, <span class="n">1</span>);  T(<span class="n">1</span>) = <span class="n">100</span>;
+</span><span class="ln">nsave = round(<span class="n">1</span>/dt);             <span class="c">% 1 秒ごとにためる</span>
+</span><span class="ln">Thist = zeros(N, tend + <span class="n">1</span>);  Thist(:, <span class="n">1</span>) = T;
+</span><span class="ln">Tr = zeros(<span class="n">1</span>, round(tend/dt));   <span class="c">% 右の端の温度（0.1 秒ごと）</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:round(tend/dt)
+</span><span class="ln hl">    Told = T;                    <span class="c">% 前の時刻の温度を残す</span>
+</span><span class="ln">    T(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = Told(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + r*(Told(<span class="n">1</span>:<span class="k">end</span>-<span class="n">2</span>) ...
+</span><span class="ln">                 - <span class="n">2</span>*Told(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) + Told(<span class="n">3</span>:<span class="k">end</span>));
+</span><span class="ln hl">    T(<span class="k">end</span>) = Told(<span class="k">end</span>) + r*(<span class="n">2</span>*Told(<span class="k">end</span>-<span class="n">1</span>) - <span class="n">2</span>*Told(<span class="k">end</span>));   <span class="c">% 右の端（見えない点 ＝ 左どなり）</span>
+</span><span class="ln">    <span class="k">if</span> mod(k, nsave) == <span class="n">0</span>, Thist(:, k/nsave + <span class="n">1</span>) = T; <span class="k">end</span>
+</span><span class="ln">    Tr(k) = T(<span class="k">end</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">Thist(<span class="k">end</span>, [<span class="n">11</span> <span class="n">31</span> <span class="n">61</span>])           <span class="c">% 右の端の 10・30・60 秒の温度</span>
+</span><span class="ln">t60 = dt*find(Tr &gt;= <span class="n">60</span>, <span class="n">1</span>)       <span class="c">% 右の端が 60 ℃以上になる時刻 [s]</span>
+</span><span class="ln">t90 = dt*find(Tr &gt;= <span class="n">90</span>, <span class="n">1</span>)       <span class="c">% 90 ℃以上になる時刻 [s]</span>
+</span><span class="ln">figure; plot(x*<span class="n">100</span>, Thist(:, [<span class="n">11</span> <span class="n">31</span> <span class="n">61</span> <span class="n">121</span> <span class="n">301</span> <span class="n">601</span>]))
+</span><span class="ln">xlabel(<span class="s">&#x27;場所 [cm]&#x27;</span>); ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>); legend(<span class="s">&#x27;10 秒&#x27;</span>, <span class="s">&#x27;30 秒&#x27;</span>, <span class="s">&#x27;60 秒&#x27;</span>, <span class="s">&#x27;120 秒&#x27;</span>, <span class="s">&#x27;300 秒&#x27;</span>, <span class="s">&#x27;600 秒&#x27;</span>)
+</span><span class="ln">figure; imagesc(x*<span class="n">100</span>, <span class="n">0</span>:tend, Thist.&#x27;); axis xy; colorbar
+</span><span class="ln">xlabel(<span class="s">&#x27;場所 [cm]&#x27;</span>); ylabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span></code></pre></div>
+<p>右の端の外側に「見えない点」を考え、左どなりと同じ温度にした式が、黄色の 15 行目です。右の端の計算にも前の時刻の温度を使うので、12 行目で <code>Told</code> に残してから計算します。右の端は 10 秒後に 24.0 ℃、30 秒後に 51.5 ℃、60 秒後に 76.9 ℃。60 ℃になるのが 37.9 秒後、90 ℃が 94 秒後で、最後は棒全体が 100 ℃に近づきます。</p>
+<p><code>heat_rod.m</code> を断熱にするときは、<code>for</code> の中の <code>T(2:end-1) = …</code> の2行の後に、この1行を足します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_rod.m に足す</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">    T(<span class="k">end</span>) = Told(<span class="k">end</span>) + r*(<span class="n">2</span>*Told(<span class="k">end</span>-<span class="n">1</span>) - <span class="n">2</span>*Told(<span class="k">end</span>));
+</span></code></pre></div>
+<h3>行列で解く陰解法（<code>heat_implicit.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=825" target="_blank" rel="noopener">▶ 動画の 13:45〜「行列で解く陰解法」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_implicit.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="heat_implicit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_implicit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 陰解法：次の時刻の温度を、連立方程式 A\T で求める（両端を 100 ℃・20 ℃に保つ。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
+</span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;  N = <span class="n">21</span>;
+</span><span class="ln">dx = L/(N-<span class="n">1</span>);  x = (<span class="n">0</span>:dx:L)&#x27;;
+</span><span class="ln hl">dt = <span class="n">1</span>;  r = a*dt/dx^<span class="n">2</span>           <span class="c">% dt = 10 も試す（r = 40）</span>
+</span><span class="ln">A = eye(N);                      <span class="c">% 最初と最後の行は、対角だけが 1（端の温度を保つ）</span>
+</span><span class="ln"><span class="k">for</span> i = <span class="n">2</span>:N-<span class="n">1</span>
+</span><span class="ln">    A(i, i-<span class="n">1</span>:i+<span class="n">1</span>) = [-r, <span class="n">1</span> + <span class="n">2</span>*r, -r];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T = <span class="n">20</span>*ones(N, <span class="n">1</span>);  T(<span class="n">1</span>) = <span class="n">100</span>;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:round(<span class="n">10</span>/dt)           <span class="c">% 10 秒後まで</span>
+</span><span class="ln">    T = A \ T;                   <span class="c">% 13本目の連立方程式</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T(<span class="n">11</span>)                            <span class="c">% 10 秒後の真ん中（5 cm）の温度</span>
+</span><span class="ln">plot(x*<span class="n">100</span>, T, <span class="s">&#x27;o-&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;場所 [cm]&#x27;</span>); ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
+</span></code></pre></div>
+<p>10 秒後の真ん中は、dt = 1 秒（r = 4）で 40.2 ℃、黄色の行を <code>dt = 10;</code>（r = 40）にすると 35.8 ℃です（答えは 41.0 ℃）。陽解法ならすぐ壊れる r でも壊れませんが、dt が大きいと正確さが落ちます。「安定」と「正確」は別のことです。</p>
+<p>点が多いときは、<code>spdiags</code> で3本の対角だけのスパース行列にすると、メモリと計算を節約できます（<code>A</code> の作り方だけが変わります）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_implicit.m の A をスパース行列で作る</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">e = ones(N, <span class="n">1</span>);
+</span><span class="ln">A = spdiags([-r*e, (<span class="n">1</span> + <span class="n">2</span>*r)*e, -r*e], -<span class="n">1</span>:<span class="n">1</span>, N, N);
+</span><span class="ln">A(<span class="n">1</span>, :) = <span class="n">0</span>;  A(<span class="n">1</span>, <span class="n">1</span>) = <span class="n">1</span>;      <span class="c">% 端の温度を保つ行</span>
+</span><span class="ln">A(N, :) = <span class="n">0</span>;  A(N, N) = <span class="n">1</span>;
+</span></code></pre></div>
+<h3>MATLAB の関数 pdepe（MATLAB のみ）</h3>
+<p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=967" target="_blank" rel="noopener">▶ 動画の 16:07〜「MATLABの関数で解く」</a></p>
+<p><code>pdepe</code> は、時間と1つの場所についての偏微分方程式（熱伝導方程式など）を解く関数です。式・最初の温度・端の条件を関数で書き、場所の点と、結果を出す時刻を渡します。GNU Octave 11.3 にはないので、このページでは動かしていません。書き方は<a href="https://www.mathworks.com/help/matlab/ref/pdepe.html" target="_blank" rel="noopener">pdepe の公式ページ</a>を見てください。</p>
+<h2 id="s4">MATLAB と GNU Octave の違い</h2>
+<ul><li>このページのファイルは、ツールボックスもパッケージも使わないので、GNU Octave でもそのまま動きます。</li><li><code>pdepe</code> は GNU Octave にありません。</li><li>結果の表示の形（<code>ans =</code> の桁など）は、MATLAB と少し違います。</li></ul>
+<h2 id="s5">ポイント</h2>
+<ul><li>熱伝導方程式は「温度の変わる勢い ＝ α × 曲がり具合」。差分法では、両どなりとの差から少し先の温度を計算します。</li><li>この陽解法は、r = αΔt/Δx² を 1/2 以下にします（超えると計算が壊れる）。dt は dx² ÷（2α）以下（この例では 0.125 秒以下）。</li><li>r を同じにしたまま dx を半分にすると、dt は 4 分の 1、計算の量はおよそ 8 倍。どこまで細かくするかは、ほしい正確さと計算の時間で決めます。</li><li>答えのわかる問題で確かめ、刻みを細かくしても答えが変わらないかも確かめます。</li><li>陰解法は、この問題では dt を大きくしても壊れませんが、dt が大きいと正確さが落ちます。</li><li>単位はメートルと秒にそろえます（α を m²/s のまま dx を cm で入れると、r が 1 万分の 1 になる）。</li><li>1 点ずつ更新するときは、<code>Told = T;</code> で前の時刻の温度を残してから計算します。両端を同じ式で更新しようとしないこと。</li><li>毎回の計算でグラフを描くと、とても遅くなります。1 秒ごとなど、間引いてためてから描きます（<code>nsave</code>）。</li><li>端の条件（温度を決める・熱の流れを決める）と、棒の横から逃げる熱の扱いは、実験に合わせて決め、計算の結果を実験と比べて確かめます。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../37/index.html">37本目「伝達関数とボード線図」</a>：前回</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：微分方程式を ode45 で解く（オイラー法）</li><li><a href="../13/index.html">13本目「連立方程式を行列で解く」</a>：連立方程式を行列で解く（A\b）</li><li><a href="../21/index.html">21本目「2次元のデータをグラフに」</a>：2次元のデータの描き方</li><li><a href="../32/index.html">32本目「for を使わずにまとめて計算」</a>：for を使わずにまとめて計算</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/pdepe.html" target="_blank" rel="noopener">pdepe（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/spdiags.html" target="_blank" rel="noopener">spdiags（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/imagesc.html" target="_blank" rel="noopener">imagesc（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mldivide.html" target="_blank" rel="noopener">mldivide（\）（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online のバージョン（MathWorks）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5本目 データを読み込んでグラフに｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="5本目「データを読み込んでグラフに」で使った MATLAB のコード。冷めていくコーヒーの温度の CSV を readtable で読み込み、平均などを計算して plot でグラフにし、ふた">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 5本目</p>
+<p class="badge">MATLAB入門 5本目</p>
+<h1>データを読み込んでグラフに</h1>
+<div class="tags"><span class="tag tB">測定データの整理</span><span class="tag tC">論文・発表のグラフ</span></div>
+<p class="lead">冷めていくコーヒーの温度の CSV を <code>readtable</code> で読み込み、平均などを計算して <code>plot</code> でグラフにし、ふたあり・ふたなしの2本の線を重ねて見やすく整え、<code>exportgraphics</code> で画像に保存するまでの回です。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/Rbanrk9pzXU" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="05_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">コーヒーの温度の数字は、説明のために作った例です。結果の数は GNU Octave 11.3 で確かめました（<code>readtable</code> と <code>exportgraphics</code> は Octave にないので、Octave 用のファイルも置いています）。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>coffee_compare.m</code>）</a></li><li><a href="#s3">データ（<code>coffee.csv</code>・<code>coffee2.csv</code>）</a></li><li><a href="#s4">動画の各章と同じにするには</a></li><li><a href="#s5">MATLAB と Octave の違い</a></li><li><a href="#s6">うまくいかないとき</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_05</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>coffee_compare</code> と打てば、グラフができて <code>coffee.png</code> が保存されます。CSV とスクリプトは同じフォルダーに入れておきます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="coffee_compare.m" download><code>coffee_compare.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。2本の線を重ねて整え、<code>coffee.png</code> に保存します。</td></tr><tr><td><a href="coffee_read.m" download><code>coffee_read.m</code></a></td><td>動画の前半でコマンドウィンドウに1行ずつ打ったもの（読み込み・計算・グラフ）</td></tr><tr><td><a href="coffee.csv" download><code>coffee.csv</code></a></td><td>前半のデータ（時間 <code>time</code> と温度 <code>temp</code>）</td></tr><tr><td><a href="coffee2.csv" download><code>coffee2.csv</code></a></td><td>後半のデータ（時間 <code>time</code>、ふたなし <code>open</code>、ふたあり <code>lid</code>）</td></tr><tr><td><a href="coffee_read_octave.m" download><code>coffee_read_octave.m</code></a></td><td><code>coffee_read.m</code> と同じ計算を GNU Octave で試す形</td></tr><tr><td><a href="coffee_compare_octave.m" download><code>coffee_compare_octave.m</code></a></td><td><code>coffee_compare.m</code> と同じグラフを GNU Octave で描いて保存する形</td></tr></tbody></table>
+<h2 id="s2">動画の最後の形（<code>coffee_compare.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=979" target="_blank" rel="noopener">▶ 動画の 16:19〜「スクリプトにまとめる」</a></p>
+<p><code>coffee2.csv</code> を読み込み、2本の線を重ねて描き、見た目を整えて、画像に保存します。<code>%</code> から後ろはコメント（MATLAB は読み飛ばす）です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_compare.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="coffee_compare.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee_compare.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ふたなし・ふたありの2本の線を重ねて描き、画像に保存する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
+</span><span class="ln"><span class="c">% データを読み込む</span>
+</span><span class="ln">T = readtable(<span class="s">&#x27;coffee2.csv&#x27;</span>);
+</span><span class="ln"><span class="c">% 2本の線を重ねて描く</span>
+</span><span class="ln">plot(T.time, T.open, <span class="s">&#x27;-o&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(T.time, T.lid, <span class="s">&#x27;-^&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">hold off
+</span><span class="ln"><span class="c">% 見た目を整える</span>
+</span><span class="ln">legend(<span class="s">&#x27;ふたなし&#x27;</span>, <span class="s">&#x27;ふたあり&#x27;</span>)
+</span><span class="ln">xlim([<span class="n">0</span> <span class="n">30</span>])
+</span><span class="ln">ylim([<span class="n">30</span> <span class="n">100</span>])
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [分]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
+</span><span class="ln">title(<span class="s">&#x27;コーヒーの冷め方&#x27;</span>)
+</span><span class="ln">grid on
+</span><span class="ln"><span class="c">% 画像に保存する</span>
+</span><span class="ln">exportgraphics(gcf, <span class="s">&#x27;coffee.png&#x27;</span>)
+</span></code></pre></div>
+<p>このとおりに動かすと、30 分後はふたなしが 36℃、ふたありが 48℃ で、この例では 12℃ の差です。<code>coffee.png</code> は同じフォルダーにできます（同じ名前で保存すると、前の画像に上書きされます）。</p>
+<ul><li>時間と温度の列の名前と単位が同じ CSV なら、<code>readtable</code> の行のファイルの名前を変えるだけで、同じ書式の画像になります。</li><li>ただし、決めた軸の範囲（<code>xlim</code>・<code>ylim</code>）の外にデータがはみ出していないかは確かめましょう。範囲の外のデータは表示されません。</li><li>保存の名前も変えないと、前の画像に上書きされます。</li></ul>
+<h2 id="s3">データ（<code>coffee.csv</code>・<code>coffee2.csv</code>）</h2>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=76" target="_blank" rel="noopener">▶ 動画の 1:16〜「データをCSVファイルにする」</a></p>
+<p>1行目が見出し、2行目からがデータです。見出しは半角の英字で短くしておくと、<code>T.temp</code> のように書きやすくなります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee.csv</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="coffee.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln">time,temp
+</span><span class="ln">0,90
+</span><span class="ln">5,73
+</span><span class="ln">10,61
+</span><span class="ln">15,51
+</span><span class="ln">20,45
+</span><span class="ln">25,40
+</span><span class="ln">30,36
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee2.csv</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="coffee2.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee2.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln">time,open,lid
+</span><span class="ln">0,90,90
+</span><span class="ln">5,73,80
+</span><span class="ln">10,61,71
+</span><span class="ln">15,51,63
+</span><span class="ln">20,45,57
+</span><span class="ln">25,40,52
+</span><span class="ln">30,36,48
+</span></code></pre></div>
+<p>メモ帳などで自分で作るときは、保存の画面で「ファイルの種類：すべてのファイル」を選び、名前の最後が <code>.txt</code> になっていないか確かめてください。表計算ソフトなら、保存するときに「CSV」を選びます。</p>
+<h2 id="s4">動画の各章と同じにするには</h2>
+<h3>読み込んで、計算して、グラフにする（<code>coffee_read.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=256" target="_blank" rel="noopener">▶ 動画の 4:16〜「ファイルを読み込む」</a></p>
+<p>動画の前半でコマンドウィンドウに1行ずつ打ったものを、順に並べたスクリプトです。1行ずつ打っても同じ結果になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_read.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="coffee_read.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee_read.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% CSV を読み込んで、計算してグラフにする（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
+</span><span class="ln"><span class="c">% 動画の前半でコマンドウィンドウに1行ずつ打ったものを、順に並べた</span>
+</span><span class="ln">pwd                          <span class="c">% 現在のフォルダーの場所</span>
+</span><span class="ln">ls                           <span class="c">% 現在のフォルダーの中のファイル</span>
+</span><span class="ln">T = readtable(<span class="s">&#x27;coffee.csv&#x27;</span>)  <span class="c">% 1行目の見出しが列の名前になる（7×2 table）</span>
+</span><span class="ln">T.temp                       <span class="c">% 温度の列を取り出す</span>
+</span><span class="ln">T.time                       <span class="c">% 時間の列を取り出す</span>
+</span><span class="ln">T.temp(<span class="n">1</span>)                    <span class="c">% 最初の温度 → 90</span>
+</span><span class="ln">T.temp(<span class="k">end</span>)                  <span class="c">% 最後の温度 → 36</span>
+</span><span class="ln">sum(T.temp)                  <span class="c">% 全部足す → 396</span>
+</span><span class="ln">numel(T.temp)                <span class="c">% 個数 → 7</span>
+</span><span class="ln">sum(T.temp) / numel(T.temp)  <span class="c">% 平均 → 56.5714</span>
+</span><span class="ln">mean(T.temp)                 <span class="c">% 平均（同じ答え）</span>
+</span><span class="ln">max(T.temp)                  <span class="c">% 最大 → 90</span>
+</span><span class="ln">min(T.temp)                  <span class="c">% 最小 → 36</span>
+</span><span class="ln">diff(T.temp)                 <span class="c">% 隣どうしの差（後ろ − 前）→ 6個</span>
+</span><span class="ln">plot(T.time, T.temp, <span class="s">&#x27;-o&#x27;</span>)   <span class="c">% 横軸：時間　縦軸：温度　線と丸い印</span>
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [分]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
+</span><span class="ln">title(<span class="s">&#x27;コーヒーの冷め方&#x27;</span>)
+</span><span class="ln">grid on
+</span></code></pre></div>
+<ul><li><code>readtable</code> で読むと、1行目の見出しが列の名前になり、<code>T = 7×2 table</code>（7行2列。見出しは行に数えない）と表示されます。</li><li><code>T.temp</code> は「表の名前 ＋ ドット ＋ 列の名前」で、温度の列を取り出します。<code>T.temp(1)</code> は 90、<code>T.temp(end)</code> は 36。</li><li><code>sum</code> は 396、<code>numel</code> は 7、平均（<code>mean</code>）は 56.5714、<code>max</code> は 90、<code>min</code> は 36 です。</li><li><code>diff</code> は隣どうしの差（後ろ − 前）で、−17 −12 −10 −6 −5 −4 の 6 個。最初の5分で 17 度、最後の5分で 4 度下がりました。</li></ul>
+<h3>2つの線を比べる（hold on と凡例）</h3>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=670" target="_blank" rel="noopener">▶ 動画の 11:10〜「2つの線を比べる」</a></p>
+<p><code>hold on</code> を付けずに2本目を <code>plot</code> すると、前の線が消えて新しい線だけになります。2本目を描く前に <code>hold on</code>、描き終わったら <code>hold off</code> をセットで書きます。<code>legend</code> の名前は、線を描いた順番に書きます。</p>
+<h3>見た目を整える</h3>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=829" target="_blank" rel="noopener">▶ 動画の 13:49〜「見た目を整える」</a></p>
+<p>線の太さは、<code>plot</code> の最後に <code>&#x27;LineWidth&#x27;, 2</code> を付けて指定します（名前と値を2つ並べて書く）。何も指定しないと太さは 0.5 です。両方の <code>plot</code> に付けて、凡例まで描き直します。</p>
+<h3>画像に保存する</h3>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=898" target="_blank" rel="noopener">▶ 動画の 14:58〜「画像に保存する」</a></p>
+<p><code>gcf</code> は今選ばれている図です。解像度は、何も付けないと 150 dpi。300 dpi にするときは、最後の行をこう変えます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">最後の行をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">exportgraphics(gcf, <span class="s">&#x27;coffee.png&#x27;</span>, <span class="s">&#x27;Resolution&#x27;</span>, <span class="n">300</span>)
+</span></code></pre></div>
+<p>ファイルの名前の最後を <code>.jpg</code> や <code>.pdf</code> にすると、その形で保存されます。</p>
+<h2 id="s5">MATLAB と Octave の違い</h2>
+<p>GNU Octave 11.3 には <code>readtable</code> と <code>exportgraphics</code> が入っていません。Octave では、<code>csvread</code> で数の行列として読み込み、<code>saveas</code> で保存します。表ではなく数の行列なので、<code>T.temp</code> のような列の名前は使えません。列は <code>D(:,2)</code> のように番号で取り出します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_read_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="coffee_read_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee_read_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% coffee_read.m と同じ計算を、GNU Octave で試す形（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
+</span><span class="ln"><span class="c">% Octave には readtable がないので、csvread で数の行列として読む。</span>
+</span><span class="ln"><span class="c">% 「1, 0」は 1行目の見出しを飛ばす指定（行と列は 0 から数える）。列は名前ではなく番号で取り出す。</span>
+</span><span class="ln">D = csvread(<span class="s">&#x27;coffee.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">t = D(:,<span class="n">1</span>);                  <span class="c">% 時間の列（T.time のかわり）</span>
+</span><span class="ln">temp = D(:,<span class="n">2</span>);               <span class="c">% 温度の列（T.temp のかわり）</span>
+</span><span class="ln">temp(<span class="n">1</span>)                      <span class="c">% → 90</span>
+</span><span class="ln">temp(<span class="k">end</span>)                    <span class="c">% → 36</span>
+</span><span class="ln">sum(temp)                    <span class="c">% → 396</span>
+</span><span class="ln">numel(temp)                  <span class="c">% → 7</span>
+</span><span class="ln">mean(temp)                   <span class="c">% → 56.571（表示の桁数は MATLAB と違う）</span>
+</span><span class="ln">max(temp)                    <span class="c">% → 90</span>
+</span><span class="ln">min(temp)                    <span class="c">% → 36</span>
+</span><span class="ln">diff(temp)                   <span class="c">% → -17 -12 -10 -6 -5 -4</span>
+</span><span class="ln">plot(t, temp, <span class="s">&#x27;-o&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;time [min]&#x27;</span>)         <span class="c">% 日本語が描かれないことがあるので英字にした</span>
+</span><span class="ln">ylabel(<span class="s">&#x27;temperature [C]&#x27;</span>)
+</span><span class="ln">grid on
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_compare_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="coffee_compare_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee_compare_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% coffee_compare.m と同じグラフを、GNU Octave で描いて保存する形（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
+</span><span class="ln"><span class="c">% Octave には readtable と exportgraphics がないので、csvread で読み、saveas で保存する。</span>
+</span><span class="ln">D = csvread(<span class="s">&#x27;coffee2.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">t = D(:,<span class="n">1</span>);
+</span><span class="ln">nolid = D(:,<span class="n">2</span>);              <span class="c">% ふたなし（open の列）</span>
+</span><span class="ln">lid = D(:,<span class="n">3</span>);                <span class="c">% ふたあり（lid の列）</span>
+</span><span class="ln">mean(nolid)
+</span><span class="ln">plot(t, nolid, <span class="s">&#x27;-o&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(t, lid, <span class="s">&#x27;-^&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">hold off
+</span><span class="ln">legend(<span class="s">&#x27;nolid&#x27;</span>, <span class="s">&#x27;lid&#x27;</span>)       <span class="c">% 日本語が描かれないことがあるので英字にした</span>
+</span><span class="ln">xlim([<span class="n">0</span> <span class="n">30</span>])
+</span><span class="ln">ylim([<span class="n">30</span> <span class="n">100</span>])
+</span><span class="ln">grid on
+</span><span class="ln">saveas(gcf, <span class="s">&#x27;coffee.png&#x27;</span>)
+</span></code></pre></div>
+<ul><li><code>csvread</code> の「1, 0」は、1行目の見出しを飛ばして読むための指定です（行と列は 0 から数えます）。</li><li>平均は、確かめたときの Octave では 56.571 と表示されました（表示の桁数は設定などで変わります。計算の答えは同じです）。</li><li>画面なしで動かしたときは、グラフの日本語の文字が描かれなかったので、Octave 用の凡例と軸の名前は英字にしています。</li></ul>
+<h2 id="s6">うまくいかないとき</h2>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=1083" target="_blank" rel="noopener">▶ 動画の 18:03〜「うまくいかないとき」</a></p>
+<ul><li>ファイルが見つからないエラー：まずファイルの名前のつづり（<code>cofee2.csv</code> は f が1つ足りない）。それでもだめなら、<code>pwd</code> で現在のフォルダー、<code>ls</code> でその中のファイルを確かめます。</li><li>表にない列の名前（<code>T.opne</code> など）を書くとエラーになります。列の名前は、ワークスペースや表の表示で確かめます。</li><li><code>hold on</code> を忘れると、前の線が消えます。</li><li>CSV の上に題名やメモの行があると、うまく読めないことがあります。1行目が見出し、2行目からデータ、という形にしておきます。</li><li>このやり方で読むと、日本語や空白が入った見出しは、MATLAB で使える名前に自動で変えられます。見出しは短い英字にしておきましょう。</li></ul>
+<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：行列、番号は 1 から、end</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コマンドウィンドウ、変数、セミコロン、hold on、スクリプトの保存</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：関数のしくみ</li><li><a href="../04/index.html">4本目「Simulinkってなに？」</a>：前回</li></ul>
+<h2 id="s8">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。パソコンのファイルを画面にドラッグしても、現在のフォルダーに入ります。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。<code>*_octave.m</code> のファイルは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s9">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/readtable.html" target="_blank" rel="noopener">readtable（MATLAB ドキュメント。1行目の項目を列の名前にする例。使えない名前を直す決まり）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/access-data-in-a-table.html" target="_blank" rel="noopener">Access Data in Tables（MATLAB ドキュメント。ドットで列を取り出す）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mean.html" target="_blank" rel="noopener">mean</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.max.html" target="_blank" rel="noopener">max</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.min.html" target="_blank" rel="noopener">min</a>・<a href="https://www.mathworks.com/help/matlab/ref/plot.html" target="_blank" rel="noopener">plot</a>・<a href="https://www.mathworks.com/help/matlab/ref/xlabel.html" target="_blank" rel="noopener">xlabel</a>・<a href="https://www.mathworks.com/help/matlab/ref/ylabel.html" target="_blank" rel="noopener">ylabel</a>・<a href="https://www.mathworks.com/help/matlab/ref/title.html" target="_blank" rel="noopener">title</a>・<a href="https://www.mathworks.com/help/matlab/ref/grid.html" target="_blank" rel="noopener">grid</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/ref/hold.html" target="_blank" rel="noopener">hold</a>・<a href="https://www.mathworks.com/help/matlab/ref/legend.html" target="_blank" rel="noopener">legend</a>・<a href="https://www.mathworks.com/help/matlab/ref/xlim.html" target="_blank" rel="noopener">xlim</a>・<a href="https://www.mathworks.com/help/matlab/ref/ylim.html" target="_blank" rel="noopener">ylim</a>・<a href="https://www.mathworks.com/help/matlab/ref/gcf.html" target="_blank" rel="noopener">gcf</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/ref/exportgraphics.html" target="_blank" rel="noopener">exportgraphics（MATLAB ドキュメント。R2020a から。余白を切りそろえて保存、解像度の既定は 150 dpi）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_env/access-files-in-matlab-online.html" target="_blank" rel="noopener">Access Files in MATLAB Online（MATLAB ドキュメント。ファイルのアップロード）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

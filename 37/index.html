@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>37本目 伝達関数とボード線図｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="37本目「伝達関数とボード線図」で使った MATLAB のコード。制御工学の「伝達関数」と「ボード線図」を、DCモーターで学ぶ回です。tf で伝達関数を作り、step・pole で応答を">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 37本目</p>
+<p class="badge">MATLAB入門 37本目</p>
+<h1>伝達関数とボード線図</h1>
+<div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead">制御工学の「伝達関数」と「ボード線図」を、DCモーターで学ぶ回です。tf で伝達関数を作り、step・pole で応答を見て、bode でボード線図を描き、feedback と margin で「どこまでゲインを上げられるか」を調べます。測ったデータからボード線図の点を読む方法も入っています。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/8jPiBSGt8Gc" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="37_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">モーターの数（R = 1、L = 0.05、K = 0.1、J = b = 0.01）とセンサーの遅れ H は、説明しやすいように選んだ例です。測ったデータ（<code>data/</code>）は、モデルにばらつきを足して作った説明用のデータです（本物の測定ではありません）。結果の数値は GNU Octave 11.3（control パッケージ 4.2.1）で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>bode_motor.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_37</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>bode_motor</code> と打てば動きます。<code>measure_bode.m</code> は <code>data/</code> フォルダーの CSV を読むので、フォルダーの形はそのままにしてください。</p>
+<p>MATLAB では Control System Toolbox の関数（<code>tf</code>・<code>step</code>・<code>bode</code>・<code>margin</code>・<code>feedback</code>・<code>lsim</code> など）を使います。GNU Octave では、先にコマンドウィンドウで <code>pkg load control</code> を実行してください。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="bode_motor.m" download><code>bode_motor.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。モーターのボード線図、PI 制御の安定余裕、ステップ応答を描きます。</td></tr><tr><td><a href="motor_tf.m" download><code>motor_tf.m</code></a></td><td>伝達関数を作り、ステップ応答・極・sin の入力・ボード線図を見る</td></tr><tr><td><a href="feedback_margin.m" download><code>feedback_margin.m</code></a></td><td>P 制御のフィードバックと、安定余裕（ゲイン余裕・位相余裕）。センサーの遅れを入れたときも</td></tr><tr><td><a href="pi_margin.m" download><code>pi_margin.m</code></a></td><td>PI 制御のゲインを、安定余裕・閉ループの極・ステップ応答で確かめる</td></tr><tr><td><a href="measure_bode.m" download><code>measure_bode.m</code></a></td><td>測ったデータから、ボード線図の点を読む</td></tr><tr><td><a href="data/meas_01.csv" download><code>data/meas_01.csv</code></a></td><td>測ったデータ：0.5 rad/s で揺らしたとき（列は時刻 t [s]、電圧 u [V]、回転の速さ y [rad/s]）</td></tr><tr><td><a href="data/meas_02.csv" download><code>data/meas_02.csv</code></a></td><td>1 rad/s</td></tr><tr><td><a href="data/meas_03.csv" download><code>data/meas_03.csv</code></a></td><td>2 rad/s</td></tr><tr><td><a href="data/meas_04.csv" download><code>data/meas_04.csv</code></a></td><td>5 rad/s</td></tr><tr><td><a href="data/meas_05.csv" download><code>data/meas_05.csv</code></a></td><td>10 rad/s</td></tr><tr><td><a href="data/meas_06.csv" download><code>data/meas_06.csv</code></a></td><td>20 rad/s</td></tr><tr><td><a href="data/meas_07.csv" download><code>data/meas_07.csv</code></a></td><td>50 rad/s</td></tr><tr><td><a href="data/meas_08.csv" download><code>data/meas_08.csv</code></a></td><td>100 rad/s</td></tr></tbody></table>
+<p>CSV は、6 V のまわりで 1 V の sin を入れたときの電圧と回転の速さを、1 ms ごとに 20 秒ぶん記録した形です（1 行目は見出しの <code>t,u,y</code>）。動画と同じ数なので、動画と同じ結果になります。</p>
+<h2 id="s2">動画の最後の形（<code>bode_motor.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/8jPiBSGt8Gc?t=1828" target="_blank" rel="noopener">▶ 動画の 30:28〜「スクリプトにまとめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">bode_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="bode_motor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=37/bode_motor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% DCモーターの伝達関数と、PI 制御の安定余裕を調べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 37本目「伝達関数とボード線図」</span>
+</span><span class="ln"><span class="c">% MATLAB は Control System Toolbox。GNU Octave は先に pkg load control を実行する。</span>
+</span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;   <span class="c">% モーター</span>
+</span><span class="ln">s = tf(<span class="s">&#x27;s&#x27;</span>);
+</span><span class="ln">G = K/((L*s + R)*(J*s + b) + K^<span class="n">2</span>);  <span class="c">% 電圧 → 回転の速さ</span>
+</span><span class="ln">H = <span class="n">1</span>/(<span class="n">0.01</span>*s + <span class="n">1</span>);                 <span class="c">% センサーの遅れ（説明用の例）</span>
+</span><span class="ln hl">Kp = <span class="n">1</span>; Ki = <span class="n">2</span>;                     <span class="c">% PI 制御のゲイン</span>
+</span><span class="ln">C = Kp + Ki/s;
+</span><span class="ln">figure; bode(G)
+</span><span class="ln">figure; margin(C*G*H)
+</span><span class="ln">[Gm, Pm] = margin(C*G*H)            <span class="c">% ゲイン余裕（倍率）と位相余裕（度）</span>
+</span><span class="ln">T = feedback(C*G, H);               <span class="c">% 閉ループ（H は戻る道）</span>
+</span><span class="ln">figure; step(<span class="n">40</span>*T)                  <span class="c">% 目標 40 rad/s</span>
+</span></code></pre></div><p class="small">黄色の行のゲインを変えて、余裕とステップ応答の両方を見ましょう。</p>
+<p>このとおりに動かすと、ゲイン余裕 <code>Gm</code> は 11.3 倍（約 21 dB）、位相余裕 <code>Pm</code> は 58.8° です。閉ループのステップ応答は、行き過ぎ約 9%、約 0.41 秒で目標の ±2% に入ります。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>伝達関数・ステップ応答・sin の入力・ボード線図（<code>motor_tf.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/8jPiBSGt8Gc?t=209" target="_blank" rel="noopener">▶ 動画の 3:29〜「tfで伝達関数を作る」</a></p>
+<p class="time"><a href="https://youtu.be/8jPiBSGt8Gc?t=469" target="_blank" rel="noopener">▶ 動画の 7:49〜「sinの波を入れてみる」</a></p>
+<p class="time"><a href="https://youtu.be/8jPiBSGt8Gc?t=584" target="_blank" rel="noopener">▶ 動画の 9:44〜「ボード線図」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_tf.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="motor_tf.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=37/motor_tf.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% DCモーターの伝達関数を作り、ステップ応答・極・sin の入力・ボード線図を見る（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 37本目「伝達関数とボード線図」</span>
+</span><span class="ln"><span class="c">% MATLAB は Control System Toolbox。GNU Octave は先に pkg load control を実行する。</span>
+</span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;   <span class="c">% モーター（34本目と同じ）</span>
+</span><span class="ln">s = tf(<span class="s">&#x27;s&#x27;</span>);
+</span><span class="ln">G1 = <span class="n">5</span>/(<span class="n">0.5</span>*s + <span class="n">1</span>)                <span class="c">% L を省いた1次遅れ（tf(5, [0.5 1]) でも同じ）</span>
+</span><span class="ln">G = K/((L*s + R)*(J*s + b) + K^<span class="n">2</span>) <span class="c">% L も入れたモーター（電圧 → 回転の速さ）</span>
+</span><span class="ln">dcgain(G1)                        <span class="c">% ずっと同じ電圧を入れたときの倍率</span>
+</span><span class="ln">pole(G)                           <span class="c">% 極（分母を 0 にする s）</span>
+</span><span class="ln">figure; step(<span class="n">8</span>*G, <span class="n">8</span>*G1)           <span class="c">% 8 V を急に入れる</span>
+</span><span class="ln"><span class="c">% 1 V・2 rad/s の sin の電圧を入れる</span>
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.001</span>:<span class="n">10</span>)&#x27;;
+</span><span class="ln">figure; lsim(G1, sin(<span class="n">2</span>*t), t)
+</span><span class="ln"><span class="c">% ボード線図</span>
+</span><span class="ln">figure; bode(G, G1)
+</span><span class="ln">[mag, phase] = bode(G1, [<span class="n">0.5</span> <span class="n">2</span> <span class="n">20</span>]);
+</span><span class="ln">[squeeze(mag) squeeze(phase)]     <span class="c">% 倍率と度（0.5・2・20 rad/s）</span>
+</span></code></pre></div>
+<ul><li><code>G1 = 5/(0.5*s + 1)</code>：L を省いた1次遅れ。5 は 1 V で最後に 5 rad/s になること、0.5 は時定数（秒）。</li><li><code>dcgain(G1)</code> は 5。8 V を入れると、最後は 40 rad/s です。</li><li><code>pole(G)</code> は −18.8815 と −2.1185。どちらもマイナスなので、時間がたつと落ち着きます（時定数は 1 ÷ 2.12 ≒ 0.47 秒と 1 ÷ 18.9 ≒ 0.053 秒）。</li><li>最後の行は、0.5・2・20 rad/s の倍率と位相：4.85 倍・−14°、3.54 倍・−45°、0.50 倍・−84°。</li></ul>
+<p>立ち上がりの時間などは、MATLAB では <code>stepinfo</code> で出せます（10% → 90% は 1.10 秒、±2% に入ったままになるまで 1.96 秒）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">MATLAB</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">S = stepinfo(<span class="n">8</span>*G1);
+</span><span class="ln">S.RiseTime
+</span><span class="ln">S.SettlingTime
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">GNU Octave で試すとき（stepinfo がない）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">[y, t] = step(<span class="n">8</span>*G1, <span class="n">0</span>:<span class="n">0.001</span>:<span class="n">5</span>);
+</span><span class="ln">rise = t(find(y &gt;= <span class="n">0.9</span>*<span class="n">40</span>, <span class="n">1</span>)) - t(find(y &gt;= <span class="n">0.1</span>*<span class="n">40</span>, <span class="n">1</span>))   <span class="c">% 1.10 秒</span>
+</span><span class="ln">settle = t(find(abs(y - <span class="n">40</span>) &gt; <span class="n">0.02</span>*<span class="n">40</span>, <span class="n">1</span>, <span class="s">&#x27;last&#x27;</span>) + <span class="n">1</span>)       <span class="c">% 1.96 秒</span>
+</span></code></pre></div>
+<h3>フィードバックと安定余裕（<code>feedback_margin.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/8jPiBSGt8Gc?t=803" target="_blank" rel="noopener">▶ 動画の 13:23〜「フィードバックにする」</a></p>
+<p class="time"><a href="https://youtu.be/8jPiBSGt8Gc?t=943" target="_blank" rel="noopener">▶ 動画の 15:43〜「安定余裕」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">feedback_margin.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="feedback_margin.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=37/feedback_margin.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% P 制御のフィードバックを作り、安定余裕（ゲイン余裕・位相余裕）を調べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 37本目「伝達関数とボード線図」</span>
+</span><span class="ln"><span class="c">% MATLAB は Control System Toolbox。GNU Octave は先に pkg load control を実行する。</span>
+</span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;   <span class="c">% モーター</span>
+</span><span class="ln">s = tf(<span class="s">&#x27;s&#x27;</span>);
+</span><span class="ln">G = K/((L*s + R)*(J*s + b) + K^<span class="n">2</span>);
+</span><span class="ln hl">Kp = <span class="n">1</span>;                           <span class="c">% 3 や 10 にも変えて試す</span>
+</span><span class="ln">T = feedback(Kp*G, <span class="n">1</span>)             <span class="c">% 閉ループ（何も指定しなければマイナスで戻す）</span>
+</span><span class="ln"><span class="n">40</span>*dcgain(T)                      <span class="c">% 目標 40 rad/s のときの最後の速さ</span>
+</span><span class="ln">figure; step(<span class="n">40</span>*T)
+</span><span class="ln"><span class="c">% 帯域幅（ゆっくりの所の値から −3 dB 下がる角周波数）。MATLAB なら bandwidth(T) の1行</span>
+</span><span class="ln">w = logspace(-<span class="n">1</span>, <span class="n">3</span>, <span class="n">20001</span>);
+</span><span class="ln">h = abs(squeeze(freqresp(T, w)));
+</span><span class="ln">wb = w(find(h &lt; abs(dcgain(T))*<span class="n">10</span>^(-<span class="n">3</span>/<span class="n">20</span>), <span class="n">1</span>))
+</span><span class="ln"><span class="c">% 一巡伝達関数 Kp*G の安定余裕</span>
+</span><span class="ln">[Gm, Pm, Wcg, Wcp] = margin(Kp*G)
+</span><span class="ln"><span class="c">% センサーの応答の遅れ（説明用の1次遅れ）を、戻る道に入れる</span>
+</span><span class="ln">H = <span class="n">1</span>/(<span class="n">0.01</span>*s + <span class="n">1</span>);
+</span><span class="ln">[Gm, Pm, Wcg, Wcp] = margin(Kp*G*H)
+</span><span class="ln">figure; margin(Kp*G*H)
+</span><span class="ln"><span class="c">% Kp をゲイン余裕と同じ倍にすると、揺れが続く境目になる</span>
+</span><span class="ln">figure; step(<span class="n">40</span>*feedback((Kp*Gm)*G, H), <span class="n">0</span>:<span class="n">0.001</span>:<span class="n">2</span>)
+</span></code></pre></div><p class="small">黄色の行の <code>Kp</code> を 3 や 10 に変えて試します。</p>
+<p><code>Kp</code> を変えると、次のようになります（目標は 40 rad/s）。</p>
+<ul><li><code>Kp = 1</code>：最後の速さ 33.3、帯域幅 16 rad/s、行き過ぎ 5.5%。位相余裕 76.7°（センサーなし）。センサーありでゲイン余裕 12.7 倍（22.1 dB）、位相余裕 71.6°</li><li><code>Kp = 3</code>：最後の速さ 37.5、帯域幅 34 rad/s、行き過ぎ 23.9%。位相余裕 47.6°。センサーありでゲイン余裕 4.25 倍（12.6 dB）、位相余裕 36.3°</li><li><code>Kp = 10</code>：最後の速さ 39.2、帯域幅 67 rad/s、行き過ぎ 47.2%。位相余裕 26.7°。センサーありでゲイン余裕 1.27 倍（2.1 dB）、位相余裕 5.4°</li></ul>
+<p>センサーの遅れなしでは、ゲイン余裕 <code>Gm</code> は <code>Inf</code>（このモデルは位相が −180° まで遅れない）です。センサーの遅れ <code>H</code> を入れると、<code>Kp = 1</code> でゲイン余裕は 12.747 倍。最後の行は、<code>Kp</code> をちょうどその倍にした境目で、周期約 0.136 秒の揺れがずっと続きます。帯域幅は、MATLAB なら1行で出せます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">MATLAB</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">bandwidth(T)
+</span></code></pre></div>
+<h3>PI 制御を余裕で確かめる（<code>pi_margin.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/8jPiBSGt8Gc?t=1240" target="_blank" rel="noopener">▶ 動画の 20:40〜「PI制御をボード線図で見る」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">pi_margin.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="pi_margin.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=37/pi_margin.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% PI 制御のゲインを、安定余裕・閉ループの極・ステップ応答で確かめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 37本目「伝達関数とボード線図」</span>
+</span><span class="ln"><span class="c">% MATLAB は Control System Toolbox。GNU Octave は先に pkg load control を実行する。</span>
+</span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;   <span class="c">% モーター</span>
+</span><span class="ln">s = tf(<span class="s">&#x27;s&#x27;</span>);
+</span><span class="ln">G = K/((L*s + R)*(J*s + b) + K^<span class="n">2</span>);
+</span><span class="ln">H = <span class="n">1</span>/(<span class="n">0.01</span>*s + <span class="n">1</span>);               <span class="c">% センサーの遅れ（説明用の例）</span>
+</span><span class="ln"><span class="c">% 34本目のゲイン（Kp = 10、Ki = 50）</span>
+</span><span class="ln">C = <span class="n">10</span> + <span class="n">50</span>/s;
+</span><span class="ln">[Gm, Pm] = margin(C*G)            <span class="c">% センサーの遅れなし</span>
+</span><span class="ln">[Gm, Pm] = margin(C*G*H)          <span class="c">% センサーの遅れあり</span>
+</span><span class="ln">pole(feedback(C*G, H))            <span class="c">% 実数の部分がプラスの極があれば不安定</span>
+</span><span class="ln"><span class="c">% Kp = 1 にして、Ki を 1・2・4 で試す</span>
+</span><span class="ln hl">Kp = <span class="n">1</span>; Ki = <span class="n">2</span>;
+</span><span class="ln">C = Kp + Ki/s;
+</span><span class="ln">figure; bode(C)
+</span><span class="ln">[Gm, Pm, Wcg, Wcp] = margin(C*G*H)
+</span><span class="ln">pole(feedback(C*G, H))
+</span><span class="ln">[y, t] = step(<span class="n">40</span>*feedback(C*G, H), <span class="n">0</span>:<span class="n">0.0005</span>:<span class="n">2.5</span>);
+</span><span class="ln">figure; plot(t, y)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">overshoot = (max(y)/<span class="n">40</span> - <span class="n">1</span>)*<span class="n">100</span>       <span class="c">% 行き過ぎ [%]</span>
+</span><span class="ln">settle = t(find(abs(y - <span class="n">40</span>) &gt; <span class="n">0.02</span>*<span class="n">40</span>, <span class="n">1</span>, <span class="s">&#x27;last&#x27;</span>) + <span class="n">1</span>)   <span class="c">% ±2% に入ったままになる時刻 [s]</span>
+</span></code></pre></div><p class="small">黄色の行の <code>Ki</code> を 1・2・4 に変えて試します。</p>
+<p>34本目のゲイン（<code>Kp = 10</code>、<code>Ki = 50</code>）は、センサーの遅れなしでも位相余裕 19.9°、遅れを入れるとゲイン余裕 0.92 倍・位相余裕 −1.7° で、閉ループの極に実数の部分がプラスのもの（0.544 ± 40.9i）があり、不安定です。<code>Kp = 1</code> にして <code>Ki</code> を変えると、次のようになります（センサーの遅れあり）。</p>
+<ul><li><code>Ki = 1</code>：位相余裕 65.2°、行き過ぎ 0.1%、±2% に入るまで 1.84 秒</li><li><code>Ki = 2</code>：位相余裕 58.8°、行き過ぎ 9.0%、±2% に入るまで 0.41 秒</li><li><code>Ki = 4</code>：位相余裕 46.8°、行き過ぎ 24.8%、±2% に入るまで 0.51 秒</li></ul>
+<p>行き過ぎと「±2% に入ったままになる時刻」は、<code>step</code> の結果から数えています。MATLAB なら <code>stepinfo</code> でも出せます。</p>
+<h3>実験でボード線図を測る（<code>measure_bode.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/8jPiBSGt8Gc?t=1445" target="_blank" rel="noopener">▶ 動画の 24:05〜「実験でボード線図を測る」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">measure_bode.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="measure_bode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=37/measure_bode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% 測ったデータ（sin で揺らした電圧と回転の速さ）から、ボード線図の点を読む（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 37本目「伝達関数とボード線図」</span>
+</span><span class="ln"><span class="c">% MATLAB は Control System Toolbox。GNU Octave は先に pkg load control を実行する。</span>
+</span><span class="ln"><span class="c">% data/meas_01.csv〜meas_08.csv：6 V のまわりで 1 V 揺らした電圧 u [V] と、回転の速さ y [rad/s]</span>
+</span><span class="ln"><span class="c">% （1 ms ごとに 20 秒。モデルにばらつきを足して作った説明用のデータ）</span>
+</span><span class="ln">ws = [<span class="n">0.5</span> <span class="n">1</span> <span class="n">2</span> <span class="n">5</span> <span class="n">10</span> <span class="n">20</span> <span class="n">50</span> <span class="n">100</span>];    <span class="c">% 揺らした角周波数 [rad/s]（ファイルの番号の順）</span>
+</span><span class="ln">gains = zeros(size(ws)); phs = gains;
+</span><span class="ln"><span class="k">for</span> n = <span class="n">1</span>:numel(ws)
+</span><span class="ln hl">    D = readmatrix(sprintf(<span class="s">&#x27;data/meas_%02d.csv&#x27;</span>, n));   <span class="c">% 1 行目の t,u,y は見出し</span>
+</span><span class="ln">    t = D(:, <span class="n">1</span>); u = D(:, <span class="n">2</span>); y = D(:, <span class="n">3</span>);
+</span><span class="ln">    k = t &gt;= <span class="n">5</span>;                   <span class="c">% 落ち着いてから</span>
+</span><span class="ln">    q = ws(n)*t(k);
+</span><span class="ln">    X = [sin(q) cos(q) ones(size(q))];
+</span><span class="ln">    pu = X \ u(k);                <span class="c">% 入力に sin と cos と一定の値を当てはめる</span>
+</span><span class="ln">    py = X \ y(k);                <span class="c">% 出力にも同じ形を当てはめる</span>
+</span><span class="ln">    gains(n) = hypot(py(<span class="n">1</span>), py(<span class="n">2</span>)) / hypot(pu(<span class="n">1</span>), pu(<span class="n">2</span>));   <span class="c">% 出力の振幅 ÷ 入力の振幅</span>
+</span><span class="ln">    phs(n) = atan2d(py(<span class="n">2</span>), py(<span class="n">1</span>)) - atan2d(pu(<span class="n">2</span>), pu(<span class="n">1</span>));   <span class="c">% 出力の位相 − 入力の位相 [度]</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="c">% モデルのボード線図とくらべる</span>
+</span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">s = tf(<span class="s">&#x27;s&#x27;</span>);
+</span><span class="ln">G = K/((L*s + R)*(J*s + b) + K^<span class="n">2</span>);
+</span><span class="ln">[mag, phase] = bode(G, ws);
+</span><span class="ln">[ws&#x27; gains&#x27; squeeze(mag) phs&#x27; squeeze(phase)]   <span class="c">% 角周波数・測ったゲイン・モデル・測った位相・モデル</span>
+</span><span class="ln">wl = logspace(-<span class="n">1</span>, <span class="n">3</span>, <span class="n">400</span>);
+</span><span class="ln">[magl, phl] = bode(G, wl);
+</span><span class="ln">figure
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">1</span>); semilogx(wl, <span class="n">20</span>*log10(squeeze(magl)), ws, <span class="n">20</span>*log10(gains), <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;ゲイン [dB]&#x27;</span>); legend(<span class="s">&#x27;モデル&#x27;</span>, <span class="s">&#x27;測った点&#x27;</span>)
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">2</span>); semilogx(wl, squeeze(phl), ws, phs, <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;位相 [度]&#x27;</span>); xlabel(<span class="s">&#x27;角周波数 [rad/s]&#x27;</span>)
+</span><span class="ln"><span class="c">% 10 rad/s のデータ（5 番目のファイル）を描く</span>
+</span><span class="ln hl">D = readmatrix(<span class="s">&#x27;data/meas_05.csv&#x27;</span>);
+</span><span class="ln">figure; plot(D(:, <span class="n">1</span>), D(:, <span class="n">3</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span></code></pre></div><p class="small">GNU Octave には <code>readmatrix</code> がないので、黄色の行を <code>csvread(…, 1, 0)</code> にします（下の枠）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">GNU Octave で試すとき（9 行目と 33 行目）</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">    D = csvread(sprintf(<span class="s">&#x27;data/meas_%02d.csv&#x27;</span>, n), <span class="n">1</span>, <span class="n">0</span>);   <span class="c">% 1, 0：1 行目の見出しを飛ばす</span>
+</span><span class="ln">D = csvread(<span class="s">&#x27;data/meas_05.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span></code></pre></div>
+<p>5 秒より後（落ち着いてから）の入力と出力に、それぞれ sin と cos と一定の値を足した形を最小二乗で当てはめ（13本目の <code>X \ y</code>）、大きさの比と位相の差を出します。動画では入力の揺れが 1 V なので出力だけに当てはめましたが、本物の実験に合わせて、入力にも当てはめる形にしました（結果は同じです）。</p>
+<ul><li>10 rad/s：測ったゲイン 0.916、位相 −106.0°（モデルは 0.916、−106.0°）</li><li>8 つの点は、どれもモデルのボード線図の上にのります（揺れが小さい速い所ほど、ばらつきの分だけ少しずれます）。</li></ul>
+<p>データを自分で作って試すときは、モデル <code>G</code> にばらつきを足します（乱数なので、数は少し変わります）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">測ったデータのかわりを作る（G は measure_bode.m と同じ）</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.001</span>:<span class="n">20</span>)&#x27;;
+</span><span class="ln">w0 = <span class="n">10</span>;                                 <span class="c">% 揺らす角周波数 [rad/s]</span>
+</span><span class="ln">u = <span class="n">6</span> + sin(w0*t);                       <span class="c">% 6 V のまわりで 1 V 揺らす</span>
+</span><span class="ln">y = lsim(G, u, t) + <span class="n">0.1</span>*randn(size(t));  <span class="c">% モデルの答えにばらつきを足す</span>
+</span></code></pre></div>
+<h2 id="s4">MATLAB と GNU Octave の違い</h2>
+<ul><li>GNU Octave では、先に <code>pkg load control</code> を実行します。</li><li>GNU Octave の control パッケージ 4.2.1 には、<code>stepinfo</code>・<code>bodeoptions</code>・<code>bodeplot</code>・<code>pidtune</code> がありません。</li><li>GNU Octave の <code>bandwidth</code> は、行列のための別の関数です。このページのファイルでは、<code>freqresp</code> で −3 dB の所を探す形にしてあります（MATLAB でもそのまま動きます）。</li><li>GNU Octave には <code>readmatrix</code> がありません。<code>csvread(ファイル名, 1, 0)</code> で読みます。</li><li><code>tf</code> の表示は少し違います（MATLAB は「Continuous-time transfer function.」、GNU Octave は「Continuous-time model.」）。</li><li>GNU Octave で <code>margin</code> や <code>bode</code> のグラフを描くと、凡例の警告（legend: ignoring extra labels）が出ることがありますが、グラフは描けます。</li></ul>
+<p>ボード線図の横軸をヘルツにするのは、MATLAB では次のように書きます（GNU Octave にはない書き方です）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">MATLAB</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button></div></div><pre><code id="code11"><span class="ln">opt = bodeoptions;
+</span><span class="ln">opt.FreqUnits = <span class="s">&#x27;Hz&#x27;</span>;
+</span><span class="ln">bodeplot(G, opt)
+</span></code></pre></div>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>tf</code> の係数は、s の次数が高いほうから並べます（<code>tf(5, [0.5 1])</code> は 5/(0.5s + 1)。<code>tf(5, [1 0.5])</code> は 5/(s + 0.5) になる）。作ったら、表示された式を確かめましょう。</li><li><code>bode</code> の <code>mag</code> と <code>margin</code> の <code>Gm</code> は倍率です。デシベルは <code>20*log10(倍率)</code>（12.7 倍 ≒ 22.1 dB）。<code>mag</code> と <code>phase</code> は 1×1×N の配列なので、<code>squeeze</code> で縦の並びにします。</li><li>横軸は rad/s です。ヘルツにするには 2π で割ります（2 rad/s ≒ 0.32 Hz）。</li><li><code>feedback(sys1, sys2)</code> は、何も指定しなければマイナスで戻すフィードバック。<code>sys2</code> は戻る道（センサーなど）です。<code>feedback(Kp*G*H, 1)</code> にすると、出てくるのはセンサーを通ったあとの速さになります（安定かどうかは同じ）。</li><li>設計の目安の一例：ゲイン余裕 3 倍以上・位相余裕 30〜60°（MathWorks の margin のページ）。<code>pidtune</code> の既定の目標は位相余裕 60°。</li><li>モデルに入っていない遅れ（センサーなど）で、余裕は減ります。不安定かどうかは、閉ループの極（<code>pole</code>）でも確かめます。</li><li><code>angle</code> や <code>atan2</code> で出した位相は ±180° で跳びます（100 rad/s で +147° と出るのは、本当は −213°）。周波数を細かく並べて、ラジアンのまま <code>unwrap</code> します。</li><li>揺らす大きさが大きすぎると、電圧の上限や摩擦で sin がくずれます。ゆっくりした揺れほど、長く測ります。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">位相の跳びを直す（G・H は feedback_margin.m と同じ）</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button></div></div><pre><code id="code12"><span class="ln">w = logspace(<span class="n">0</span>, <span class="n">3</span>, <span class="n">500</span>);
+</span><span class="ln">h = squeeze(freqresp(G*H, w));
+</span><span class="ln">ph = unwrap(angle(h))*<span class="n">180</span>/pi;
+</span></code></pre></div>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../36/index.html">36本目「測定データの50 Hzの電源ノイズを取り除く」</a>：前回</li><li><a href="../34/index.html">34本目「PID制御でモーターの回転数を合わせる」</a>：モーターの PID 制御</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：モーターの式、ode45</li><li><a href="../10/index.html">10本目「FFT で周波数を調べる」</a>：FFT で周波数を調べる</li><li><a href="../13/index.html">13本目「連立方程式を行列で解く」</a>：連立方程式を行列で解く（最小二乗）</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで。Control System Toolbox なども入っています（2026年11月の公式ページ）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。control パッケージ（<code>pkg load control</code>）を使えば、このページのコードは GNU Octave 11.3 で動きました（<code>measure_bode.m</code> は <code>csvread</code> に変えて）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/control/ref/tf.html" target="_blank" rel="noopener">tf（Control System Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/dynamicsystem.bode.html" target="_blank" rel="noopener">bode（Control System Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/dynamicsystem.margin.html" target="_blank" rel="noopener">margin（Control System Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/inputoutputmodel.feedback.html" target="_blank" rel="noopener">feedback（Control System Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/pidtuneoptions.html" target="_blank" rel="noopener">pidtuneOptions（Control System Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online のバージョン（MathWorks）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

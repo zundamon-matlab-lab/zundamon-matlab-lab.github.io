@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>33本目 mod と floor で時刻を分ける｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="33本目「mod と floor で時刻を分ける」で使った MATLAB のコード。mod（割り算の余り）と floor（切り捨て）で、秒で記録した時刻を「何分何秒」に直したり、10秒ごとのデータを取り出">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 33本目</p>
+<p class="badge">MATLAB入門 33本目</p>
+<h1>mod と floor で時刻を分ける</h1>
+<div class="tags"><span class="tag tB">測定データの整理</span></div>
+<p class="lead">mod（割り算の余り）と floor（切り捨て）で、秒で記録した時刻を「何分何秒」に直したり、10秒ごとのデータを取り出したり、1分ごとに平均したりします。マイナスのときの mod と rem・floor と fix の違いも扱います。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/pJrS2kxeIjw" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="33_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">時刻と温度の値は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>time_split.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_33</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>time_split</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="time_split.m" download><code>time_split.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。秒で並んだ時刻を「何分何秒」で表示します。</td></tr><tr><td><a href="mod_floor_basics.m" download><code>mod_floor_basics.m</code></a></td><td>mod と floor、整数にする関数（floor・ceil・fix・round）のくらべ</td></tr><tr><td><a href="sec_to_min.m" download><code>sec_to_min.m</code></a></td><td>秒を分と秒に。<code>%02d</code>・<code>%04.1f</code> で表示する</td></tr><tr><td><a href="sec_to_hms.m" download><code>sec_to_hms.m</code></a></td><td>1時間をこえる時刻を、時間と分と秒に</td></tr><tr><td><a href="pick_every_10s.m" download><code>pick_every_10s.m</code></a></td><td>10秒ごとの時刻と測定値を取り出す</td></tr><tr><td><a href="minute_mean.m" download><code>minute_mean.m</code></a></td><td>floor で「何分目か」の番号を作り、accumarray で1分ごとに平均する</td></tr><tr><td><a href="repeat_and_negative.m" download><code>repeat_and_negative.m</code></a></td><td>時計や角度のようにくり返す量と、マイナスのときの注意</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（時刻と温度はスクリプトの中で作ります）。どのスクリプトも、ほかのファイルを使わずに1つで動きます。</p>
+<h2 id="s2">動画の最後の形（<code>time_split.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/pJrS2kxeIjw?t=630" target="_blank" rel="noopener">▶ 動画の 10:30〜「スクリプトにまとめる」</a></p>
+<p>秒で並んだ時刻を、floor と mod でまとめて分と秒に分け、そのあとの for で1つずつ「何分何秒」の形で表示します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">time_split.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="time_split.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=33/time_split.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 秒で並んだ時刻を「何分何秒」に直す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 33本目「mod と floor で時刻を分ける」</span>
+</span><span class="ln">t = [<span class="n">45</span> <span class="n">90</span> <span class="n">135</span> <span class="n">200</span>];      <span class="c">% 時刻 [s]（整数の秒）</span>
+</span><span class="ln">m = floor(t / <span class="n">60</span>);        <span class="c">% 分</span>
+</span><span class="ln">s = mod(t, <span class="n">60</span>);           <span class="c">% 残りの秒</span>
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(t)
+</span><span class="ln">    fprintf(<span class="s">&#x27;%d分%02d秒\n&#x27;</span>, m(i), s(i));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>このとおりに動かすと、0分45秒、1分30秒、2分15秒、3分20秒と表示されます。整数の秒のデータなら、最初の <code>t</code> を書きかえるだけで使えます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>余りと切り捨て</h3>
+<p class="time"><a href="https://youtu.be/pJrS2kxeIjw?t=58" target="_blank" rel="noopener">▶ 動画の 0:58〜「余りと切り捨て」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">mod_floor_basics.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="mod_floor_basics.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=33/mod_floor_basics.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 割り算の余り（mod）と切り捨て（floor）、整数にする関数のくらべ（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 33本目「mod と floor で時刻を分ける」</span>
+</span><span class="ln">mod(<span class="n">7</span>, <span class="n">3</span>)                         <span class="c">% 1（7 を 3 で割った余り）</span>
+</span><span class="ln"><span class="n">7</span> / <span class="n">3</span>                             <span class="c">% 2.3333</span>
+</span><span class="ln">floor(<span class="n">7</span> / <span class="n">3</span>)                      <span class="c">% 2（元の数以下で、いちばん大きい整数）</span>
+</span><span class="ln"><span class="n">3</span> * floor(<span class="n">7</span> / <span class="n">3</span>) + mod(<span class="n">7</span>, <span class="n">3</span>)      <span class="c">% 7（割る数 × 商 ＋ 余り）</span>
+</span><span class="ln"><span class="c">% 整数にする関数のくらべ（2.5 と -2.5）</span>
+</span><span class="ln">[floor(<span class="n">2.5</span>) ceil(<span class="n">2.5</span>) fix(<span class="n">2.5</span>) round(<span class="n">2.5</span>)]       <span class="c">% 2 3 2 3</span>
+</span><span class="ln">[floor(-<span class="n">2.5</span>) ceil(-<span class="n">2.5</span>) fix(-<span class="n">2.5</span>) round(-<span class="n">2.5</span>)]   <span class="c">% -3 -2 -2 -3</span>
+</span></code></pre></div>
+<p>割られる数は、割る数 × 商 ＋ 余り（7 = 3 × 2 ＋ 1）。floor は左の整数へ、ceil は右の整数へ、fix は 0 の方へ、round はいちばん近い整数へ（ちょうど真ん中なら 0 から遠い方へ）丸めます。</p>
+<h3>秒を分と秒に</h3>
+<p class="time"><a href="https://youtu.be/pJrS2kxeIjw?t=123" target="_blank" rel="noopener">▶ 動画の 2:03〜「秒を分と秒に」</a></p>
+<p>黄色の行は、説明欄の「ポイント」にある、表示で繰り上がる値の直し方です（動画には出てきません）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">sec_to_min.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="sec_to_min.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=33/sec_to_min.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 秒で記録した時刻を「何分何秒」に直す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 33本目「mod と floor で時刻を分ける」</span>
+</span><span class="ln">t = <span class="n">135</span>;
+</span><span class="ln">m = floor(t / <span class="n">60</span>)                 <span class="c">% 2（分）</span>
+</span><span class="ln">s = mod(t, <span class="n">60</span>)                    <span class="c">% 15（残りの秒）</span>
+</span><span class="ln"><span class="n">60</span> * m + s                        <span class="c">% 135（元に戻る）</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%d分%02d秒\n&#x27;</span>, m, s);    <span class="c">% 2分15秒</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%d分%02d秒\n&#x27;</span>, <span class="n">3</span>, <span class="n">5</span>);    <span class="c">% 3分05秒（%02d は最低2桁、足りないと前に 0）</span>
+</span><span class="ln"><span class="c">% いくつもの時刻をまとめて</span>
+</span><span class="ln">t = [<span class="n">45</span> <span class="n">90</span> <span class="n">135</span> <span class="n">200</span>];
+</span><span class="ln">m = floor(t / <span class="n">60</span>)                 <span class="c">% 0 1 2 3</span>
+</span><span class="ln">s = mod(t, <span class="n">60</span>)                    <span class="c">% 45 30 15 20</span>
+</span><span class="ln"><span class="c">% 小数の時刻</span>
+</span><span class="ln">t = <span class="n">135.7</span>;
+</span><span class="ln">fprintf(<span class="s">&#x27;%d分%04.1f秒\n&#x27;</span>, floor(t / <span class="n">60</span>), mod(t, <span class="n">60</span>));   <span class="c">% 2分15.7秒</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%04.1f\n&#x27;</span>, <span class="n">5.7</span>);         <span class="c">% 05.7（小数点も入れて最低4文字）</span>
+</span><span class="ln"><span class="c">% 59.96 秒のように表示で繰り上がる値は、先に 0.1 秒単位に丸めてから分ける</span>
+</span><span class="ln hl">t = <span class="n">59.96</span>;
+</span><span class="ln hl">fprintf(<span class="s">&#x27;%d分%04.1f秒\n&#x27;</span>, floor(t / <span class="n">60</span>), mod(t, <span class="n">60</span>));   <span class="c">% 0分60.0秒（おかしい）</span>
+</span><span class="ln hl">u = round(<span class="n">10</span> * t);                <span class="c">% 0.1 秒単位の整数（600）</span>
+</span><span class="ln hl">fprintf(<span class="s">&#x27;%d分%04.1f秒\n&#x27;</span>, floor(u / <span class="n">600</span>), mod(u, <span class="n">600</span>) / <span class="n">10</span>);   <span class="c">% 1分00.0秒</span>
+</span></code></pre></div>
+<p>59.96 秒をそのまま分けると、秒の 59.96 が <code>%04.1f</code> で 60.0 に繰り上がって「0分60.0秒」になります。先に <code>u = round(10*t)</code> で 0.1 秒単位の整数に丸めてから、<code>floor(u/600)</code> と <code>mod(u,600)/10</code> で分けると「1分00.0秒」になります。</p>
+<h3>時間と分と秒に</h3>
+<p class="time"><a href="https://youtu.be/pJrS2kxeIjw?t=248" target="_blank" rel="noopener">▶ 動画の 4:08〜「時間と分と秒に」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">sec_to_hms.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="sec_to_hms.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=33/sec_to_hms.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 1時間をこえる時刻を「何時間何分何秒」に直す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 33本目「mod と floor で時刻を分ける」</span>
+</span><span class="ln">t = <span class="n">3725</span>;
+</span><span class="ln">h = floor(t / <span class="n">3600</span>)               <span class="c">% 1（時間）</span>
+</span><span class="ln">r = mod(t, <span class="n">3600</span>)                  <span class="c">% 125（1時間を引いた残りの秒）</span>
+</span><span class="ln">m = floor(r / <span class="n">60</span>)                 <span class="c">% 2（分）</span>
+</span><span class="ln">s = mod(t, <span class="n">60</span>)                    <span class="c">% 5（秒。mod(r, 60) でも同じ）</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%d時間%02d分%02d秒\n&#x27;</span>, h, m, s);   <span class="c">% 1時間02分05秒</span>
+</span></code></pre></div>
+<p>大きい単位から順に、floor と mod で取っていきます。3600 は 60 で割り切れるので、秒は <code>mod(t, 60)</code> でも <code>mod(r, 60)</code> でも同じです。</p>
+<h3>決まった間隔で取り出す</h3>
+<p class="time"><a href="https://youtu.be/pJrS2kxeIjw?t=306" target="_blank" rel="noopener">▶ 動画の 5:06〜「決まった間隔で取り出す」</a></p>
+<p>黄色の行は、説明欄の補足（記録が 3 秒から始まるとき）と、動画で話した「ミリ秒の整数で持つ」の例です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">pick_every_10s.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="pick_every_10s.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=33/pick_every_10s.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 1秒ごとの記録から、10秒ごとの時刻と測定値を取り出す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 33本目「mod と floor で時刻を分ける」</span>
+</span><span class="ln">k = <span class="n">0</span>:<span class="n">59</span>;                         <span class="c">% 時刻 [s]（0〜59 秒、1秒ごと）</span>
+</span><span class="ln">v = <span class="n">20</span> + <span class="n">0.1</span> * k;                 <span class="c">% 温度 [℃]（説明用の例）</span>
+</span><span class="ln">keep = mod(k, <span class="n">10</span>) == <span class="n">0</span>;           <span class="c">% 10 で割り切れる所が 1（true）</span>
+</span><span class="ln">k(keep)                           <span class="c">% 0 10 20 30 40 50</span>
+</span><span class="ln">v(keep)                           <span class="c">% 20 21 22 23 24 25（同じ keep で、時刻と温度の組がくずれない）</span>
+</span><span class="ln">n = <span class="n">1</span>:<span class="n">6</span>;
+</span><span class="ln">n(mod(n, <span class="n">2</span>) == <span class="n">0</span>)                 <span class="c">% 2 4 6（偶数）</span>
+</span><span class="ln">w = <span class="n">1</span>:<span class="n">20</span>;
+</span><span class="ln">w(<span class="n">1</span>:<span class="n">5</span>:<span class="k">end</span>)                        <span class="c">% 1 6 11 16（データの位置で、先頭から5件ごと）</span>
+</span><span class="ln"><span class="c">% 記録が 3 秒から始まるとき、「始めから10秒ごと」にするなら</span>
+</span><span class="ln hl">k3 = <span class="n">3</span>:<span class="n">62</span>;
+</span><span class="ln hl">k3(mod(k3 - k3(<span class="n">1</span>), <span class="n">10</span>) == <span class="n">0</span>)      <span class="c">% 3 13 23 33 43 53</span>
+</span><span class="ln"><span class="c">% 小数の時刻は、ミリ秒の整数で持つと調べやすい（100 ミリ秒ごとの記録）</span>
+</span><span class="ln hl">tms = <span class="n">0</span>:<span class="n">100</span>:<span class="n">2000</span>;                 <span class="c">% 時刻 [ms]</span>
+</span><span class="ln hl">tms(mod(tms, <span class="n">500</span>) == <span class="n">0</span>)           <span class="c">% 0 500 1000 1500 2000</span>
+</span></code></pre></div>
+<p>同じ印 <code>keep</code> で <code>k(keep)</code> と <code>v(keep)</code> を取り出すので、時刻と温度の組がくずれません。<code>w(1:5:end)</code> は、値ではなくデータの位置で、先頭から5件ごとに拾います。</p>
+<h3>1分ごとに平均する</h3>
+<p class="time"><a href="https://youtu.be/pJrS2kxeIjw?t=418" target="_blank" rel="noopener">▶ 動画の 6:58〜「1分ごとに平均する」</a></p>
+<p>黄色の行は、説明欄の補足（途中に測定のない分があるとき）です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">minute_mean.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="minute_mean.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=33/minute_mean.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 1秒ごとに3分間測った温度を、1分ごとに平均する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 33本目「mod と floor で時刻を分ける」</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">179</span>;                        <span class="c">% 時刻 [s]</span>
+</span><span class="ln">v = <span class="n">20</span> + <span class="n">0.1</span> * t;                 <span class="c">% 温度 [℃]（1秒に 0.1 度ずつ上がる例）</span>
+</span><span class="ln">g = floor(t / <span class="n">60</span>) + <span class="n">1</span>;            <span class="c">% 何分目か（箱の番号。MATLAB の番号は 1 から）</span>
+</span><span class="ln">g([<span class="n">1</span> <span class="n">60</span> <span class="n">61</span> <span class="n">120</span> <span class="n">121</span> <span class="n">180</span>])          <span class="c">% 1 1 2 2 3 3（0・59・60・119・120・179 秒の番号）</span>
+</span><span class="ln">accumarray(g(:), v(:), [], @mean) <span class="c">% 22.95 28.95 34.95（1分ごとの平均）</span>
+</span><span class="ln"><span class="c">% 途中に測定のない分があるとき（ここでは 60〜119 秒の記録がないとする）</span>
+</span><span class="ln hl">keep = t &lt; <span class="n">60</span> | t &gt;= <span class="n">120</span>;
+</span><span class="ln hl">gk = g(keep);
+</span><span class="ln hl">vk = v(keep);
+</span><span class="ln hl">accumarray(gk(:), vk(:), [], @mean)        <span class="c">% 22.95 0 34.95（既定では 0 が入る）</span>
+</span><span class="ln hl">accumarray(gk(:), vk(:), [], @mean, NaN)   <span class="c">% 22.95 NaN 34.95</span>
+</span></code></pre></div>
+<p><code>g = floor(t / 60) + 1</code> は、0〜59 秒が 1、60〜119 秒が 2、120〜179 秒が 3 の「箱の番号」です（MATLAB の番号は 1 から）。<code>accumarray(g(:), v(:), [], @mean)</code> で、箱ごとの平均 22.95、28.95、34.95 が出ます。</p>
+<h3>くり返す量・マイナスのときの注意</h3>
+<p class="time"><a href="https://youtu.be/pJrS2kxeIjw?t=508" target="_blank" rel="noopener">▶ 動画の 8:28〜「くり返す量」</a></p>
+<p class="time"><a href="https://youtu.be/pJrS2kxeIjw?t=545" target="_blank" rel="noopener">▶ 動画の 9:05〜「マイナスのときの注意」</a></p>
+<p>黄色の行は、動画で話した「マイナスを外して分けてから、表示の先頭にマイナスを付ける」をコードにしたものです。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">repeat_and_negative.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="repeat_and_negative.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=33/repeat_and_negative.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% くり返す量の mod と、マイナスのときの mod・rem・floor・fix（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 33本目「mod と floor で時刻を分ける」</span>
+</span><span class="ln">mod(<span class="n">22</span> + <span class="n">5</span>, <span class="n">24</span>)                   <span class="c">% 3（22時の5時間後は3時）</span>
+</span><span class="ln">mod(<span class="n">370</span>, <span class="n">360</span>)                     <span class="c">% 10（370度は10度）</span>
+</span><span class="ln"><span class="c">% マイナスのとき</span>
+</span><span class="ln">mod(-<span class="n">30</span>, <span class="n">360</span>)                     <span class="c">% 330（余りの符号は、割る数と同じ）</span>
+</span><span class="ln">rem(-<span class="n">30</span>, <span class="n">360</span>)                     <span class="c">% -30（余りの符号は、割られる数と同じ）</span>
+</span><span class="ln">floor(-<span class="n">2.5</span>)                       <span class="c">% -3（左の整数へ）</span>
+</span><span class="ln">fix(-<span class="n">2.5</span>)                         <span class="c">% -2（0 の方へ）</span>
+</span><span class="ln">t = -<span class="n">75</span>;
+</span><span class="ln">[floor(t / <span class="n">60</span>), mod(t, <span class="n">60</span>)]       <span class="c">% -2 45（60 × (-2) ＋ 45 = -75）</span>
+</span><span class="ln"><span class="c">% 「-1分15秒」と表示するなら、マイナスを外して分けてから、先頭に付ける</span>
+</span><span class="ln">a = abs(t);
+</span><span class="ln">[floor(a / <span class="n">60</span>), mod(a, <span class="n">60</span>)]       <span class="c">% 1 15</span>
+</span><span class="ln hl"><span class="k">if</span> t &lt; <span class="n">0</span>, sg = <span class="s">&#x27;-&#x27;</span>; <span class="k">else</span>, sg = <span class="s">&#x27;&#x27;</span>; <span class="k">end</span>
+</span><span class="ln hl">fprintf(<span class="s">&#x27;%s%d分%02d秒\n&#x27;</span>, sg, floor(a / <span class="n">60</span>), mod(a, <span class="n">60</span>));   <span class="c">% -1分15秒</span>
+</span></code></pre></div>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<p>このページのコードは、MATLAB と GNU Octave で同じ計算になります。違うのは、答えの表示の形（小数の桁の出し方など）だけです。</p>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>mod(a, b)</code> は a を b で割った余り。floor は元の数以下でいちばん大きい整数、ceil は元の数以上でいちばん小さい整数、fix は 0 の方へ丸めます。a = b × floor(a / b) ＋ mod(a, b)。</li><li>round はいちばん近い整数へ（ちょうど真ん中なら 0 から遠い方へ）。2.5 なら floor・ceil・fix・round の順に 2・3・2・3、−2.5 なら −3・−2・−2・−3。</li><li>秒 → 分は <code>floor(t / 60)</code>、残りの秒は <code>mod(t, 60)</code>。時間は <code>floor(t / 3600)</code>、そのあと <code>mod(t, 3600)</code> の残りを分と秒に。<code>%02d</code> は最低2桁で、足りない所を 0 で埋めます（5 → 05）。<code>%04.1f</code> は小数点も入れて最低4文字・小数第1位まで。</li><li><code>mod(k, 10) == 0</code> は、時刻が 10 の倍数（0、10、20 秒…）の所が 1（true）。記録が 3 秒から始まるときに「始めから10秒ごと」にするなら <code>mod(k - k(1), 10) == 0</code>。</li><li><code>accumarray(g(:), v(:), [], @mean)</code> で1分ごとの平均です。途中に測定のない分があると既定では 0 が入るので、NaN にしたいなら <code>accumarray(g(:), v(:), [], @mean, NaN)</code>。</li><li>mod は、24 や 360 のようなプラスの数で一周させる量に使えます。余りが 0 でないとき、mod の答えは割る数と、rem の答えは割られる数と同じ符号です。</li><li><code>floor(t / 60)</code> と <code>mod(t, 60)</code> は、マイナスの時刻でも元に戻ります（60 × (−2) ＋ 45 = −75）。「−1分15秒」と表示したいなら、abs で 75 秒を分けてから、先頭にマイナスを付けます。</li><li>小数の時刻は、計算の小さなずれで mod がぴったり 0 にならないことがあります。100 ミリ秒ごとなら、0、100、200 …のようなミリ秒の整数で持つと調べやすいです。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../32/index.html">32本目「for を使わずにまとめて計算」</a>：前回（ベクトル化）</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：比べる式、小数の ==</li><li><a href="../24/index.html">24本目「fprintf と sprintf」</a>：fprintf の %02d</li><li><a href="../30/index.html">30本目「条件ごとに平均を出す」</a>：accumarray</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/double.mod.html" target="_blank" rel="noopener">mod（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.rem.html" target="_blank" rel="noopener">rem（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.floor.html" target="_blank" rel="noopener">floor（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

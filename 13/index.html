@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13本目 連立方程式を行列で解く｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="13本目「連立方程式を行列で解く」で使った MATLAB のコード。x + y = 10、2x − y = 2 のような連立方程式を、係数の行列 A と右側の b にして、A\b の1行で">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 13本目</p>
+<p class="badge">MATLAB入門 13本目</p>
+<h1>連立方程式を行列で解く</h1>
+<div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead">x + y = 10、2x − y = 2 のような連立方程式を、係数の行列 A と右側の b にして、<code>A\b</code> の1行で解きます。回路の電流、条件を変えて解く、解けないとき（特異）と不安定なとき（条件数）、式が多いとき（最小二乗）まで扱います。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/_hHPv_2RQJg" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="13_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">回路と式の数字は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<p class="note">字によっては <code>\</code>（バックスラッシュ）が <code>¥</code> に見えます。打つのは半角のバックスラッシュです。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">行列にして解く（<code>solve_basic.m</code>）</a></li><li><a href="#s3">回路の電流を求める（<code>circuit_current.m</code>）</a></li><li><a href="#s4">動画の各章と同じにするには</a></li><li><a href="#s5">うまくいかないとき</a></li><li><a href="#s6">回路の式の立て方</a></li><li><a href="#s7">ポイント</a></li><li><a href="#s8">この回で使う内容をくわしく説明した回</a></li><li><a href="#s9">無料で試すには</a></li><li><a href="#s10">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_13</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>solve_basic</code> など。最後の <code>.m</code> は付けない）を打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="solve_basic.m" download><code>solve_basic.m</code></a></td><td>x + y = 10、2x − y = 2 を <code>A\b</code> で解いて、残差で確かめる。<strong>まずこれを実行</strong>します</td></tr><tr><td><a href="circuit_current.m" download><code>circuit_current.m</code></a></td><td>回路の2つの網目電流を求める。電池の電圧を変える・まとめて解く</td></tr><tr><td><a href="three_eqs.m" download><code>three_eqs.m</code></a></td><td>式が3つのとき</td></tr><tr><td><a href="ill_conditioned.m" download><code>ill_conditioned.m</code></a></td><td>解けないとき（特異）と、答えが不安定なとき（条件数）</td></tr><tr><td><a href="least_squares.m" download><code>least_squares.m</code></a></td><td>式の数が多いとき（最小二乗の直線。7本目の polyfit と同じ答え）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（式の数はスクリプトの中に書いてあります）。動画には「スクリプトにまとめる」の章がないので、章ごとのファイルにしました。</p>
+<h2 id="s2">行列にして解く（<code>solve_basic.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=104" target="_blank" rel="noopener">▶ 動画の 1:44〜「行列の形にする」</a></p>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=191" target="_blank" rel="noopener">▶ 動画の 3:11〜「バックスラッシュで解く」</a></p>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=253" target="_blank" rel="noopener">▶ 動画の 4:13〜「答えを確かめる」</a></p>
+<p>係数を、式1本につき1行、x・y の順に並べて <code>A</code> にします。右側の数は、式と同じ順に縦（<code>;</code> で区切る）に並べて <code>b</code> にします。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">solve_basic.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="solve_basic.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=13/solve_basic.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 連立方程式 x + y = 10、2x - y = 2 を行列で解く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 13本目「連立方程式を行列で解く」</span>
+</span><span class="ln">A = [<span class="n">1</span> <span class="n">1</span>; <span class="n">2</span> -<span class="n">1</span>];     <span class="c">% 係数（式1本につき1行、x・y の順）</span>
+</span><span class="ln">b = [<span class="n">10</span>; <span class="n">2</span>];         <span class="c">% 右側の数（式と同じ順に縦に並べる）</span>
+</span><span class="ln">x = A\b              <span class="c">% A*x = b を解く（x(1) が x、x(2) が y）</span>
+</span><span class="ln">A*x - b              <span class="c">% 残差（答えを式に戻したときのずれ）</span>
+</span></code></pre></div>
+<p>動かすと、<code>x</code> は 4 と 6（<code>x(1)</code> が x、<code>x(2)</code> が y）、残差 <code>A*x - b</code> は 0 と 0 です。</p>
+<h2 id="s3">回路の電流を求める（<code>circuit_current.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=301" target="_blank" rel="noopener">▶ 動画の 5:01〜「回路の電流を求める」</a></p>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=423" target="_blank" rel="noopener">▶ 動画の 7:03〜「条件を変えて解く」</a></p>
+<p>左の輪に電池 10 V・抵抗 2 Ω、右の輪に向きが逆の電池 5 V・抵抗 4 Ω、真ん中に共通の抵抗 3 Ω がある回路です。式の立て方は、下の「回路の式の立て方」に書きました。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">circuit_current.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="circuit_current.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=13/circuit_current.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 回路の2つの網目電流を、連立方程式で求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 13本目「連立方程式を行列で解く」</span>
+</span><span class="ln"><span class="c">% 左の輪：電池 10 V・抵抗 2 Ω、真ん中：共通の抵抗 3 Ω、右の輪：向きが逆の電池 5 V・抵抗 4 Ω</span>
+</span><span class="ln"><span class="c">% 左の輪：2*I1 + 3*(I1 - I2) = 10  →   5*I1 - 3*I2 = 10</span>
+</span><span class="ln"><span class="c">% 右の輪：4*I2 + 3*(I2 - I1) = -5  →  -3*I1 + 7*I2 = -5</span>
+</span><span class="ln">A = [<span class="n">5</span> -<span class="n">3</span>; -<span class="n">3</span> <span class="n">7</span>];
+</span><span class="ln">b = [<span class="n">10</span>; -<span class="n">5</span>];
+</span><span class="ln">I = A\b              <span class="c">% I(1) が I1、I(2) が I2 [A]</span>
+</span><span class="ln">I(<span class="n">1</span>) - I(<span class="n">2</span>)          <span class="c">% 真ん中の抵抗の電流（I1 の向き）[A]</span>
+</span><span class="ln">A*I - b              <span class="c">% 残差</span>
+</span><span class="ln"><span class="c">% 左の電池だけ 20 V にする（抵抗は同じなので A はそのまま）</span>
+</span><span class="ln hl">A\[<span class="n">20</span>; -<span class="n">5</span>]
+</span><span class="ln"><span class="c">% いくつもの電圧をまとめて解く（1列が1つの条件：10 V と 20 V）</span>
+</span><span class="ln hl">B = [<span class="n">10</span> <span class="n">20</span>; -<span class="n">5</span> -<span class="n">5</span>];
+</span><span class="ln hl">A\B
+</span></code></pre></div>
+<ul><li><code>I</code> は 2.1154 と 0.1923（I1 ≈ 2.115 A、I2 ≈ 0.192 A）、真ん中の抵抗の電流 <code>I(1) - I(2)</code> は 1.9231 A（I1 の向き）です。</li><li>残差は 0 と −8.8818e-16 です。コンピューターの小数の計算では、ぴったり 0 ではなく、ごく小さな値が残ることがあります。</li><li>黄色の行：左の電池だけ 20 V にすると、4.8077 と 1.3462。抵抗はそのままなので <code>A</code> は同じで、<code>b</code> だけを変えます。右側を <code>B</code> の各列に並べると、<code>A\B</code> の同じ列にそれぞれの答えが出ます。</li></ul>
+<h2 id="s4">動画の各章と同じにするには</h2>
+<h3>式が3つになっても</h3>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=484" target="_blank" rel="noopener">▶ 動画の 8:04〜「式が3つになっても」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">three_eqs.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="three_eqs.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=13/three_eqs.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 式が3つの連立方程式を解く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 13本目「連立方程式を行列で解く」</span>
+</span><span class="ln"><span class="c">%   2x +  y -  z =   8</span>
+</span><span class="ln"><span class="c">%  -3x -  y + 2z = -11</span>
+</span><span class="ln"><span class="c">%  -2x +  y + 2z =  -3</span>
+</span><span class="ln">A = [<span class="n">2</span> <span class="n">1</span> -<span class="n">1</span>; -<span class="n">3</span> -<span class="n">1</span> <span class="n">2</span>; -<span class="n">2</span> <span class="n">1</span> <span class="n">2</span>];
+</span><span class="ln">b = [<span class="n">8</span>; -<span class="n">11</span>; -<span class="n">3</span>];
+</span><span class="ln">x = A\b              <span class="c">% x、y、z の順</span>
+</span><span class="ln">A*x - b              <span class="c">% 残差</span>
+</span></code></pre></div>
+<p>答えは 2、3、−1 です。式が100本、求める数も100個なら、<code>A</code> を 100 行 100 列にするだけで、打つのは <code>A\b</code> のままです。</p>
+<h3>inv よりバックスラッシュ</h3>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=524" target="_blank" rel="noopener">▶ 動画の 8:44〜「invよりバックスラッシュ」</a></p>
+<p>逆行列 <code>inv(A)</code> を使っても、数学では同じ答えになります。<code>circuit_current</code> を動かした後に打つと、2.1154 と 0.1923 が出ます。連立方程式には、逆行列を作らずに解く <code>A\b</code> がすすめられています（MathWorks のドキュメント）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">A = [<span class="n">5</span> -<span class="n">3</span>; -<span class="n">3</span> <span class="n">7</span>];
+</span><span class="ln">b = [<span class="n">10</span>; -<span class="n">5</span>];
+</span><span class="ln">inv(A)*b        <span class="c">% A\b と同じ答え。連立方程式には A\b を使う</span>
+</span></code></pre></div>
+<h3>解けないとき・不安定なとき</h3>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=559" target="_blank" rel="noopener">▶ 動画の 9:19〜「解けないとき」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">ill_conditioned.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="ill_conditioned.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=13/ill_conditioned.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 解けないとき（特異）と、答えが不安定なとき（条件数）（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 13本目「連立方程式を行列で解く」</span>
+</span><span class="ln"><span class="c">% 2つ目の式が1つ目のちょうど2倍：x + 2y = 3、2x + 4y = 6（条件は実質1つ）</span>
+</span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">2</span> <span class="n">4</span>];
+</span><span class="ln">b = [<span class="n">3</span>; <span class="n">6</span>];
+</span><span class="ln hl">x = A\b              <span class="c">% 警告が出る（答えを1つに決められない）</span>
+</span><span class="ln"><span class="c">% 右下を 4.001 にすると、答えは1つに決まるが……</span>
+</span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">2</span> <span class="n">4.001</span>];
+</span><span class="ln">A\[<span class="n">3</span>; <span class="n">6</span>]
+</span><span class="ln">A\[<span class="n">3</span>; <span class="n">6.001</span>]         <span class="c">% 右側が 0.001 違うだけで、答えが大きく変わる</span>
+</span><span class="ln">cond(A)              <span class="c">% 条件数（大きいほど、入力の小さなずれが答えに響く）</span>
+</span><span class="ln">cond([<span class="n">5</span> -<span class="n">3</span>; -<span class="n">3</span> <span class="n">7</span>])   <span class="c">% 回路の例の条件数</span>
+</span></code></pre></div>
+<ul><li>黄色の行：2つ目の式が1つ目のちょうど2倍なので、答えを1つに決められません（特異な行列）。警告が出ます。警告のあとに数が表示されることがありますが（GNU Octave 11.3 では 0.6 と 1.2）、その答えは使わずに、式と入力を見直します。表示される数は MATLAB と Octave で違うことがあります。</li><li>右下を 4.001 にすると答えは1つに決まりますが、右側の 6 を 6.001 にするだけで、答えが 3、0 から 1、1 に変わります。</li><li><code>cond(A)</code>（条件数）は、この例で約 2.5 万（2.5008e+04）、回路の例で約 3.2 です。大きいほど、入力の小さなずれが答えに響きます。</li></ul>
+<h3>式の数が多いとき</h3>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=642" target="_blank" rel="noopener">▶ 動画の 10:42〜「式の数が多いとき」</a></p>
+<p>5つの点に直線を当てはめます。求める数は傾きと切片の2つ、式は5本なので、全部をぴったり満たす直線はありません。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">least_squares.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="least_squares.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=13/least_squares.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 式の数が多いとき：A\b で最小二乗の直線を求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 13本目「連立方程式を行列で解く」</span>
+</span><span class="ln">t = [<span class="n">0</span>; <span class="n">1</span>; <span class="n">2</span>; <span class="n">3</span>; <span class="n">4</span>];             <span class="c">% 時刻</span>
+</span><span class="ln">y = [<span class="n">1.1</span>; <span class="n">2.9</span>; <span class="n">5.2</span>; <span class="n">6.8</span>; <span class="n">9.1</span>];   <span class="c">% 測った値</span>
+</span><span class="ln">A = [t ones(<span class="n">5</span>, <span class="n">1</span>)];              <span class="c">% 1列目：時刻（傾きに掛かる数）、2列目：全部 1（切片に掛かる数）</span>
+</span><span class="ln">p = A\y                          <span class="c">% p(1) が傾き、p(2) が切片</span>
+</span><span class="ln">polyfit(t, y, <span class="n">1</span>)                 <span class="c">% 7本目の polyfit と同じ答え</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, y, <span class="s">&#x27;o&#x27;</span>, t, A*p, <span class="s">&#x27;-&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時刻 t&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;y&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;測った値&#x27;</span>, <span class="s">&#x27;最小二乗の直線&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;northwest&#x27;</span>)
+</span></code></pre></div>
+<p><code>A\y</code> は、縦のずれを2乗して足した合計がいちばん小さくなる答え（最小二乗解）を返します。傾き 1.99、切片 1.04 で、<code>polyfit(t, y, 1)</code> と同じです。</p>
+<h2 id="s5">うまくいかないとき</h2>
+<p class="time"><a href="https://youtu.be/_hHPv_2RQJg?t=703" target="_blank" rel="noopener">▶ 動画の 11:43〜「うまくいかないとき」</a></p>
+<p><code>A</code> が2行なら、<code>b</code> も2行の縦の並びにします。横に書いたり、スラッシュで割ったりするとエラーになります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">エラーになる例</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button></div></div><pre><code id="code7"><span class="ln">A = [<span class="n">1</span> <span class="n">1</span>; <span class="n">2</span> -<span class="n">1</span>];
+</span><span class="ln">b = [<span class="n">10</span>; <span class="n">2</span>];
+</span><span class="ln">x = A\[<span class="n">10</span> <span class="n">2</span>]    <span class="c">% エラー（b を横に書いた）</span>
+</span><span class="ln">b/A             <span class="c">% エラー（スラッシュは別の計算）</span>
+</span></code></pre></div>
+<ul><li>警告が出たら、同じ式が入っていないか、式が足りないかを見直し、<code>cond(A)</code> を見ます。</li><li>答えが思っていたのと違ったら、<code>A</code> の各行と <code>b</code> の順番、係数の符号が、元の式と合っているかを見比べます。</li></ul>
+<h2 id="s6">回路の式の立て方</h2>
+<p>左右の輪に、時計回りの網目電流 I1・I2 を考えます。各輪を時計回りにたどると、左の電池では 10 V 上がり、右の電池では 5 V 下がります。真ん中の抵抗の電流は、左の輪の向きを正にすると I1 − I2、右の輪の向きを正にすると I2 − I1 です。輪を1周すると電圧の上がり下がりの合計は 0（キルヒホッフの電圧の法則）、抵抗での電圧の下がりは抵抗 × 電流なので、</p>
+<ul><li>左の輪：2 I1 + 3 (I1 − I2) = 10 → 5 I1 − 3 I2 = 10</li><li>右の輪：4 I2 + 3 (I2 − I1) = −5 → −3 I1 + 7 I2 = −5</li></ul>
+<p>抵抗を変えたら <code>A</code> を、電池の電圧を変えたら <code>b</code> を作り直します。</p>
+<h2 id="s7">ポイント</h2>
+<ul><li><code>A</code> は係数を、式1本につき1行、未知数の順に並べます。<code>b</code> は右側の数を、式と同じ順に縦（<code>;</code> で区切る）に並べます。</li><li><code>A</code> が逆行列を持つ正方行列なら、<code>x = A\b</code> で <code>A*x = b</code> の解が求まります。</li><li><code>A*x - b</code>（残差）が小さければ、入力した式によく合っています。係数や符号が元の式と同じかは、見比べて確かめてください。条件数が大きいと、残差が小さくても答えに大きな誤差があることがあります。</li><li>逆行列を持たない正方行列を「特異」な行列と言います。右側によって、答えが無数にある（x + 2y = 3、2x + 4y = 6）か、答えがない（右側の 6 を 7 にする）かになります。</li><li>式の数が未知数より多いとき、<code>A\b</code> は各式の残差を2乗して足した合計がいちばん小さくなる答え（最小二乗解）を返します。</li></ul>
+<h2 id="s8">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../12/index.html">12本目「測定データを積分・微分する」</a>：前回</li><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：行列、行列の掛け算</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：行列の作り方、セミコロン</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：小数を == で比べるときの注意</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：最小二乗法、polyfit</li></ul>
+<h2 id="s9">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。MATLAB とは、表示の桁や残差の最後の桁が違うことがあります。特異な例などでは、返る値も違うことがあります。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s10">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/double.mldivide.html" target="_blank" rel="noopener">mldivide（MATLAB ドキュメント。A*x = B の解、特異に近いときの警告、長方形の行列なら最小二乗解）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/inv.html" target="_blank" rel="noopener">inv（MATLAB ドキュメント。連立方程式には A\b を推奨）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/cond.html" target="_blank" rel="noopener">cond（MATLAB ドキュメント。条件数は入力の変化への答えの感度）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

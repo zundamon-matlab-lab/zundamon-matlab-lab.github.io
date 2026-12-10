@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>27本目 式を integral で積分する｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="27本目「式を integral で積分する」で使った MATLAB のコード。MATLAB の integral で、式（関数）で表された量を数値積分します。x² の面積から始めて、抵抗で熱に変わる">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 27本目</p>
+<p class="badge">MATLAB入門 27本目</p>
+<h1>式を integral で積分する</h1>
+<div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead">MATLAB の <code>integral</code> で、式（関数）で表された量を数値積分します。x² の面積から始めて、抵抗で熱に変わるエネルギー、95% に届く時刻（<code>fzero</code> と組み合わせる）、正規分布の確率まで求めます。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/wHJMSSLU6sA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="27_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">抵抗・電流・電圧の値は、説明のために選んだ例です。結果の数値は GNU Octave 11.3 で確かめました（log x の例の数字は MathWorks の integral のページの例です）。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>energy_integral.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_27</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>energy_integral</code> など）を打つと動きます。どのファイルも、ほかのファイルを使わずに1つで動きます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="energy_integral.m" download><code>energy_integral.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。0〜1 秒と全部のエネルギー、95% に届く時刻を表示します。</td></tr><tr><td><a href="integral_basics.m" download><code>integral_basics.m</code></a></td><td>無名関数を作って <code>integral</code> で積分する基本と、<code>trapz</code> とのくらべ（2〜5章）</td></tr><tr><td><a href="integral_tolerance.m" download><code>integral_tolerance.m</code></a></td><td>許容誤差を変える例（log x を 0 から 1 まで。6章）</td></tr><tr><td><a href="energy_time.m" download><code>energy_time.m</code></a></td><td>エネルギーを求め、上のはしを変えてグラフにし、<code>fzero</code> で 95% の時刻を探す（7・8章）</td></tr><tr><td><a href="normal_prob.m" download><code>normal_prob.m</code></a></td><td>正規分布の確率（68%・95%、5.05 V より大きくなる確率。9章）</td></tr><tr><td><a href="tau_change.m" download><code>tau_change.m</code></a></td><td>時定数を変えたときの、関数の作り直しと「関数のパラメーター化」（10章）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（式から計算します）。</p>
+<h2 id="s2">動画の最後の形（<code>energy_integral.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=1179" target="_blank" rel="noopener">▶ 動画の 19:39〜「スクリプトにまとめる」</a></p>
+<p>10 Ω の抵抗に、電流 I = 2 exp(−t / 0.5) A が流れたときに、熱に変わるエネルギーを求めます。95% の時刻は、全部のエネルギーの 0.95 倍を目標にして <code>fzero</code> で探します（<code>9.5</code> と書かないので、時定数を変えてもそのまま使えます）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">energy_integral.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="energy_integral.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/energy_integral.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% エネルギーを integral で求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
+</span><span class="ln">R = <span class="n">10</span>;  I0 = <span class="n">2</span>;  tau = <span class="n">0.5</span>;   <span class="c">% Ω、A、秒</span>
+</span><span class="ln">I = @(t) I0 * exp(-t / tau);
+</span><span class="ln">p = @(t) R * I(t).^<span class="n">2</span>;
+</span><span class="ln">W1 = integral(p, <span class="n">0</span>, <span class="n">1</span>);
+</span><span class="ln">Wall = integral(p, <span class="n">0</span>, Inf);
+</span><span class="ln">E = @(te) integral(p, <span class="n">0</span>, te);
+</span><span class="ln">t95 = fzero(@(te) E(te) - <span class="n">0.95</span> * Wall, ...
+</span><span class="ln">            [<span class="n">0</span>, <span class="n">5</span>*tau]);
+</span><span class="ln">fprintf(<span class="s">&#x27;0〜1 秒：%.2f J\n&#x27;</span>, W1);
+</span><span class="ln">fprintf(<span class="s">&#x27;全部：%.2f J\n&#x27;</span>, Wall);
+</span><span class="ln">fprintf(<span class="s">&#x27;95%% に届く時刻：%.3f 秒\n&#x27;</span>, t95);
+</span></code></pre></div>
+<p>実行すると、次のように表示されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">実行した結果</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">0〜1 秒：9.82 J
+</span><span class="ln">全部：10.00 J
+</span><span class="ln">95% に届く時刻：0.749 秒
+</span></code></pre></div>
+<p>時定数を変えたいときは、3行目の数を変えて実行し直します。先頭から実行すれば、式も作り直されます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>式を関数にして integral で積分する・trapz とくらべる</h3>
+<p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=163" target="_blank" rel="noopener">▶ 動画の 2:43〜「式を関数にする」</a></p>
+<p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=345" target="_blank" rel="noopener">▶ 動画の 5:45〜「trapzとくらべる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">integral_basics.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="integral_basics.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/integral_basics.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 式を関数にして integral で積分する・trapz とくらべる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
+</span><span class="ln">f = @(x) x.^<span class="n">2</span>;                 <span class="c">% x の2乗を計算する無名関数</span>
+</span><span class="ln">f(<span class="n">2</span>)                           <span class="c">% 4</span>
+</span><span class="ln">integral(f, <span class="n">0</span>, <span class="n">1</span>)              <span class="c">% 0.3333（3分の1）</span>
+</span><span class="ln">format long
+</span><span class="ln">integral(f, <span class="n">0</span>, <span class="n">1</span>)              <span class="c">% 0.333333333333333</span>
+</span><span class="ln">format short
+</span><span class="ln">integral(@(x) sin(x), <span class="n">0</span>, pi)   <span class="c">% 2.0000（答えがわかっている例）</span>
+</span><span class="ln">f([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>])                     <span class="c">% 1 4 9（3つ入れて、同じ形で3つ返ってくる）</span>
+</span><span class="ln"><span class="c">% 測った値しかないときは trapz（点を直線でつないで台形の面積を足す）</span>
+</span><span class="ln">x = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>;                   <span class="c">% 11点</span>
+</span><span class="ln">trapz(x, x.^<span class="n">2</span>)                 <span class="c">% 0.3350（1/3 より少し大きい）</span>
+</span><span class="ln">x = linspace(<span class="n">0</span>, <span class="n">1</span>, <span class="n">101</span>);       <span class="c">% 101点</span>
+</span><span class="ln">trapz(x, x.^<span class="n">2</span>)                 <span class="c">% 0.3334</span>
+</span></code></pre></div>
+<p><code>integral(f, 0, 1)</code> は 0.3333（3分の1）、<code>sin</code> の 0〜π は 2 になります。11点の <code>trapz</code> は 0.3350 で、曲線より少し上を通る直線でつなぐので、1/3 より少し大きくなります。101点にすると 0.3334 です。</p>
+<h3>答えはどのくらい正確？（許容誤差）</h3>
+<p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=394" target="_blank" rel="noopener">▶ 動画の 6:34〜「答えはどのくらい正確？」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">integral_tolerance.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="integral_tolerance.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/integral_tolerance.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% integral の許容誤差を変える：log x を 0 から 1 まで（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
+</span><span class="ln">format long
+</span><span class="ln">fun = @(x) log(x);             <span class="c">% 自然対数（0〜1 の面積はちょうど -1）</span>
+</span><span class="ln">q1 = integral(fun, <span class="n">0</span>, <span class="n">1</span>)       <span class="c">% 既定（RelTol 1e-6・AbsTol 1e-10）</span>
+</span><span class="ln">q2 = integral(fun, <span class="n">0</span>, <span class="n">1</span>, <span class="s">&#x27;AbsTol&#x27;</span>, <span class="n">1e-12</span>, <span class="s">&#x27;RelTol&#x27;</span>, <span class="n">0</span>)
+</span><span class="ln">format short
+</span></code></pre></div>
+<p>log x の 0〜1 の面積は、ちょうど −1 です。動画の <code>q1 = -1.000000010959678</code>・<code>q2 = -1.000000000000010</code> は MathWorks の integral のページの例です。GNU Octave 11.3 では <code>q1 = -0.999999986109972</code>・<code>q2 = -0.999999999999989</code> で、最後の方の桁が違いますが、どちらも許容誤差を小さくするとずれが小さくなります。</p>
+<h3>エネルギーを求める・何秒でどれだけ？</h3>
+<p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=541" target="_blank" rel="noopener">▶ 動画の 9:01〜「エネルギーを求める」</a></p>
+<p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=715" target="_blank" rel="noopener">▶ 動画の 11:55〜「何秒でどれだけ？」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">energy_time.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="energy_time.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/energy_time.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 抵抗で熱に変わるエネルギーと、95% に届く時刻（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
+</span><span class="ln">R = <span class="n">10</span>;                        <span class="c">% 抵抗 [Ω]</span>
+</span><span class="ln">tau = <span class="n">0.5</span>;                     <span class="c">% 電流の時定数 [s]</span>
+</span><span class="ln">I = @(t) <span class="n">2</span> * exp(-t / tau);    <span class="c">% 電流 [A]</span>
+</span><span class="ln">p = @(t) R * I(t).^<span class="n">2</span>;          <span class="c">% 電力 [W]</span>
+</span><span class="ln">integral(p, <span class="n">0</span>, <span class="n">1</span>)              <span class="c">% 0〜1 秒のエネルギー [J]：9.8168</span>
+</span><span class="ln">integral(p, <span class="n">0</span>, Inf)            <span class="c">% 全部のエネルギー [J]：10.0000</span>
+</span><span class="ln">E = @(te) integral(p, <span class="n">0</span>, te);  <span class="c">% te 秒までのエネルギー</span>
+</span><span class="ln">[E(<span class="n">0.25</span>) E(<span class="n">0.5</span>) E(<span class="n">0.75</span>) E(<span class="n">1</span>)]  <span class="c">% 6.3212 8.6466 9.5021 9.8168</span>
+</span><span class="ln">te = <span class="n">0</span>:<span class="n">0.05</span>:<span class="n">2</span>;
+</span><span class="ln">W = zeros(size(te));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(te)
+</span><span class="ln">    W(k) = E(te(k));           <span class="c">% 上のはしは1つずつ渡す</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">plot(te, W)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;エネルギー [J]&#x27;</span>)
+</span><span class="ln">fzero(@(te) E(te) - <span class="n">9.5</span>, <span class="n">0.5</span>)  <span class="c">% 9.5 J に届く時刻 [s]：0.7489</span>
+</span></code></pre></div>
+<p>0〜1 秒で約 9.82 J、0〜∞ で 10 J（手計算では、最初の電力 40 W × 電力の時定数 0.25 s = 10 J）。<code>[E(0.25) E(0.5) E(0.75) E(1)]</code> は 6.3212、8.6466、9.5021、9.8168 で、9.5 J に届くのは約 0.7489 秒です（電力の時定数の約3倍）。</p>
+<h3>正規分布の確率</h3>
+<p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=832" target="_blank" rel="noopener">▶ 動画の 13:52〜「正規分布の確率」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">normal_prob.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="normal_prob.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/normal_prob.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 正規分布の確率を integral で求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
+</span><span class="ln">phi = @(z) exp(-z.^<span class="n">2</span> / <span class="n">2</span>) / sqrt(<span class="n">2</span>*pi);   <span class="c">% 平均 0、標準偏差 1 の正規分布</span>
+</span><span class="ln">integral(phi, -<span class="n">1</span>, <span class="n">1</span>)           <span class="c">% 0.6827</span>
+</span><span class="ln">integral(phi, -<span class="n">2</span>, <span class="n">2</span>)           <span class="c">% 0.9545</span>
+</span><span class="ln">integral(phi, -<span class="n">3</span>, <span class="n">3</span>)           <span class="c">% 0.9973</span>
+</span><span class="ln">integral(phi, -Inf, Inf)       <span class="c">% 1.0000（山の下の面積の全部）</span>
+</span><span class="ln">mu = <span class="n">5</span>;  sigma = <span class="n">0.02</span>;         <span class="c">% 平均 5 V、標準偏差 0.02 V</span>
+</span><span class="ln">g = @(v) exp(-(v - mu).^<span class="n">2</span> / (<span class="n">2</span>*sigma^<span class="n">2</span>)) / (sigma*sqrt(<span class="n">2</span>*pi));
+</span><span class="ln">integral(g, <span class="n">4.98</span>, <span class="n">5.02</span>)        <span class="c">% 0.6827（平均 ± 標準偏差の間）</span>
+</span><span class="ln">integral(g, <span class="n">5.05</span>, Inf)         <span class="c">% 0.0062（5.05 V より大きくなる確率）</span>
+</span></code></pre></div>
+<p>±1 で 0.6827、±2 で 0.9545、±3 で 0.9973、全部で 1 です。平均 5 V・標準偏差 0.02 V なら、5.05 V より大きくなる確率は約 0.0062（だいたい 1000 回に 6 回）です（正規分布に従うと仮定したとき）。</p>
+<h3>条件を変える（関数の作り直し・関数のパラメーター化）</h3>
+<p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=970" target="_blank" rel="noopener">▶ 動画の 16:10〜「条件を変える」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">tau_change.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="tau_change.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/tau_change.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 時定数を変えてエネルギーをくらべる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
+</span><span class="ln">R = <span class="n">10</span>;
+</span><span class="ln">tau = <span class="n">0.5</span>;
+</span><span class="ln">I = @(t) <span class="n">2</span> * exp(-t / tau);
+</span><span class="ln">p = @(t) R * I(t).^<span class="n">2</span>;
+</span><span class="ln">tau = <span class="n">1</span>;
+</span><span class="ln">integral(p, <span class="n">0</span>, Inf)            <span class="c">% 10.0000 のまま（I と p は tau = 0.5 を覚えている）</span>
+</span><span class="ln hl">I = @(t) <span class="n">2</span> * exp(-t / tau);    <span class="c">% 作り直す</span>
+</span><span class="ln hl">p = @(t) R * I(t).^<span class="n">2</span>;
+</span><span class="ln">integral(p, <span class="n">0</span>, Inf)            <span class="c">% 20.0000</span>
+</span><span class="ln"><span class="c">% 時定数も関数の材料にする（関数のパラメーター化）</span>
+</span><span class="ln hl">p = @(t, tau) R * (<span class="n">2</span> * exp(-t / tau)).^<span class="n">2</span>;
+</span><span class="ln">integral(@(t) p(t, <span class="n">1</span>), <span class="n">0</span>, Inf)        <span class="c">% 20.0000</span>
+</span><span class="ln"><span class="k">for</span> tau = [<span class="n">0.25</span> <span class="n">0.5</span> <span class="n">1</span>]
+</span><span class="ln">    W = integral(@(t) p(t, tau), <span class="n">0</span>, Inf);
+</span><span class="ln">    fprintf(<span class="s">&#x27;時定数 %g 秒：%.2f J\n&#x27;</span>, tau, W);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>黄色の行が、関数を作り直す所と、時定数も材料にした関数です。<code>tau = 1;</code> にしただけでは、答えは 10 J のままです（無名関数は、作ったときの値を覚えています）。<code>I</code> と <code>p</code> を作り直すと 20 J になります。時定数も材料にした <code>p = @(t, tau) …</code> なら、<code>@(t) p(t, tau)</code> のように、材料が1つの関数をその場で作って渡します。時定数 0.25・0.5・1 秒で 5・10・20 J です。</p>
+<h3>つまずきやすい所</h3>
+<p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=1097" target="_blank" rel="noopener">▶ 動画の 18:17〜「つまずきやすい所」</a></p>
+<p>次の3つは、わざとエラーになる例です（ファイルには入れていません）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">1つ目：点を忘れる</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">g = @(x) x^<span class="n">2</span>;
+</span><span class="ln">integral(g, <span class="n">0</span>, <span class="n">1</span>)        <span class="c">% エラー（並べた x の2乗は .^ で）</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">2つ目：関数ではなく、数を渡す</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">x = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>;
+</span><span class="ln">integral(x.^<span class="n">2</span>, <span class="n">0</span>, <span class="n">1</span>)     <span class="c">% エラー（integral に渡すのは関数。数の並びなら trapz）</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">3つ目：t を使わない式</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">integral(@(t) <span class="n">5</span>, <span class="n">0</span>, <span class="n">2</span>)                  <span class="c">% MATLAB の既定ではエラー</span>
+</span><span class="ln">integral(@(t) <span class="n">5</span> * ones(size(t)), <span class="n">0</span>, <span class="n">2</span>)  <span class="c">% 10（5 W × 2 s = 10 J）</span>
+</span></code></pre></div>
+<p>4つ目は、値を変えたのに関数を作り直していないことです（<code>tau_change.m</code> の7・8行目）。答えが変わらないときは、ここを疑ってください。</p>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<ul><li><code>integral(@(t) 5, 0, 2)</code> は、MATLAB の既定の設定ではエラーになります（並べた t と同じ形の答えを待っているのに、5 が1つしか返ってこないため）。GNU Octave 11.3 では、このままでも 10 と計算できました。どちらでも動くように、<code>5 * ones(size(t))</code> と書いてください。</li><li>MATLAB R2026a からは <code>&#x27;Vectorized&#x27;, false</code> で x を1つずつ渡すこともできます。R2026b からは、許容誤差を <code>&#x27;RelativeTolerance&#x27;</code>・<code>&#x27;AbsoluteTolerance&#x27;</code> とも書けます（前の名前 <code>&#x27;RelTol&#x27;</code>・<code>&#x27;AbsTol&#x27;</code> も使えます）。GNU Octave 11.3 では、<code>&#x27;Vectorized&#x27;</code> と <code>&#x27;AbsoluteTolerance&#x27;</code> は使えませんでした（<code>&#x27;RelTol&#x27;</code>・<code>&#x27;AbsTol&#x27;</code> は使えます）。</li><li>log x の例の <code>q1</code>・<code>q2</code> は、最後の方の桁が MATLAB（公式ページの例）と Octave で違います。</li><li>表示の形が少し違います（GNU Octave 11.3 では、<code>ans = 10.000</code>・<code>ans = 6.2097e-03</code> のように表示されました。動画の画面は <code>10.0000</code>・<code>0.0062</code>）。</li></ul>
+<h2 id="s5">ポイント</h2>
+<ul><li>定積分は、横の軸より上をプラス、下をマイナスとして足した面積です（log x の 0〜1 は −1）。</li><li><code>integral(関数, 下のはし, 上のはし)</code>。関数は <code>@</code> で作った関数ハンドル（計算のしかた）で渡します。数の並びを渡すとエラーです（測った値しかないときは <code>trapz</code>）。</li><li><code>integral</code> は既定で、たくさんの x をまとめて関数に入れます。並んだ値どうしのかけ算・割り算・2乗は <code>.*</code> <code>./</code> <code>.^</code> で書きます。1つだけの数とのかけ算・割り算は、点なしでかまいません。</li><li>中身は大域適応求積法です。区間ごとにずれを見積もり、ずれが大きい所を細かく分けます。許容誤差は、計算中に見積もるずれの目安で、既定は RelTol 1e-6・AbsTol 1e-10。だいたい、2つのうち大きいほう（<code>max(AbsTol, RelTol × |答え|)</code>）を目安にします。小さくすると計算に時間がかかるので、まずは既定のままで試します。</li><li>上のはしには <code>Inf</code>（無限大）も渡せます。上のはしは1つの数なので、いくつもの時刻で計算するときは <code>for</code> で1つずつ渡します。</li><li>電力 p = R I² を時間で積分すると、熱に変わるエネルギー [J] です。電力の時定数は電流の半分の 0.25 秒で、0〜∞ は 40 W × 0.25 s = 10 J。最初の1秒で、全体の約 98% が出ます。</li><li><code>fzero</code> の <code>0.5</code> は探しはじめる所、<code>energy_integral.m</code> の <code>[0, 5*tau]</code> は両はしで符号が変わる区間です。</li><li>正規分布は、山の下の面積が確率です（山の高さは確率密度）。形が正規分布に合っているかは、ヒストグラムなどで確かめます。</li><li>無名関数は、作ったときの値を覚えます。<code>tau</code> を変えたら作り直すか、<code>tau</code> も引数として受け取る関数を作り、<code>@(t) p(t, tau)</code> のように渡します（MathWorks のドキュメントの「関数のパラメーター化」と同じ書き方）。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../26/index.html">26本目「while で収束するまで繰り返す」</a>：前回</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：無名関数</li><li><a href="../12/index.html">12本目「測定データを積分・微分する」</a>：測定データの積分（trapz・cumtrapz）</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：平均 ± 標準偏差に約 68%・95%</li><li><a href="../18/index.html">18本目「データに式を当てはめる」</a>：時定数</li><li><a href="../19/index.html">19本目「方程式を fzero で解く」</a>：fzero で式が 0 になる所を探す</li><li><a href="../25/index.html">25本目「ばねの振動を ode45 で解く」</a>：ode45 の計算の細かさ（odeset の RelTol）</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/integral.html" target="_blank" rel="noopener">integral（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/trapz.html" target="_blank" rel="noopener">trapz（MATLAB ドキュメント）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>35本目 DCモーターの速度制御を要求仕様から論文の図まで｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="35本目「DCモーターの速度制御を要求仕様から論文の図まで」で使った MATLAB のコード。DCモーターの回転数の制御を例に、研究を最初から最後まで通す回です。要求仕様を決める → 4つの試験のデータを読む → ">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 35本目</p>
+<p class="badge">研究実践編 #1</p>
+<h1>DCモーターの速度制御を要求仕様から論文の図まで</h1>
+<div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead">DCモーターの回転数の制御を例に、研究を最初から最後まで通す回です。要求仕様を決める → 4つの試験のデータを読む → モデルの数を同定する → Simulink のモデルで確かめて直す → PI 制御を設計する → 関数で評価する → 何度も回す → 論文の図と表、の順にまとめました。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/djgTFzMyiQY" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="35_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">実験のデータは説明用に作ったものです（本物のモーターを測ったものではありません）。</p>
+<p class="note">Simulink のモデル（.slx）は置いていません。このページに書いたブロックと設定で組み立ててください。Simulink がなくても、同じ式を RK4 で解く版（ファイル名に <code>_nosim</code>）で同じ計算ができます。</p>
+<p class="note">結果の数値は、<code>_nosim</code> の版を GNU Octave 11.3 で動かして確かめました。動画の Simulink の結果も、同じ式を RK4 で解いた値です。本物の Simulink とは、細かい桁が違うことがあります。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">1. 研究の目的と要求仕様</a></li><li><a href="#s3">2. 測ったデータを読む（<code>s1_data.m</code>）</a></li><li><a href="#s4">3. モデルを立てる</a></li><li><a href="#s5">4. データから数を求める（同定 v1、<code>s2_identify.m</code>）</a></li><li><a href="#s6">5. Simulink でモデルを組む（<code>motor_v1</code>）</a></li><li><a href="#s7">6. モデルを確かめて直す（<code>s3_validate.m</code>）</a></li><li><a href="#s8">7. 制御を設計する（<code>speed_pi</code>、<code>s4_design.m</code>）</a></li><li><a href="#s9">8. 要求仕様で評価する（<code>step_metrics.m</code>）</a></li><li><a href="#s10">9. スクリプトから何度も回す（<code>s5_robust.m</code>）</a></li><li><a href="#s11">10. 論文・発表用の図と表（<code>s6_figures.m</code>）</a></li><li><a href="#s12">11. 再現できるように整理する（<code>main.m</code>）</a></li><li><a href="#s13">12. 論文にまとめる</a></li><li><a href="#s14">動画の形と、Simulink なしの版（<code>_nosim</code>）の違い</a></li><li><a href="#s15">つまずきやすい所</a></li><li><a href="#s16">ポイント</a></li><li><a href="#s17">この回で使う内容をくわしく説明した回</a></li><li><a href="#s18">無料で試すには</a></li><li><a href="#s19">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_35</code>）を MATLAB の現在のフォルダーにして使います。フォルダーの分け方は、動画の「再現できるように整理する」と同じです（<code>data/</code> に測ったデータ、<code>models/</code> にモデル、<code>results/</code> に図と表）。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="README.md" download><code>README.md</code></a></td><td>フォルダーの中身と動かし方</td></tr><tr><td><a href="main_nosim.m" download><code>main_nosim.m</code></a></td><td>Simulink なしで、データから図と表まで全部を順に計算する。<strong>まずはこれ</strong>（GNU Octave でも動く）</td></tr><tr><td><a href="main.m" download><code>main.m</code></a></td><td>動画の <code>main.m</code>。s1〜s6 を順に動かす。<strong>Simulink のモデルが要る</strong></td></tr><tr><td><a href="s1_data.m" download><code>s1_data.m</code></a></td><td>データを読んで形を確かめ、落ち着いた値を求める</td></tr><tr><td><a href="s2_identify.m" download><code>s2_identify.m</code></a></td><td>同定 v1（R・K・b1・J1）</td></tr><tr><td><a href="motor_params_v1.m" download><code>motor_params_v1.m</code></a></td><td><code>motor_v1</code> で使う数（L・J・b）</td></tr><tr><td><a href="s3_validate.m" download><code>s3_validate.m</code></a></td><td>v1 を確かめ、クーロン摩擦を足して v2 に直し、確かめ用のデータで比べる。<strong>Simulink のモデルが要る</strong></td></tr><tr><td><a href="motor_params_v2.m" download><code>motor_params_v2.m</code></a></td><td><code>motor_v2</code>・<code>speed_pi</code> で使う数（L・b・Tf・J）</td></tr><tr><td><a href="s4_design.m" download><code>s4_design.m</code></a></td><td>PI のゲインをモデルから決めて評価する。<strong>Simulink のモデルが要る</strong></td></tr><tr><td><a href="s5_robust.m" download><code>s5_robust.m</code></a></td><td><code>SimulationInput</code> で λ を6つ・部品のばらつき 100 回・J の倍率を調べる。<strong>Simulink のモデルが要る</strong></td></tr><tr><td><a href="s6_figures.m" download><code>s6_figures.m</code></a></td><td>論文・発表用の図と表。<strong>Simulink のモデルが要る</strong></td></tr><tr><td><a href="step_metrics.m" download><code>step_metrics.m</code></a></td><td>応答を評価する関数（立ち上がり・行き過ぎ・整定・落ち込み・戻るまで）</td></tr><tr><td><a href="coast_sim.m" download><code>coast_sim.m</code></a></td><td>惰性試験の速さの線を <code>ode45</code> で計算する関数</td></tr><tr><td><a href="read_csv.m" download><code>read_csv.m</code></a></td><td><code>readtable</code> のかわりに、見出しつきの CSV を読む関数（<code>_nosim</code> の版で使う）</td></tr><tr><td><a href="s1_data_nosim.m" download><code>s1_data_nosim.m</code></a></td><td><code>s1_data.m</code> を <code>readtable</code> なしで</td></tr><tr><td><a href="s2_identify_nosim.m" download><code>s2_identify_nosim.m</code></a></td><td><code>s2_identify.m</code> を <code>readtable</code> なしで</td></tr><tr><td><a href="s3_validate_nosim.m" download><code>s3_validate_nosim.m</code></a></td><td><code>s3_validate.m</code> を Simulink なしで</td></tr><tr><td><a href="s4_design_nosim.m" download><code>s4_design_nosim.m</code></a></td><td><code>s4_design.m</code> を Simulink なしで（アンチワインドアップの「なし」も計算）</td></tr><tr><td><a href="s5_robust_nosim.m" download><code>s5_robust_nosim.m</code></a></td><td><code>s5_robust.m</code> を Simulink なしで</td></tr><tr><td><a href="s6_figures_nosim.m" download><code>s6_figures_nosim.m</code></a></td><td><code>s6_figures.m</code> を、Simulink と MATLAB にしかない関数なしで</td></tr><tr><td><a href="models/motor_rk4.m" download><code>models/motor_rk4.m</code></a></td><td>Simulink の <code>motor_v1</code>・<code>motor_v2</code> と同じ式を RK4 で解く関数</td></tr><tr><td><a href="models/speed_pi_rk4.m" download><code>models/speed_pi_rk4.m</code></a></td><td>Simulink の <code>speed_pi</code>（PI 制御）と同じ計算を RK4 で解く関数</td></tr><tr><td><a href="data/locked.csv" download><code>data/locked.csv</code></a></td><td>拘束試験（V, i）</td></tr><tr><td><a href="data/step_03V.csv" download><code>data/step_03V.csv</code></a></td><td>電圧一定の試験 3 V（t, V, i, w）</td></tr><tr><td><a href="data/step_06V.csv" download><code>data/step_06V.csv</code></a></td><td>電圧一定の試験 6 V</td></tr><tr><td><a href="data/step_09V.csv" download><code>data/step_09V.csv</code></a></td><td>電圧一定の試験 9 V</td></tr><tr><td><a href="data/step_12V.csv" download><code>data/step_12V.csv</code></a></td><td>電圧一定の試験 12 V</td></tr><tr><td><a href="data/coast.csv" download><code>data/coast.csv</code></a></td><td>惰性試験（t, i, w）</td></tr><tr><td><a href="data/val.csv" download><code>data/val.csv</code></a></td><td>確かめ用の試験（t, V, i, w）。モデルを作るのには使わない</td></tr></tbody></table>
+<h3>どれから動かすか</h3>
+<ul><li><strong>Simulink なしで（GNU Octave でも）</strong>：コマンドウィンドウで <code>main_nosim</code> と打つと、データから図と表まで全部を順に計算します。GNU Octave では全部で6分くらいかかります。</li><li><strong>動画と同じ形（Simulink を使う）</strong>：まず <code>s1_data</code> → <code>s2_identify</code> → <code>motor_params_v1</code> を動かして数を求めます。次に、下の「Simulink でモデルを組む」「制御を設計する」のとおりに <code>motor_v1</code>・<code>motor_v2</code>・<code>speed_pi</code> の3つのモデルを作って <code>models/</code> に保存し、<code>main</code> と打ちます。</li><li><code>results/</code> のフォルダーは <code>main</code>・<code>main_nosim</code> が作ります（図・表・使った乱数の倍率・ソフトのバージョン）。スクリプトを1つずつ動かすときは、先に <code>main</code> の最初の数行（<code>addpath(&#x27;models&#x27;)</code> と <code>results</code> を作る行）を実行してください。</li><li><code>s2</code>〜<code>s6</code> は、前の段で求めた数（<code>J1</code>・<code>p</code>・<code>taum</code> など）をワークスペースから使います。1つずつ動かすときも、<code>s1</code> から番号の順に動かしてください（途中の段だけを動かすと、変数がないというエラーになります）。</li></ul>
+<h2 id="s2">1. 研究の目的と要求仕様</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=141" target="_blank" rel="noopener">▶ 動画の 2:21〜「研究の目的と要求仕様」</a></p>
+<p>結果を見る前に、何がどこまでできたら成功かを数字で決めておきます（要求仕様）。この回の数字は説明用に選んだ例です。</p>
+<ul><li>目標の回転数：2000 rpm（<code>2000*2*pi/60</code> で 209.44 rad/s）</li><li>立ち上がり時間（目標の 10% から 90% まで）：0.05 秒以下</li><li>行き過ぎ（目標を超えた分）：5% 以下</li><li>整定時間（目標の ±2% に入って、もう出なくなるまで）：0.15 秒以下</li><li>負荷（軸に 0.01 N·m のブレーキ）：落ち込み 3% 以下、0.1 秒以内に ±2% に戻る</li><li>使える電圧：±12 V まで（電源で決まる条件）</li></ul>
+<p>シミュレーションでは、0.1 秒で目標を 0 から 209.44 rad/s に変え、0.4 秒で負荷をかけます。10→90%、±2% のような決め方はいくつかあるので、論文にはどれを使ったかを必ず書きます。</p>
+<h2 id="s3">2. 測ったデータを読む（<code>s1_data.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=299" target="_blank" rel="noopener">▶ 動画の 4:59〜「測ったデータを読む」</a></p>
+<p>4つの試験のデータが <code>data/</code> に入っています。どれも 1 ms ごとの記録で、列は 時刻 t [s]、電圧 V [V]、電流 i [A]、回転の速さ w [rad/s] です。</p>
+<ul><li><code>locked.csv</code>：拘束試験。軸を止めて 0.5・1・1.5・2 V をかけたときの、落ち着いた電流（列は V と i）。R がわかる</li><li><code>step_03V.csv</code>〜<code>step_12V.csv</code>：0.05 秒で 3・6・9・12 V をかけて、0.6 秒まで。K・摩擦・J の目安がわかる</li><li><code>coast.csv</code>：12 V で回しておいて、0.5 秒で電源を切り離し（端子を開く）、6 秒まで（列は t、i、w）。切り離したあとの電流は 0 として扱う。摩擦の形と J がわかる</li><li><code>val.csv</code>：確かめ用。0.05 秒 4 V → 0.35 秒 10 V → 0.65 秒 6 V → 0.95 秒 0 V（電源が 0 V を出す）、1.4 秒まで。<strong>モデルを作るのには使わない</strong></li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">data/locked.csv</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="data/locked.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/data/locked.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln">V,i
+</span><span class="ln">0.5,0.2496
+</span><span class="ln">1.0,0.5001
+</span><span class="ln">1.5,0.7491
+</span><span class="ln">2.0,1.0007
+</span></code></pre></div>
+<p>データの作り方：R = 2 Ω、L = 1 mH、K = 0.03、J = 2e-5、b = 4e-6、クーロン摩擦 Tf = 1e-3 のモデルを RK4（1e-5 秒刻み）で解き、1 ms ごとに記録して、速さに標準偏差 0.5 rad/s、電流に 5 mA の正規分布の乱数を足しました。動画では、この数を知らないものとしてデータから求めます。</p>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=450" target="_blank" rel="noopener">▶ 動画の 7:30〜「データの中を見る」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">s1_data.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="s1_data.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s1_data.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 測ったデータを読んで、形を確かめ、落ち着いた値を求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln">format shortG
+</span><span class="ln"><span class="c">% ---- 12 V のデータを読んで、形を確かめる ----</span>
+</span><span class="ln">T = readtable(<span class="s">&#x27;data/step_12V.csv&#x27;</span>);
+</span><span class="ln">height(T)                        <span class="c">% 行の数（601）</span>
+</span><span class="ln">T.t(<span class="n">2</span>) - T.t(<span class="n">1</span>)                  <span class="c">% 時刻の間隔（0.001 秒）</span>
+</span><span class="ln">all(diff(T.t) &gt; <span class="n">0</span>)               <span class="c">% 時刻がずっと増えているか（1）</span>
+</span><span class="ln">any(isnan(T.w))                  <span class="c">% 欠けがないか（0）</span>
+</span><span class="ln">figure; plot(T.t, T.w)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">figure; plot(T.t, T.i)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;電流 [A]&#x27;</span>)
+</span><span class="ln">keep = T.t &gt;= <span class="n">0.4</span>;               <span class="c">% 落ち着いた区間（0.4 秒から）</span>
+</span><span class="ln">std(T.w(keep))                   <span class="c">% 測る道具のばらつきの目安（0.47）</span>
+</span><span class="ln">mean(T.w(keep))                  <span class="c">% 落ち着いた速さ（394.25）</span>
+</span><span class="ln">mean(T.i(keep))                  <span class="c">% 落ち着いた電流（0.0863）</span>
+</span><span class="ln"><span class="c">% ---- 4つの電圧のデータをまとめて読む ----</span>
+</span><span class="ln">Vs = [<span class="n">3</span> <span class="n">6</span> <span class="n">9</span> <span class="n">12</span>];
+</span><span class="ln">iss = zeros(<span class="n">1</span>, <span class="n">4</span>);  wss = zeros(<span class="n">1</span>, <span class="n">4</span>);
+</span><span class="ln">figure
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    fn = sprintf(<span class="s">&#x27;data/step_%02dV.csv&#x27;</span>, Vs(k));
+</span><span class="ln">    Tk = readtable(fn);
+</span><span class="ln">    keep = Tk.t &gt;= <span class="n">0.4</span>;
+</span><span class="ln">    iss(k) = mean(Tk.i(keep));
+</span><span class="ln">    wss(k) = mean(Tk.w(keep));
+</span><span class="ln">    plot(Tk.t, Tk.w); hold on
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold off
+</span><span class="ln">legend(<span class="s">&#x27;3 V&#x27;</span>, <span class="s">&#x27;6 V&#x27;</span>, <span class="s">&#x27;9 V&#x27;</span>, <span class="s">&#x27;12 V&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">wss                              <span class="c">% 96.867  195.99  295.14  394.25</span>
+</span><span class="ln">iss                              <span class="c">% 0.046533  0.059434  0.073235  0.086341</span>
+</span><span class="ln"><span class="c">% ---- 惰性試験のデータ（0.5 秒で電源を切り離す） ----</span>
+</span><span class="ln">C = readtable(<span class="s">&#x27;data/coast.csv&#x27;</span>);
+</span><span class="ln">figure; plot(C.t, C.w)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span></code></pre></div>
+<p>このとおりに動かすと、行の数は 601、時刻の間隔は 0.001 秒、時刻はずっと増えていて（1）、欠けはありません（0）。0.4 秒からの落ち着いた区間では、速さの標準偏差が 0.47（測る道具のばらつきの目安）、平均が 394.25 rad/s、電流の平均が 0.0863 A です。4つの電圧の落ち着いた速さは 96.9・196.0・295.1・394.2 rad/s、電流は 0.0465・0.0594・0.0732・0.0863 A です。</p>
+<h3>GNU Octave で試すとき</h3>
+<p>GNU Octave には <code>readtable</code> がありません。<code>s1_data_nosim.m</code>・<code>s2_identify_nosim.m</code> は、<code>readtable</code> のかわりに このフォルダーの関数 <code>read_csv</code> で読みます。列は <code>T.t</code>・<code>T.w</code> のように同じ書き方で取り出せます（行の数は <code>height(T)</code> のかわりに <code>numel(T.t)</code>）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">read_csv.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="read_csv.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/read_csv.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> T = read_csv(fn)
+</span><span class="ln"><span class="c">% 見出しつきの CSV を読んで、列を見出しの名前で取り出せる形（構造体）にする（readtable のかわり。GNU Octave でも動く）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% 例：T = read_csv(&#x27;data/step_12V.csv&#x27;);  T.t、T.w のように取り出せる（readtable の表と同じ書き方）</span>
+</span><span class="ln">fid = fopen(fn, <span class="s">&#x27;r&#x27;</span>);
+</span><span class="ln"><span class="k">if</span> fid &lt; <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&#x27;%s が見つかりません（現在のフォルダーを確かめてください）&#x27;</span>, fn);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">head = strsplit(strtrim(fgetl(fid)), <span class="s">&#x27;,&#x27;</span>);
+</span><span class="ln">fclose(fid);
+</span><span class="ln">a = dlmread(fn, <span class="s">&#x27;,&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(head)
+</span><span class="ln">    T.(head{k}) = a(:, k);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h2 id="s4">3. モデルを立てる</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=818" target="_blank" rel="noopener">▶ 動画の 13:38〜「モデルを立てる」</a></p>
+<p>9本目・34本目と同じ、DCモーターの2つの式を使います（ω は回転の速さ）。</p>
+<ul><li>電流の式：電流の増え方 ＝（V − R × i − K × ω）÷ L</li><li>回転の式：ω の増え方 ＝（K × i − b × ω）÷ J（b × ω は速さに比例するブレーキ、粘性摩擦）</li></ul>
+<ul><li>R：抵抗 [Ω]、L：インダクタンス [H]、K：トルク・逆起電力の係数 [V·s/rad]（= N·m/A）、J：慣性モーメント [kg·m²]、b：粘性摩擦 [N·m·s/rad]</li></ul>
+<p>どの数もわからないので、データから決めます（同定）。止まっているときは V = R × i、落ち着いたときは増え方が 0 なので V = R × i ＋ K × ω と K × i = b × ω になり、R → K → b の順にわかります。J は速さが変わっている途中のデータから求めます。L は電流の時定数（L ÷ R = 0.0005 秒）が記録の間隔（1 ms）より短くて決められないので、カタログの値（1 mH）を使い、あとで感度を調べます。数は温度などで変わらない、と仮定しています。</p>
+<h2 id="s5">4. データから数を求める（同定 v1、<code>s2_identify.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=1027" target="_blank" rel="noopener">▶ 動画の 17:07〜「データから数を求める」</a></p>
+<p><code>s1_data.m</code> のあとに動かします（<code>Vs</code>・<code>iss</code>・<code>wss</code> と、12 V のデータ <code>T</code> を使います）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">s2_identify.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="s2_identify.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s2_identify.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 同定 v1：データからモーターの数（R・K・b1・J1）を求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% s1_data.m のあとに動かす（Vs・iss・wss と、12 V のデータ T を使う）</span>
+</span><span class="ln">A = readtable(<span class="s">&#x27;data/locked.csv&#x27;</span>);    <span class="c">% 拘束試験（列は V と i）</span>
+</span><span class="ln">polyfit(A.i, A.V, <span class="n">1</span>)                 <span class="c">% 原点を通るか確かめる（切片がほぼ 0）</span>
+</span><span class="ln">R = A.i \ A.V                        <span class="c">% 原点を通る直線の傾き（2）</span>
+</span><span class="ln">K = wss(:) \ (Vs(:) - R*iss(:))      <span class="c">% 0.03</span>
+</span><span class="ln">(Vs - R*iss)./wss                    <span class="c">% 電圧ごとの K（どれも 0.0300）</span>
+</span><span class="ln">b1 = wss(:) \ (K*iss(:))             <span class="c">% 7.4201e-06</span>
+</span><span class="ln">K*iss./wss                           <span class="c">% 電圧ごとの b（遅いほど大きい → s3_validate.m で確かめる）</span>
+</span><span class="ln">k63 = find(T.w &gt;= <span class="n">0.632</span>*wss(<span class="n">4</span>), <span class="n">1</span>);  <span class="c">% 落ち着く値の 63.2% を最初に超えた行</span>
+</span><span class="ln">tau = T.t(k63) - <span class="n">0.05</span>                <span class="c">% 時定数（0.045 秒）</span>
+</span><span class="ln">J1 = tau*(R*b1 + K^<span class="n">2</span>)/R              <span class="c">% 2.0584e-05</span>
+</span></code></pre></div>
+<ul><li><code>polyfit(A.i, A.V, 1)</code> は 1.9982 と 0.0014033。切片がほぼ 0 なので、原点を通る直線と考えてよい</li><li><code>A.i \ A.V</code> は、原点を通る直線の傾きを最小二乗法で求める（13本目のバックスラッシュ）。R = 2</li><li><code>(:)</code> は縦1列に並べかえる書き方。K = 0.03（電圧ごとに計算しても 0.03001・0.030007・0.029997・0.03）</li><li>b1 = 7.4201e-06。電圧ごとに計算すると 1.441e-05・9.097e-06・7.444e-06・6.57e-06 で、遅いほど大きい（モデルが足りないしるし。6章で理由がわかる）</li><li>63.2% に届くまでの時間（時定数）は tau = 0.045 秒。L を無視した近似 tau ≈ J × R ÷（R × b ＋ K²）から、J1 = 2.0584e-05（1 ms の単位でしか読めないので、おおまかな値）</li></ul>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=1388" target="_blank" rel="noopener">▶ 動画の 23:08〜「Simulink で使う数をまとめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_params_v1.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="motor_params_v1.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/motor_params_v1.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% motor_params_v1.m：motor_v1 で使う数（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% R と K は s2_identify.m で求めた変数をそのまま使う</span>
+</span><span class="ln">L = <span class="n">1.0e-3</span>;   <span class="c">% カタログの値 [H]</span>
+</span><span class="ln">J = J1;       <span class="c">% 時定数から</span>
+</span><span class="ln">b = b1;       <span class="c">% 原点を通る直線から</span>
+</span></code></pre></div>
+<p>Simulink のブロックには数ではなく変数の名前（<code>R</code>、<code>1/L</code> など）を書いておくので、モデルを動かす前にこのスクリプトを実行して、ワークスペースに数をそろえます。</p>
+<h2 id="s6">5. Simulink でモデルを組む（<code>motor_v1</code>）</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=1414" target="_blank" rel="noopener">▶ 動画の 23:34〜「Simulinkでモデルを組む」</a></p>
+<p>Simulink のモデルのファイルは置いていないので、次のとおりに組み立てて、<code>models/motor_v1.slx</code> の名前で保存します（MATLAB のホームタブの「Simulink」→「空のモデル」）。ブロックは、ライブラリブラウザーから引っぱるか、作業スペースをダブルクリックして名前を打って探します。</p>
+<h3>使うブロックと、ライブラリの場所</h3>
+<ul><li>Sum・Gain：Math Operations</li><li>Integrator：Continuous</li><li>From Workspace・Step：Sources</li><li>To Workspace・Scope：Sinks</li><li>PID Controller：Continuous</li><li>Coulomb and Viscous Friction：Discontinuities</li></ul>
+<h3>motor_v1 のつなぎ方</h3>
+<ul><li>電流の式：From Workspace（電圧）→ Sum（符号リスト <code>+--</code>）→ Gain（<code>1/L</code>）→ Integrator（初期条件 0）→ 電流 i</li><li>回転の式：i → Gain（<code>K</code>。トルクになる）→ Sum（符号リスト <code>+-</code>）→ Gain（<code>1/J</code>）→ Integrator（初期条件 0）→ 速さ w</li><li>戻す線：i → Gain（<code>R</code>）を1つ目の Sum の2番目へ。w → Gain（<code>K</code>。逆起電力）を1つ目の Sum の3番目へ。w → Gain（<code>b</code>）を2つ目の Sum のマイナスへ。1本の線から枝分かれさせるときは、線の途中から新しい線を引き出す</li><li>出力：w → To Workspace と Scope</li><li>線をダブルクリックして名前（i、w）をつけておくと、図が読みやすい</li></ul>
+<h3>ブロックとモデルの設定</h3>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=1623" target="_blank" rel="noopener">▶ 動画の 27:03〜「入力と出力の設定」</a></p>
+<ul><li>Gain の数は、変数の名前（<code>1/L</code>、<code>R</code>、<code>K</code>、<code>1/J</code>、<code>b</code>）で書く。動かすときに、ワークスペースの変数の値が使われる</li><li>From Workspace：データの欄に <code>Vin</code>。入力は <code>Vin = timeseries(T.V, T.t);</code> で作る（時刻と値の組。時刻は増えていく順）</li><li>From Workspace の「データを内挿する」は、印を<strong>外す</strong>（次の点まで前の点の値を保つ）。既定のまま（オン）だと、0.05 秒でぱっと変えた電圧が 1 ms かけてゆっくり上がったことになる</li><li>To Workspace：変数名を <code>w_sim</code> にする（既定は <code>simout</code>）。保存形式は既定の timeseries のまま</li><li>終了時間：0.6 秒（データと同じ）。計算の刻みはソルバーが決めるので、既定のまま</li><li>モーターの部分を四角で囲んで選び、「サブシステムの作成」で1つのブロック「DCモーター」にしておく（入力は電圧、出力は速さと電流）。制御のモデルで使い回す</li></ul>
+<p>動かすときは <code>out = sim(&#x27;motor_v1&#x27;);</code>。結果は <code>out.w_sim.Time</code>（時刻）と <code>out.w_sim.Data</code>（速さ）です。答え合わせとして、落ち着いた速さが <code>K/(R*b1 + K^2)*12</code>（393.5 rad/s）と合うかを見ておくと、つなぎまちがいに気づけます。</p>
+<h2 id="s7">6. モデルを確かめて直す（<code>s3_validate.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=1905" target="_blank" rel="noopener">▶ 動画の 31:45〜「モデルを確かめて直す」</a></p>
+<p>比べるときは、目で見るだけでなく、ずれの大きさを RMSE（ずれの2乗の平均の平方根）で数にします。Simulink の結果の時刻はソルバーが決めるので、<code>interp1</code> で測った時刻にそろえてから引きます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">s3_validate.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="s3_validate.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s3_validate.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% モデルを確かめて直す：v1 を確かめる → 惰性試験で v2 に直す → 確かめ用のデータで比べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% Simulink のモデル motor_v1.slx と motor_v2.slx が要る（models/ に保存しておく）。s2_identify.m のあとに動かす</span>
+</span><span class="ln"><span class="c">% ---- motor_v1 を 12 V のデータで動かす ----</span>
+</span><span class="ln">motor_params_v1
+</span><span class="ln">Vin = timeseries(T.V, T.t);
+</span><span class="ln">out = sim(<span class="s">&#x27;motor_v1&#x27;</span>);
+</span><span class="ln">figure
+</span><span class="ln">plot(T.t, T.w); hold on
+</span><span class="ln">plot(out.w_sim.Time, out.w_sim.Data)
+</span><span class="ln">hold off
+</span><span class="ln">Km1 = K/(R*b1 + K^<span class="n">2</span>);            <span class="c">% 答え合わせ：落ち着く速さは Km1 × 12 V</span>
+</span><span class="ln">[Km1*<span class="n">12</span>, out.w_sim.Data(<span class="k">end</span>)]
+</span><span class="ln"><span class="c">% ---- 4つの電圧で動かして、ずれの大きさ（RMSE）を出す ----</span>
+</span><span class="ln">rmse1 = zeros(<span class="n">1</span>, <span class="n">4</span>);
+</span><span class="ln">figure
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    fn = sprintf(<span class="s">&#x27;data/step_%02dV.csv&#x27;</span>, Vs(k));
+</span><span class="ln">    Tk = readtable(fn);
+</span><span class="ln">    Vin = timeseries(Tk.V, Tk.t);
+</span><span class="ln">    out = sim(<span class="s">&#x27;motor_v1&#x27;</span>);
+</span><span class="ln">    plot(Tk.t, Tk.w); hold on
+</span><span class="ln">    plot(out.w_sim.Time, out.w_sim.Data)
+</span><span class="ln">    ws = interp1(out.w_sim.Time, out.w_sim.Data, Tk.t);
+</span><span class="ln">    rmse1(k) = sqrt(mean((ws - Tk.w).^<span class="n">2</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold off
+</span><span class="ln">rmse1                            <span class="c">% 1.32  0.80  0.98  1.66</span>
+</span><span class="ln"><span class="c">% ---- 惰性試験で確かめる（電流 0 なので、回転の式だけを ode45 で解く） ----</span>
+</span><span class="ln">C = readtable(<span class="s">&#x27;data/coast.csv&#x27;</span>);
+</span><span class="ln">keep = C.t &gt;= <span class="n">0.5</span>;
+</span><span class="ln">tc = C.t(keep) - <span class="n">0.5</span>;  wc = C.w(keep);
+</span><span class="ln">f1 = @(t, w) -b1*w/J1;
+</span><span class="ln">[~, w1] = ode45(f1, tc, wc(<span class="n">1</span>));
+</span><span class="ln">figure; plot(tc, wc, tc, w1)
+</span><span class="ln">sqrt(mean((w1 - wc).^<span class="n">2</span>))         <span class="c">% 38.5（いつまでたっても止まらない）</span>
+</span><span class="ln"><span class="c">% ---- クーロン摩擦を足して、b・Tf・J を求め直す（v2） ----</span>
+</span><span class="ln">p = polyfit(wss, K*iss, <span class="n">1</span>);
+</span><span class="ln">b = p(<span class="n">1</span>), Tf = p(<span class="n">2</span>)              <span class="c">% 4.0319e-06、0.0010015</span>
+</span><span class="ln">f = @(t, w, J) (-b*w - Tf*(w &gt; <span class="n">0</span>))/J;
+</span><span class="ln">wmodel = @(J) max(coast_sim(f, J, tc, wc(<span class="n">1</span>)), <span class="n">0</span>);
+</span><span class="ln">E = @(J) sum((wmodel(J) - wc).^<span class="n">2</span>);
+</span><span class="ln">[J2, Emin, exitflag] = fminsearch(E, J1)
+</span><span class="ln">w2 = wmodel(J2);
+</span><span class="ln">figure; plot(tc, wc, tc, w1, tc, w2)
+</span><span class="ln">sqrt(mean((w2 - wc).^<span class="n">2</span>))         <span class="c">% 0.50</span>
+</span><span class="ln"><span class="c">% ---- motor_v2 を4つの電圧で動かす ----</span>
+</span><span class="ln">motor_params_v2
+</span><span class="ln">rmse2 = zeros(<span class="n">1</span>, <span class="n">4</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    fn = sprintf(<span class="s">&#x27;data/step_%02dV.csv&#x27;</span>, Vs(k));
+</span><span class="ln">    Tk = readtable(fn);
+</span><span class="ln">    Vin = timeseries(Tk.V, Tk.t);
+</span><span class="ln">    out = sim(<span class="s">&#x27;motor_v2&#x27;</span>);
+</span><span class="ln">    ws = interp1(out.w_sim.Time, out.w_sim.Data, Tk.t);
+</span><span class="ln">    rmse2(k) = sqrt(mean((ws - Tk.w).^<span class="n">2</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">rmse2                            <span class="c">% 0.49  0.49  0.51  0.53</span>
+</span><span class="ln"><span class="c">% ---- 確かめ用のデータ（作るのに使っていない）で v1 と v2 を比べる ----</span>
+</span><span class="ln">Tv = readtable(<span class="s">&#x27;data/val.csv&#x27;</span>);
+</span><span class="ln">Vin = timeseries(Tv.V, Tv.t);
+</span><span class="ln">motor_params_v1
+</span><span class="ln">out1 = sim(<span class="s">&#x27;motor_v1&#x27;</span>, <span class="s">&#x27;StopTime&#x27;</span>, <span class="s">&#x27;1.4&#x27;</span>);
+</span><span class="ln">motor_params_v2
+</span><span class="ln">out2 = sim(<span class="s">&#x27;motor_v2&#x27;</span>, <span class="s">&#x27;StopTime&#x27;</span>, <span class="s">&#x27;1.4&#x27;</span>);
+</span><span class="ln">wv1 = interp1(out1.w_sim.Time, out1.w_sim.Data, Tv.t);
+</span><span class="ln">wv2 = interp1(out2.w_sim.Time, out2.w_sim.Data, Tv.t);
+</span><span class="ln">rmse_val = [sqrt(mean((wv1 - Tv.w).^<span class="n">2</span>)), sqrt(mean((wv2 - Tv.w).^<span class="n">2</span>))]   <span class="c">% 1.37  0.53</span>
+</span><span class="ln">figure; plot(Tv.t, Tv.w, <span class="s">&#x27;.&#x27;</span>, Tv.t, wv1, Tv.t, wv2)
+</span><span class="ln">legend(<span class="s">&#x27;測ったデータ&#x27;</span>, <span class="s">&#x27;v1&#x27;</span>, <span class="s">&#x27;v2&#x27;</span>)
+</span><span class="ln">figure; plot(Tv.t, Tv.w - wv2)   <span class="c">% 残差（測った値 - v2）</span>
+</span><span class="ln"><span class="c">% ---- 感度：カタログから決めた L を2倍にしてみる（12 V のデータ） ----</span>
+</span><span class="ln">Vin = timeseries(T.V, T.t);
+</span><span class="ln">outA = sim(<span class="s">&#x27;motor_v2&#x27;</span>);
+</span><span class="ln">L = <span class="n">2.0e-3</span>;
+</span><span class="ln">outB = sim(<span class="s">&#x27;motor_v2&#x27;</span>);
+</span><span class="ln">L = <span class="n">1.0e-3</span>;                      <span class="c">% 元に戻す</span>
+</span><span class="ln">wa = interp1(outA.w_sim.Time, outA.w_sim.Data, T.t);
+</span><span class="ln">wb = interp1(outB.w_sim.Time, outB.w_sim.Data, T.t);
+</span><span class="ln">max(abs(wb - wa))                <span class="c">% 3.95（400 の約 1%）</span>
+</span></code></pre></div><p class="small">Simulink のモデル <code>motor_v1.slx</code>・<code>motor_v2.slx</code> が要ります（<code>models/</code> に保存）。確かめ用のデータは、<code>sim</code> の <code>&#x27;StopTime&#x27;</code> で終了時間を 1.4 秒にして動かします。</p>
+<ul><li>v1 の RMSE（3・6・9・12 V）は 1.32・0.80・0.98・1.66 rad/s。測る道具のばらつき 0.47 の 1.7〜3.5 倍ある</li><li>惰性試験（電流 0 なので回転の式だけ。<code>ode45</code> で解く）では、v1 はいつまでたっても止まらない（RMSE 38.5）</li><li>落ち着いた状態の K × i と ω を直線で当てはめると、切片が 0 にならない → 速さによらない一定のブレーキ（クーロン摩擦）。<code>polyfit</code> で b = 4.0319e-06（傾き）、Tf = 0.0010015（切片）</li><li><code>w &gt; 0</code> は、回っている間だけクーロン摩擦を働かせるための式。計算の小さなずれでマイナスになった所は <code>max(…, 0)</code> で 0 にそろえる</li><li>惰性試験にいちばん合う J を <code>fminsearch</code> で探すと、J2 = 2.0078e-05、Emin = 1373.6、exitflag = 1（ちゃんと終わった）。惰性試験の RMSE は 0.50</li><li>v2 の RMSE（3・6・9・12 V）は 0.49・0.49・0.51・0.53</li><li>確かめ用のデータ（作るのに使っていない）では、v1 1.37 → v2 0.53。残差（測った値 − v2）は 0 のまわりにばらばらに散らばるだけ</li><li>感度：カタログから決めた L を 2 倍にしても、12 V のデータで、速さの差はいちばん大きい所で 3.95 rad/s（400 の約 1%）</li></ul>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=1991" target="_blank" rel="noopener">▶ 動画の 33:11〜「惰性試験で確かめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">coast_sim.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="coast_sim.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/coast_sim.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> w = coast_sim(f, J, tc, w0)
+</span><span class="ln"><span class="c">% J を入れると、惰性試験の速さの線を返す</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% f：モデルの式 @(t, w, J)、tc：電源を切ってからの時刻（縦1列）、w0：切ったときの速さ</span>
+</span><span class="ln">[~, w] = ode45(@(t, w) f(t, w, J), tc, w0);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=2168" target="_blank" rel="noopener">▶ 動画の 36:08〜「J を求め直す」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_params_v2.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="motor_params_v2.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/motor_params_v2.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% motor_params_v2.m：motor_v2 で使う数（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% R と K は s2_identify.m、p と J2 は s3_validate.m で求めた変数をそのまま使う</span>
+</span><span class="ln">L = <span class="n">1.0e-3</span>;   <span class="c">% カタログの値 [H]</span>
+</span><span class="ln">b = p(<span class="n">1</span>);     <span class="c">% 粘性摩擦（polyfit の傾き）</span>
+</span><span class="ln">Tf = p(<span class="n">2</span>);    <span class="c">% クーロン摩擦（polyfit の切片）</span>
+</span><span class="ln">J = J2;       <span class="c">% 惰性試験から</span>
+</span></code></pre></div>
+<h3>motor_v2 の組み方</h3>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=2299" target="_blank" rel="noopener">▶ 動画の 38:19〜「Coulomb and Viscous Friction ブロック」</a></p>
+<ul><li><code>motor_v1</code> の Gain（<code>b</code>）を、Coulomb and Viscous Friction ブロック（Discontinuities）に取りかえる。Gain の欄に <code>b</code>（粘性摩擦）、Offset の欄に <code>Tf</code>（クーロン摩擦）を書く</li><li>出力は sign(ω) ×（b × |ω| ＋ Tf）で、回る向きと逆向きに働く</li><li><code>models/motor_v2.slx</code> として保存する</li></ul>
+<h3>Simulink なしで同じ計算をするとき（<code>s3_validate_nosim.m</code>）</h3>
+<p><code>sim(&#x27;motor_v1&#x27;)</code>・<code>sim(&#x27;motor_v2&#x27;)</code> のかわりに、<code>models/motor_rk4.m</code> で同じ式を RK4（刻み 1e-5 秒）で解きます。電圧を列に並べると列ごとに別のシミュレーションをするので、4つの電圧をまとめて動かしています。最後に、From Workspace の内挿をオンのままにしたとき（下の「つまずきやすい所」の2つ目）も計算します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">s3_validate_nosim.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="s3_validate_nosim.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s3_validate_nosim.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% モデルを確かめて直す（説明用の例。Simulink を使わない版で、GNU Octave でも動く）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% s3_validate.m と同じ計算。sim(&#x27;motor_v1&#x27;)・sim(&#x27;motor_v2&#x27;) のかわりに、models/motor_rk4.m で同じ式を解く</span>
+</span><span class="ln"><span class="c">% s2_identify_nosim.m のあとに動かす</span>
+</span><span class="ln">addpath(<span class="s">&#x27;models&#x27;</span>)
+</span><span class="ln"><span class="c">% ---- motor_v1 の数 ----</span>
+</span><span class="ln">motor_params_v1
+</span><span class="ln">v1 = struct(<span class="s">&#x27;R&#x27;</span>, R, <span class="s">&#x27;L&#x27;</span>, L, <span class="s">&#x27;K&#x27;</span>, K, <span class="s">&#x27;J&#x27;</span>, J, <span class="s">&#x27;b&#x27;</span>, b, <span class="s">&#x27;Tf&#x27;</span>, <span class="n">0</span>);   <span class="c">% 粘性摩擦だけ（クーロン摩擦 0）</span>
+</span><span class="ln"><span class="c">% ---- 4つの電圧で動かして、ずれの大きさ（RMSE）を出す ----</span>
+</span><span class="ln"><span class="c">% motor_rk4 は、電圧を列に並べると、列ごとに別のシミュレーションをする（4つまとめて動かす）</span>
+</span><span class="ln">tk = T.t;                        <span class="c">% 時刻はどのファイルも同じ（0〜0.6 秒、1 ms ごと）</span>
+</span><span class="ln">Vall = zeros(numel(tk), <span class="n">4</span>);  Wall = zeros(numel(tk), <span class="n">4</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    Tk = read_csv(sprintf(<span class="s">&#x27;data/step_%02dV.csv&#x27;</span>, Vs(k)));
+</span><span class="ln">    Vall(:, k) = Tk.V;  Wall(:, k) = Tk.w;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[ts, ws1] = motor_rk4(v1, tk, Vall, <span class="n">0.6</span>);              <span class="c">% sim(&#x27;motor_v1&#x27;) のかわり</span>
+</span><span class="ln">figure; plot(tk, Wall, <span class="s">&#x27;.&#x27;</span>, ts, ws1)
+</span><span class="ln">rmse1 = sqrt(mean((interp1(ts, ws1, tk) - Wall).^<span class="n">2</span>))   <span class="c">% 1.32  0.80  0.98  1.66</span>
+</span><span class="ln">Km1 = K/(R*b1 + K^<span class="n">2</span>);            <span class="c">% 答え合わせ：落ち着く速さは Km1 × 電圧</span>
+</span><span class="ln">[Km1*Vs; ws1(<span class="k">end</span>, :)]
+</span><span class="ln"><span class="c">% ---- 惰性試験で確かめる（電流 0 なので、回転の式だけを ode45 で解く） ----</span>
+</span><span class="ln">C = read_csv(<span class="s">&#x27;data/coast.csv&#x27;</span>);
+</span><span class="ln">keep = C.t &gt;= <span class="n">0.5</span>;
+</span><span class="ln">tc = C.t(keep) - <span class="n">0.5</span>;  wc = C.w(keep);
+</span><span class="ln">f1 = @(t, w) -b1*w/J1;
+</span><span class="ln">[~, w1] = ode45(f1, tc, wc(<span class="n">1</span>));
+</span><span class="ln">figure; plot(tc, wc, tc, w1)
+</span><span class="ln">sqrt(mean((w1 - wc).^<span class="n">2</span>))         <span class="c">% 38.5（いつまでたっても止まらない）</span>
+</span><span class="ln"><span class="c">% ---- クーロン摩擦を足して、b・Tf・J を求め直す（v2） ----</span>
+</span><span class="ln">p = polyfit(wss, K*iss, <span class="n">1</span>);
+</span><span class="ln">b = p(<span class="n">1</span>), Tf = p(<span class="n">2</span>)              <span class="c">% 4.0319e-06、0.0010015</span>
+</span><span class="ln">f = @(t, w, J) (-b*w - Tf*(w &gt; <span class="n">0</span>))/J;
+</span><span class="ln">wmodel = @(J) max(coast_sim(f, J, tc, wc(<span class="n">1</span>)), <span class="n">0</span>);
+</span><span class="ln">E = @(J) sum((wmodel(J) - wc).^<span class="n">2</span>);
+</span><span class="ln">[J2, Emin, exitflag] = fminsearch(E, J1)
+</span><span class="ln">w2 = wmodel(J2);
+</span><span class="ln">figure; plot(tc, wc, tc, w1, tc, w2)
+</span><span class="ln">sqrt(mean((w2 - wc).^<span class="n">2</span>))         <span class="c">% 0.50</span>
+</span><span class="ln"><span class="c">% ---- motor_v2 を4つの電圧で動かす ----</span>
+</span><span class="ln">motor_params_v2
+</span><span class="ln">v2 = struct(<span class="s">&#x27;R&#x27;</span>, R, <span class="s">&#x27;L&#x27;</span>, L, <span class="s">&#x27;K&#x27;</span>, K, <span class="s">&#x27;J&#x27;</span>, J, <span class="s">&#x27;b&#x27;</span>, b, <span class="s">&#x27;Tf&#x27;</span>, Tf);
+</span><span class="ln">[ts, ws2] = motor_rk4(v2, tk, Vall, <span class="n">0.6</span>);              <span class="c">% sim(&#x27;motor_v2&#x27;) のかわり</span>
+</span><span class="ln">rmse2 = sqrt(mean((interp1(ts, ws2, tk) - Wall).^<span class="n">2</span>))   <span class="c">% 0.49  0.49  0.51  0.53</span>
+</span><span class="ln"><span class="c">% ---- 確かめ用のデータ（作るのに使っていない）で v1 と v2 を比べる ----</span>
+</span><span class="ln">Tv = read_csv(<span class="s">&#x27;data/val.csv&#x27;</span>);
+</span><span class="ln">[tv, wv1] = motor_rk4(v1, Tv.t, Tv.V, <span class="n">1.4</span>);
+</span><span class="ln">[tv, wv2] = motor_rk4(v2, Tv.t, Tv.V, <span class="n">1.4</span>);
+</span><span class="ln">wv1 = interp1(tv, wv1, Tv.t);
+</span><span class="ln">wv2 = interp1(tv, wv2, Tv.t);
+</span><span class="ln">rmse_val = [sqrt(mean((wv1 - Tv.w).^<span class="n">2</span>)), sqrt(mean((wv2 - Tv.w).^<span class="n">2</span>))]   <span class="c">% 1.37  0.53</span>
+</span><span class="ln">figure; plot(Tv.t, Tv.w, <span class="s">&#x27;.&#x27;</span>, Tv.t, wv1, Tv.t, wv2)
+</span><span class="ln">legend(<span class="s">&#x27;測ったデータ&#x27;</span>, <span class="s">&#x27;v1&#x27;</span>, <span class="s">&#x27;v2&#x27;</span>)
+</span><span class="ln">figure; plot(Tv.t, Tv.w - wv2)   <span class="c">% 残差（測った値 - v2）</span>
+</span><span class="ln"><span class="c">% ---- 感度：カタログから決めた L を2倍にしてみる（12 V のデータ） ----</span>
+</span><span class="ln">v2L = v2;  v2L.L = <span class="n">2.0e-3</span>;
+</span><span class="ln">[ts, wb] = motor_rk4(v2L, tk, Vall(:, <span class="n">4</span>), <span class="n">0.6</span>);
+</span><span class="ln">max(abs(wb - ws2(:, <span class="n">4</span>)))         <span class="c">% 3.95（400 の約 1%）</span>
+</span><span class="ln"><span class="c">% ---- つまずき：From Workspace の内挿をオンのままにすると（12 V、v2） ----</span>
+</span><span class="ln">[ts, wl] = motor_rk4(v2, tk, Vall(:, <span class="n">4</span>), <span class="n">0.6</span>, true);   <span class="c">% true：点と点の間を直線で結ぶ</span>
+</span><span class="ln">sqrt(mean((interp1(ts, wl, tk) - Wall(:, <span class="n">4</span>)).^<span class="n">2</span>))      <span class="c">% 0.53 → 0.88</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">models/motor_rk4.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="models/motor_rk4.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/models/motor_rk4.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> [t, w, i] = motor_rk4(p, tin, Vin, tend, interp, load)
+</span><span class="ln"><span class="c">% Simulink のモデル motor_v1・motor_v2 と同じ式を、RK4（刻み 1e-5 秒）で解く（説明用の例。Simulink がなくても動く）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">%   p      R・L・K・J・b・Tf の入った構造体（Tf = 0 にすると、粘性摩擦だけの motor_v1 と同じ）</span>
+</span><span class="ln"><span class="c">%   tin    入れる電圧の時刻（縦1列）</span>
+</span><span class="ln"><span class="c">%   Vin    入れる電圧（縦1列。何列か並べると、列ごとに別のシミュレーションになる）</span>
+</span><span class="ln"><span class="c">%   tend   終了時間 [s]</span>
+</span><span class="ln"><span class="c">%   interp true：点と点の間を直線で結ぶ（From Workspace の「データを内挿する」がオン）</span>
+</span><span class="ln"><span class="c">%          false（既定）：次の点まで前の点の値を保つ（内挿がオフ）</span>
+</span><span class="ln"><span class="c">%   load   [かける時刻, 負荷のトルク]（省くと負荷なし）</span>
+</span><span class="ln"><span class="c">% 答え：1 ms ごとの時刻 t（縦1列）、速さ w [rad/s] と電流 i [A]（列ごとに1つのシミュレーション）</span>
+</span><span class="ln"><span class="k">if</span> nargin &lt; <span class="n">5</span>
+</span><span class="ln">    interp = false;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> nargin &lt; <span class="n">6</span>
+</span><span class="ln">    load = [Inf <span class="n">0</span>];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> interp
+</span><span class="ln">    meth = <span class="s">&#x27;linear&#x27;</span>;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    meth = <span class="s">&#x27;previous&#x27;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">h = <span class="n">1e-5</span>;                         <span class="c">% 計算の刻み [s]</span>
+</span><span class="ln">n = round(tend/h);                <span class="c">% 刻みの数</span>
+</span><span class="ln">rec = round(<span class="n">1e-3</span>/h);              <span class="c">% 1 ms ごとに記録する</span>
+</span><span class="ln">s = (<span class="n">0</span>:n-<span class="n">1</span>)&#x27;*h;                   <span class="c">% 各刻みの始まりの時刻</span>
+</span><span class="ln"><span class="c">% RK4 で使う時刻（刻みの始め・真ん中・終わり）の電圧を、先にまとめて求めておく</span>
+</span><span class="ln"><span class="c">% （時刻の小さな計算誤差で、点の上なのに前の点の値を選ばないように、ほんの少し足す）</span>
+</span><span class="ln">V0 = interp1(tin, Vin, min(s + <span class="n">1e-12</span>, tin(<span class="k">end</span>)), meth);
+</span><span class="ln">Vh = interp1(tin, Vin, min(s + h/<span class="n">2</span> + <span class="n">1e-12</span>, tin(<span class="k">end</span>)), meth);
+</span><span class="ln">V1 = interp1(tin, Vin, min(s + h + <span class="n">1e-12</span>, tin(<span class="k">end</span>)), meth);
+</span><span class="ln">nr = size(Vin, <span class="n">2</span>);
+</span><span class="ln">x = zeros(<span class="n">2</span>, nr);                 <span class="c">% 1行目が電流 i、2行目が速さ w</span>
+</span><span class="ln">nk = floor(n/rec);
+</span><span class="ln">t = (<span class="n">0</span>:nk)&#x27;*rec*h;
+</span><span class="ln">w = zeros(nk+<span class="n">1</span>, nr);
+</span><span class="ln">i = zeros(nk+<span class="n">1</span>, nr);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    k1 = deriv(s(k), x, V0(k,:), p, load);
+</span><span class="ln">    k2 = deriv(s(k) + h/<span class="n">2</span>, x + h/<span class="n">2</span>*k1, Vh(k,:), p, load);
+</span><span class="ln">    k3 = deriv(s(k) + h/<span class="n">2</span>, x + h/<span class="n">2</span>*k2, Vh(k,:), p, load);
+</span><span class="ln">    k4 = deriv(s(k) + h, x + h*k3, V1(k,:), p, load);
+</span><span class="ln">    xn = x + h/<span class="n">6</span>*(k1 + <span class="n">2</span>*k2 + <span class="n">2</span>*k3 + k4);
+</span><span class="ln">    st = x(<span class="n">2</span>,:) &gt; <span class="n">0</span> &amp; xn(<span class="n">2</span>,:) &lt; <span class="n">0</span>;    <span class="c">% 止まったら、0 にとどめる</span>
+</span><span class="ln">    xn(<span class="n">2</span>, st) = <span class="n">0</span>;
+</span><span class="ln">    x = xn;
+</span><span class="ln">    <span class="k">if</span> mod(k, rec) == <span class="n">0</span>
+</span><span class="ln">        i(k/rec+<span class="n">1</span>, :) = x(<span class="n">1</span>,:);
+</span><span class="ln">        w(k/rec+<span class="n">1</span>, :) = x(<span class="n">2</span>,:);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> dx = deriv(tt, x, V, p, load)
+</span><span class="ln"><span class="c">% 2つの式：電流の増え方 = (V - R*i - K*w)/L、速さの増え方 = (K*i - 摩擦 - 負荷)/J</span>
+</span><span class="ln">i = x(<span class="n">1</span>,:);
+</span><span class="ln">w = x(<span class="n">2</span>,:);
+</span><span class="ln">tl = load(<span class="n">2</span>)*(tt &gt;= load(<span class="n">1</span>));                <span class="c">% 負荷のトルク</span>
+</span><span class="ln">fr = p.b*w + p.Tf*sign(w);                   <span class="c">% 粘性摩擦とクーロン摩擦（Coulomb and Viscous Friction と同じ式）</span>
+</span><span class="ln">tm = p.K*i - fr - tl;                        <span class="c">% 軸を回す力の合計</span>
+</span><span class="ln">tm(w == <span class="n">0</span> &amp; abs(p.K*i - tl) &lt;= p.Tf) = <span class="n">0</span>;    <span class="c">% 止まっていて、摩擦に勝てないときは動かない</span>
+</span><span class="ln">dx = [(V - p.R*i - p.K*w)/p.L; tm/p.J];
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>動画の Simulink の結果も、この関数と同じ計算です。止まったら速さを 0 にとどめる処理と、止まっていて摩擦に勝てないときは動かない処理を入れています。</p>
+<h2 id="s8">7. 制御を設計する（<code>speed_pi</code>、<code>s4_design.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=2463" target="_blank" rel="noopener">▶ 動画の 41:03〜「制御を設計する」</a></p>
+<p>制御なしで、2000 rpm になる電圧（摩擦の分も入れて 6.4 V）をかけ続けて 0.01 N·m の負荷をかけると、209.4 から 187.4 rad/s まで 10.5% 下がります（要求は 3% 以下）。そこで、PI 制御を Simulink の PID Controller ブロックで作ります。</p>
+<h3>speed_pi の組み方</h3>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=2500" target="_blank" rel="noopener">▶ 動画の 41:40〜「PID Controller ブロックを使う」</a></p>
+<ul><li>新しいモデルに、5章の「DCモーター」のサブシステムをコピーして持ってくる。負荷のトルクの入力を1つ足し、回転の式の Sum を <code>+--</code> にして、ブレーキといっしょに引く</li><li>Step（ステップ時間 0.1、初期値 0、最終値 209.44）→ Sum（符号リスト <code>+-</code>。目標がプラス、速さがマイナス）→ PID Controller → DCモーターの電圧へ</li><li>DCモーターから出てきた速さを、Sum のマイナスへ戻す（フィードバック）</li><li>負荷：もう1つの Step（ステップ時間 0.4、初期値 0、最終値 0.01）を、DCモーターの負荷の入力へ</li><li>To Workspace を2つ：速さ → <code>w_sim</code>、PID Controller の出力（電圧）→ <code>u_sim</code></li><li>終了時間は 0.8 秒。<code>models/speed_pi.slx</code> として保存する</li></ul>
+<h3>PID Controller の設定</h3>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=2593" target="_blank" rel="noopener">▶ 動画の 43:13〜「PID Controller の設定」</a></p>
+<ul><li>コントローラー：PI（速さの制御は PI で十分なことが多い。D は測った速さのばらつきを大きくする）</li><li>形式：並列（電圧 ＝ P × e ＋ I × e の積分）。時間領域：連続時間</li><li>比例 (P) の欄に <code>P</code>、積分 (I) の欄に <code>I</code>（変数の名前）</li><li>「出力の飽和」のタブ：「出力を制限する」に印をつけ、上限 12、下限 -12（何もしないと制限なし）</li><li>アンチワインドアップ手法：clamping（既定は「なし」）。出力が制限の外にいて、積分を続けるともっと外へ出る向きのときだけ、積分を止める</li></ul>
+<h3>ゲインの決め方</h3>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=2649" target="_blank" rel="noopener">▶ 動画の 44:09〜「P と I をモデルから決める」</a></p>
+<p>L と摩擦を省くと、電圧から速さまでは1次遅れ（落ち着いた速さが電圧の <code>Km</code> 倍、時定数 <code>taum</code>）です。<code>P = taum/(Km*lam)</code>、<code>I = 1/(Km*lam)</code> にすると、I ÷ P がモーターの時定数の逆数になり、目標を変えたときの速さが時定数 λ の1次遅れになります（電圧の上限・摩擦・L を考えない場合）。ここで決めた値は出発点で、最後はシミュレーションで確かめます。</p>
+<p>Km = 33.037、taum = 0.044222 秒です。λ = 0.02 で P = 0.066928・I = 1.5135、λ = 0.01 で P = 0.1339・I = 3.0269 になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">s4_design.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="s4_design.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s4_design.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% PI のゲインをモデルから決めて、Simulink のモデル speed_pi で動かして評価する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% Simulink のモデル speed_pi.slx が要る（models/ に保存しておく）。s3_validate.m のあとに動かす</span>
+</span><span class="ln">motor_params_v2                  <span class="c">% モーターは v2 の数</span>
+</span><span class="ln">Km = K/(R*b + K^<span class="n">2</span>)               <span class="c">% 電圧 1 V あたりの落ち着いた速さ（33.037）</span>
+</span><span class="ln">taum = J*R/(R*b + K^<span class="n">2</span>)           <span class="c">% 時定数（0.044222 秒）</span>
+</span><span class="ln"><span class="c">% ---- step_metrics の答え合わせ（時定数 0.02 秒の1次遅れ。立ち上がりは約 2.2 倍） ----</span>
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">1e-4</span>:<span class="n">0.8</span>)&#x27;;
+</span><span class="ln">w = <span class="n">209.44</span>*(<span class="n">1</span> - exp(-(t - <span class="n">0.1</span>)/<span class="n">0.02</span>)).*(t &gt;= <span class="n">0.1</span>);
+</span><span class="ln">m = step_metrics(t, w, <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.45</span>);
+</span><span class="ln">m.rise                           <span class="c">% 0.0439</span>
+</span><span class="ln"><span class="c">% ---- λ = 0.02 秒 ----</span>
+</span><span class="ln">lam = <span class="n">0.02</span>;
+</span><span class="ln">P = taum/(Km*lam)                <span class="c">% 0.066928</span>
+</span><span class="ln">I = <span class="n">1</span>/(Km*lam)                   <span class="c">% 1.5135</span>
+</span><span class="ln">out = sim(<span class="s">&#x27;speed_pi&#x27;</span>);
+</span><span class="ln">w = out.w_sim;
+</span><span class="ln">m = step_metrics(w.Time, w.Data, <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>)   <span class="c">% 立ち上がり 0.051 秒で不合格</span>
+</span><span class="ln"><span class="c">% ---- λ = 0.01 秒（選んだ設計） ----</span>
+</span><span class="ln">lam = <span class="n">0.01</span>;
+</span><span class="ln">P = taum/(Km*lam)                <span class="c">% 0.1339</span>
+</span><span class="ln">I = <span class="n">1</span>/(Km*lam)                   <span class="c">% 3.0269</span>
+</span><span class="ln">out = sim(<span class="s">&#x27;speed_pi&#x27;</span>);
+</span><span class="ln">w = out.w_sim;
+</span><span class="ln">m = step_metrics(w.Time, w.Data, <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>)   <span class="c">% 5つとも合格</span>
+</span><span class="ln"><span class="c">% アンチワインドアップを「なし」にした結果は、PID Controller の画面で</span>
+</span><span class="ln"><span class="c">% 「アンチワインドアップ手法」を切りかえて、もう一度動かして調べる</span>
+</span></code></pre></div><p class="small">Simulink のモデル <code>speed_pi.slx</code> が要ります。アンチワインドアップを「なし」にした結果は、PID Controller の画面で切りかえて、もう一度動かして調べます。</p>
+<h2 id="s9">8. 要求仕様で評価する（<code>step_metrics.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=2868" target="_blank" rel="noopener">▶ 動画の 47:48〜「要求仕様で評価する」</a></p>
+<p>グラフを目で見るだけだと、読み方が人によって変わります。評価を関数にして、いつも同じ決め方で数を出します。目標を変えた時刻 tr から負荷の時刻 tL までで、立ち上がり・行き過ぎ・整定を、tL からあとで、落ち込みと戻るまでの時間を調べます。90% に届かないときや、最後まで ±2% に入らないときは <code>NaN</code> を返します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">step_metrics.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="step_metrics.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/step_metrics.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code12"><span class="ln"><span class="k">function</span> m = step_metrics(t, w, r, tr, tL)
+</span><span class="ln"><span class="c">% 応答を評価する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% t・w：時刻と速さ（縦1列）、r：目標、tr：目標を変えた時刻、tL：負荷をかけた時刻</span>
+</span><span class="ln"><span class="c">% m.rise 立ち上がり時間（10→90%）、m.os 行き過ぎ [%]、m.ts 整定時間（±2%）、</span>
+</span><span class="ln"><span class="c">% m.drop 負荷での落ち込み [%]、m.rec 負荷から ±2% に戻るまでの時間（区間にデータがあることが前提）</span>
+</span><span class="ln">k = t &gt;= tr &amp; t &lt; tL;
+</span><span class="ln">tt = t(k) - tr;  ww = w(k);
+</span><span class="ln">k10 = find(ww &gt;= <span class="n">0.1</span>*r, <span class="n">1</span>);
+</span><span class="ln">k90 = find(ww &gt;= <span class="n">0.9</span>*r, <span class="n">1</span>);
+</span><span class="ln"><span class="k">if</span> isempty(k10) || isempty(k90)
+</span><span class="ln">    m.rise = NaN;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    m.rise = tt(k90) - tt(k10);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">m.os = max(<span class="n">0</span>, (max(ww) - r)/r*<span class="n">100</span>);
+</span><span class="ln">out = abs(ww - r) &gt; <span class="n">0.02</span>*r;
+</span><span class="ln">kl = find(out, <span class="n">1</span>, <span class="s">&#x27;last&#x27;</span>);
+</span><span class="ln"><span class="k">if</span> isempty(kl)
+</span><span class="ln">    m.ts = <span class="n">0</span>;
+</span><span class="ln"><span class="k">elseif</span> kl == numel(tt)
+</span><span class="ln">    m.ts = NaN;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    m.ts = tt(kl+<span class="n">1</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">k2 = t &gt;= tL;
+</span><span class="ln">t2 = t(k2) - tL;  w2 = w(k2);
+</span><span class="ln">m.drop = max(<span class="n">0</span>, (r - min(w2))/r*<span class="n">100</span>);
+</span><span class="ln">out2 = abs(w2 - r) &gt; <span class="n">0.02</span>*r;
+</span><span class="ln">kl2 = find(out2, <span class="n">1</span>, <span class="s">&#x27;last&#x27;</span>);
+</span><span class="ln"><span class="k">if</span> isempty(kl2)
+</span><span class="ln">    m.rec = <span class="n">0</span>;
+</span><span class="ln"><span class="k">elseif</span> kl2 == numel(t2)
+</span><span class="ln">    m.rec = NaN;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    m.rec = t2(kl2+<span class="n">1</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>答え合わせ：時定数 0.02 秒の1次遅れ（0.1 ms ごとの点）を入れると、立ち上がり時間は 0.0439 秒です。1次遅れの立ち上がり時間はおよそ 2.2 × 時定数 ＝ 0.044 秒なので、合っています（<code>s4_design.m</code> の中で計算します）。</p>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=3067" target="_blank" rel="noopener">▶ 動画の 51:07〜「λ = 0.02 の結果」</a></p>
+<ul><li>λ = 0.02・clamping：立ち上がり 0.051 秒で<strong>不合格</strong>（行き過ぎ 0%、整定 0.104 秒、落ち込み 2.5%、戻るまで 0.053 秒）</li><li>λ = 0.01・対策なし：立ち上がり 0.026 秒と速いが、行き過ぎ 7.3% で<strong>不合格</strong>（最大 224.8 rad/s、約 2146 rpm）。電圧が 12 V に張りついている間に、積分がたまりすぎる（ワインドアップ）</li><li>λ = 0.01・clamping：立ち上がり 0.043 秒、行き過ぎ 0%、整定 0.113 秒、落ち込み 1.6%、負荷でも ±2% の外に出ない → <strong>5つとも合格</strong></li><li>λ = 0.02・対策なし：立ち上がり 0.042 秒で5つとも合格（積分を止めている間は、電圧を上げる力も弱くなるため）。ただ、落ち込みは 2.5% で、λ = 0.01・clamping の 1.6% より大きい</li></ul>
+<p>目標をもっと大きく変えたときや、電圧が長く張りつく場面では、対策なしだとため込みすぎが起きやすいので、この回では λ = 0.01・clamping を選びました。選んだ理由も、表といっしょに残しておきます。電圧は、最初 12 V に張りついたあと約 6.4 V で落ち着き、負荷をかけると約 7.1 V に上がります。</p>
+<h3>Simulink なしで同じ計算をするとき（<code>s4_design_nosim.m</code>）</h3>
+<p><code>sim(&#x27;speed_pi&#x27;)</code> のかわりに <code>models/speed_pi_rk4.m</code> を使います。アンチワインドアップを4つ目の材料（<code>&#x27;clamping&#x27;</code> か <code>&#x27;none&#x27;</code>）で切りかえられるので、上の4つの組み合わせを全部計算します。制御なしで負荷をかけたとき（187.4 rad/s）も計算します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">s4_design_nosim.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="s4_design_nosim.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s4_design_nosim.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% PI のゲインをモデルから決めて評価する（説明用の例。Simulink を使わない版で、GNU Octave でも動く）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% s4_design.m と同じ計算。sim(&#x27;speed_pi&#x27;) のかわりに、models/speed_pi_rk4.m で同じ式を解く</span>
+</span><span class="ln"><span class="c">% s3_validate_nosim.m のあとに動かす</span>
+</span><span class="ln">addpath(<span class="s">&#x27;models&#x27;</span>)
+</span><span class="ln">motor_params_v2                  <span class="c">% モーターは v2 の数</span>
+</span><span class="ln">v2 = struct(<span class="s">&#x27;R&#x27;</span>, R, <span class="s">&#x27;L&#x27;</span>, L, <span class="s">&#x27;K&#x27;</span>, K, <span class="s">&#x27;J&#x27;</span>, J, <span class="s">&#x27;b&#x27;</span>, b, <span class="s">&#x27;Tf&#x27;</span>, Tf);
+</span><span class="ln">Km = K/(R*b + K^<span class="n">2</span>)               <span class="c">% 電圧 1 V あたりの落ち着いた速さ（33.037）</span>
+</span><span class="ln">taum = J*R/(R*b + K^<span class="n">2</span>)           <span class="c">% 時定数（0.044222 秒）</span>
+</span><span class="ln"><span class="c">% ---- 制御なし：2000 rpm になる電圧をかけ続けて、0.4 秒で負荷 0.01 N·m ----</span>
+</span><span class="ln">V0 = R*(b*<span class="n">209.44</span> + Tf)/K + K*<span class="n">209.44</span>               <span class="c">% 摩擦の分も入れた電圧（6.4 V）</span>
+</span><span class="ln">[to, wo] = motor_rk4(v2, [<span class="n">0</span>; <span class="n">0.1</span>; <span class="n">0.8</span>], [<span class="n">0</span>; V0; V0], <span class="n">0.8</span>, false, [<span class="n">0.4</span> <span class="n">0.01</span>]);
+</span><span class="ln">figure; plot(to, wo)
+</span><span class="ln">min(wo(to &gt;= <span class="n">0.4</span>))               <span class="c">% 187.4（10.5% 下がる）</span>
+</span><span class="ln"><span class="c">% ---- step_metrics の答え合わせ（時定数 0.02 秒の1次遅れ。立ち上がりは約 2.2 倍） ----</span>
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">1e-4</span>:<span class="n">0.8</span>)&#x27;;
+</span><span class="ln">w = <span class="n">209.44</span>*(<span class="n">1</span> - exp(-(t - <span class="n">0.1</span>)/<span class="n">0.02</span>)).*(t &gt;= <span class="n">0.1</span>);
+</span><span class="ln">m = step_metrics(t, w, <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.45</span>);
+</span><span class="ln">m.rise                           <span class="c">% 0.0439</span>
+</span><span class="ln"><span class="c">% ---- λ = 0.02 と 0.01、アンチワインドアップ clamping と なし ----</span>
+</span><span class="ln">lam = [<span class="n">0.02</span> <span class="n">0.01</span>];
+</span><span class="ln">P = taum./(Km*lam)               <span class="c">% 0.066928  0.1339</span>
+</span><span class="ln">I = <span class="n">1.</span>/(Km*lam)                  <span class="c">% 1.5135  3.0269</span>
+</span><span class="ln">[t, wc, uc] = speed_pi_rk4(v2, P, I, <span class="s">&#x27;clamping&#x27;</span>);  <span class="c">% 列ごとに1つの λ</span>
+</span><span class="ln">[~, wn, un] = speed_pi_rk4(v2, P, I, <span class="s">&#x27;none&#x27;</span>);
+</span><span class="ln">figure; plot(t, [wc wn]); legend(<span class="s">&#x27;0.02 clamping&#x27;</span>, <span class="s">&#x27;0.01 clamping&#x27;</span>, <span class="s">&#x27;0.02 なし&#x27;</span>, <span class="s">&#x27;0.01 なし&#x27;</span>)
+</span><span class="ln">figure; plot(t, [uc un])
+</span><span class="ln">fprintf(<span class="s">&#x27;  λ     対策       立ち上がり  行き過ぎ  整定    落ち込み  戻るまで\n&#x27;</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">2</span>
+</span><span class="ln">    mc = step_metrics(t, wc(:, k), <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln">    mn = step_metrics(t, wn(:, k), <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln">    fprintf(<span class="s">&#x27;%6.3f  clamping   %6.4f    %5.2f%%   %6.4f  %5.2f%%   %6.4f\n&#x27;</span>, lam(k), mc.rise, mc.os, mc.ts, mc.drop, mc.rec);
+</span><span class="ln">    fprintf(<span class="s">&#x27;%6.3f  なし       %6.4f    %5.2f%%   %6.4f  %5.2f%%   %6.4f\n&#x27;</span>, lam(k), mn.rise, mn.os, mn.ts, mn.drop, mn.rec);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">max(wn(:, <span class="n">2</span>))                    <span class="c">% λ = 0.01・対策なしの最大（224.8 rad/s、約 2146 rpm）</span>
+</span><span class="ln">uc(<span class="k">end</span>, <span class="n">2</span>)                       <span class="c">% 負荷をかけたあとの電圧（7.1 V）</span>
+</span><span class="ln"><span class="c">% ---- 選んだ設計：λ = 0.01、clamping ----</span>
+</span><span class="ln">lam = <span class="n">0.01</span>;
+</span><span class="ln">P = taum/(Km*lam);
+</span><span class="ln">I = <span class="n">1</span>/(Km*lam);
+</span><span class="ln">m = step_metrics(t, wc(:, <span class="n">2</span>), <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>)    <span class="c">% 5つとも合格</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">models/speed_pi_rk4.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="models/speed_pi_rk4.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/models/speed_pi_rk4.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code14"><span class="ln"><span class="k">function</span> [t, w, u] = speed_pi_rk4(p, P, I, aw, r)
+</span><span class="ln"><span class="c">% Simulink のモデル speed_pi と同じ計算を、RK4（刻み 1e-5 秒）で解く（説明用の例。Simulink がなくても動く）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">%   p   R・L・K・J・b・Tf の入った構造体（motor_v2 と同じモーター）</span>
+</span><span class="ln"><span class="c">%   P・I  PI のゲイン（PID Controller の並列の形：電圧 = P*e + I*(e の積分)）</span>
+</span><span class="ln"><span class="c">%   aw  アンチワインドアップ &#x27;clamping&#x27;（既定）か &#x27;none&#x27;</span>
+</span><span class="ln"><span class="c">%   r   目標の速さ [rad/s]（既定 209.44 = 2000 rpm）</span>
+</span><span class="ln"><span class="c">% P・I や p の R・K・J に何個か値を並べると、まとめて計算する（sim(in) に SimulationInput を並べるのと同じ。</span>
+</span><span class="ln"><span class="c">% 列ごとに1つのシミュレーション）。</span>
+</span><span class="ln"><span class="c">% モデルの中身：目標は 0.1 秒で 0 → r（Step）、負荷は 0.4 秒で 0 → 0.01 N·m（Step）、</span>
+</span><span class="ln"><span class="c">% 電圧は ±12 V で制限（出力の飽和）、終了時間 0.8 秒</span>
+</span><span class="ln"><span class="c">% 答え：0.1 ms ごとの時刻 t（縦1列）、速さ w [rad/s]、電圧 u [V]（列ごとに1つのシミュレーション）</span>
+</span><span class="ln"><span class="k">if</span> nargin &lt; <span class="n">4</span>
+</span><span class="ln">    aw = <span class="s">&#x27;clamping&#x27;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> nargin &lt; <span class="n">5</span>
+</span><span class="ln">    r = <span class="n">209.44</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">c.r = r;  c.tr = <span class="n">0.1</span>;              <span class="c">% 目標と、目標を変える時刻</span>
+</span><span class="ln">c.TL = <span class="n">0.01</span>;  c.tL = <span class="n">0.4</span>;          <span class="c">% 負荷のトルクと、かける時刻</span>
+</span><span class="ln">c.Umax = <span class="n">12</span>;                       <span class="c">% 電圧の上限</span>
+</span><span class="ln">c.clamp = strcmp(aw, <span class="s">&#x27;clamping&#x27;</span>);
+</span><span class="ln">nr = max([numel(P), numel(I), numel(p.R), numel(p.L), numel(p.K), numel(p.J), numel(p.b), numel(p.Tf)]);
+</span><span class="ln">row = @(v) reshape(v, <span class="n">1</span>, []) .* ones(<span class="n">1</span>, nr);   <span class="c">% 1つの値でも、並べた値でも、横1列の nr 個にそろえる</span>
+</span><span class="ln">c.P = row(P);  c.I = row(I);
+</span><span class="ln">c.R = row(p.R);  c.L = row(p.L);  c.K = row(p.K);  c.J = row(p.J);  c.b = row(p.b);  c.Tf = row(p.Tf);
+</span><span class="ln">h = <span class="n">1e-5</span>;                          <span class="c">% 計算の刻み [s]</span>
+</span><span class="ln">n = round(<span class="n">0.8</span>/h);                  <span class="c">% 終了時間 0.8 秒</span>
+</span><span class="ln">rec = <span class="n">10</span>;                          <span class="c">% 0.1 ms ごとに記録する</span>
+</span><span class="ln">x = zeros(<span class="n">3</span>, nr);                  <span class="c">% 1行目が電流 i、2行目が速さ w、3行目が積分の値（I*e の積分）</span>
+</span><span class="ln">nk = floor(n/rec);
+</span><span class="ln">t = (<span class="n">0</span>:nk)&#x27;*rec*h;
+</span><span class="ln">w = zeros(nk+<span class="n">1</span>, nr);
+</span><span class="ln">u = zeros(nk+<span class="n">1</span>, nr);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    s = (k-<span class="n">1</span>)*h;
+</span><span class="ln">    k1 = deriv(s, x, c);
+</span><span class="ln">    k2 = deriv(s + h/<span class="n">2</span>, x + h/<span class="n">2</span>*k1, c);
+</span><span class="ln">    k3 = deriv(s + h/<span class="n">2</span>, x + h/<span class="n">2</span>*k2, c);
+</span><span class="ln">    k4 = deriv(s + h, x + h*k3, c);
+</span><span class="ln">    xn = x + h/<span class="n">6</span>*(k1 + <span class="n">2</span>*k2 + <span class="n">2</span>*k3 + k4);
+</span><span class="ln">    st = x(<span class="n">2</span>,:) &gt; <span class="n">0</span> &amp; xn(<span class="n">2</span>,:) &lt; <span class="n">0</span>;     <span class="c">% 止まったら、0 にとどめる</span>
+</span><span class="ln">    xn(<span class="n">2</span>, st) = <span class="n">0</span>;
+</span><span class="ln">    x = xn;
+</span><span class="ln">    <span class="k">if</span> mod(k, rec) == <span class="n">0</span>
+</span><span class="ln">        [~, uk] = deriv(s + h, x, c);
+</span><span class="ln">        w(k/rec+<span class="n">1</span>, :) = x(<span class="n">2</span>,:);
+</span><span class="ln">        u(k/rec+<span class="n">1</span>, :) = uk;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> [dx, u] = deriv(tt, x, c)
+</span><span class="ln">i = x(<span class="n">1</span>,:);
+</span><span class="ln">w = x(<span class="n">2</span>,:);
+</span><span class="ln">xi = x(<span class="n">3</span>,:);
+</span><span class="ln">e = c.r*(tt &gt;= c.tr) - w;                      <span class="c">% ずれ = 目標 - 速さ（Sum の +-）</span>
+</span><span class="ln">uraw = c.P.*e + xi;                            <span class="c">% PI の出力（制限する前）</span>
+</span><span class="ln">u = min(max(uraw, -c.Umax), c.Umax);           <span class="c">% 出力の飽和 ±12 V</span>
+</span><span class="ln">di = c.I.*e;                                   <span class="c">% 積分に入る値</span>
+</span><span class="ln"><span class="k">if</span> c.clamp                                     <span class="c">% clamping：制限の外にいて、積分でもっと外へ向かうときだけ止める</span>
+</span><span class="ln">    di(abs(uraw) &gt; c.Umax &amp; di.*uraw &gt; <span class="n">0</span>) = <span class="n">0</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">tl = c.TL*(tt &gt;= c.tL);                        <span class="c">% 負荷のトルク</span>
+</span><span class="ln">fr = c.b.*w + c.Tf.*sign(w);                   <span class="c">% 粘性摩擦とクーロン摩擦</span>
+</span><span class="ln">tm = c.K.*i - fr - tl;                         <span class="c">% 軸を回す力の合計</span>
+</span><span class="ln">tm(w == <span class="n">0</span> &amp; abs(c.K.*i - tl) &lt;= c.Tf) = <span class="n">0</span>;     <span class="c">% 止まっていて、摩擦に勝てないときは動かない</span>
+</span><span class="ln">dx = [(u - c.R.*i - c.K.*w)./c.L; tm./c.J; di];
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h2 id="s10">9. スクリプトから何度も回す（<code>s5_robust.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=3217" target="_blank" rel="noopener">▶ 動画の 53:37〜「スクリプトから何度も回す」</a></p>
+<p><code>Simulink.SimulationInput</code> は、どのモデルを、どんな変数の値で動かすかをまとめた入れ物です。<code>setVariable</code> で決めた値はそのシミュレーションの間だけ使われ、ワークスペースの変数は変わりません。並べた <code>in</code> を <code>sim(in)</code> に渡すと、まとめて動かして、結果を並べて返します。<code>for</code> を後ろから回しているのは、最初に最後の番号を作ると、入れ物が一度に全部の大きさでできるからです。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">s5_robust.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="s5_robust.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s5_robust.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% スクリプトから Simulink を何度も動かす：λ を6つ・部品のばらつき 100 回・J だけを変える（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% Simulink のモデル speed_pi.slx が要る。s4_design.m のあとに動かす（P と I は λ = 0.01 の値のまま）</span>
+</span><span class="ln"><span class="c">% ---- λ を6つ試す ----</span>
+</span><span class="ln">clear in m                       <span class="c">% 前に動かしたときの入れ物と結果を消しておく</span>
+</span><span class="ln">lams = [<span class="n">0.005</span> <span class="n">0.0075</span> <span class="n">0.01</span> <span class="n">0.015</span> <span class="n">0.02</span> <span class="n">0.03</span>];
+</span><span class="ln"><span class="k">for</span> k = numel(lams):-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    Pk = taum/(Km*lams(k));
+</span><span class="ln">    Ik = <span class="n">1</span>/(Km*lams(k));
+</span><span class="ln">    in(k) = Simulink.SimulationInput(<span class="s">&#x27;speed_pi&#x27;</span>);
+</span><span class="ln">    in(k) = setVariable(in(k), <span class="s">&#x27;P&#x27;</span>, Pk);
+</span><span class="ln">    in(k) = setVariable(in(k), <span class="s">&#x27;I&#x27;</span>, Ik);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">out = sim(in);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(lams)
+</span><span class="ln">    wk = out(k).w_sim;
+</span><span class="ln">    m(k) = step_metrics(wk.Time, wk.Data, ...
+</span><span class="ln">                        <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[lams&#x27; [m.rise]&#x27; [m.ts]&#x27; [m.drop]&#x27;]   <span class="c">% λ・立ち上がり・整定・落ち込み [%]</span>
+</span><span class="ln"><span class="c">% ---- 部品のばらつき（モンテカルロ法、100 回） ----</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">n = <span class="n">100</span>;
+</span><span class="ln">dR = <span class="n">1</span> + <span class="n">0.05</span>*randn(n, <span class="n">1</span>);
+</span><span class="ln">dK = <span class="n">1</span> + <span class="n">0.03</span>*randn(n, <span class="n">1</span>);
+</span><span class="ln">dJ = <span class="n">1</span> + <span class="n">0.10</span>*randn(n, <span class="n">1</span>);
+</span><span class="ln">writematrix([dR dK dJ], <span class="s">&#x27;results/mc_params.csv&#x27;</span>)
+</span><span class="ln">clear in
+</span><span class="ln"><span class="k">for</span> k = n:-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    in(k) = Simulink.SimulationInput(<span class="s">&#x27;speed_pi&#x27;</span>);
+</span><span class="ln">    in(k) = setVariable(in(k), <span class="s">&#x27;R&#x27;</span>, R*dR(k));
+</span><span class="ln">    in(k) = setVariable(in(k), <span class="s">&#x27;K&#x27;</span>, K*dK(k));
+</span><span class="ln">    in(k) = setVariable(in(k), <span class="s">&#x27;J&#x27;</span>, J*dJ(k));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">out = sim(in);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    wk = out(k).w_sim;
+</span><span class="ln">    m(k) = step_metrics(wk.Time, wk.Data, ...
+</span><span class="ln">                        <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">histogram([m.rise])
+</span><span class="ln">xlabel(<span class="s">&#x27;立ち上がり時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回数&#x27;</span>)
+</span><span class="ln">[min([m.rise]) mean([m.rise]) max([m.rise])]   <span class="c">% いちばん悪い値も見る</span>
+</span><span class="ln">ok = [m.rise] &lt;= <span class="n">0.05</span> &amp; [m.os] &lt;= <span class="n">5</span> &amp; [m.ts] &lt;= <span class="n">0.15</span> &amp; [m.drop] &lt;= <span class="n">3</span> &amp; [m.rec] &lt;= <span class="n">0.1</span>;
+</span><span class="ln">sum(ok)                          <span class="c">% 要求を満たした回数</span>
+</span><span class="ln"><span class="c">% ---- J だけを変える（ほかの値はそのまま） ----</span>
+</span><span class="ln">mJ = [<span class="n">1</span> <span class="n">1.2</span> <span class="n">1.3</span> <span class="n">1.35</span> <span class="n">1.5</span> <span class="n">2</span>];
+</span><span class="ln">clear in
+</span><span class="ln"><span class="k">for</span> k = numel(mJ):-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    in(k) = Simulink.SimulationInput(<span class="s">&#x27;speed_pi&#x27;</span>);
+</span><span class="ln">    in(k) = setVariable(in(k), <span class="s">&#x27;J&#x27;</span>, J*mJ(k));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">out = sim(in);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(mJ)
+</span><span class="ln">    wk = out(k).w_sim;
+</span><span class="ln">    mj(k) = step_metrics(wk.Time, wk.Data, <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[mJ&#x27; [mj.rise]&#x27;]                 <span class="c">% J の倍率・立ち上がり時間</span>
+</span></code></pre></div><p class="small">Simulink のモデル <code>speed_pi.slx</code> が要ります。P と I は、<code>s4_design.m</code> の最後の λ = 0.01 の値のまま使います。</p>
+<ul><li>λ を6つ：0.005 で立ち上がり 0.030 秒・整定 0.097 秒・落ち込み 0.94%、0.0075 で 0.038・0.107・1.28%、0.01 で 0.043・0.113・1.58%、0.015 で 0.049・0.113・2.09%（ここまで合格）。0.02 は立ち上がり 0.051 秒、0.03 は 0.066 秒で落ち込みも 3.18%（不合格）</li><li>λ を小さくすると P が大きくなり（0.005 で P = 0.268、0.01 の2倍）、測った速さのばらつきが電圧のゆれになる（おおまかに P × 0.47：λ = 0.01 で約 0.06 V、0.005 で約 0.13 V）。要求を満たす中で余裕のある λ = 0.01 にした</li><li>部品のばらつき（R・K・J の標準偏差 5%・3%・10%、100 回。説明用に選んだ例）：立ち上がり 0.038〜0.049 秒（平均 0.043）、整定 0.101〜0.120 秒、落ち込み 1.45〜1.78%。100 回とも合格。ただし、測った速さのばらつきは入れていない</li><li>J だけを変える（ほかの値はそのまま）：1.2 倍で 0.047 秒、1.3 倍で 0.049 秒、1.35 倍で 0.0501 秒（不合格）、1.5 倍で 0.053 秒、2 倍で 0.064 秒。0.0501 と 0.05 の差は 0.1 ms しかないので、境目の結果は刻みを細かくして確かめ直す</li></ul>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=3373" target="_blank" rel="noopener">▶ 動画の 56:13〜「部品のばらつき（モンテカルロ法）」</a></p>
+<p>乱数（<code>rng(0)</code> と <code>randn</code>）は、MATLAB と GNU Octave で出る数が違います。動画と上のばらつきの数は GNU Octave の例なので、MATLAB で動かすと少し変わります。使った倍率は <code>results/mc_params.csv</code> に保存されます。</p>
+<h3>Simulink なしで同じ計算をするとき（<code>s5_robust_nosim.m</code>）</h3>
+<p><code>speed_pi_rk4</code> に P・I や R・K・J の値を並べて渡すと、列ごとに1つのシミュレーションとして、まとめて計算します（<code>sim(in)</code> に <code>SimulationInput</code> を並べるのと同じ）。GNU Octave にない <code>histogram</code> のかわりに <code>hist</code>、<code>writematrix</code> のかわりに <code>fprintf</code> を使っています。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">s5_robust_nosim.m</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button><a class="btn" href="s5_robust_nosim.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s5_robust_nosim.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code16"><span class="ln"><span class="c">% 何度も計算する：λ を6つ・部品のばらつき 100 回・J だけを変える（説明用の例。Simulink を使わない版で、GNU Octave でも動く）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% s5_robust.m と同じ計算。SimulationInput を並べて sim(in) で動かすかわりに、</span>
+</span><span class="ln"><span class="c">% speed_pi_rk4 に値を並べて渡す（列ごとに1つのシミュレーション）。s4_design_nosim.m のあとに動かす</span>
+</span><span class="ln">addpath(<span class="s">&#x27;models&#x27;</span>)
+</span><span class="ln"><span class="k">if</span> ~exist(<span class="s">&#x27;results&#x27;</span>, <span class="s">&#x27;dir&#x27;</span>)
+</span><span class="ln">    mkdir(<span class="s">&#x27;results&#x27;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="c">% ---- λ を6つ試す ----</span>
+</span><span class="ln">clear m                          <span class="c">% 前に動かしたときの結果を消しておく</span>
+</span><span class="ln">lams = [<span class="n">0.005</span> <span class="n">0.0075</span> <span class="n">0.01</span> <span class="n">0.015</span> <span class="n">0.02</span> <span class="n">0.03</span>];
+</span><span class="ln">[t, w] = speed_pi_rk4(v2, taum./(Km*lams), <span class="n">1.</span>/(Km*lams));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(lams)
+</span><span class="ln">    m(k) = step_metrics(t, w(:, k), <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[lams&#x27; (taum./(Km*lams))&#x27; (<span class="n">1.</span>/(Km*lams))&#x27; [m.rise]&#x27; [m.ts]&#x27; [m.drop]&#x27;]   <span class="c">% λ・P・I・立ち上がり・整定・落ち込み [%]</span>
+</span><span class="ln"><span class="c">% ---- 部品のばらつき（モンテカルロ法、100 回）。P と I は λ = 0.01 のまま ----</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">n = <span class="n">100</span>;
+</span><span class="ln">dR = <span class="n">1</span> + <span class="n">0.05</span>*randn(n, <span class="n">1</span>);
+</span><span class="ln">dK = <span class="n">1</span> + <span class="n">0.03</span>*randn(n, <span class="n">1</span>);
+</span><span class="ln">dJ = <span class="n">1</span> + <span class="n">0.10</span>*randn(n, <span class="n">1</span>);
+</span><span class="ln">fid = fopen(<span class="s">&#x27;results/mc_params.csv&#x27;</span>, <span class="s">&#x27;w&#x27;</span>);       <span class="c">% writematrix のかわり</span>
+</span><span class="ln">fprintf(fid, <span class="s">&#x27;%.6f,%.6f,%.6f\n&#x27;</span>, [dR dK dJ]&#x27;);
+</span><span class="ln">fclose(fid);
+</span><span class="ln">vm = v2;
+</span><span class="ln">vm.R = R*dR;  vm.K = K*dK;  vm.J = J*dJ;          <span class="c">% 100 台分の数を並べる</span>
+</span><span class="ln">[t, w] = speed_pi_rk4(vm, P, I);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    m(k) = step_metrics(t, w(:, k), <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">figure
+</span><span class="ln">hist([m.rise], <span class="n">0.0365</span>:<span class="n">0.001</span>:<span class="n">0.0505</span>)               <span class="c">% MATLAB なら histogram([m.rise])</span>
+</span><span class="ln">xlabel(<span class="s">&#x27;立ち上がり時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回数&#x27;</span>)
+</span><span class="ln">[min([m.rise]) mean([m.rise]) max([m.rise])]      <span class="c">% いちばん悪い値も見る</span>
+</span><span class="ln">[min([m.ts]) mean([m.ts]) max([m.ts])]
+</span><span class="ln">[min([m.drop]) mean([m.drop]) max([m.drop])]
+</span><span class="ln">ok = [m.rise] &lt;= <span class="n">0.05</span> &amp; [m.os] &lt;= <span class="n">5</span> &amp; [m.ts] &lt;= <span class="n">0.15</span> &amp; [m.drop] &lt;= <span class="n">3</span> &amp; [m.rec] &lt;= <span class="n">0.1</span>;
+</span><span class="ln">sum(ok)                          <span class="c">% 要求を満たした回数</span>
+</span><span class="ln"><span class="c">% ---- J だけを変える（ほかの値はそのまま） ----</span>
+</span><span class="ln">mJ = [<span class="n">1</span> <span class="n">1.2</span> <span class="n">1.3</span> <span class="n">1.35</span> <span class="n">1.5</span> <span class="n">2</span>];
+</span><span class="ln">vj = v2;
+</span><span class="ln">vj.J = J*mJ;
+</span><span class="ln">[t, w] = speed_pi_rk4(vj, P, I);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(mJ)
+</span><span class="ln">    mj(k) = step_metrics(t, w(:, k), <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[mJ&#x27; [mj.rise]&#x27;]                 <span class="c">% J の倍率・立ち上がり時間</span>
+</span></code></pre></div>
+<h2 id="s11">10. 論文・発表用の図と表（<code>s6_figures.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=3594" target="_blank" rel="noopener">▶ 動画の 59:54〜「論文・発表用の図と表」</a></p>
+<p>選んだ設計（λ = 0.01、clamping）で、速さ（rpm）と電圧を上下に並べた図を作って PDF（拡大してもぼやけないベクター）で保存し、評価の結果を CSV の表にします。軸の名前には単位を入れ、目標の ±2% と電圧の上限 ±12 V も線で入れます。<code>fontsize</code> は R2022a 以降の関数です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">s6_figures.m</div><div class="code-btns"><button class="btn copy" data-target="code17" type="button">コピー</button><a class="btn" href="s6_figures.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s6_figures.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code17"><span class="ln"><span class="c">% 論文・発表用の図と表を作る（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% Simulink のモデル speed_pi.slx が要る。s5_robust.m のあとに動かす（m はばらつき 100 回の結果）</span>
+</span><span class="ln"><span class="c">% ---- 選んだ設計（λ = 0.01、clamping）で動かす ----</span>
+</span><span class="ln">lam = <span class="n">0.01</span>;
+</span><span class="ln">P = taum/(Km*lam);  I = <span class="n">1</span>/(Km*lam);
+</span><span class="ln">out = sim(<span class="s">&#x27;speed_pi&#x27;</span>);
+</span><span class="ln">t = out.w_sim.Time;  w = out.w_sim.Data;  u = out.u_sim.Data;
+</span><span class="ln"><span class="c">% ---- 速さ（rpm）と電圧を上下に並べた図 ----</span>
+</span><span class="ln">f = figure;
+</span><span class="ln">tiledlayout(<span class="n">2</span>, <span class="n">1</span>)
+</span><span class="ln">nexttile
+</span><span class="ln">plot(t, w*<span class="n">60</span>/(<span class="n">2</span>*pi))
+</span><span class="ln">yline(<span class="n">2000</span>*[<span class="n">0.98</span> <span class="n">1.02</span>], <span class="s">&#x27;--&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;回転数 [rpm]&#x27;</span>)
+</span><span class="ln">nexttile
+</span><span class="ln">plot(t, u)
+</span><span class="ln">yline([-<span class="n">12</span> <span class="n">12</span>], <span class="s">&#x27;:&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln">fontsize(f, <span class="n">9</span>, <span class="s">&#x27;points&#x27;</span>)
+</span><span class="ln">exportgraphics(f, <span class="s">&#x27;results/step_response.pdf&#x27;</span>, ...
+</span><span class="ln">    <span class="s">&#x27;ContentType&#x27;</span>, <span class="s">&#x27;vector&#x27;</span>)
+</span><span class="ln"><span class="c">% ---- 表：ばらつき 100 回の評価を CSV に ----</span>
+</span><span class="ln">Tm = struct2table(m);
+</span><span class="ln">writetable(Tm, <span class="s">&#x27;results/metrics.csv&#x27;</span>)
+</span><span class="ln"><span class="c">% ---- 表：要求仕様と結果を並べる ----</span>
+</span><span class="ln">mf = step_metrics(t, w, <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln">item = {<span class="s">&#x27;rise [s]&#x27;</span>; <span class="s">&#x27;overshoot [%]&#x27;</span>; <span class="s">&#x27;settling [s]&#x27;</span>; <span class="s">&#x27;drop [%]&#x27;</span>; <span class="s">&#x27;recovery [s]&#x27;</span>};
+</span><span class="ln">target = [<span class="n">0.05</span>; <span class="n">5</span>; <span class="n">0.15</span>; <span class="n">3</span>; <span class="n">0.1</span>];       <span class="c">% 要求仕様（以下）</span>
+</span><span class="ln">result = [mf.rise; mf.os; mf.ts; mf.drop; mf.rec];
+</span><span class="ln">pass = result &lt;= target;
+</span><span class="ln">Treq = table(item, target, result, pass)
+</span><span class="ln">writetable(Treq, <span class="s">&#x27;results/requirements.csv&#x27;</span>)
+</span></code></pre></div><p class="small">Simulink のモデル <code>speed_pi.slx</code> が要ります。<code>m</code> は <code>s5_robust.m</code> のばらつき 100 回の結果です。</p>
+<ul><li>要求仕様と結果を並べた表（<code>results/requirements.csv</code>）：立ち上がり 0.043 秒、行き過ぎ 0%、整定 0.113 秒、落ち込み 1.6%、戻るまで 0（外に出ない）で、5つとも合格</li><li>モデルの数の表には、決め方もいっしょに書く：R 2.0000 Ω（拘束試験）、K 0.0300（電圧一定の落ち着いた値）、b 4.0319e-06（polyfit の傾き）、Tf 1.0015e-03（polyfit の切片）、J 2.0078e-05（惰性試験に fminsearch）、L 1.0e-03 H（カタログ）</li><li>図の説明文には、条件（目標、負荷の時刻、λ、電圧の上限、使ったモデル）を書く。ないと、図だけ見てもほかの人は再現できない</li></ul>
+<h3>GNU Octave で試すとき（<code>s6_figures_nosim.m</code>）</h3>
+<p>GNU Octave 11.3 には <code>tiledlayout</code>・<code>nexttile</code>・<code>fontsize</code>・<code>exportgraphics</code>・<code>table</code>・<code>struct2table</code>・<code>writetable</code> がないので、<code>subplot</code>、<code>set(findall(…), &#x27;FontSize&#x27;, 9)</code>、<code>print(…, &#x27;-dpdf&#x27;)</code>、<code>fprintf</code> で同じ図と表を作ります。<code>yline</code> は Octave にもあります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">s6_figures_nosim.m</div><div class="code-btns"><button class="btn copy" data-target="code18" type="button">コピー</button><a class="btn" href="s6_figures_nosim.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/s6_figures_nosim.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code18"><span class="ln"><span class="c">% 論文・発表用の図と表を作る（説明用の例。Simulink を使わない版で、GNU Octave でも動く）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% s6_figures.m と同じ図と表。tiledlayout・fontsize・exportgraphics・struct2table・writetable を使わない形にした</span>
+</span><span class="ln"><span class="c">% s5_robust_nosim.m のあとに動かす（m はばらつき 100 回の結果）</span>
+</span><span class="ln">addpath(<span class="s">&#x27;models&#x27;</span>)
+</span><span class="ln"><span class="k">if</span> ~exist(<span class="s">&#x27;results&#x27;</span>, <span class="s">&#x27;dir&#x27;</span>)
+</span><span class="ln">    mkdir(<span class="s">&#x27;results&#x27;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="c">% ---- 選んだ設計（λ = 0.01、clamping）で動かす ----</span>
+</span><span class="ln">lam = <span class="n">0.01</span>;
+</span><span class="ln">P = taum/(Km*lam);  I = <span class="n">1</span>/(Km*lam);
+</span><span class="ln">[t, w, u] = speed_pi_rk4(v2, P, I);              <span class="c">% sim(&#x27;speed_pi&#x27;) のかわり</span>
+</span><span class="ln"><span class="c">% ---- 速さ（rpm）と電圧を上下に並べた図 ----</span>
+</span><span class="ln">f = figure;
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">1</span>)                                 <span class="c">% tiledlayout(2, 1) と nexttile のかわり</span>
+</span><span class="ln">plot(t, w*<span class="n">60</span>/(<span class="n">2</span>*pi))
+</span><span class="ln">yline(<span class="n">2000</span>*[<span class="n">0.98</span> <span class="n">1.02</span>], <span class="s">&#x27;--&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;回転数 [rpm]&#x27;</span>)
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln">plot(t, u)
+</span><span class="ln">yline([-<span class="n">12</span> <span class="n">12</span>], <span class="s">&#x27;:&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln">set(findall(f, <span class="s">&#x27;-property&#x27;</span>, <span class="s">&#x27;FontSize&#x27;</span>), <span class="s">&#x27;FontSize&#x27;</span>, <span class="n">9</span>)   <span class="c">% fontsize(f, 9, &#x27;points&#x27;) のかわり</span>
+</span><span class="ln">print(f, <span class="s">&#x27;results/step_response.pdf&#x27;</span>, <span class="s">&#x27;-dpdf&#x27;</span>)            <span class="c">% exportgraphics のかわり</span>
+</span><span class="ln"><span class="c">% ---- 表：ばらつき 100 回の評価を CSV に（struct2table・writetable のかわり） ----</span>
+</span><span class="ln">fid = fopen(<span class="s">&#x27;results/metrics.csv&#x27;</span>, <span class="s">&#x27;w&#x27;</span>);
+</span><span class="ln">fprintf(fid, <span class="s">&#x27;rise,os,ts,drop,rec\n&#x27;</span>);
+</span><span class="ln">fprintf(fid, <span class="s">&#x27;%.4f,%.4f,%.4f,%.4f,%.4f\n&#x27;</span>, [[m.rise]; [m.os]; [m.ts]; [m.drop]; [m.rec]]);
+</span><span class="ln">fclose(fid);
+</span><span class="ln"><span class="c">% ---- 表：要求仕様と結果を並べる ----</span>
+</span><span class="ln">mf = step_metrics(t, w, <span class="n">209.44</span>, <span class="n">0.1</span>, <span class="n">0.4</span>);
+</span><span class="ln">item = {<span class="s">&#x27;rise [s]&#x27;</span>; <span class="s">&#x27;overshoot [%]&#x27;</span>; <span class="s">&#x27;settling [s]&#x27;</span>; <span class="s">&#x27;drop [%]&#x27;</span>; <span class="s">&#x27;recovery [s]&#x27;</span>};
+</span><span class="ln">target = [<span class="n">0.05</span>; <span class="n">5</span>; <span class="n">0.15</span>; <span class="n">3</span>; <span class="n">0.1</span>];                <span class="c">% 要求仕様（以下）</span>
+</span><span class="ln">result = [mf.rise; mf.os; mf.ts; mf.drop; mf.rec];
+</span><span class="ln">pass = result &lt;= target;
+</span><span class="ln">fid = fopen(<span class="s">&#x27;results/requirements.csv&#x27;</span>, <span class="s">&#x27;w&#x27;</span>);
+</span><span class="ln">fprintf(fid, <span class="s">&#x27;item,target,result,pass\n&#x27;</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(item)
+</span><span class="ln">    fprintf(fid, <span class="s">&#x27;%s,%g,%.4f,%d\n&#x27;</span>, item{k}, target(k), result(k), pass(k));
+</span><span class="ln">    fprintf(<span class="s">&#x27;%-14s %6g  %8.4f  %d\n&#x27;</span>, item{k}, target(k), result(k), pass(k));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fclose(fid);
+</span></code></pre></div>
+<h2 id="s12">11. 再現できるように整理する（<code>main.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=3735" target="_blank" rel="noopener">▶ 動画の 1:02:15〜「再現できるように整理する」</a></p>
+<ul><li><code>data/</code>：測ったデータ。ここのファイルは書きかえない</li><li><code>models/</code>：Simulink のモデル（<code>motor_v1.slx</code>・<code>motor_v2.slx</code>・<code>speed_pi.slx</code>）</li><li><code>results/</code>：図と表</li><li>スクリプトは仕事ごとに分ける（データを読む・同定・確かめ・設計・ばらつき・図）。関数は <code>step_metrics.m</code>・<code>coast_sim.m</code></li><li><code>README.md</code>：どのファイルが何か、どう動かすか、データの測り方・単位、ソフトのバージョン</li></ul>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=3770" target="_blank" rel="noopener">▶ 動画の 1:02:50〜「main.m」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code19" type="button">コピー</button><a class="btn" href="main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code19"><span class="ln"><span class="c">% main.m：データから図と表まで全部作り直す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% Simulink のモデル（models/ の motor_v1.slx・motor_v2.slx・speed_pi.slx）が要る</span>
+</span><span class="ln">clear; close all
+</span><span class="ln">addpath(<span class="s">&#x27;models&#x27;</span>)
+</span><span class="ln"><span class="k">if</span> ~exist(<span class="s">&#x27;results&#x27;</span>, <span class="s">&#x27;dir&#x27;</span>)
+</span><span class="ln">    mkdir(<span class="s">&#x27;results&#x27;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">run(<span class="s">&#x27;s1_data.m&#x27;</span>)       <span class="c">% データを読む</span>
+</span><span class="ln">run(<span class="s">&#x27;s2_identify.m&#x27;</span>)   <span class="c">% 同定</span>
+</span><span class="ln">run(<span class="s">&#x27;s3_validate.m&#x27;</span>)   <span class="c">% 確かめ</span>
+</span><span class="ln">run(<span class="s">&#x27;s4_design.m&#x27;</span>)     <span class="c">% 設計</span>
+</span><span class="ln">run(<span class="s">&#x27;s5_robust.m&#x27;</span>)     <span class="c">% ばらつき</span>
+</span><span class="ln">run(<span class="s">&#x27;s6_figures.m&#x27;</span>)    <span class="c">% 図と表</span>
+</span><span class="ln">diary(<span class="s">&#x27;results/version.txt&#x27;</span>)
+</span><span class="ln">ver
+</span><span class="ln">diary off
+</span></code></pre></div><p class="small">Simulink のモデルが要ります。動画の「フォルダーの中身」には motor_v2 と speed_pi だけを書きましたが、<code>s3_validate.m</code> で v1 と比べるので <code>motor_v1.slx</code> も置きます。</p>
+<p><code>main</code> を動かせば、1つ目のスクリプトだけを直したときも、あとの結果が全部作り直されます。最初に <code>rng(0)</code> で乱数の始まりを決め、最後に <code>ver</code> の表示（使った MATLAB・Simulink のバージョン）を <code>results/version.txt</code> に残します。ファイルの変更の記録を残すには、Git という道具もよく使われます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">main_nosim.m</div><div class="code-btns"><button class="btn copy" data-target="code20" type="button">コピー</button><a class="btn" href="main_nosim.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=35/main_nosim.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code20"><span class="ln"><span class="c">% main_nosim.m：Simulink なしで、データから図と表まで全部作り直す（説明用の例。GNU Octave でも動く）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 35本目（研究実践編 #1）「DCモーターの速度制御を要求仕様から論文の図まで」</span>
+</span><span class="ln"><span class="c">% Simulink のモデルのかわりに、models/ の motor_rk4.m・speed_pi_rk4.m で同じ式を解く</span>
+</span><span class="ln">clear; close all
+</span><span class="ln">addpath(<span class="s">&#x27;models&#x27;</span>)
+</span><span class="ln"><span class="k">if</span> ~exist(<span class="s">&#x27;results&#x27;</span>, <span class="s">&#x27;dir&#x27;</span>)
+</span><span class="ln">    mkdir(<span class="s">&#x27;results&#x27;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">run(<span class="s">&#x27;s1_data_nosim.m&#x27;</span>)       <span class="c">% データを読む</span>
+</span><span class="ln">run(<span class="s">&#x27;s2_identify_nosim.m&#x27;</span>)   <span class="c">% 同定</span>
+</span><span class="ln">run(<span class="s">&#x27;s3_validate_nosim.m&#x27;</span>)   <span class="c">% 確かめ</span>
+</span><span class="ln">run(<span class="s">&#x27;s4_design_nosim.m&#x27;</span>)     <span class="c">% 設計</span>
+</span><span class="ln">run(<span class="s">&#x27;s5_robust_nosim.m&#x27;</span>)     <span class="c">% ばらつき</span>
+</span><span class="ln">run(<span class="s">&#x27;s6_figures_nosim.m&#x27;</span>)    <span class="c">% 図と表</span>
+</span><span class="ln">diary(<span class="s">&#x27;results/version.txt&#x27;</span>)
+</span><span class="ln">ver
+</span><span class="ln">diary off
+</span></code></pre></div>
+<h2 id="s13">12. 論文にまとめる</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=3869" target="_blank" rel="noopener">▶ 動画の 1:04:29〜「論文にまとめる」</a></p>
+<ul><li>はじめに：なぜこの研究をするのか、目的と要求仕様（1章）</li><li>方法：実験の条件（記録の間隔・測る道具のばらつき）、モデルの式、同定のしかた、制御の設計、使ったソフトのバージョン（2〜7章）</li><li>結果：要求仕様と並べた表、応答の図、ばらつきを入れた計算の結果（8〜9章）</li><li>考察：言えることと、言えないこと。たとえば、立ち上がりの余裕が少なく、ほかの値が同じなら J が 1.35 倍で基準を超えること、温度による R の変化はモデルに入っていないこと、シミュレーションで確かめただけで実際のモーターではまだ試していないこと</li></ul>
+<h2 id="s14">動画の形と、Simulink なしの版（<code>_nosim</code>）の違い</h2>
+<ul><li><code>readtable</code> → <code>read_csv</code>（このフォルダーの関数。答えは構造体なので、行の数は <code>height(T)</code> のかわりに <code>numel(T.t)</code>）</li><li><code>sim(&#x27;motor_v1&#x27;)</code>・<code>sim(&#x27;motor_v2&#x27;)</code> → <code>models/motor_rk4.m</code>（RK4、刻み 1e-5 秒。1 ms ごとの値を返す）</li><li><code>sim(&#x27;speed_pi&#x27;)</code>・<code>Simulink.SimulationInput</code>・<code>setVariable</code> → <code>models/speed_pi_rk4.m</code>（値を並べると列ごとに計算。0.1 ms ごとの値を返す）</li><li>本物の Simulink は、ソルバーが計算の刻みを決めるので、結果の時刻と細かい桁が少し違うことがあります。J 1.35 倍の 0.0501 秒のように境目に近い判定は、変わることがあります</li><li><code>histogram</code> → <code>hist</code>、<code>writematrix</code>・<code>struct2table</code>・<code>writetable</code> → <code>fprintf</code>、<code>tiledlayout</code>・<code>nexttile</code> → <code>subplot</code>、<code>fontsize</code> → <code>set(findall(…), &#x27;FontSize&#x27;, 9)</code>、<code>exportgraphics</code> → <code>print</code></li><li>乱数（<code>rng(0)</code> と <code>randn</code>）は、MATLAB と GNU Octave で出る数が違います</li></ul>
+<h2 id="s15">つまずきやすい所</h2>
+<p class="time"><a href="https://youtu.be/djgTFzMyiQY?t=3975" target="_blank" rel="noopener">▶ 動画の 1:06:15〜「つまずきやすい所」</a></p>
+<ul><li>ブロックに書いた変数がワークスペースにないと、エラーになる。MATLAB を起動し直したら、<code>motor_params_v2</code> のような数のスクリプトを先に実行する</li><li>From Workspace の内挿をオンのままにすると、ステップが 1 ms ぶんなまる（12 V のデータで、v2 でも RMSE が 0.53 → 0.88）</li><li>rpm と rad/s をまぜる。目標を 2000（rpm のつもり）のまま入れると、毎秒 2000 rad を目指して、電圧が 12 V に張りついたまま届かない（12 V では負荷がなくても約 394 rad/s まで）。<code>r_rpm</code>・<code>r_rad</code> のように、変数の名前に単位を入れる</li><li>To Workspace の変数名を変えたのに、古い名前（既定は <code>simout</code>）で <code>out.simout</code> と取り出そうとして、エラーになる</li><li>終了時間が短い。0.4 秒で負荷をかけるのに 0.3 秒のままだと、負荷の前に計算が終わる（エラーは出ない）</li><li>確かめ用のデータを、途中でモデル作りに使ってしまう</li><li><code>rng</code> を決めずにモンテカルロ法をすると、実行するたびに結果が変わって、図が作り直せない</li></ul>
+<p>どれもエラーにならないものが多いので、グラフと数で1つずつ確かめます。</p>
+<h2 id="s16">ポイント</h2>
+<ul><li>目的と要求仕様を、結果を見る前に数字で決める。決め方（10→90%、±2% など）も書いておく</li><li>作るのに使うデータと、確かめるのに使うデータを分けておく</li><li>モデルの形を決めて、数はデータから同定する。測れない数はカタログの値を使い、感度を調べる</li><li>モデルが合わなかったら、理由を考えて直し、別のデータで確かめる（作る → 確かめる → 理由を考える → 直す → 別のデータで確かめる）</li><li>Simulink では、ブロックの数を変数にしておくと MATLAB から値を変えられる。<code>sim</code> と <code>SimulationInput</code> で何回でも動かせる</li><li>評価は関数にして、同じ決め方で数で出す。図と表を作り、だれでも作り直せるように整理する</li></ul>
+<h2 id="s17">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../34/index.html">34本目「PID制御でモーターの回転数を合わせる」</a>：前回。PID制御を for ループで書く</li><li><a href="../04/index.html">4本目「Simulinkってなに？」</a>：Simulink の使い方</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：readtable でデータを読む</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：polyfit（近似直線）</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：DCモーターの式、ode45</li><li><a href="../13/index.html">13本目「連立方程式を行列で解く」</a>：バックスラッシュ（最小二乗）</li><li><a href="../14/index.html">14本目「論文・発表に使えるグラフ」</a>：論文・発表用のグラフ</li><li><a href="../16/index.html">16本目「構造体とセル配列」</a>：構造体</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：標準偏差、ヒストグラム</li><li><a href="../18/index.html">18本目「データに式を当てはめる」</a>：fminsearch で式を当てはめる</li><li><a href="../20/index.html">20本目「関数ファイルを作る」</a>：関数ファイル</li><li><a href="../23/index.html">23本目「表の間の値を補間で求める」</a>：interp1（補間）</li><li><a href="../28/index.html">28本目「誤差の伝わり方を調べる」</a>：モンテカルロ法</li></ul>
+<h2 id="s18">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで、MATLAB・Simulink・Control System Toolbox などが入っています（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。Simulink と <code>readtable</code> はないので、ファイル名に <code>_nosim</code> がついた版（<code>main_nosim</code>）を使います。GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s19">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/simulink/slref/pidcontroller.html" target="_blank" rel="noopener">PID Controller ブロック（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/simulink.simulationinput.html" target="_blank" rel="noopener">Simulink.SimulationInput（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online の版（MathWorks）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

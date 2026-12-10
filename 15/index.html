@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15本目 測ったデータの欠け（NaN）の扱い｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="15本目「測ったデータの欠け（NaN）の扱い」で使った MATLAB のコード。1分おきに測った温度に、測れなかった所（NaN）があるときの扱い方です。NaN を見つけ、平均から除き、時刻といっしょに">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 15本目</p>
+<p class="badge">MATLAB入門 15本目</p>
+<h1>測ったデータの欠け（NaN）の扱い</h1>
+<div class="tags"><span class="tag tB">測定データの整理</span></div>
+<p class="lead">1分おきに測った温度に、測れなかった所（NaN）があるときの扱い方です。NaN を見つけ、平均から除き、時刻といっしょに取り除き、直線で埋めます。端が欠けているときの違いと、測定器の欠損コード（−999 など）の置き換えも扱います。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/25jvuC3pEl0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="15_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">温度の数字は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<p class="note"><code>rmmissing</code> と <code>fillmissing</code> は、GNU Octave では statistics パッケージの関数です。Octave では先に <code>pkg load statistics</code> を実行してください。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>missing_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>missing_steps.m</code>）</a></li><li><a href="#s4">GNU Octave で試すとき</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_15</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>missing_check</code> など。最後の <code>.m</code> は付けない）を打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="missing_check.m" download><code>missing_check.m</code></a></td><td>動画の最後の形。欠けを数えて、欠けを飛ばした平均を表示し、直線で埋めた線を描きます。<strong>まずこれを実行</strong>します</td></tr><tr><td><a href="missing_steps.m" download><code>missing_steps.m</code></a></td><td>動画の章の順に、NaN を見つける・取り除く・埋める（rmmissing・fillmissing を使う）</td></tr><tr><td><a href="end_values.m" download><code>end_values.m</code></a></td><td>最初の測定が欠けているときの、interp1 と fillmissing の端の扱いの違い</td></tr><tr><td><a href="missing_code.m" download><code>missing_code.m</code></a></td><td>測定器の欠損コード（−999）を NaN にする</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（測った温度はスクリプトの中に書いてあります）。<code>rmmissing</code> と <code>fillmissing</code> は R2016b から使えます。</p>
+<h2 id="s2">動画の最後の形（<code>missing_check.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=466" target="_blank" rel="noopener">▶ 動画の 7:46〜「スクリプトにまとめる」</a></p>
+<p>0〜10 分に 1 分おきに測った部屋の温度で、2・5・6 分が測れなかった（NaN）例です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">missing_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="missing_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/missing_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 1分おきに測った温度の欠けを調べて、直線で埋める（説明用の例。測れなかった所は NaN）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">10</span>;                       <span class="c">% 時間 [分]</span>
+</span><span class="ln">x = [<span class="n">20.1</span> <span class="n">20.5</span> NaN <span class="n">21.4</span> <span class="n">21.8</span> NaN NaN <span class="n">23.0</span> <span class="n">23.5</span> <span class="n">23.9</span> <span class="n">24.2</span>];
+</span><span class="ln"><span class="c">% 欠けた所を調べる</span>
+</span><span class="ln">bad = isnan(x);
+</span><span class="ln">fprintf(<span class="s">&#x27;欠けは %d 回（%s 番目）\n&#x27;</span>, sum(bad), num2str(find(bad)))
+</span><span class="ln"><span class="c">% 欠けを飛ばした平均</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;測れた %d 回の平均 %.1f 度\n&#x27;</span>, sum(~bad), mean(x, <span class="s">&#x27;omitnan&#x27;</span>))
+</span><span class="ln"><span class="c">% 直線で埋める（元の x は残す）</span>
+</span><span class="ln">ok = ~bad;
+</span><span class="ln">xi = interp1(t(ok), x(ok), t);
+</span><span class="ln"><span class="c">% 測った点と、埋めた線を重ねて描く</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, xi, <span class="s">&#x27;--&#x27;</span>, t(ok), x(ok), <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [分]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;直線で埋めた線&#x27;</span>, <span class="s">&#x27;測れた点&#x27;</span>)
+</span></code></pre></div>
+<p>動かすと、次のように表示され、直線で埋めた線（破線）と測れた点のグラフが出ます。元の <code>x</code> は残し、埋めた結果は <code>xi</code> に入れています。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">欠けは 3 回（3  6  7 番目）
+</span><span class="ln">測れた 8 回の平均 22.3 度
+</span></code></pre></div>
+<h2 id="s3">動画の各章と同じにするには（<code>missing_steps.m</code>）</h2>
+<p>動画で1行ずつ打ったコードを、章の順に1つにしました。上から順に答えが表示されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">missing_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="missing_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/missing_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 測れなかった所（NaN）を見つけ、取り除き、埋める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」</span>
+</span><span class="ln"><span class="c">% GNU Octave では、先に pkg load statistics を実行する（rmmissing と fillmissing のため）</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">10</span>;                       <span class="c">% 時間 [分]</span>
+</span><span class="ln">x = [<span class="n">20.1</span> <span class="n">20.5</span> NaN <span class="n">21.4</span> <span class="n">21.8</span> NaN NaN <span class="n">23.0</span> <span class="n">23.5</span> <span class="n">23.9</span> <span class="n">24.2</span>];   <span class="c">% 温度 [℃]</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, x, <span class="s">&#x27;o-&#x27;</span>)                <span class="c">% NaN の所は描かずに飛ばす</span>
+</span><span class="ln"><span class="c">% NaN があると、平均も NaN</span>
+</span><span class="ln">mean(x)
+</span><span class="ln">mean(x, <span class="s">&#x27;omitnan&#x27;</span>)              <span class="c">% NaN を省いて平均</span>
+</span><span class="ln"><span class="c">% NaN を見つける</span>
+</span><span class="ln">bad = isnan(x)                  <span class="c">% NaN の場所に 1</span>
+</span><span class="ln">sum(bad)                        <span class="c">% NaN の数</span>
+</span><span class="ln">find(bad)                       <span class="c">% NaN の場所の番号</span>
+</span><span class="ln">x == NaN                        <span class="c">% NaN は自分自身とも等しくならないので、全部 0</span>
+</span><span class="ln"><span class="c">% NaN を取り除く（時刻も同じ印で）</span>
+</span><span class="ln">ok = ~bad;
+</span><span class="ln">x2 = x(ok);
+</span><span class="ln">t2 = t(ok);
+</span><span class="ln">numel(x2)
+</span><span class="ln">figure
+</span><span class="ln">plot(t2, x2, <span class="s">&#x27;o&#x27;</span>)               <span class="c">% 測れた点だけを、点で描く</span>
+</span><span class="ln">rmmissing(x)                    <span class="c">% R2016b 以降</span>
+</span><span class="ln"><span class="c">% NaN を埋める</span>
+</span><span class="ln">xi = interp1(t2, x2, t)         <span class="c">% 直線で埋める（線形内挿）</span>
+</span><span class="ln">fillmissing(x, <span class="s">&#x27;linear&#x27;</span>)        <span class="c">% R2016b 以降</span>
+</span><span class="ln">fillmissing(x, <span class="s">&#x27;previous&#x27;</span>)      <span class="c">% 直前に測れた値で埋める</span>
+</span></code></pre></div>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=58" target="_blank" rel="noopener">▶ 動画の 0:58〜「NaNってなに？」</a></p>
+<p>4〜7行目：測れなかった所に <code>NaN</code>（Not a Number）を入れます。<code>plot</code> は NaN の所を描かずに飛ばすので、欠けがひと目でわかります。</p>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=110" target="_blank" rel="noopener">▶ 動画の 1:50〜「NaNがあると平均が困る」</a></p>
+<p>9〜10行目：<code>mean(x)</code> は NaN も含めて計算するので、答えも <code>NaN</code> です。<code>mean(x, &#x27;omitnan&#x27;)</code> で NaN を省くと 22.3 です。何個を省いたかも記録します。</p>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=151" target="_blank" rel="noopener">▶ 動画の 2:31〜「NaNを見つける」</a></p>
+<p>12〜15行目：<code>isnan(x)</code> は NaN の場所に 1、それ以外に 0 を返します。<code>sum(bad)</code> は 3、<code>find(bad)</code> は 3、6、7 番目（2・5・6 分）です。NaN は自分自身とも等しくならないので、<code>x == NaN</code> は全部 0 になり、見つかりません。</p>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=206" target="_blank" rel="noopener">▶ 動画の 3:26〜「NaNを取り除く」</a></p>
+<p>17〜23行目：<code>~</code> で印を反対にして（<code>ok = ~bad</code>）、同じ印で温度と時刻を取り出します（残りは 8 個）。値だけ取り除くと、時刻とずれてしまいます。残った点を線で結ぶと欠けた所までつながって見えるので、点だけで描きます。</p>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=280" target="_blank" rel="noopener">▶ 動画の 4:40〜「NaNを埋める」</a></p>
+<p>25〜27行目：<code>interp1(t2, x2, t)</code> は、測れた点を直線で結んで間の値を求めます（線形内挿）。2 分は 20.95、5 分・6 分は 22.2 と 22.6 です。<code>fillmissing(x, &#x27;linear&#x27;)</code> も同じ答え、<code>fillmissing(x, &#x27;previous&#x27;)</code> は直前に測れた値（20.5、21.8、21.8）で埋めます。</p>
+<h3>端が欠けているとき（<code>end_values.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=353" target="_blank" rel="noopener">▶ 動画の 5:53〜「端が欠けているとき」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">end_values.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="end_values.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/end_values.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 最初の測定が欠けているときの、端の扱いの違い（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」</span>
+</span><span class="ln"><span class="c">% GNU Octave では、先に pkg load statistics を実行する（fillmissing のため）</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">10</span>;                       <span class="c">% 時間 [分]</span>
+</span><span class="ln">x = [<span class="n">20.1</span> <span class="n">20.5</span> NaN <span class="n">21.4</span> <span class="n">21.8</span> NaN NaN <span class="n">23.0</span> <span class="n">23.5</span> <span class="n">23.9</span> <span class="n">24.2</span>];   <span class="c">% 温度 [℃]</span>
+</span><span class="ln">xe = x;
+</span><span class="ln">xe(<span class="n">1</span>) = NaN;                    <span class="c">% 最初（0 分）も欠けていたことにする</span>
+</span><span class="ln">ke = ~isnan(xe);
+</span><span class="ln">interp1(t(ke), xe(ke), t(<span class="n">1</span>))    <span class="c">% 測れた時刻の外は NaN のまま（Octave では NA と表示）</span>
+</span><span class="ln">a = fillmissing(xe, <span class="s">&#x27;linear&#x27;</span>);                        <span class="c">% 指定しないと、端の外にも直線を延ばす</span>
+</span><span class="ln">b = fillmissing(xe, <span class="s">&#x27;linear&#x27;</span>, <span class="s">&#x27;EndValues&#x27;</span>, <span class="s">&#x27;none&#x27;</span>);   <span class="c">% 端は NaN のまま残す</span>
+</span><span class="ln">a(<span class="n">1</span>)
+</span><span class="ln">b(<span class="n">1</span>)
+</span></code></pre></div>
+<p>答えは順に NaN（GNU Octave では NA と表示）、20.05、NaN です。<code>interp1</code> は測れた時刻の外を NaN のまま残し、<code>fillmissing</code> は何も指定しないと、端の外にも直線を延ばして埋めます。端を NaN のまま残すなら <code>&#x27;EndValues&#x27;, &#x27;none&#x27;</code> を付けます。</p>
+<h3>埋めるときの注意</h3>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=385" target="_blank" rel="noopener">▶ 動画の 6:25〜「埋めるときの注意」</a></p>
+<p>埋めた値は、前後の測定から見積もった推定の値です。長く欠けると、その間に上がって下がったかもしれない変化は、直線ではわかりません。どこを、どの方法で埋めたかを記録し、元のデータは残してください。</p>
+<h3>測定器の欠損コードを NaN にする（<code>missing_code.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=420" target="_blank" rel="noopener">▶ 動画の 7:00〜「測定器の欠損コードをNaNにする」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">missing_code.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="missing_code.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/missing_code.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 測定器の欠損コード（-999）を NaN にする（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」</span>
+</span><span class="ln">zRaw = int16([<span class="n">20</span> -<span class="n">999</span> <span class="n">22</span>]);     <span class="c">% 読み込んだ元のデータ（整数の型の例）</span>
+</span><span class="ln hl">z = double(zRaw);               <span class="c">% NaN を入れられる形（double）にする</span>
+</span><span class="ln hl">z(z == -<span class="n">999</span>) = NaN              <span class="c">% -999 と等しい所だけを NaN に</span>
+</span><span class="ln">sum(isnan(z))                   <span class="c">% NaN の数</span>
+</span><span class="ln"><span class="c">% 整数の型のままだと NaN を入れられない（0 になる）</span>
+</span><span class="ln">zBad = zRaw;
+</span><span class="ln">zBad(zBad == -<span class="n">999</span>) = NaN
+</span></code></pre></div>
+<p>測れなかった所に −999 のような決まった数を入れる測定器があります。そのまま平均すると、とんでもない値になります。実際のデータでは、測定器の説明書で欠損コードを確かめてください。整数の型（この例では <code>int16</code>）のままだと NaN を入れられず、0 になります（最後の2行）。<code>double</code> にしてから NaN を入れます。</p>
+<h2 id="s4">GNU Octave で試すとき</h2>
+<ul><li><code>isnan</code>・<code>mean</code> の <code>&#x27;omitnan&#x27;</code>・<code>interp1</code> と <code>missing_check.m</code>・<code>missing_code.m</code> は、GNU Octave 11.3 でそのまま動きました。</li><li><code>rmmissing</code> と <code>fillmissing</code> は statistics パッケージの関数です。入っていれば、先に <code>pkg load statistics</code> を実行すると、<code>missing_steps.m</code> と <code>end_values.m</code> も動きました。</li><li><code>interp1</code> の範囲の外は、Octave では <code>NA</code> と表示されます（MATLAB では <code>NaN</code>）。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">Octave のコマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">pkg load statistics
+</span><span class="ln">missing_steps
+</span></code></pre></div>
+<h2 id="s5">ポイント</h2>
+<ul><li>NaN が1つでもあると <code>mean(x)</code> は NaN です。<code>mean(x, &#x27;omitnan&#x27;)</code> で NaN を省いて平均します。全部が NaN なら、omitnan でも答えは NaN です。</li><li>NaN は自分自身とも等しくならないので、<code>x == NaN</code> では見つかりません。<code>isnan</code> を使います。</li><li><code>rmmissing</code> は、並びでは欠けた要素、行列や表では欠けた値を含む行を消します。時刻もいっしょに取り除くなら、同じ印（<code>ok</code>）を両方に使います。</li><li>測った時刻の間隔がそろっていないときは、<code>fillmissing(x, &#x27;linear&#x27;, &#x27;SamplePoints&#x27;, t)</code> のように実際の時刻を渡します（<code>t</code> は <code>x</code> と同じ数で、小さい順・重複なし）。</li><li>埋めるかどうかは、欠けた長さと、何を調べたいかで決めます。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../14/index.html">14本目「論文・発表に使えるグラフ」</a>：前回</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：find、論理インデックス</li><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：NaN、mean の &#x27;omitnan&#x27;</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました（rmmissing・fillmissing は statistics パッケージ）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/double.isnan.html" target="_blank" rel="noopener">isnan（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/rmmissing.html" target="_blank" rel="noopener">rmmissing（MATLAB ドキュメント。R2016b から）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fillmissing.html" target="_blank" rel="noopener">fillmissing（MATLAB ドキュメント。R2016b から、EndValues の既定は外挿）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.interp1.html" target="_blank" rel="noopener">interp1（MATLAB ドキュメント。既定は線形内挿）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mean.html" target="_blank" rel="noopener">mean（MATLAB ドキュメント。&#x27;omitnan&#x27;）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

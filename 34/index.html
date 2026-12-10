@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>34本目 PID制御でモーターの回転数を合わせる｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="34本目「PID制御でモーターの回転数を合わせる」で使った MATLAB のコード。DCモーターの回転の速さを、PID制御で目標の 40 rad/s（約382 rpm）に合わせるシミュレーションです。fo">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 34本目</p>
+<p class="badge">MATLAB入門 34本目</p>
+<h1>PID制御でモーターの回転数を合わせる</h1>
+<div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead">DCモーターの回転の速さを、PID制御で目標の 40 rad/s（約382 rpm）に合わせるシミュレーションです。for ループとオイラー法だけで書いていて、ツールボックスは使いません。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/hnCr8ulbPMA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="34_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">モーターの数字（抵抗・インダクタンスなど）とゲインは、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>pid_motor.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_34</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>pid_motor</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="pid_motor.m" download><code>pid_motor.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。回転の速さと電圧のグラフが出ます。</td></tr><tr><td><a href="pid_motor_target.m" download><code>pid_motor_target.m</code></a></td><td>目標を 40 → 60 → 20 rad/s に変える版</td></tr><tr><td><a href="pid_motor_load.m" download><code>pid_motor_load.m</code></a></td><td>2 秒で負荷 0.2 N·m をかける版</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（モーターの式から計算します）。</p>
+<h2 id="s2">動画の最後の形（<code>pid_motor.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/hnCr8ulbPMA?t=1287" target="_blank" rel="noopener">▶ 動画の 21:27〜「スクリプトにまとめる」</a></p>
+<p>現在のフォルダーに <code>pid_motor.m</code> の名前で保存して、コマンドウィンドウで <code>pid_motor</code> と打つと動きます。グラフが2つ（回転の速さと電圧）出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">pid_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="pid_motor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/pid_motor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% PID制御でモーターを回す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」</span>
+</span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>;    <span class="c">% モーター（9本目と同じ）</span>
+</span><span class="ln">J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">r = <span class="n">40</span>;                      <span class="c">% 目標 [rad/s]（約382 rpm）</span>
+</span><span class="ln">Kp = <span class="n">10</span>; Ki = <span class="n">50</span>; Kd = <span class="n">0.2</span>;  <span class="c">% ゲイン</span>
+</span><span class="ln">Vmax = <span class="n">24</span>;                   <span class="c">% 電圧の上限 [V]</span>
+</span><span class="ln">dt = <span class="n">0.001</span>;                  <span class="c">% 1 ms ごと</span>
+</span><span class="ln">t = <span class="n">0</span>:dt:<span class="n">2</span>;
+</span><span class="ln">w = zeros(size(t));          <span class="c">% 速さ [rad/s]</span>
+</span><span class="ln">V = zeros(size(t));          <span class="c">% 電圧 [V]</span>
+</span><span class="ln">cur = <span class="n">0</span>;                     <span class="c">% 電流 [A]</span>
+</span><span class="ln">esum = <span class="n">0</span>;                    <span class="c">% ずれの積み重ね</span>
+</span><span class="ln">eprev = r - w(<span class="n">1</span>);            <span class="c">% 前のずれ</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(t)-<span class="n">1</span>
+</span><span class="ln">    <span class="c">% 制御：速さから電圧を決める</span>
+</span><span class="ln">    e = r - w(k);
+</span><span class="ln">    de = (e - eprev) / dt;
+</span><span class="ln">    Vpid = Kp*e + Ki*esum + Kd*de;
+</span><span class="ln">    V(k) = min(max(Vpid, -Vmax), Vmax);
+</span><span class="ln">    <span class="k">if</span> V(k) == Vpid          <span class="c">% 上限で切っていないとき</span>
+</span><span class="ln">        esum = esum + e*dt;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    eprev = e;
+</span><span class="ln">    <span class="c">% モーター（オイラー法）</span>
+</span><span class="ln">    dcur = (V(k) - R*cur - K*w(k)) / L;
+</span><span class="ln">    dw = (K*cur - b*w(k)) / J;
+</span><span class="ln">    cur = cur + dcur*dt;
+</span><span class="ln">    w(k+<span class="n">1</span>) = w(k) + dw*dt;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">figure; plot(t, w)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">figure; plot(t(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>), V(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln">rpm = w * <span class="n">60</span> / (<span class="n">2</span>*pi);       <span class="c">% rpm で見るとき</span>
+</span></code></pre></div>
+<p>このとおりに動かすと、約 0.29 秒で 40.2 rad/s まで少し行き過ぎてから、40 rad/s に落ち着きます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>P制御・I制御・D制御（電圧の上限なし）</h3>
+<p class="time"><a href="https://youtu.be/hnCr8ulbPMA?t=509" target="_blank" rel="noopener">▶ 動画の 8:29〜「P制御」</a></p>
+<p><code>Vmax = 24;</code> を <code>Vmax = Inf;</code> にすると、電圧を切らない形になります。そのうえで、ゲインを次のように変えます。</p>
+<ul><li>P だけ：<code>Ki = 0; Kd = 0;</code>（<code>Kp = 1</code> や <code>Kp = 3</code> にも変えて試してください）</li><li>PI：<code>Kd = 0;</code></li><li>PID：そのまま（<code>Kp = 10; Ki = 50; Kd = 0.2;</code>）</li></ul>
+<h3>目標の回転数を変える（40 → 60 → 20）</h3>
+<p class="time"><a href="https://youtu.be/hnCr8ulbPMA?t=1099" target="_blank" rel="noopener">▶ 動画の 18:19〜「目標の回転数を変える」</a></p>
+<p>計算を 3 秒にして、ループの中で時刻を見て <code>r</code> を書きかえます。黄色の行が、上のスクリプトから変えた所です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">pid_motor_target.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="pid_motor_target.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/pid_motor_target.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln hl"><span class="c">% PID制御でモーターを回す：目標を 40 → 60 → 20 に変える（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」</span>
+</span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>;    <span class="c">% モーター（9本目と同じ）</span>
+</span><span class="ln">J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">r = <span class="n">40</span>;                      <span class="c">% 目標 [rad/s]（約382 rpm）</span>
+</span><span class="ln">Kp = <span class="n">10</span>; Ki = <span class="n">50</span>; Kd = <span class="n">0.2</span>;  <span class="c">% ゲイン</span>
+</span><span class="ln">Vmax = <span class="n">24</span>;                   <span class="c">% 電圧の上限 [V]</span>
+</span><span class="ln">dt = <span class="n">0.001</span>;                  <span class="c">% 1 ms ごと</span>
+</span><span class="ln hl">t = <span class="n">0</span>:dt:<span class="n">3</span>;
+</span><span class="ln">w = zeros(size(t));          <span class="c">% 速さ [rad/s]</span>
+</span><span class="ln">V = zeros(size(t));          <span class="c">% 電圧 [V]</span>
+</span><span class="ln">cur = <span class="n">0</span>;                     <span class="c">% 電流 [A]</span>
+</span><span class="ln">esum = <span class="n">0</span>;                    <span class="c">% ずれの積み重ね</span>
+</span><span class="ln">eprev = r - w(<span class="n">1</span>);            <span class="c">% 前のずれ</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(t)-<span class="n">1</span>
+</span><span class="ln">    <span class="c">% 制御：速さから電圧を決める</span>
+</span><span class="ln hl">    <span class="k">if</span> t(k) &gt;= <span class="n">1</span>, r = <span class="n">60</span>; <span class="k">end</span>   <span class="c">% 1秒で目標を60に</span>
+</span><span class="ln hl">    <span class="k">if</span> t(k) &gt;= <span class="n">2</span>, r = <span class="n">20</span>; <span class="k">end</span>   <span class="c">% 2秒で目標を20に</span>
+</span><span class="ln">    e = r - w(k);
+</span><span class="ln">    de = (e - eprev) / dt;
+</span><span class="ln">    Vpid = Kp*e + Ki*esum + Kd*de;
+</span><span class="ln">    V(k) = min(max(Vpid, -Vmax), Vmax);
+</span><span class="ln">    <span class="k">if</span> V(k) == Vpid          <span class="c">% 上限で切っていないとき</span>
+</span><span class="ln">        esum = esum + e*dt;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    eprev = e;
+</span><span class="ln">    <span class="c">% モーター（オイラー法）</span>
+</span><span class="ln">    dcur = (V(k) - R*cur - K*w(k)) / L;
+</span><span class="ln">    dw = (K*cur - b*w(k)) / J;
+</span><span class="ln">    cur = cur + dcur*dt;
+</span><span class="ln">    w(k+<span class="n">1</span>) = w(k) + dw*dt;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">figure; plot(t, w)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">figure; plot(t(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>), V(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln">rpm = w * <span class="n">60</span> / (<span class="n">2</span>*pi);       <span class="c">% rpm で見るとき</span>
+</span></code></pre></div>
+<p>1 秒で 40、2 秒で 60、3 秒で 20 rad/s になります。目標を急に変えた瞬間は、D の項（<code>Kd*de</code>）が大きく跳ねます。</p>
+<h3>負荷をかける</h3>
+<p class="time"><a href="https://youtu.be/hnCr8ulbPMA?t=1180" target="_blank" rel="noopener">▶ 動画の 19:40〜「負荷や重さが変わっても」</a></p>
+<p>計算を 4 秒にして、2 秒から負荷のトルク 0.2 N·m をかけます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">pid_motor_load.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="pid_motor_load.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/pid_motor_load.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln hl"><span class="c">% PID制御でモーターを回す：2秒で負荷 0.2 N·m をかける（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」</span>
+</span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>;    <span class="c">% モーター（9本目と同じ）</span>
+</span><span class="ln">J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">r = <span class="n">40</span>;                      <span class="c">% 目標 [rad/s]（約382 rpm）</span>
+</span><span class="ln">Kp = <span class="n">10</span>; Ki = <span class="n">50</span>; Kd = <span class="n">0.2</span>;  <span class="c">% ゲイン</span>
+</span><span class="ln">Vmax = <span class="n">24</span>;                   <span class="c">% 電圧の上限 [V]</span>
+</span><span class="ln">dt = <span class="n">0.001</span>;                  <span class="c">% 1 ms ごと</span>
+</span><span class="ln hl">t = <span class="n">0</span>:dt:<span class="n">4</span>;
+</span><span class="ln">w = zeros(size(t));          <span class="c">% 速さ [rad/s]</span>
+</span><span class="ln">V = zeros(size(t));          <span class="c">% 電圧 [V]</span>
+</span><span class="ln">cur = <span class="n">0</span>;                     <span class="c">% 電流 [A]</span>
+</span><span class="ln">esum = <span class="n">0</span>;                    <span class="c">% ずれの積み重ね</span>
+</span><span class="ln">eprev = r - w(<span class="n">1</span>);            <span class="c">% 前のずれ</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(t)-<span class="n">1</span>
+</span><span class="ln">    <span class="c">% 制御：速さから電圧を決める</span>
+</span><span class="ln">    e = r - w(k);
+</span><span class="ln">    de = (e - eprev) / dt;
+</span><span class="ln">    Vpid = Kp*e + Ki*esum + Kd*de;
+</span><span class="ln">    V(k) = min(max(Vpid, -Vmax), Vmax);
+</span><span class="ln">    <span class="k">if</span> V(k) == Vpid          <span class="c">% 上限で切っていないとき</span>
+</span><span class="ln">        esum = esum + e*dt;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    eprev = e;
+</span><span class="ln">    <span class="c">% モーター（オイラー法）</span>
+</span><span class="ln hl">    TL = <span class="n">0</span>;                  <span class="c">% 負荷のトルク [N·m]</span>
+</span><span class="ln hl">    <span class="k">if</span> t(k) &gt;= <span class="n">2</span>, TL = <span class="n">0.2</span>; <span class="k">end</span>
+</span><span class="ln">    dcur = (V(k) - R*cur - K*w(k)) / L;
+</span><span class="ln hl">    dw = (K*cur - b*w(k) - TL) / J;
+</span><span class="ln">    cur = cur + dcur*dt;
+</span><span class="ln">    w(k+<span class="n">1</span>) = w(k) + dw*dt;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">figure; plot(t, w)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">figure; plot(t(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>), V(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln">rpm = w * <span class="n">60</span> / (<span class="n">2</span>*pi);       <span class="c">% rpm で見るとき</span>
+</span></code></pre></div>
+<p>負荷をかけた直後に 39.7 rad/s まで下がりますが、すぐに 40 rad/s に戻ります。</p>
+<h3>重さ（慣性モーメント）を変える</h3>
+<p>円板をつけたときは、<code>J = 0.01;</code> を <code>J = 0.03;</code> に変えます（モーターの 0.01 ＋ 円板の 0.02）。</p>
+<h2 id="s4">ポイント</h2>
+<ul><li>ずれ <code>e = r - w(k)</code> は「目標 − 測った値」。引き算を逆にすると、直すほどずれが大きくなります。</li><li><strong>P</strong>（<code>V = Kp*e</code>）：このモデルでは回り続けるのに電圧が要るので、ずれ（定常偏差）が残ります（落ち着く速さは <code>Kp = 1</code> で 33.3、<code>Kp = 10</code> で 39.2 rad/s）。<code>Kp</code> を大きくすると、振動的になることがあります。</li><li><strong>I</strong>：<code>esum</code> に <code>e*dt</code> を足していきます。ずれがプラスなら増え、マイナスなら減ります。必要な電圧を出せて安定に落ち着けば、定常偏差をなくせます。たまった分で行き過ぎやすくなります。</li><li><strong>D</strong>：<code>de = (e - eprev) / dt</code>。目標が一定で下から近づくと <code>de</code> はマイナスになり、早めにブレーキがかかります。<code>eprev</code> を最初のずれ <code>r - w(1)</code> にしておくので、最初の回は <code>de = 0</code> です。目標を急に変えた瞬間や、測定のノイズでは大きく跳ねます（<code>Kd</code> を小さめにする、なめらかにしてから使う）。</li><li><strong>電圧の上限</strong>：<code>min</code> と <code>max</code> で −24〜＋24 V に制限します。制限している間も <code>esum</code> をため続けると、約 59.9 rad/s まで行き過ぎます（ワインドアップ）。このコードでは、制限した回は <code>esum</code> を足さない簡単な対策にしました（行き過ぎは約 40.2 rad/s）。</li><li><code>dt</code> は、制御の間隔とモーターの計算の刻みを兼ねています。<code>dt</code> を半分にしても結果がほとんど変わらないか確かめましょう。</li><li>rpm = rad/s × 60 ÷ 2π（40 rad/s ≈ 382 rpm）。制御のずれを rpm で計算するなら、同じ動きにするには P・I・D のゲインを 2π/60 倍にします。rpm でグラフを見るだけなら、ゲインはそのままです。</li><li>一様な円板を中心の軸のまわりに回すときの慣性モーメントは J = ½ m r²（1 kg、0.2 m で 0.02 kg·m²）。</li><li>Simulink の PID Controller ブロックには、出力の制限と、ワインドアップの対策（back-calculation、clamping）、微分のフィルターの設定があります。clamping は、張りつきを深める向きの積分だけを止めます（このコードは一律に止める形）。計算のしかたも選べるので、同じゲインでも、このコードと同じ動きになるとは限りません。</li><li><code>pidtune</code>（Control System Toolbox）は、線形のモデルと制御器の種類を指定して、PID のゲインを求める関数です。±24 V の制限を入れた動きは、シミュレーションで確かめます。</li></ul>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../33/index.html">33本目「mod と floor で時刻を分ける」</a>：前回</li><li><a href="../04/index.html">4本目「Simulinkってなに？」</a>：DCモーターのブロック線図</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：DCモーターの式、オイラー法</li><li><a href="../11/index.html">11本目「測定データのノイズを減らす」</a>：移動平均</li><li><a href="../12/index.html">12本目「測定データを積分・微分する」</a>：測定データの積分と微分</li><li><a href="../27/index.html">27本目「式を integral で積分する」</a>：積分は面積</li></ul>
+<h2 id="s6">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s7">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/simulink/slref/pidcontroller.html" target="_blank" rel="noopener">PID Controller ブロック（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/dynamicsystem.pidtune.html" target="_blank" rel="noopener">pidtune（Control System Toolbox ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

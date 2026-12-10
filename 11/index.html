@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11本目 測定データのノイズを減らす｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="11本目「測定データのノイズを減らす」で使った MATLAB のコード。測定データのノイズを減らす「平滑化」の回です。movmean（移動平均）の窓の幅を変えて FFT で効き目を比べ、飛び出">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 11本目</p>
+<p class="badge">MATLAB入門 11本目</p>
+<h1>測定データのノイズを減らす</h1>
+<div class="tags"><span class="tag tF">測定波形を調べる</span></div>
+<p class="lead">測定データのノイズを減らす「平滑化」の回です。<code>movmean</code>（移動平均）の窓の幅を変えて FFT で効き目を比べ、飛び出た値に強い <code>movmedian</code>（移動中央値）と、今と過去の点だけで平均する <code>filter</code> も試します。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/aIheqI_Jfyc" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="11_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">信号と飛び出た値の数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>smooth_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_11</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>smooth_check</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="smooth_check.m" download><code>smooth_check.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。信号を移動平均でなめらかにして、元の信号と重ねて描きます。</td></tr><tr><td><a href="smooth_fft.m" download><code>smooth_fft.m</code></a></td><td>移動平均の効き目を、FFT の振幅（5 Hz と 50 Hz）で確かめます</td></tr><tr><td><a href="smooth_spike.m" download><code>smooth_spike.m</code></a></td><td>飛び出た値を入れた波を、移動平均と移動中央値で比べます</td></tr><tr><td><a href="smooth_filter.m" download><code>smooth_filter.m</code></a></td><td>今と過去の点だけで平均する <code>filter</code> と、<code>movmean</code> を比べます</td></tr><tr><td><a href="smooth_sensor.m" download><code>smooth_sensor.m</code></a></td><td>測ったデータ（<code>sensor.csv</code>）を読み込んで、移動平均でなめらかにする版</td></tr><tr><td><a href="sensor.csv" download><code>sensor.csv</code></a></td><td><code>smooth_sensor.m</code> で読む例のデータ（time：時刻 [s]、volt：電圧。10本目と同じ信号を小数3けたにしたもの、1000 行）</td></tr></tbody></table>
+<h2 id="s2">動画の最後の形（<code>smooth_check.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=648" target="_blank" rel="noopener">▶ 動画の 10:48〜「スクリプトにまとめる」</a></p>
+<p>現在のフォルダーに <code>smooth_check.m</code> の名前で保存して、コマンドウィンドウで <code>smooth_check</code> と打つと動きます。元の信号と、移動平均でなめらかにした線のグラフが出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="smooth_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 信号を移動平均（movmean）でなめらかにして、元の信号と重ねて描く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
+</span><span class="ln"><span class="c">% 信号を用意する（説明用の例）</span>
+</span><span class="ln">Fs = <span class="n">1000</span>;      <span class="c">% サンプリング周波数 [Hz]</span>
+</span><span class="ln">N = <span class="n">1000</span>;       <span class="c">% 点の数</span>
+</span><span class="ln">t = (<span class="n">0</span>:N-<span class="n">1</span>)/Fs;
+</span><span class="ln">x = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t) + <span class="n">0.5</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*t);
+</span><span class="ln"><span class="c">% 窓の幅（点の数）</span>
+</span><span class="ln hl">k = <span class="n">20</span>;
+</span><span class="ln"><span class="c">% 移動平均でなめらかにする</span>
+</span><span class="ln">y = movmean(x, k);
+</span><span class="ln"><span class="c">% 元の信号と重ねて描く</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, x)
+</span><span class="ln">hold on
+</span><span class="ln">plot(t, y, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;元の信号&#x27;</span>, <span class="s">&#x27;移動平均&#x27;</span>)
+</span></code></pre></div>
+<p>信号は、10本目と同じ 5 Hz・振幅 1 の波と 50 Hz・振幅 0.5 の波を足したもの（1秒に 1000 回・1000 点）です。1秒に1000回測ると、50 Hz の波の1回分は20点なので、窓の幅を 20 点にすると、20点そろう所では 50 Hz の山と谷が打ち消し合い、5 Hz のゆっくりした波が残ります。黄色の行（<code>k</code>）を変えるだけで、幅を試せます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>移動平均ってなに？</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=127" target="_blank" rel="noopener">▶ 動画の 2:07〜「移動平均ってなに？」</a></p>
+<p>5つの数で、幅 3 の移動平均と移動中央値を計算した例です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">movmean([<span class="n">1</span> <span class="n">2</span> <span class="n">10</span> <span class="n">3</span> <span class="n">4</span>], <span class="n">3</span>)      <span class="c">% → 1.5  4.3333  5  5.6667  3.5</span>
+</span><span class="ln">movmedian([<span class="n">1</span> <span class="n">2</span> <span class="n">10</span> <span class="n">3</span> <span class="n">4</span>], <span class="n">3</span>)    <span class="c">% → 1.5  2  3  4  3.5</span>
+</span></code></pre></div>
+<p>1番目は、窓に入る 1 と 2 だけで平均します（端では、窓に入る点だけで計算します）。移動中央値は、窓の中を小さい順に並べた真ん中の値なので、飛び出た 10 に引っぱられません。</p>
+<h3>信号に使う・幅を変える</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=194" target="_blank" rel="noopener">▶ 動画の 3:14〜「信号に使ってみる」</a></p>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=275" target="_blank" rel="noopener">▶ 動画の 4:35〜「幅を変えると」</a></p>
+<p><code>smooth_check.m</code> の9行目を <code>k = 5;</code>・<code>k = 20;</code>・<code>k = 100;</code> にして比べます。5点では 50 Hz の揺れが残り、100点では 5 Hz の波まで小さくなります。</p>
+<h3>fft で確かめる</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=323" target="_blank" rel="noopener">▶ 動画の 5:23〜「fftで確かめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_fft.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="smooth_fft.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_fft.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 移動平均の効き目を、FFT の振幅（5 Hz と 50 Hz）で確かめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
+</span><span class="ln">Fs = <span class="n">1000</span>;
+</span><span class="ln">N = <span class="n">1000</span>;
+</span><span class="ln">t = (<span class="n">0</span>:N-<span class="n">1</span>)/Fs;
+</span><span class="ln">x = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t) + <span class="n">0.5</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*t);
+</span><span class="ln"><span class="c">% 幅 20 の移動平均（20 を 5 や 100 に変えて比べる。平滑化の前は y = x;）</span>
+</span><span class="ln hl">y = movmean(x, <span class="n">20</span>);
+</span><span class="ln"><span class="c">% 片側の振幅スペクトル（N で割り、0 Hz と 500 Hz 以外を2倍）</span>
+</span><span class="ln">P = abs(fft(y)/N);
+</span><span class="ln">P = P(<span class="n">1</span>:N/<span class="n">2</span>+<span class="n">1</span>);
+</span><span class="ln">P(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>) = <span class="n">2</span>*P(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);
+</span><span class="ln"><span class="c">% P(6) が 5 Hz、P(51) が 50 Hz の振幅</span>
+</span><span class="ln">[P(<span class="n">6</span>), P(<span class="n">51</span>)]
+</span></code></pre></div>
+<p>FFT の大きさを N で割り、片側を取り出して、0 Hz と 500 Hz 以外を2倍します（N が偶数のとき）。目盛りは <code>Fs/N</code> = 1 Hz 刻みで、<code>P(6)</code> が 5 Hz、<code>P(51)</code> が 50 Hz です。8行目の幅を変えると、次のようになりました。</p>
+<ul><li>平滑化の前（8行目を <code>y = x;</code> にする）：5 Hz が 1.000、50 Hz が 0.500</li><li>幅 5：5 Hz が 0.999、50 Hz が 0.452</li><li>幅 20：5 Hz が 0.984、50 Hz が 0.005</li><li>幅 100：5 Hz が 0.664、50 Hz が 0.009</li></ul>
+<p>幅 20 で 50 Hz が少し残るのは、両端で窓が短くなるためです。</p>
+<h3>飛び出た値には移動中央値</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=372" target="_blank" rel="noopener">▶ 動画の 6:12〜「飛び出た値には移動中央値」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_spike.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="smooth_spike.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_spike.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 飛び出た値を入れた波を、移動平均と移動中央値（movmedian）で比べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
+</span><span class="ln">Fs = <span class="n">1000</span>;
+</span><span class="ln">N = <span class="n">1000</span>;
+</span><span class="ln">t = (<span class="n">0</span>:N-<span class="n">1</span>)/Fs;
+</span><span class="ln"><span class="c">% 5 Hz の波の3つの点を、4 やマイナス4 に置き換える</span>
+</span><span class="ln">s = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t);
+</span><span class="ln hl">s([<span class="n">201</span> <span class="n">531</span> <span class="n">801</span>]) = [<span class="n">4</span> -<span class="n">4</span> <span class="n">4</span>];
+</span><span class="ln hl">a = movmean(s, <span class="n">21</span>);      <span class="c">% 移動平均（21点）</span>
+</span><span class="ln hl">m = movmedian(s, <span class="n">5</span>);     <span class="c">% 移動中央値（5点）</span>
+</span><span class="ln">plot(t, s)
+</span><span class="ln">hold on
+</span><span class="ln">plot(t, a)
+</span><span class="ln">plot(t, m)
+</span><span class="ln">hold off
+</span><span class="ln">legend(<span class="s">&#x27;飛び出た値を入れた信号&#x27;</span>, <span class="s">&#x27;移動平均&#x27;</span>, <span class="s">&#x27;移動中央値&#x27;</span>)
+</span></code></pre></div>
+<p>5 Hz の波の3つの点を、4 やマイナス4 に置き換えた例です。移動平均では、飛び出た点の前後にも影響が広がります。元の波との差は、最大で移動平均が約 0.20、移動中央値が約 0.03 でした。5点そろった窓で飛び出しが2点までなら、中央値はふつうの値の範囲に収まります。短い本物の山も低くなることがあるので、測りたい現象に合わせて選んでください。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_spike の後に、差を確かめる</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">s0 = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t);       <span class="c">% 飛び出しのない波</span>
+</span><span class="ln">max(abs(a - s0))          <span class="c">% → 0.196</span>
+</span><span class="ln">max(abs(m - s0))          <span class="c">% → 0.0314</span>
+</span></code></pre></div>
+<h3>filter で過去だけを使う</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=483" target="_blank" rel="noopener">▶ 動画の 8:03〜「filterで過去だけを使う」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_filter.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="smooth_filter.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_filter.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 今と過去の点だけで平均する filter と、movmean を比べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
+</span><span class="ln">Fs = <span class="n">1000</span>;
+</span><span class="ln">N = <span class="n">1000</span>;
+</span><span class="ln">t = (<span class="n">0</span>:N-<span class="n">1</span>)/Fs;
+</span><span class="ln">x = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t) + <span class="n">0.5</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*t);
+</span><span class="ln"><span class="c">% 今の点と、その前の19点の平均（最初の19点は、測り始める前を 0 として計算する）</span>
+</span><span class="ln hl">b = ones(<span class="n">1</span>, <span class="n">20</span>)/<span class="n">20</span>;
+</span><span class="ln hl">y2 = filter(b, <span class="n">1</span>, x);
+</span><span class="ln">figure
+</span><span class="ln">plot(t, x, t, movmean(x, <span class="n">20</span>), t, y2)
+</span><span class="ln">legend(<span class="s">&#x27;元の信号&#x27;</span>, <span class="s">&#x27;移動平均&#x27;</span>, <span class="s">&#x27;filter&#x27;</span>)
+</span></code></pre></div>
+<p><code>filter(b, a, x)</code> の <code>a</code> を 1 にすると、前に出した答えを使わず、今の点と、その前の19点の平均になります。入力に対して約 9.5 点（この例で約 0.01 秒）遅れます（幅 20 の <code>movmean</code> と比べると 9 点）。最初の19点は、測り始める前を 0 として20で割ります（<code>y2(1:3)</code> は 0、0.0093、0.0271）。測り終わったデータなら、<code>movmean</code> のように前と後ろを使う方法が使えます。</p>
+<h3>測ったデータで使うとき</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=576" target="_blank" rel="noopener">▶ 動画の 9:36〜「測ったデータで使うとき」</a></p>
+<p>読み込みの行（黄色）を、自分のファイルの名前・列の名前に替えて使います（ここでは例の <code>sensor.csv</code>）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_sensor.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="smooth_sensor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_sensor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 測ったデータ（sensor.csv）を移動平均でなめらかにする（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
+</span><span class="ln"><span class="c">% 測ったデータを読み込む（ファイル名と列の名前は例）</span>
+</span><span class="ln hl">T = readtable(<span class="s">&#x27;sensor.csv&#x27;</span>);
+</span><span class="ln hl">t = T.time;
+</span><span class="ln hl">x = T.volt;
+</span><span class="ln"><span class="c">% 窓の幅（点の数）。1秒に1000回測ったデータで、0.02秒分を平均する</span>
+</span><span class="ln hl">k = <span class="n">20</span>;
+</span><span class="ln"><span class="c">% 元のデータ x は残し、なめらかにした結果は別の名前 y に入れる</span>
+</span><span class="ln">y = movmean(x, k);
+</span><span class="ln">figure
+</span><span class="ln">plot(t, x)
+</span><span class="ln">hold on
+</span><span class="ln">plot(t, y, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;元の信号&#x27;</span>, <span class="s">&#x27;移動平均&#x27;</span>)
+</span></code></pre></div>
+<p>窓の幅は点の数なので、等間隔で測ったデータなら、何秒分を平均したいかを決めて、秒数 × 1秒に測る回数 を整数にして点の数にします。元のデータは残し、平滑化した結果は別の名前に入れてください。使った関数と窓の幅も記録しておくと、あとで同じ処理ができます。</p>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<ul><li>GNU Octave 11.3 にも <code>movmean</code>・<code>movmedian</code>・<code>filter</code> があり、自作の信号の例はそのまま動きました（2026年11月に確認）。</li><li><code>readtable</code> は入っていないので、<code>smooth_sensor.m</code> は、読み込みの3行（4〜6行目）を下のように替えます（1行目が見出しで、1列目が時刻、2列目が電圧）。</li><li><code>smoothdata</code>（MATLAB R2017a 以降）は、GNU Octave 11.3 には入っていません。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">4〜6行目の代わり（Octave）</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">A = csvread(<span class="s">&#x27;sensor.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">t = A(:, <span class="n">1</span>);
+</span><span class="ln">x = A(:, <span class="n">2</span>);
+</span></code></pre></div>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>movmean(x, k)</code> は、k 点の窓で平均します。k が奇数なら今の点が窓の真ん中、偶数なら今の点と1つ前の点の間が真ん中です（k = 20 なら前の10点・今の1点・後ろの9点）。端では、窓に入る点だけで平均します。</li><li>窓を広くするほどなめらかになりますが、残したい波まで小さくなります。何を消して何を残したいかで、幅を決めます。</li><li>飛び出た値（スパイク）があるときは <code>movmedian</code> が向いています。</li><li><code>filter</code> は今と過去の点だけを使うので、測りながら処理するときにも使えますが、遅れが出ます。</li><li><code>movmean</code> と <code>movmedian</code> は、既定では、窓の中に NaN（欠けた値）が1つでもあると、その位置の答えも NaN になります。<code>&#x27;omitnan&#x27;</code> を付ける（<code>movmean(x, 20, &#x27;omitnan&#x27;)</code> など）と、NaN を除いて計算します。</li><li>MATLAB（R2017a 以降）には <code>smoothdata</code> という関数もあり、<code>smoothdata(x, &#x27;movmean&#x27;, 20)</code> や <code>smoothdata(x, &#x27;movmedian&#x27;, 5)</code> のように、方法と幅を選んで同じ書き方で平滑化できます。幅を書かないと自動で決まり、既定で NaN を無視します。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../10/index.html">10本目「FFT で周波数を調べる」</a>：前回（同じ信号、振幅スペクトル）</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コロンで数を並べる、plot、スクリプトの保存</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：readtable、hold on、legend</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。<code>smooth_sensor.m</code> 以外は GNU Octave 11.3 でそのまま動きました（<code>smooth_sensor.m</code> は、上の「MATLAB と Octave の違い」のように3行を替えます）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/movmean.html" target="_blank" rel="noopener">movmean（MATLAB ドキュメント。窓の位置、端点、NaN の扱い）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/movmedian.html" target="_blank" rel="noopener">movmedian（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/filter.html" target="_blank" rel="noopener">filter（MATLAB ドキュメント。移動平均フィルターの例、初期状態は 0）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/smoothdata.html" target="_blank" rel="noopener">smoothdata（MATLAB ドキュメント。R2017a から、既定は movmean）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fft.html" target="_blank" rel="noopener">fft（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

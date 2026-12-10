@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21本目 2次元のデータをグラフに｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="21本目「2次元のデータをグラフに」で使った MATLAB のコード。横 1 m・縦 0.6 m の板の温度（場所ごとに値がある2次元のデータ）を、meshgrid で作った格子で計算し、s">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 21本目</p>
+<p class="badge">MATLAB入門 21本目</p>
+<h1>2次元のデータをグラフに</h1>
+<div class="tags"><span class="tag tC">論文・発表のグラフ</span></div>
+<p class="lead">横 1 m・縦 0.6 m の板の温度（場所ごとに値がある2次元のデータ）を、meshgrid で作った格子で計算し、surf の立体のグラフと contour の等高線で描きます。一番熱い場所と、50 ℃以上の格子点の割合も求めます。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/xqGS-_cRGUQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="21_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">板の温度は、説明のために作った式です。結果の数値は GNU Octave 11.3 で確かめました。グラフの色や目盛りは、MATLAB と Octave で見た目が違います。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>plate_temp.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_21</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>plate_temp</code> と打てば、そのまま動きます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="plate_temp.m" download><code>plate_temp.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。一番熱い場所と 50 ℃以上の割合を表示して、左に立体、右に等高線を描きます。</td></tr><tr><td><a href="plate_steps.m" download><code>plate_steps.m</code></a></td><td>動画と同じ順番で、小さい格子 → 板の格子 → 温度 → surf → contour → 一番熱い場所 → 割合、を1つずつ確かめる</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（温度は式から計算します）。</p>
+<h2 id="s2">動画の最後の形（<code>plate_temp.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=498" target="_blank" rel="noopener">▶ 動画の 8:18〜「スクリプトにまとめる」</a></p>
+<p>現在のフォルダーに <code>plate_temp.m</code> の名前で保存して、コマンドウィンドウで <code>plate_temp</code> と打つと動きます。<code>subplot(1, 2, …)</code> で、1つのウィンドウの左右に2つのグラフを並べます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">plate_temp.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="plate_temp.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/plate_temp.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 板の温度の分布を計算して描く（説明用の式）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」</span>
+</span><span class="ln">x = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">1</span>;          <span class="c">% 横の位置 [m]</span>
+</span><span class="ln">y = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">0.6</span>;        <span class="c">% 縦の位置 [m]</span>
+</span><span class="ln">[X, Y] = meshgrid(x, y);
+</span><span class="ln">T = <span class="n">20</span> + <span class="n">60</span> * exp(-((X - <span class="n">0.4</span>).^<span class="n">2</span> ...
+</span><span class="ln">    + (Y - <span class="n">0.3</span>).^<span class="n">2</span>) / <span class="n">0.02</span>);     <span class="c">% 温度 [℃]</span>
+</span><span class="ln"><span class="c">% 一番熱い格子点</span>
+</span><span class="ln">[Tmax, i] = max(T(:));
+</span><span class="ln">fprintf(<span class="s">&#x27;max %.1f C at x = %.2f, y = %.2f\n&#x27;</span>, Tmax, X(i), Y(i));
+</span><span class="ln"><span class="c">% 50 ℃以上の格子点の割合</span>
+</span><span class="ln">r = sum(T(:) &gt;= <span class="n">50</span>) / numel(T);
+</span><span class="ln">fprintf(<span class="s">&#x27;50 C or more: %.1f %%\n&#x27;</span>, r * <span class="n">100</span>);
+</span><span class="ln"><span class="c">% 左：立体、右：等高線</span>
+</span><span class="ln">figure
+</span><span class="ln">subplot(<span class="n">1</span>, <span class="n">2</span>, <span class="n">1</span>)
+</span><span class="ln">surf(X, Y, T)
+</span><span class="ln">xlabel(<span class="s">&#x27;x [m]&#x27;</span>); ylabel(<span class="s">&#x27;y [m]&#x27;</span>); zlabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
+</span><span class="ln">colorbar
+</span><span class="ln">subplot(<span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>)
+</span><span class="ln">contour(X, Y, T, <span class="n">30</span>:<span class="n">10</span>:<span class="n">70</span>)
+</span><span class="ln">axis equal
+</span><span class="ln">xlabel(<span class="s">&#x27;x [m]&#x27;</span>); ylabel(<span class="s">&#x27;y [m]&#x27;</span>)
+</span><span class="ln">colorbar
+</span></code></pre></div>
+<p>コマンドウィンドウに <code>max 80.0 C at x = 0.40, y = 0.30</code> と <code>50 C or more: 7.1 %</code> が出ます。<code>fprintf</code> の中の <code>%%</code> は、<code>%</code> の字そのものを出す書き方です。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが <code>plate_steps.m</code> です。セミコロン（<code>;</code>）のない行は、結果がコマンドウィンドウに出ます。</p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=88" target="_blank" rel="noopener">▶ 動画の 1:28〜「meshgridで格子を作る」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=158" target="_blank" rel="noopener">▶ 動画の 2:38〜「温度を計算する」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=263" target="_blank" rel="noopener">▶ 動画の 4:23〜「surfで立体のグラフ」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=302" target="_blank" rel="noopener">▶ 動画の 5:02〜「contourで等高線」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=359" target="_blank" rel="noopener">▶ 動画の 5:59〜「一番熱い場所を探す」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=430" target="_blank" rel="noopener">▶ 動画の 7:10〜「条件に合う点の割合」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">plate_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="plate_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/plate_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 板の温度の分布を、格子を作るところから1つずつ確かめる（説明用の式）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」</span>
+</span><span class="ln"><span class="c">% 動画の 1:28〜7:49 と同じ順番。セミコロン（;）のない行は、結果がコマンドウィンドウに出る</span>
+</span><span class="ln"><span class="c">% まず小さい格子で、meshgrid の X と Y を見る（行が縦の位置 y、列が横の位置 x）</span>
+</span><span class="ln">x = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">0.3</span>;
+</span><span class="ln">y = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">0.2</span>;
+</span><span class="ln">[X, Y] = meshgrid(x, y)
+</span><span class="ln"><span class="c">% 板（横 1 m・縦 0.6 m）を 1 cm ごとに分けた格子</span>
+</span><span class="ln">x = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">1</span>;
+</span><span class="ln">y = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">0.6</span>;
+</span><span class="ln">[X, Y] = meshgrid(x, y);
+</span><span class="ln">size(X)                <span class="c">% 61 行 × 101 列 = 6161 点</span>
+</span><span class="ln"><span class="c">% 温度（説明用の式。.^2 は1つずつ2乗）</span>
+</span><span class="ln">T = <span class="n">20</span> + <span class="n">60</span> * exp(-((X - <span class="n">0.4</span>).^<span class="n">2</span> ...
+</span><span class="ln">    + (Y - <span class="n">0.3</span>).^<span class="n">2</span>) / <span class="n">0.02</span>);
+</span><span class="ln"><span class="c">% 立体のグラフ</span>
+</span><span class="ln">figure
+</span><span class="ln">surf(X, Y, T)
+</span><span class="ln">colorbar
+</span><span class="ln">xlabel(<span class="s">&#x27;x [m]&#x27;</span>); ylabel(<span class="s">&#x27;y [m]&#x27;</span>); zlabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
+</span><span class="ln"><span class="c">% 等高線（30 から 70 まで 10 ごと）</span>
+</span><span class="ln">figure
+</span><span class="ln">contour(X, Y, T, <span class="n">30</span>:<span class="n">10</span>:<span class="n">70</span>)
+</span><span class="ln">axis equal
+</span><span class="ln"><span class="c">% 一番熱い場所</span>
+</span><span class="ln">[Tmax, i] = max(T(:))
+</span><span class="ln">X(i)
+</span><span class="ln">Y(i)
+</span><span class="ln">T(<span class="n">31</span>, <span class="n">41</span>)              <span class="c">% 31 行目（y = 0.3）、41 列目（x = 0.4）</span>
+</span><span class="ln"><span class="c">% 50 ℃以上の格子点の割合</span>
+</span><span class="ln">sum(T(:) &gt;= <span class="n">50</span>) / numel(T)
+</span></code></pre></div>
+<ul><li>小さい格子の <code>X</code> は各行が <code>x</code>（0、0.1、0.2、0.3）、<code>Y</code> は各列が <code>y</code>（0、0.1、0.2）の 3×4 の行列です。</li><li>板の格子は <code>size(X)</code> が 61 行 × 101 列で、6161 点です。</li><li><code>[Tmax, i] = max(T(:))</code> は、<code>Tmax</code> = 80、<code>i</code> = 2471。<code>X(i)</code> = 0.4、<code>Y(i)</code> = 0.3 で、<code>T(31, 41)</code> も 80 です。</li><li>50 ℃以上の格子点の割合は 0.0709（6161 点中 437 点、約 7.1%）です。</li></ul>
+<h3>点を付け忘れると（つまずきやすいところ）</h3>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=469" target="_blank" rel="noopener">▶ 動画の 7:49〜「つまずきやすいところ」</a></p>
+<p><code>.^2</code> の点を外すと、行列の累乗になって、この例ではエラーになります。<code>plate_steps.m</code> を実行したあとで、次の行を試すと確かめられます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">エラーを確かめる例</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">T = <span class="n">20</span> + <span class="n">60</span> * exp(-((X - <span class="n">0.4</span>)^<span class="n">2</span> ...
+</span><span class="ln">    + (Y - <span class="n">0.3</span>)^<span class="n">2</span>) / <span class="n">0.02</span>);   <span class="c">% 点がない → エラー</span>
+</span></code></pre></div>
+<h2 id="s4">MATLAB と GNU Octave の違い</h2>
+<p>GNU Octave 11.3 でも、この回のコードとスクリプトはそのまま動きました（2026年11月に確認）。図の色、目盛り、日本語の軸ラベルの表示は、環境によって変わることがあります。</p>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>[X, Y] = meshgrid(x, y)</code> の <code>X</code> は各行が <code>x</code>、<code>Y</code> は各列が <code>y</code> の行列です。行の数は <code>y</code> の点の数、列の数は <code>x</code> の点の数です（小さい格子では <code>X(2, 3)</code> = 0.2、<code>Y(2, 3)</code> = 0.1）。行が縦の位置（y）、列が横の位置（x）に対応します。値は <code>T(行の番号, 列の番号)</code> で指定します（<code>T(31, 41)</code> は y = 0.3、x = 0.4 の点）。</li><li>1 m を 1 cm ごとに分けると、間隔は 100 個、両はしを含めた点は 101 個です。この例の格子は 61 × 101 = 6161 点です。</li><li><code>.^2</code> は行列の各要素を2乗します。点を外すと行列の累乗になり、この例ではエラーです。<code>60 * …</code> や <code>… / 0.02</code> のように相手が数1つのときは、点がなくても動きます。</li><li><code>surf(X, Y, T)</code> は、板の上の位置を <code>X</code> と <code>Y</code>、曲面の高さと色を温度 <code>T</code> で表します。<code>colorbar</code> で色に対応する温度の目盛りが付きます（スクリプトでは等高線の図にも付けています）。</li><li><code>contour(X, Y, T, 30:10:70)</code> は、30 から 70 まで 10 ごとの等高線を描きます。点と点の間は、まわりの値から線の位置を見積もります。50 ℃だけ描くときは <code>contour(X, Y, T, [50 50])</code> と書きます（50 だけを渡すと、線の本数の指定になります）。<code>axis equal</code> で横と縦の縮尺をそろえます。</li><li><code>T(:)</code> は、左の列から順に、各列を上から下へ読んで縦1列に並べます。<code>[Tmax, i] = max(T(:))</code> の <code>i</code> を使って、<code>X(i)</code>・<code>Y(i)</code> で場所がわかります（<code>i</code> は列ごとに上から数えた通し番号。前の 40 列に 61 点ずつあり、41 列目の 31 行目なので 61 × 40 + 31 = 2471。x = 0.4 m、y = 0.3 m、80 ℃の点）。</li><li><code>sum(T(:) &gt;= 50) / numel(T)</code> は、50 ℃以上の「格子点の割合」です。この格子では 6161 点中 437 点（約 7.1%）。板の面積を求めるには、各点が代表する範囲などを考える必要があります。</li><li>測ったデータは、x と y の各組み合わせで測った温度を、行が y、列が x になるように <code>T</code> に並べれば使えます。測った位置が変わったら <code>x</code> と <code>y</code> も作り直します。点がばらばらの位置にあるときは、別の描き方が必要です。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../20/index.html">20本目「関数ファイルを作る」</a>：前回</li><li><a href="../14/index.html">14本目「論文・発表に使えるグラフ」</a>：<code>subplot</code>、軸の名前</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：条件の式、<code>sum</code> で数える</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/meshgrid.html" target="_blank" rel="noopener">meshgrid（MATLAB ドキュメント。X と Y の形、numel(y) 行 numel(x) 列）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/surf.html" target="_blank" rel="noopener">surf（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/contour.html" target="_blank" rel="noopener">contour（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

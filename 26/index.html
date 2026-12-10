@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>26本目 while で収束するまで繰り返す｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="26本目「while で収束するまで繰り返す」で使った MATLAB のコード。while で、答えが落ち着く（収束する）まで計算を繰り返す回のコードです。方程式を解くニュートン法を自分で書き、ダイオ">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 26本目</p>
+<p class="badge">MATLAB入門 26本目</p>
+<h1>while で収束するまで繰り返す</h1>
+<div class="tags"><span class="tag tA">プログラムの書き方</span><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead"><code>while</code> で、答えが落ち着く（収束する）まで計算を繰り返す回のコードです。方程式を解くニュートン法を自分で書き、ダイオード回路の式にも使います。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/Gjyf5vnm2Kc" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="26_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">回路の値とダイオードの式は、説明のために選んだ・簡単にしたものです。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>newton_diode.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_26</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>newton_diode</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="newton_diode.m" download><code>newton_diode.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。ダイオード回路の電圧をニュートン法で求めます。</td></tr><tr><td><a href="while_halve.m" download><code>while_halve.m</code></a></td><td><code>while</code> の書き方（1000 を 2 で割り続けて、1 より小さくなるまでの回数）</td></tr><tr><td><a href="newton_sqrt2.m" download><code>newton_sqrt2.m</code></a></td><td>x² − 2 = 0 をニュートン法で解く（手で1回ずつ → <code>while</code> で収束するまで）</td></tr><tr><td><a href="newton_fail.m" download><code>newton_fail.m</code></a></td><td>始める値によってうまくいかない例（傾きが 0、<code>atan</code> で遠ざかる）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません。</p>
+<h2 id="s2">動画の最後の形（<code>newton_diode.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=499" target="_blank" rel="noopener">▶ 動画の 8:19〜「スクリプトにまとめる」</a></p>
+<p>式と傾き、始める値、許すずれ、上限の回数を決めて、<code>while</code> で繰り返します。最後に、<code>if</code> で収束したかを確かめて、<code>fprintf</code> で表示します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">newton_diode.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="newton_diode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/newton_diode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ダイオード回路の電圧をニュートン法で（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」</span>
+</span><span class="ln">Is = <span class="n">1e-12</span>;  Vt = <span class="n">0.02585</span>;  R = <span class="n">1000</span>;  Vs = <span class="n">5</span>;
+</span><span class="ln">h = @(V) (Vs - V) / R - Is * (exp(V / Vt) - <span class="n">1</span>);
+</span><span class="ln">dh = @(V) -<span class="n">1</span> / R - Is / Vt * exp(V / Vt);
+</span><span class="ln">V = <span class="n">0.6</span>;       <span class="c">% 始める値 [V]</span>
+</span><span class="ln">tol = <span class="n">1e-10</span>;   <span class="c">% 許すずれ</span>
+</span><span class="ln">nmax = <span class="n">50</span>;     <span class="c">% 上限の回数</span>
+</span><span class="ln">dV = <span class="n">1</span>;  n = <span class="n">0</span>;
+</span><span class="ln"><span class="k">while</span> abs(dV) &gt; tol &amp;&amp; n &lt; nmax
+</span><span class="ln">    dV = h(V) / dh(V);
+</span><span class="ln">    V = V - dV;
+</span><span class="ln">    n = n + <span class="n">1</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> abs(dV) &lt;= tol
+</span><span class="ln">    fprintf(<span class="s">&#x27;V = %.4f V（%d 回）\n&#x27;</span>, V, n);
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    fprintf(<span class="s">&#x27;%d 回で収束しなかった\n&#x27;</span>, n);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>このとおりに動かすと、<code>V = 0.5741 V（6 回）</code> と表示されます（19本目の <code>fzero</code> と同じ答え）。</p>
+<h3>0 V から始める</h3>
+<p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「ダイオードの回路で」</a></p>
+<p>6行目を <code>V = 0;</code> にすると、1回目でほぼ 5 V まで飛び、そこから1回に約 0.026 V ずつしか下がらないので、<code>50 回で収束しなかった</code> と出ます（そのあと <code>V</code> と打つと 3.7333）。さらに8行目を <code>nmax = 200;</code> にすると、177 回目で止まって 0.5741 V になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">6行目と8行目を書きかえる</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">V = <span class="n">0</span>;         <span class="c">% 始める値 [V]</span>
+</span><span class="ln">nmax = <span class="n">200</span>;    <span class="c">% 上限の回数</span>
+</span></code></pre></div>
+<p>上限で止まった値を、そのまま答えにしてはいけません。最後に収束したかを確かめるのは、このためです。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>while の書き方（<code>while_halve.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=65" target="_blank" rel="noopener">▶ 動画の 1:05〜「whileの書き方」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">while_halve.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="while_halve.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/while_halve.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 1000 を 2 で割り続けて、1 より小さくなるまでの回数を数える（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」</span>
+</span><span class="ln">x = <span class="n">1000</span>;      <span class="c">% 今の値</span>
+</span><span class="ln">n = <span class="n">0</span>;         <span class="c">% 割った回数</span>
+</span><span class="ln"><span class="k">while</span> x &gt;= <span class="n">1</span>
+</span><span class="ln">    x = x / <span class="n">2</span>;
+</span><span class="ln">    n = n + <span class="n">1</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">n, x
+</span></code></pre></div>
+<p><code>n = 10</code>、<code>x = 0.9766</code> と出ます。2 で 10 回割ると、1000 を 1024 で割ることになり、そこで初めて 1 より小さくなります。</p>
+<h3>手で1回ずつ・while で収束するまで（<code>newton_sqrt2.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=190" target="_blank" rel="noopener">▶ 動画の 3:10〜「手で1回ずつ」</a></p>
+<p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=246" target="_blank" rel="noopener">▶ 動画の 4:06〜「whileで収束するまで」</a></p>
+<p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=334" target="_blank" rel="noopener">▶ 動画の 5:34〜「止まらないときのために」</a></p>
+<p>手で1回ずつ進めると <code>1.5000</code>、<code>1.4167</code>、<code>1.4142</code>。<code>while</code> では 5 回で止まり、<code>format long</code> で見ると <code>1.414213562373095</code>、<code>sqrt(2) - x</code> は 0 です。黄色の行の <code>&amp;&amp; n &lt; 50</code> は、動画の「止まらないときのために」で足した、50 回で必ず止める条件です（その前の章では <code>while abs(dx) &gt; 1e-10</code> だけでした）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">newton_sqrt2.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="newton_sqrt2.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/newton_sqrt2.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% x^2 - 2 = 0 をニュートン法で解いて、ルート2 を求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」</span>
+</span><span class="ln">f = @(x) x.^<span class="n">2</span> - <span class="n">2</span>;    <span class="c">% 0 にしたい式</span>
+</span><span class="ln">df = @(x) <span class="n">2</span>*x;        <span class="c">% 傾き（f の微分）</span>
+</span><span class="ln"><span class="c">% 手で1回ずつ</span>
+</span><span class="ln">x = <span class="n">1</span>;
+</span><span class="ln">x = x - f(x) / df(x)
+</span><span class="ln">x = x - f(x) / df(x)
+</span><span class="ln">x = x - f(x) / df(x)
+</span><span class="ln"><span class="c">% while で収束するまで（50 回で必ず止める）</span>
+</span><span class="ln">x = <span class="n">1</span>;
+</span><span class="ln">dx = <span class="n">1</span>;
+</span><span class="ln">n = <span class="n">0</span>;
+</span><span class="ln hl"><span class="k">while</span> abs(dx) &gt; <span class="n">1e-10</span> &amp;&amp; n &lt; <span class="n">50</span>
+</span><span class="ln">    dx = f(x) / df(x);
+</span><span class="ln">    x = x - dx;
+</span><span class="ln">    n = n + <span class="n">1</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">n, x
+</span><span class="ln">format long
+</span><span class="ln">x
+</span><span class="ln">sqrt(<span class="n">2</span>) - x
+</span><span class="ln">format short
+</span></code></pre></div>
+<h3>うまくいかない例（<code>newton_fail.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=387" target="_blank" rel="noopener">▶ 動画の 6:27〜「うまくいかない例」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">newton_fail.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="newton_fail.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/newton_fail.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% ニュートン法が、始める値によってうまくいかない例（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」</span>
+</span><span class="ln"><span class="c">% x^2 - 2 を x = 0 から始めると、傾きが 0 で、0 で割ってしまう</span>
+</span><span class="ln">f = @(x) x.^<span class="n">2</span> - <span class="n">2</span>;
+</span><span class="ln">df = @(x) <span class="n">2</span>*x;
+</span><span class="ln">x = <span class="n">0</span>;
+</span><span class="ln">dx = f(x) / df(x)
+</span><span class="ln"><span class="c">% atan(x) が 0 になるのは x = 0。1 から始めると近づき、2 から始めると遠ざかる</span>
+</span><span class="ln">g = @(x) atan(x);
+</span><span class="ln">dg = @(x) <span class="n">1</span> / (<span class="n">1</span> + x^<span class="n">2</span>);   <span class="c">% atan の傾き（微分）</span>
+</span><span class="ln"><span class="k">for</span> x0 = [<span class="n">1</span> <span class="n">2</span>]
+</span><span class="ln">    x = x0;
+</span><span class="ln">    fprintf(<span class="s">&#x27;%d から：&#x27;</span>, x0);
+</span><span class="ln">    <span class="k">for</span> i = <span class="n">1</span>:<span class="n">3</span>
+</span><span class="ln">        x = x - g(x) / dg(x);
+</span><span class="ln">        fprintf(<span class="s">&#x27;%10.4f&#x27;</span>, x);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    fprintf(<span class="s">&#x27;\n&#x27;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>x² − 2 を <code>x = 0</code> から始めると、傾きが 0 なので <code>dx = -Inf</code>（マイナス無限大）です。<code>atan(x)</code> は 1 から始めると <code>-0.5708</code>、<code>0.1169</code>、<code>-0.0011</code> と 0 に近づき、2 から始めると <code>-3.5357</code>、<code>13.9510</code>、<code>-279.3441</code> と遠ざかります。</p>
+<h2 id="s4">ポイント</h2>
+<ul><li><code>while</code> は、条件が成り立つ間、<code>end</code> までを繰り返します。条件は繰り返す前に毎回確かめるので、最初から成り立たなければ1回も実行しません。何回かかるか先にわからないときに便利です。</li><li>ニュートン法は、今の値でグラフに接線を引き、接線が横軸と交わる所を次の値にします。式は 次の x = 今の x − f(x) ÷ f の傾き（微分）。x² − 2 なら傾きは 2x です。傾きが 0 でない答えのすぐ近くでは、合っている桁の数がおよそ倍ずつ増えます。</li><li>動かす量 <code>dx</code> の大きさ（<code>abs</code> は絶対値）が十分小さくなったら「収束した」として止めます。最初の条件を確かめる前に <code>dx</code> に値が要るので、1 を入れておきます（入れないとエラーになります）。許すずれ（1e-10）は目的に合わせて決めます。</li><li>条件がずっと成り立つと無限ループになります。止まらなくなったら、コマンドウィンドウで Ctrl＋C を押すと止められます。上限の回数（<code>&amp;&amp; n &lt; 50</code>）を決めておくと安心です。<code>&amp;&amp;</code> は「かつ」で、1つずつの条件をつなぎます（左が成り立たなければ、右は調べません）。</li><li>上限で止まったときは、収束していないかもしれません。最後に、<code>dx</code> が十分小さくなったか、値が有限か（<code>NaN</code> や <code>Inf</code> でないか）、元の式に入れて 0 に近いかを確かめます。</li><li>始める値によっては失敗します（x² − 2 を <code>x = 0</code> から始めると傾き 0 で割ってしまう、<code>atan(x)</code> を 2 から始めると遠ざかる）。グラフを描いて、答えの近くから始めます。</li><li><code>fzero</code> は符号が変わる区間を使うなどの工夫がされているので、ふだんは <code>fzero</code> を使い、自分で書くのは仕組みを知るためと考えてください。</li></ul>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../25/index.html">25本目「ばねの振動を ode45 で解く」</a>：前回</li><li><a href="../19/index.html">19本目「方程式を fzero で解く」</a>：fzero、ダイオード回路の式</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：比べる式、&amp;</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for、if</li></ul>
+<h2 id="s6">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でもそのまま動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s7">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/while.html" target="_blank" rel="noopener">while（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fzero.html" target="_blank" rel="noopener">fzero（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

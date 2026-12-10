@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3本目 繰り返しと条件分岐（for・if・関数）｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="3本目「繰り返しと条件分岐（for・if・関数）」で使った MATLAB のコード。同じことを繰り返す for、条件によってやることを変える if、自分で関数を作る function の回です。1 から ">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 3本目</p>
+<p class="badge">MATLAB入門 3本目</p>
+<h1>繰り返しと条件分岐（for・if・関数）</h1>
+<div class="tags"><span class="tag tA">プログラムの書き方</span></div>
+<p class="lead">同じことを繰り返す <code>for</code>、条件によってやることを変える <code>if</code>、自分で関数を作る <code>function</code> の回です。1 から 100 までの合計、テストの点数の合格・不合格、3 の倍数だけを表示する例、合否を答えとして返す関数を作ります。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/Dw0a0Rasfn4" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="03_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">結果は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>judge.m</code> と <code>check3.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">比べる記号</a></li><li><a href="#s5">MATLAB と Octave の違い</a></li><li><a href="#s6">ポイント</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_03</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（最後の <code>.m</code> は付けない）を打つと動きます。動画のエディターに出した7つのファイルを、そのまま置いています（1・2行目のコメントだけ足しました）。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="count5.m" download><code>count5.m</code></a></td><td>for で 1 から 5 まで順番に表示する</td></tr><tr><td><a href="zunda.m" download><code>zunda.m</code></a></td><td>1 から 100 までの合計を for で求める</td></tr><tr><td><a href="score_check.m" download><code>score_check.m</code></a></td><td>点数が 60 点以上なら合格と表示する（if と else）</td></tr><tr><td><a href="grade.m" download><code>grade.m</code></a></td><td>点数で3段階に分ける（elseif）</td></tr><tr><td><a href="multiple3.m" download><code>multiple3.m</code></a></td><td>1 から 10 のうち、3 の倍数だけを表示する（for の中に if）</td></tr><tr><td><a href="judge.m" download><code>judge.m</code></a></td><td>点数を渡すと、合格か不合格かを返す<strong>関数ファイル</strong></td></tr><tr><td><a href="check3.m" download><code>check3.m</code></a></td><td>3人分の点数を、関数 <code>judge</code> でまとめて判定する。<strong>動画の最後の形</strong></td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません。</p>
+<h2 id="s2">動画の最後の形（<code>judge.m</code> と <code>check3.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=357" target="_blank" rel="noopener">▶ 動画の 5:57〜「関数を作る」</a></p>
+<p><code>judge.m</code> は関数のファイルです。<strong>ファイルの名前と関数の名前をそろえて</strong>（<code>judge.m</code> と <code>judge</code>）、現在のフォルダーに保存します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">judge.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="judge.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/judge.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 点数を渡すと、合格か不合格かを返す関数（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
+</span><span class="ln hl"><span class="k">function</span> result = judge(score)
+</span><span class="ln">    <span class="k">if</span> score &gt;= <span class="n">60</span>
+</span><span class="ln">        result = <span class="s">&#x27;合格&#x27;</span>;
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        result = <span class="s">&#x27;不合格&#x27;</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<ul><li><code>function result = judge(score)</code>：<code>judge</code> が名前、<code>score</code> が材料（入力）、<code>result</code> が返す答え（出力）です。</li><li><code>result</code> に入れたものが、答えとして返ります。</li></ul>
+<p>コマンドウィンドウで <code>judge(75)</code> と打つと「合格」、<code>judge(30)</code> と打つと「不合格」が返ります。<code>r = judge(75);</code> のように、返ってきた答えを変数に入れることもできます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">judge(<span class="n">75</span>)
+</span><span class="ln">judge(<span class="n">30</span>)
+</span><span class="ln">r = judge(<span class="n">75</span>);
+</span></code></pre></div>
+<p><code>check3.m</code> は、3人分の点数を <code>judge</code> で順番に判定します。<code>scores(k)</code> は <code>scores</code> の k 番目です（番号は 1 から）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">check3.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="check3.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/check3.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 3人分の点数を、関数 judge でまとめて判定する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
+</span><span class="ln">scores = [<span class="n">85</span> <span class="n">40</span> <span class="n">72</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">3</span>
+</span><span class="ln">    disp(judge(scores(k)))
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>実行すると「合格」「不合格」「合格」と表示されます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>for で繰り返す（<code>count5.m</code>・<code>zunda.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=39" target="_blank" rel="noopener">▶ 動画の 0:39〜「forで繰り返す」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">count5.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="count5.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/count5.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% for で 1 から 5 まで順番に表示する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">5</span>
+</span><span class="ln">    disp(k)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p><code>for k = 1:5</code> で、<code>k</code> に 1, 2, 3, 4, 5 を順番に入れて、<code>end</code> までの中身を実行します。<code>1:5</code> のように刻みを書かないと、1 ずつ増えます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">zunda.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="zunda.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/zunda.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 1 から 100 までの合計を for で求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
+</span><span class="ln">s = <span class="n">0</span>;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">100</span>
+</span><span class="ln">    s = s + k;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">s
+</span></code></pre></div>
+<ul><li>for の前で一度だけ、合計の箱 <code>s</code> に 0 を入れておきます。</li><li><code>s = s + k</code> の <code>=</code> は「等しい」ではなく「右を計算して、左の箱に入れる」。今の <code>s</code> に <code>k</code> を足して、また <code>s</code> に入れ直します。</li><li>実行すると <code>s = 5050</code>。答えを出すだけなら <code>sum(1:100)</code> の1行でも 5050 になります。</li></ul>
+<h3>if で場合分け（<code>score_check.m</code>・<code>grade.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=205" target="_blank" rel="noopener">▶ 動画の 3:25〜「ifで場合分け」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">score_check.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="score_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/score_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 点数が 60 点以上なら合格と表示する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
+</span><span class="ln">score = <span class="n">75</span>;
+</span><span class="ln"><span class="k">if</span> score &gt;= <span class="n">60</span>
+</span><span class="ln">    disp(<span class="s">&#x27;合格&#x27;</span>)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    disp(<span class="s">&#x27;不合格&#x27;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>表示する文字は、半角のシングルクォート <code>&#x27;</code> で囲みます。3行目を次のように変えると「不合格」になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">3行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button></div></div><pre><code id="code7"><span class="ln">score = <span class="n">50</span>;
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">grade.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="grade.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/grade.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% 点数で3段階に分ける（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
+</span><span class="ln">score = <span class="n">85</span>;
+</span><span class="ln"><span class="k">if</span> score &gt;= <span class="n">80</span>
+</span><span class="ln">    disp(<span class="s">&#x27;よくできました&#x27;</span>)
+</span><span class="ln"><span class="k">elseif</span> score &gt;= <span class="n">60</span>
+</span><span class="ln">    disp(<span class="s">&#x27;合格&#x27;</span>)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    disp(<span class="s">&#x27;不合格&#x27;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>上から順番に調べて、最初に合った所だけを実行します。85 点は「80 点以上」に合うので、その下は調べません。<strong>条件を書く順番</strong>が大事です。</p>
+<h3>for と if を組み合わせる（<code>multiple3.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=310" target="_blank" rel="noopener">▶ 動画の 5:10〜「forとifを組み合わせる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">multiple3.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="multiple3.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/multiple3.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 1 から 10 のうち、3 の倍数だけを表示する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">10</span>
+</span><span class="ln">    <span class="k">if</span> mod(k, <span class="n">3</span>) == <span class="n">0</span>
+</span><span class="ln">        disp(k)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p><code>mod(k, 3)</code> は k を 3 で割った余りです。余りが 0 なら 3 で割り切れます。内側の <code>end</code> が if の終わり、外側の <code>end</code> が for の終わりです。実行すると 3、6、9 が表示されます。</p>
+<h2 id="s4">比べる記号</h2>
+<ul><li><code>&gt;</code> より大きい　<code>&lt;</code> より小さい　<code>&gt;=</code> 以上　<code>&lt;=</code> 以下　<code>==</code> 等しい　<code>~=</code> 等しくない</li><li><code>=</code> 1つは「箱に入れる」、<code>==</code> 2つは「等しいか比べる」です。</li></ul>
+<h2 id="s5">MATLAB と Octave の違い</h2>
+<ul><li>等しいかを比べるつもりで <code>if score = 60</code> と書くと、MATLAB ではエラーになります。GNU Octave 11.3 では警告が出るだけで動いてしまいますが、これは比べているのではなく、<code>score</code> に 60 を入れています。等しいかを比べるときは <code>==</code> を使います。</li><li><code>judge(75)</code> の答えは、MATLAB では <code>ans = &#x27;合格&#x27;</code>（動画の画面）、Octave では <code>ans = 合格</code> と表示されます。中身は同じ文字です。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">正しい書き方（等しいかを比べる）</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">score = <span class="n">60</span>;
+</span><span class="ln"><span class="k">if</span> score == <span class="n">60</span>
+</span><span class="ln">    disp(<span class="s">&#x27;60点ちょうど&#x27;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h2 id="s6">ポイント</h2>
+<ul><li><code>for</code>：繰り返す（<code>end</code> で閉じる）。中の行は右にずらすと見やすくなります。</li><li><code>if</code>：条件で変える（等しいかは <code>==</code>）。<code>elseif</code> は上から順に調べ、最初に合った所だけを実行します。</li><li><code>function</code>：関数を作る（ファイルの名前と関数の名前をそろえる）。</li><li><code>end</code> を1つ忘れるとエラーになります。<code>for</code>・<code>if</code> の数と <code>end</code> の数を数えましょう。</li></ul>
+<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：前回。コマンドウィンドウ、変数、スクリプトの保存と実行</li></ul>
+<h2 id="s8">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s9">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/for.html" target="_blank" rel="noopener">for</a>・<a href="https://www.mathworks.com/help/matlab/ref/if.html" target="_blank" rel="noopener">if, elseif, else</a>・<a href="https://www.mathworks.com/help/matlab/ref/disp.html" target="_blank" rel="noopener">disp</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.mod.html" target="_blank" rel="noopener">mod</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.sum.html" target="_blank" rel="noopener">sum</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.colon.html" target="_blank" rel="noopener">colon</a>・<a href="https://www.mathworks.com/help/matlab/ref/function.html" target="_blank" rel="noopener">function</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/create-functions-in-files.html" target="_blank" rel="noopener">Create Functions in Files（MATLAB ドキュメント。ファイル名と関数名をそろえること）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/array-comparison-with-relational-operators.html" target="_blank" rel="noopener">Array Comparison with Relational Operators（MATLAB ドキュメント。比べる記号）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.ne.html" target="_blank" rel="noopener">ne（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

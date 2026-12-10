@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>23本目 表の間の値を補間で求める｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="23本目「表の間の値を補間で求める」で使った MATLAB のコード。温度センサーの校正表（0〜100 ℃、20 ℃おき）で、表に載っていない温度の電圧を interp1 で求める回のコード">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 23本目</p>
+<p class="badge">MATLAB入門 23本目</p>
+<h1>表の間の値を補間で求める</h1>
+<div class="tags"><span class="tag tE">データに合う式を探す</span></div>
+<p class="lead">温度センサーの校正表（0〜100 ℃、20 ℃おき）で、表に載っていない温度の電圧を <code>interp1</code> で求める回のコードです。電圧から温度を求める逆引き、表の外の扱い、<code>spline</code> と <code>pchip</code> でなめらかにつなぐ方法も試します。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/UXjzYBVfYB4" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="23_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">校正表の数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました。表の外の値の表示は MATLAB と GNU Octave で違います（下の「MATLAB と GNU Octave の違い」）。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>calib_lookup.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>interp_steps.m</code>）</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_23</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>calib_lookup</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="calib_lookup.m" download><code>calib_lookup.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。測った電圧5つを、校正表で温度に読みかえます。</td></tr><tr><td><a href="interp_steps.m" download><code>interp_steps.m</code></a></td><td>動画の手順を上から順に並べたもの（線形補間・逆引き・表の外・spline と pchip）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（校正表はスクリプトの中に書いています）。</p>
+<h2 id="s2">動画の最後の形（<code>calib_lookup.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=388" target="_blank" rel="noopener">▶ 動画の 6:28〜「スクリプトにまとめる」</a></p>
+<p>校正表を逆に読んで（電圧 → 温度）、測った電圧をまとめて温度にします。表の外は <code>NaN</code> にして、あれば警告を出します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">calib_lookup.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="calib_lookup.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=23/calib_lookup.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 校正表で、電圧を温度に読みかえる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 23本目「表の間の値を補間で求める」</span>
+</span><span class="ln"><span class="c">% T：温度 [℃]、V：電圧 [mV]</span>
+</span><span class="ln">T = [<span class="n">0</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span> <span class="n">80</span> <span class="n">100</span>];
+</span><span class="ln">V = [<span class="n">0.00</span> <span class="n">0.80</span> <span class="n">1.63</span> <span class="n">2.49</span> <span class="n">3.38</span> <span class="n">4.30</span>];
+</span><span class="ln"><span class="c">% 測った電圧を温度に（表の外は NaN）</span>
+</span><span class="ln">Vmeas = [<span class="n">0.45</span> <span class="n">1.20</span> <span class="n">2.00</span> <span class="n">2.95</span> <span class="n">3.90</span>];
+</span><span class="ln">Test = interp1(V, T, Vmeas, <span class="s">&#x27;linear&#x27;</span>, NaN);
+</span><span class="ln">fprintf(<span class="s">&#x27;%.2f &#x27;</span>, Test); fprintf(<span class="s">&#x27;\n&#x27;</span>);
+</span><span class="ln"><span class="k">if</span> any(isnan(Test))
+</span><span class="ln">    warning(<span class="s">&#x27;校正表の範囲外があります&#x27;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>動かすと、測った電圧5つと同じ順に、温度が <code>11.25 29.64 48.60 70.34 91.30</code> と表示されます。</p>
+<h3>表の外の電圧を足してみる</h3>
+<p>7行目を次のように書きかえて実行すると、表の一番上（4.30 mV）より大きい 4.50 mV の温度が <code>NaN</code> になり、「校正表の範囲外があります」という警告が出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">7行目を書きかえる</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">Vmeas = [<span class="n">0.45</span> <span class="n">1.20</span> <span class="n">2.00</span> <span class="n">2.95</span> <span class="n">3.90</span> <span class="n">4.50</span>];
+</span></code></pre></div>
+<h2 id="s3">動画の各章と同じにするには（<code>interp_steps.m</code>）</h2>
+<p>動画の章と同じ順に、<code>%%</code> で区切って並べています。上から順に実行すると、動画と同じ数が出ます（MATLAB のエディターでは、<code>%%</code> で区切った部分ごとに実行することもできます）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">interp_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="interp_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=23/interp_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 校正表の間の値を interp1 で求める：動画の手順を上から順に（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 23本目「表の間の値を補間で求める」</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 校正表の例</span>
+</span><span class="ln">T = [<span class="n">0</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span> <span class="n">80</span> <span class="n">100</span>];               <span class="c">% 温度 [℃]</span>
+</span><span class="ln">V = [<span class="n">0.00</span> <span class="n">0.80</span> <span class="n">1.63</span> <span class="n">2.49</span> <span class="n">3.38</span> <span class="n">4.30</span>];   <span class="c">% 電圧 [mV]</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 直線でつなぐ（線形補間）</span>
+</span><span class="ln">interp1(T, V, <span class="n">25</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. まとめて読む</span>
+</span><span class="ln">interp1(T, V, [<span class="n">25</span> <span class="n">50</span> <span class="n">75</span>])
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 逆に読む（電圧から温度を求める）</span>
+</span><span class="ln">interp1(V, T, <span class="n">2.00</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 表の外（指定しないと MATLAB は NaN、GNU Octave は NA）</span>
+</span><span class="ln">interp1(T, V, <span class="n">120</span>)
+</span><span class="ln">interp1(T, V, <span class="n">120</span>, <span class="s">&#x27;linear&#x27;</span>, <span class="s">&#x27;extrap&#x27;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 6. なめらかにつなぐ（spline）</span>
+</span><span class="ln">interp1(T, V, <span class="n">25</span>, <span class="s">&#x27;spline&#x27;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 7. 行き過ぎに気をつける（spline と pchip）</span>
+</span><span class="ln">x = <span class="n">1</span>:<span class="n">6</span>;
+</span><span class="ln">y = [<span class="n">0</span> <span class="n">0</span> <span class="n">0</span> <span class="n">1</span> <span class="n">1</span> <span class="n">1</span>];
+</span><span class="ln">xq = <span class="n">1</span>:<span class="n">0.01</span>:<span class="n">6</span>;
+</span><span class="ln">ys = interp1(x, y, xq, <span class="s">&#x27;spline&#x27;</span>);
+</span><span class="ln">yp = interp1(x, y, xq, <span class="s">&#x27;pchip&#x27;</span>);
+</span><span class="ln">[min(ys) max(ys)]
+</span><span class="ln">[min(yp) max(yp)]
+</span><span class="ln">plot(x, y, <span class="s">&#x27;o&#x27;</span>, xq, ys, xq, yp)
+</span><span class="ln">legend(<span class="s">&#x27;表の点&#x27;</span>, <span class="s">&#x27;spline&#x27;</span>, <span class="s">&#x27;pchip&#x27;</span>)
+</span><span class="ln">interp1(T, V, <span class="n">120</span>, <span class="s">&#x27;pchip&#x27;</span>, NaN)   <span class="c">% 表の外は NaN にする</span>
+</span></code></pre></div>
+<h3>直線でつなぐ・まとめて読む</h3>
+<p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=109" target="_blank" rel="noopener">▶ 動画の 1:49〜「直線でつなぐ（線形補間）」</a></p>
+<p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=156" target="_blank" rel="noopener">▶ 動画の 2:36〜「まとめて読む」</a></p>
+<p>25 ℃は 1.0075 mV です。手で計算すると 0.80 + (1.63 − 0.80) × (25 − 20) ÷ (40 − 20) = 1.0075 で、同じになります。<code>[25 50 75]</code> と並べて渡すと、<code>1.0075 2.0600 3.1575</code> が同じ順に返ります。</p>
+<h3>逆に読む</h3>
+<p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=179" target="_blank" rel="noopener">▶ 動画の 2:59〜「逆に読む」</a></p>
+<p><code>interp1(V, T, 2.00)</code> で、2.00 mV は約 48.6 ℃です（動画の画面は <code>48.6047</code>。GNU Octave 11.3 では <code>48.605</code> と表示されます。値は同じで、表示の桁数の違いです）。</p>
+<h3>表の外は読まない</h3>
+<p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=218" target="_blank" rel="noopener">▶ 動画の 3:38〜「表の外は読まない」</a></p>
+<p><code>interp1(T, V, 120)</code> は、MATLAB では <code>NaN</code>、GNU Octave では <code>NA</code> になります。<code>&#x27;linear&#x27;, &#x27;extrap&#x27;</code> で外挿すると 5.2200 mV（最後の区間の傾きが続くと仮定した値）です。</p>
+<h3>なめらかにつなぐ・行き過ぎ</h3>
+<p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=274" target="_blank" rel="noopener">▶ 動画の 4:34〜「なめらかにつなぐ」</a></p>
+<p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=315" target="_blank" rel="noopener">▶ 動画の 5:15〜「行き過ぎに気をつける」</a></p>
+<p><code>spline</code> で読むと 25 ℃は 1.0047 mV です。0 0 0 1 1 1 のように急に変わるデータでは、0.01 刻みで計算した点の最小・最大が、<code>spline</code> で約 −0.1283・1.1283（はみ出す）、<code>pchip</code> で 0・1 になります。最後の <code>interp1(T, V, 120, &#x27;pchip&#x27;, NaN)</code> は <code>NaN</code> です。</p>
+<h2 id="s4">MATLAB と GNU Octave の違い</h2>
+<ul><li>表の範囲外（温度から電圧なら 0〜100 ℃の外、逆引きなら 0.00〜4.30 mV の外）で、範囲外の扱いを指定しないとき：MATLAB の線形補間は <code>NaN</code> を返し、<code>spline</code>・<code>pchip</code>・<code>makima</code> は外挿します。GNU Octave 11.3 では、この回の <code>linear</code>・<code>spline</code>・<code>pchip</code> は、範囲外で <code>NA</code>（欠けた値を表す印）を返します。</li><li>5番目の引数に引用符なしで <code>NaN</code> を書くと、どちらでも範囲外は <code>NaN</code> です（例：<code>interp1(T, V, 120, &#x27;pchip&#x27;, NaN)</code>）。<code>calib_lookup.m</code> はこの書き方なので、どちらでも同じ表示になります。</li><li><code>isnan</code> は、GNU Octave の <code>NA</code> も見つけます（<code>isnan(NA)</code> は 1）。</li><li>GNU Octave では、段差を表すときに限り、<code>linear</code> と <code>nearest</code> で同じ <code>x</code> が続けて2点まで許されます。MATLAB では <code>x</code> は全部違う値にしてください。</li></ul>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>interp1(x, v, xq)</code> の <code>x</code> は表にある入力値、<code>v</code> はそれぞれに対応する出力値、<code>xq</code> は値を知りたい入力点です（温度から電圧を求めるなら <code>x</code> が温度、<code>v</code> が電圧）。方法を省くと線形補間（となりの2点を直線でつなぐ）です。</li><li>この例のように両方がベクトルなら、<code>x</code> と <code>v</code> の数をそろえます。MATLAB では <code>x</code> の値はすべて違う値にします。</li><li>電圧から温度を求める（逆引き）ときは <code>interp1(V, T, 2.00)</code> のように入れかえます。温度順に並べたとき、電圧が毎回大きくなるか、毎回小さくなる表で使えます。同じ電圧が続いたり、増減の向きが途中で変わったりすると、温度を一つに決められないことがあります。</li><li>5番目の引数の <code>&#x27;extrap&#x27;</code> は、選んだ方法で外挿します（120 ℃の 5.22 mV は、最後の区間の傾きが続くと仮定した値）。同じ形で続く根拠がない限り使いません。</li><li><code>spline</code> と <code>pchip</code> は、どちらも表の点を区間ごとの3次式でつなぎます。<code>spline</code> はつなぎ目で傾きの変わり方までなめらかですが、急に変わるデータでは表の値の範囲をはみ出すことがあります。<code>pchip</code> はつなぎ目で傾きがそろい、表の内側ではとなり合う点の値を越えずにつなぎます。どちらが本当の値に近いかは、間の点も測って確かめます。</li><li><code>isnan(Test)</code> は、どの結果が <code>NaN</code> かを要素ごとに調べます。<code>any(isnan(Test))</code> で一つでもあれば警告を出しています。<code>NaN</code> を含むまま <code>mean(Test)</code> を取ると <code>NaN</code> です。</li><li>別のセンサーでは、そのセンサーの校正表を使い、逆読みの条件（上がり続けるか下がり続けるか）も確かめます。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../22/index.html">22本目「散布図と相関係数」</a>：前回</li><li><a href="../15/index.html">15本目「測ったデータの欠け（NaN）の扱い」</a>：NaN、isnan</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：外挿の危なさ</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でも動きました（表の外の表示は上の「MATLAB と GNU Octave の違い」）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/double.interp1.html" target="_blank" rel="noopener">interp1（MATLAB ドキュメント。既定は線形、x は一意、外挿の既定、方法の一覧）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/pchip.html" target="_blank" rel="noopener">pchip（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

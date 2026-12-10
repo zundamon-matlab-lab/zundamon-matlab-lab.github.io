@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1本目 MATLABってそもそも何？｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="1本目「MATLABってそもそも何？」で使った MATLAB のコード。MATLAB の3つの特徴（何でも行列／番号は 1 から／グラフがすぐ描ける）を説明したときに、画面に出したコードです。">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 1本目</p>
+<p class="badge">MATLAB入門 1本目</p>
+<h1>MATLABってそもそも何？</h1>
+<div class="tags"><span class="tag tA">プログラムの書き方</span></div>
+<p class="lead">MATLAB の3つの特徴（何でも行列／番号は 1 から／グラフがすぐ描ける）を説明したときに、画面に出したコードです。どれも数行で、コマンドウィンドウに1行ずつ打っても同じ結果になります。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/Lgw5neGhXZ0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="01_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">この回は MATLAB の紹介が中心なので、コードは短い例だけです。結果の数は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">特徴その1 何でも行列（<code>matrix_ops.m</code>）</a></li><li><a href="#s3">特徴その2 番号は 1 から（<code>matrix_index.m</code>）</a></li><li><a href="#s4">特徴その3 グラフがすぐ描ける（<code>sine_plot.m</code>）</a></li><li><a href="#s5">おまけ：MATLAB の読み方のお手本（MATLAB だけ）</a></li><li><a href="#s6">続きの回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_01</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>matrix_ops</code> など。最後の <code>.m</code> は付けない）を打つと動きます。どのファイルからでも試せます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matrix_ops.m" download><code>matrix_ops.m</code></a></td><td>行列を作る・転置・2通りの掛け算（特徴その1 何でも行列）</td></tr><tr><td><a href="matrix_index.m" download><code>matrix_index.m</code></a></td><td>行と列の番号で数を取り出す（特徴その2 番号は 1 から）</td></tr><tr><td><a href="sine_plot.m" download><code>sine_plot.m</code></a></td><td>サインのグラフを2行で描く（特徴その3 グラフがすぐ描ける）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません。</p>
+<h2 id="s2">特徴その1 何でも行列（<code>matrix_ops.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=330" target="_blank" rel="noopener">▶ 動画の 5:30〜「特徴その1 何でも行列」</a></p>
+<p>角かっこの中に数を並べると行列ができます。スペースで横に区切り、<code>;</code> で次の行に移ります。<code>&#x27;</code> を付けると、縦と横を入れ替える「転置」になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">matrix_ops.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matrix_ops.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matrix_ops.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 行列を作って、掛け算を2通りでする（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」</span>
+</span><span class="ln">a = [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span> <span class="n">4</span>]      <span class="c">% 横一列の行列（スペースで区切る）</span>
+</span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>]     <span class="c">% ; で次の行へ</span>
+</span><span class="ln">a&#x27;                 <span class="c">% 転置（縦一列になる）</span>
+</span><span class="ln">B = [<span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span>]
+</span><span class="ln">A * B              <span class="c">% 行列の掛け算 → [19 22; 43 50]</span>
+</span><span class="ln">A .* B             <span class="c">% 要素ごとの掛け算（同じ場所どうし） → [5 12; 21 32]</span>
+</span></code></pre></div>
+<p><code>A * B</code> は数学の「行列の掛け算」で <code>[19 22; 43 50]</code>、<code>A .* B</code> は同じ場所どうしの掛け算で <code>[5 12; 21 32]</code> になります。点1個で意味が変わるので注意しましょう。</p>
+<h2 id="s3">特徴その2 番号は 1 から（<code>matrix_index.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「特徴その2 番号は1から」</a></p>
+<p>かっこの中に「何行目」「何列目」の順で番号を書くと、その場所の数を取り出せます。列の番号のところに <code>:</code> を書くと「その行の全部」、<code>end</code> と書くと「最後の列」です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">matrix_index.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="matrix_index.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matrix_index.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 行列の中の数を、行と列の番号で取り出す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」</span>
+</span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>; <span class="n">4</span> <span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span> <span class="n">9</span>]
+</span><span class="ln">A(<span class="n">3</span>,<span class="n">2</span>)             <span class="c">% 3行目の2列目 → 8（番号は 1 から数える）</span>
+</span><span class="ln">A(<span class="n">3</span>,:)             <span class="c">% 3行目の全部 → [7 8 9]</span>
+</span><span class="ln">A(<span class="n">3</span>,<span class="k">end</span>)           <span class="c">% 3行目の最後の列 → 9</span>
+</span></code></pre></div>
+<p><code>A(3,2)</code> は 8、<code>A(3,:)</code> は <code>[7 8 9]</code>、<code>A(3,end)</code> は 9 になります。</p>
+<h2 id="s4">特徴その3 グラフがすぐ描ける（<code>sine_plot.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=482" target="_blank" rel="noopener">▶ 動画の 8:02〜「特徴その3 グラフがすぐ描ける」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">sine_plot.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="sine_plot.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/sine_plot.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% サインのグラフを2行で描く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」</span>
+</span><span class="ln">x = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">2</span>*pi;    <span class="c">% 0 から 2π まで 0.1 刻みの数を並べる</span>
+</span><span class="ln">plot(x, sin(x))    <span class="c">% 並べた数すべてのサインをまとめて計算して、グラフにする</span>
+</span></code></pre></div>
+<p>1行目で 0 から 2π まで 0.1 刻みの数（63 個）を並べ、2行目でそのすべてのサインをまとめて計算してグラフにします。数を1個ずつ繰り返し計算する命令を書かなくてよいのが、MATLAB の強みです。</p>
+<h2 id="s5">おまけ：MATLAB の読み方のお手本（MATLAB だけ）</h2>
+<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=651" target="_blank" rel="noopener">▶ 動画の 10:51〜「おまけ：MATLABの読み方」</a></p>
+<p>MATLAB で次の2行を打って実行すると、英語の発音のお手本の声が流れます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">MATLAB で試す</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">load mtlb
+</span><span class="ln">sound(mtlb, Fs)
+</span></code></pre></div>
+<p><code>mtlb</code> は MATLAB に入っている音のデータです。GNU Octave 11.3 には入っていないので、Octave では動きません。</p>
+<h2 id="s6">続きの回</h2>
+<ul><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：次回。コマンドウィンドウでの計算・変数・行列・グラフ・スクリプトの保存を、実際に動かしながら説明</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：MATLAB とよく似た書き方ができる無料のソフト。おまけの2行のほかは、このページのコードは GNU Octave 11.3 で動きました（すべてのプログラムが同じように動くわけではありません）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/company/newsletters/articles/a-brief-history-of-matlab.html" target="_blank" rel="noopener">A Brief History of MATLAB（MathWorks）</a></li><li><a href="https://www.mathworks.com/help/matlab/learn_matlab/matrices-and-arrays.html" target="_blank" rel="noopener">Matrices and Arrays（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/math/array-indexing.html" target="_blank" rel="noopener">Array Indexing（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

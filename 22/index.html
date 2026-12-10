@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>22本目 散布図と相関係数｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="22本目「散布図と相関係数」で使った MATLAB のコード。太陽電池パネルの日射の強さと発電電力（15組）で、散布図を描き、corrcoef で相関係数を求める回のコードです。外れ">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 22本目</p>
+<p class="badge">MATLAB入門 22本目</p>
+<h1>散布図と相関係数</h1>
+<div class="tags"><span class="tag tC">論文・発表のグラフ</span><span class="tag tD">ばらつきと誤差</span></div>
+<p class="lead">太陽電池パネルの日射の強さと発電電力（15組）で、散布図を描き、<code>corrcoef</code> で相関係数を求める回のコードです。外れた点・曲がった関係・相関と原因の違い、<code>polyfit</code> と決定係数の関係も、同じデータで確かめます。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/PRc1VOUvW10" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="22_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">日射の強さ・発電電力・気温の数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>solar_corr.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>solar_corr_steps.m</code>）</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_22</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>solar_corr</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="solar_corr.m" download><code>solar_corr.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。散布図が出て、相関係数を表示します。</td></tr><tr><td><a href="solar_corr_steps.m" download><code>solar_corr_steps.m</code></a></td><td>動画の手順を上から順に並べたもの（外れた点・U 字・気温・直線の当てはめまで）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（15組の値はスクリプトの中に書いています）。</p>
+<h2 id="s2">動画の最後の形（<code>solar_corr.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=510" target="_blank" rel="noopener">▶ 動画の 8:30〜「スクリプトにまとめる」</a></p>
+<p>データを入れて、まず散布図を描き、それから相関係数を求めて表示します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">solar_corr.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="solar_corr.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/solar_corr.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 日射の強さと発電電力の関係を調べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」</span>
+</span><span class="ln"><span class="c">% G：日射の強さ [W/m^2]、P：発電電力 [W]</span>
+</span><span class="ln">G = [<span class="n">210</span> <span class="n">260</span> <span class="n">320</span> <span class="n">350</span> <span class="n">410</span> <span class="n">450</span> <span class="n">500</span> <span class="n">540</span> <span class="n">600</span> <span class="n">640</span> ...
+</span><span class="ln">     <span class="n">700</span> <span class="n">760</span> <span class="n">810</span> <span class="n">870</span> <span class="n">930</span>];
+</span><span class="ln">P = [ <span class="n">62</span>  <span class="n">70</span>  <span class="n">95</span>  <span class="n">98</span> <span class="n">121</span> <span class="n">124</span> <span class="n">146</span> <span class="n">150</span> <span class="n">172</span> <span class="n">176</span> ...
+</span><span class="ln">     <span class="n">196</span> <span class="n">205</span> <span class="n">231</span> <span class="n">233</span> <span class="n">262</span>];
+</span><span class="ln"><span class="c">% まず散布図</span>
+</span><span class="ln">scatter(G, P)
+</span><span class="ln">xlabel(<span class="s">&#x27;日射の強さ [W/m^2]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;発電電力 [W]&#x27;</span>)
+</span><span class="ln"><span class="c">% 相関係数（右上の値）</span>
+</span><span class="ln">R = corrcoef(G, P);
+</span><span class="ln">r = R(<span class="n">1</span>, <span class="n">2</span>);
+</span><span class="ln">fprintf(<span class="s">&#x27;r = %.4f (n = %d)\n&#x27;</span>, r, numel(G));
+</span></code></pre></div>
+<p>動かすと、散布図が出て、コマンドウィンドウに <code>r = 0.9972 (n = 15)</code> と表示されます。ほかの2つの量で使うときは、<code>G</code> と <code>P</code> の中身を入れかえ（測定の組をそろえる）、軸の名前と単位も変えます。散布図で、飛び離れた点や曲がった関係がないかも確かめましょう。</p>
+<h2 id="s3">動画の各章と同じにするには（<code>solar_corr_steps.m</code>）</h2>
+<p>動画の章と同じ順に、<code>%%</code> で区切って並べています。上から順に実行すると、動画と同じ数が出ます（MATLAB のエディターでは、<code>%%</code> で区切った部分ごとに実行することもできます）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">solar_corr_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="solar_corr_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/solar_corr_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 散布図と相関係数：動画の手順を上から順に（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」</span>
+</span><span class="ln"><span class="c">% G：日射の強さ [W/m^2]、P：発電電力 [W]、T：気温 [℃]（どれも同じ15回の測定、同じ順）</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 日射の強さと発電電力の例</span>
+</span><span class="ln">G = [<span class="n">210</span> <span class="n">260</span> <span class="n">320</span> <span class="n">350</span> <span class="n">410</span> <span class="n">450</span> <span class="n">500</span> <span class="n">540</span> <span class="n">600</span> <span class="n">640</span> ...
+</span><span class="ln">     <span class="n">700</span> <span class="n">760</span> <span class="n">810</span> <span class="n">870</span> <span class="n">930</span>];
+</span><span class="ln">P = [ <span class="n">62</span>  <span class="n">70</span>  <span class="n">95</span>  <span class="n">98</span> <span class="n">121</span> <span class="n">124</span> <span class="n">146</span> <span class="n">150</span> <span class="n">172</span> <span class="n">176</span> ...
+</span><span class="ln">     <span class="n">196</span> <span class="n">205</span> <span class="n">231</span> <span class="n">233</span> <span class="n">262</span>];
+</span><span class="ln">numel(G)
+</span><span class="ln">numel(P)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 散布図を描く</span>
+</span><span class="ln">scatter(G, P)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. corrcoef で相関係数を求める</span>
+</span><span class="ln">R = corrcoef(G, P)
+</span><span class="ln">r = R(<span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 相関係数の考え方（自分で計算して確かめる）</span>
+</span><span class="ln">zG = (G - mean(G)) / std(G);   <span class="c">% 平均からの差 ÷ 標準偏差</span>
+</span><span class="ln">zP = (P - mean(P)) / std(P);
+</span><span class="ln">sum(zG .* zP) / (numel(G) - <span class="n">1</span>) <span class="c">% かけて足し、14 で割る</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 相関係数が表すもの（単位を変える・符号を変える）</span>
+</span><span class="ln">R = corrcoef(G, P / <span class="n">1000</span>); R(<span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln">R = corrcoef(G, -P); R(<span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 6. 外れた点に気をつける（8回目だけ 150 W → 40 W）</span>
+</span><span class="ln">P2 = P;
+</span><span class="ln">P2(<span class="n">8</span>) = <span class="n">40</span>;
+</span><span class="ln">figure
+</span><span class="ln">scatter(G, P2)
+</span><span class="ln">R = corrcoef(G, P2); R(<span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 7. 曲がった関係（U 字）</span>
+</span><span class="ln">x = -<span class="n">5</span>:<span class="n">5</span>;
+</span><span class="ln">y = x.^<span class="n">2</span>;
+</span><span class="ln">figure
+</span><span class="ln">scatter(x, y)
+</span><span class="ln">R = corrcoef(x, y); R(<span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 8. 相関と原因は違う（気温）</span>
+</span><span class="ln">T = [<span class="n">12</span> <span class="n">15</span> <span class="n">14</span> <span class="n">17</span> <span class="n">18</span> <span class="n">17</span> <span class="n">20</span> <span class="n">21</span> <span class="n">22</span> <span class="n">21</span> ...
+</span><span class="ln">     <span class="n">24</span> <span class="n">25</span> <span class="n">26</span> <span class="n">25</span> <span class="n">28</span>];   <span class="c">% 気温 [℃]（同じ測定順）</span>
+</span><span class="ln">R = corrcoef(T, P); R(<span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln">R = corrcoef(T, G); R(<span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 9. 直線を当てはめる</span>
+</span><span class="ln">c = polyfit(G, P, <span class="n">1</span>)
+</span><span class="ln">r^<span class="n">2</span>   <span class="c">% 最初に求めた G と P の相関係数を使う</span>
+</span></code></pre></div>
+<h3>散布図と相関係数</h3>
+<p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=105" target="_blank" rel="noopener">▶ 動画の 1:45〜「散布図を描く」</a></p>
+<p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=150" target="_blank" rel="noopener">▶ 動画の 2:30〜「corrcoefで相関係数を求める」</a></p>
+<p><code>R = corrcoef(G, P)</code> は 2×2 の行列で、右上と左下が 0.9972 です。<code>r = R(1, 2)</code> で右上を取り出します。</p>
+<h3>相関係数の考え方</h3>
+<p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=208" target="_blank" rel="noopener">▶ 動画の 3:28〜「相関係数の考え方」</a></p>
+<p>それぞれの平均からの差を標準偏差で割り、同じ回どうしでかけて足し、14（組の数 − 1）で割ると、<code>corrcoef</code> と同じ 0.9972 になります（ファイルの「4.」の3行）。</p>
+<h3>相関係数が表すもの</h3>
+<p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=262" target="_blank" rel="noopener">▶ 動画の 4:22〜「相関係数が表すもの」</a></p>
+<p>W を kW に直しても（<code>P / 1000</code>）0.9972 のまま、<code>P</code> だけにマイナスをかけると −0.9972 です。</p>
+<h3>外れた点・曲がった関係</h3>
+<p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=301" target="_blank" rel="noopener">▶ 動画の 5:01〜「外れた点に気をつける」</a></p>
+<p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=348" target="_blank" rel="noopener">▶ 動画の 5:48〜「曲がった関係」</a></p>
+<p>8回目だけ 150 W を 40 W にすると 0.9048 に下がります。U 字に並ぶ <code>y = x.^2</code> では 0 です。</p>
+<h3>相関と原因・直線の当てはめ</h3>
+<p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=401" target="_blank" rel="noopener">▶ 動画の 6:41〜「相関と原因は違う」</a></p>
+<p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=454" target="_blank" rel="noopener">▶ 動画の 7:34〜「直線を当てはめる」</a></p>
+<p>気温と発電電力は 0.9793、気温と日射の強さは 0.9772 です。<code>polyfit(G, P, 1)</code> は傾き 0.2717・切片 4.7981、<code>r^2</code> は 0.9944 で、決定係数と同じになります。</p>
+<h2 id="s4">ポイント</h2>
+<ul><li>散布図は、2つの量の組ごとに1つの点を打つグラフです。<code>G</code> と <code>P</code> は同じ順番で組になっている必要があります。</li><li><code>R = corrcoef(G, P)</code> は 2×2 の行列です。行も列も、1番が <code>G</code>、2番が <code>P</code>。<code>G</code> と <code>P</code> の相関係数は右上の <code>R(1, 2)</code>（左下も同じ値）。片方の値が全部同じだと、標準偏差が 0 なので <code>NaN</code> になります。欠けた値（<code>NaN</code>）がある測定回を除くときは <code>corrcoef(G, P, &#x27;Rows&#x27;, &#x27;complete&#x27;)</code> と書きます。</li><li>ピアソンの相関係数は、<code>G</code> と <code>P</code> それぞれの平均からの差を、それぞれの標本標準偏差（<code>std</code> の既定）で割り、同じ測定回どうしでかけて足し、（組の数 − 1）で割った値です（この例では 14）。単位がなく、−1 から 1 の範囲になります。正なら右上がり、負なら右下がりで、絶対値が 1 に近いほど点が直線に近く並びます。傾きの大きさではないので、W を kW にしても値は同じで、片方だけに −1 をかけると符号が反対になります。</li><li>どこから「強い相関」と呼ぶかは、分野や目的で違います。</li><li>飛び離れた点に引っぱられやすく、この例では、影がかかった回を想定して 8 回目だけ 150 W から 40 W に変えると、0.9972 から 0.9048 に下がりました（点の位置によっては、逆に強く見えることもあります）。消す前に測定の記録を確かめます。</li><li>曲がった関係では 0 に近くなることがあります（この例では <code>x</code> を左右対称に取っているため、左右の寄与が打ち消しあって 0）。0 に近くても「関係がない」とは限りません。</li><li>相関があっても、原因とは限りません。この例では、気温と発電電力、気温と日射の強さの相関係数が、どちらも約 0.98 です。日射の影響が、気温と発電電力の関係に混じっている可能性があります（交絡）。パネルの温度そのものの影響を調べるには、日射をそろえてパネルの温度を変える実験が考えられます。</li><li><code>polyfit(G, P, 1)</code> で、傾き約 0.272、切片約 4.80 W の直線になります。日射の強さが 1 W/m² 増えると、直線上の予測値は約 0.272 W 増えます（測った範囲の中で読む）。同じ測定の組で、日射の強さ1つから発電電力を予測する切片つきの最小二乗直線を当てはめると、決定係数は相関係数の2乗（0.9972² ≒ 0.9944）になります。</li></ul>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../21/index.html">21本目「2次元のデータをグラフに」</a>：前回</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：平均、標準偏差</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：polyfit、決定係数</li></ul>
+<h2 id="s6">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でもそのまま動きました（グラフの見た目や日本語の軸ラベルの表示は、環境によって変わることがあります）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s7">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/corrcoef.html" target="_blank" rel="noopener">corrcoef（MATLAB ドキュメント。相関係数、ピアソンの相関係数の式）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/scatter.html" target="_blank" rel="noopener">scatter（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/polyfit.html" target="_blank" rel="noopener">polyfit（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

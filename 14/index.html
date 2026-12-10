@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14本目 論文・発表に使えるグラフ｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="14本目「論文・発表に使えるグラフ」で使った MATLAB のコード。測ったデータのグラフを、論文や学会発表に貼れるように整えます。軸の名前と単位・字の大きさ・線の種類、subplot と ">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 14本目</p>
+<p class="badge">MATLAB入門 14本目</p>
+<h1>論文・発表に使えるグラフ</h1>
+<div class="tags"><span class="tag tC">論文・発表のグラフ</span></div>
+<p class="lead">測ったデータのグラフを、論文や学会発表に貼れるように整えます。軸の名前と単位・字の大きさ・線の種類、subplot と tiledlayout で並べる、errorbar で誤差棒、semilogy で対数の軸、yyaxis で2つの縦軸、exportgraphics で 300 dpi の PNG とベクター形式の PDF に保存します。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/BEDcNWhD3_Y" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="14_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">測った値の数字は、説明しやすいように選んだ例です。動画のグラフは説明用に描いた図なので、このページには、同じ図を MATLAB で描くコードを置きました。</p>
+<p class="note">fontsize・tiledlayout・yyaxis・exportgraphics は GNU Octave 11.3 にないので、Octave 用のファイル（<code>paper_figs_octave.m</code>）を別に置きました。計算の数値は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>errorbar_fig.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">GNU Octave で試すとき</a></li><li><a href="#s5">うまくいかないとき</a></li><li><a href="#s6">ポイント</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_14</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>errorbar_fig</code> など。最後の <code>.m</code> は付けない）を打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="errorbar_fig.m" download><code>errorbar_fig.m</code></a></td><td>動画の最後の形。3回ずつ測った値を誤差棒で描いて、<code>fig1.png</code> に保存します。<strong>まずこれを実行</strong>します</td></tr><tr><td><a href="motor_speed.m" download><code>motor_speed.m</code></a></td><td>モーターの回転の速さのグラフに、軸の名前と単位を付け、字を大きくする</td></tr><tr><td><a href="line_styles.m" download><code>line_styles.m</code></a></td><td>白黒でも見分けられるように、線の種類と印を変える</td></tr><tr><td><a href="motor_subplot.m" download><code>motor_subplot.m</code></a></td><td>回転の速さと電流を、subplot で上下に並べる</td></tr><tr><td><a href="motor_tiledlayout.m" download><code>motor_tiledlayout.m</code></a></td><td>同じ図を tiledlayout と nexttile で並べる</td></tr><tr><td><a href="discharge_semilogy.m" download><code>discharge_semilogy.m</code></a></td><td>コンデンサーの放電の電圧を、ふつうの軸と対数の軸で描く</td></tr><tr><td><a href="motor_yyaxis.m" download><code>motor_yyaxis.m</code></a></td><td>回転の速さと電流を、左右2つの縦軸で重ねる</td></tr><tr><td><a href="paper_figs_octave.m" download><code>paper_figs_octave.m</code></a></td><td>GNU Octave 用。上の図を、Octave にある関数（set・subplot・plotyy・print）で描く</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません。モーターの回転の速さと電流は、9本目と同じ式を <code>ode45</code> で解いて作ります。</p>
+<p>MATLAB の版によって使えない関数があります。<code>fontsize</code> は R2022a から、<code>exportgraphics</code> は R2020a から、<code>tiledlayout</code> と <code>nexttile</code> は R2019b から、<code>yyaxis</code> は R2016a からです。R2021b 以前の MATLAB では、<code>fontsize(gcf, 14, &#x27;points&#x27;)</code> の行を <code>set(gca, &#x27;FontSize&#x27;, 14)</code> に置き換えてください（subplot のときは、それぞれのグラフを描いた直後に）。</p>
+<h2 id="s2">動画の最後の形（<code>errorbar_fig.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=578" target="_blank" rel="noopener">▶ 動画の 9:38〜「スクリプトにまとめる」</a></p>
+<p>電圧を 2〜10 V に変えて、回転の速さを3回ずつ測った例です。<code>W</code> の1行が、同じ電圧で測った3回分です。黄色の行が、平均と標準偏差・誤差棒・字の大きさ・保存の所です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">errorbar_fig.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="errorbar_fig.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/errorbar_fig.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 3回ずつ測った回転の速さを、誤差棒で描いて保存する（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln">V = (<span class="n">2</span>:<span class="n">2</span>:<span class="n">10</span>)&#x27;;                 <span class="c">% 電圧 [V]</span>
+</span><span class="ln">W = [<span class="n">9.2</span> <span class="n">10.9</span> <span class="n">10.1</span>; <span class="n">18.7</span> <span class="n">21.4</span> <span class="n">20.0</span>; <span class="n">28.6</span> <span class="n">31.8</span> <span class="n">29.9</span>;
+</span><span class="ln">     <span class="n">38.2</span> <span class="n">42.1</span> <span class="n">40.3</span>; <span class="n">47.9</span> <span class="n">52.6</span> <span class="n">50.1</span>];   <span class="c">% [rad/s]</span>
+</span><span class="ln"><span class="c">% 平均と標準偏差（行ごと）</span>
+</span><span class="ln hl">m = mean(W, <span class="n">2</span>);
+</span><span class="ln hl">s = std(W, <span class="n">0</span>, <span class="n">2</span>);
+</span><span class="ln"><span class="c">% 誤差棒で描く</span>
+</span><span class="ln">figure
+</span><span class="ln hl">errorbar(V, m, s, <span class="s">&#x27;o&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln hl">fontsize(gcf, <span class="n">14</span>, <span class="s">&#x27;points&#x27;</span>)   <span class="c">% R2022a 以降</span>
+</span><span class="ln"><span class="c">% 保存する</span>
+</span><span class="ln hl">exportgraphics(gcf, <span class="s">&#x27;fig1.png&#x27;</span>, <span class="s">&#x27;Resolution&#x27;</span>, <span class="n">300</span>)
+</span></code></pre></div>
+<p>平均 <code>m</code> は 10.067、20.033、30.100、40.200、50.200、標準偏差 <code>s</code> は 0.8505、1.3503、1.6093、1.9519、2.3516 です。現在のフォルダーに <code>fig1.png</code>（300 dpi）ができます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>見やすいグラフの基本</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=64" target="_blank" rel="noopener">▶ 動画の 1:04〜「見やすいグラフの基本」</a></p>
+<p>どのグラフにも共通の基本は、軸の名前と単位、字の大きさ、線の太さと種類の3つです。黄色の行で、軸の名前のあとに角かっこで単位を書き、字を 14 ポイントにします。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_speed.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="motor_speed.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/motor_speed.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% モーターの回転の速さのグラフに、軸の名前と単位を付け、字を大きくする（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
+</span><span class="ln">Vs = <span class="n">10</span>; R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">f = @(t, x) [(Vs - R*x(<span class="n">1</span>) - K*x(<span class="n">2</span>))/L; ...
+</span><span class="ln">             (K*x(<span class="n">1</span>) - b*x(<span class="n">2</span>))/J];
+</span><span class="ln">[t, X] = ode45(f, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span>; <span class="n">0</span>]);
+</span><span class="ln"><span class="c">% t は時刻 [s]、X の1列目は電流 [A]、2列目は回転の速さ [rad/s]</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, X(:, <span class="n">2</span>), <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)
+</span><span class="ln hl">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln hl">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln hl">fontsize(gcf, <span class="n">14</span>, <span class="s">&#x27;points&#x27;</span>)   <span class="c">% R2022a 以降（古い MATLAB では set(gca, &#x27;FontSize&#x27;, 14)）</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">もっと古い MATLAB では</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">set(gca, <span class="s">&#x27;FontSize&#x27;</span>, <span class="n">14</span>)    <span class="c">% 今選んでいるグラフの軸の字の大きさ</span>
+</span></code></pre></div>
+<p>白黒で印刷しても、色が見分けにくい人にもわかるように、線の種類（実線・破線・点線）と印（丸・三角・四角）を変えます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">line_styles.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="line_styles.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/line_styles.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 白黒でも見分けられるように、線の種類と印を変える（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln">x = <span class="n">0</span>:<span class="n">10</span>;
+</span><span class="ln">figure
+</span><span class="ln">plot(x, <span class="n">2</span>*x, <span class="s">&#x27;-ok&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)          <span class="c">% 実線と丸</span>
+</span><span class="ln">hold on
+</span><span class="ln">plot(x, <span class="n">1.5</span>*x + <span class="n">2</span>, <span class="s">&#x27;--^k&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)   <span class="c">% 破線と三角</span>
+</span><span class="ln">plot(x, x + <span class="n">5</span>, <span class="s">&#x27;:sk&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)        <span class="c">% 点線と四角</span>
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;x&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;y&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;条件A&#x27;</span>, <span class="s">&#x27;条件B&#x27;</span>, <span class="s">&#x27;条件C&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;northwest&#x27;</span>)
+</span></code></pre></div>
+<h3>図を並べる（subplot と tiledlayout）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=132" target="_blank" rel="noopener">▶ 動画の 2:12〜「図を並べる subplot」</a></p>
+<p><code>subplot(2, 1, 1)</code> は「縦2・横1 に分けた、1番目の場所」です。場所の番号は、左上から右へ、行ごとに数えます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_subplot.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="motor_subplot.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/motor_subplot.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% モーターの回転の速さと電流を、subplot で上下に並べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
+</span><span class="ln">Vs = <span class="n">10</span>; R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">f = @(t, x) [(Vs - R*x(<span class="n">1</span>) - K*x(<span class="n">2</span>))/L; ...
+</span><span class="ln">             (K*x(<span class="n">1</span>) - b*x(<span class="n">2</span>))/J];
+</span><span class="ln">[t, X] = ode45(f, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span>; <span class="n">0</span>]);
+</span><span class="ln"><span class="c">% t は時刻 [s]、X の1列目は電流 [A]、2列目は回転の速さ [rad/s]</span>
+</span><span class="ln"><span class="c">% 上下に並べる</span>
+</span><span class="ln">figure
+</span><span class="ln hl">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">1</span>)          <span class="c">% 縦2・横1 の 1番目</span>
+</span><span class="ln">plot(t, X(:, <span class="n">2</span>))
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln hl">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">2</span>)          <span class="c">% 縦2・横1 の 2番目</span>
+</span><span class="ln">plot(t, X(:, <span class="n">1</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電流 [A]&#x27;</span>)
+</span><span class="ln">fontsize(gcf, <span class="n">14</span>, <span class="s">&#x27;points&#x27;</span>)   <span class="c">% R2022a 以降</span>
+</span></code></pre></div>
+<p>R2019b 以降では、<code>tiledlayout</code> で並べ方を決めて、<code>nexttile</code> で次の場所に進む書き方がすすめられています。番号を数えなくてすみます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_tiledlayout.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="motor_tiledlayout.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/motor_tiledlayout.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% モーターの回転の速さと電流を、tiledlayout で上下に並べる（説明用の例。R2019b 以降）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
+</span><span class="ln">Vs = <span class="n">10</span>; R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">f = @(t, x) [(Vs - R*x(<span class="n">1</span>) - K*x(<span class="n">2</span>))/L; ...
+</span><span class="ln">             (K*x(<span class="n">1</span>) - b*x(<span class="n">2</span>))/J];
+</span><span class="ln">[t, X] = ode45(f, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span>; <span class="n">0</span>]);
+</span><span class="ln"><span class="c">% t は時刻 [s]、X の1列目は電流 [A]、2列目は回転の速さ [rad/s]</span>
+</span><span class="ln"><span class="c">% 上下に並べる</span>
+</span><span class="ln">figure
+</span><span class="ln hl">tiledlayout(<span class="n">2</span>, <span class="n">1</span>)         <span class="c">% 並べ方を決める（縦2・横1）</span>
+</span><span class="ln hl">nexttile                  <span class="c">% 次の場所に進む</span>
+</span><span class="ln">plot(t, X(:, <span class="n">2</span>))
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln hl">nexttile
+</span><span class="ln">plot(t, X(:, <span class="n">1</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電流 [A]&#x27;</span>)
+</span><span class="ln">fontsize(gcf, <span class="n">14</span>, <span class="s">&#x27;points&#x27;</span>)   <span class="c">% R2022a 以降</span>
+</span></code></pre></div>
+<h3>ばらつきを見せる（errorbar）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=240" target="_blank" rel="noopener">▶ 動画の 4:00〜「ばらつきを見せる errorbar」</a></p>
+<p>上の <code>errorbar_fig.m</code> と同じです。丸が平均、丸から上の端・下の端までが、それぞれ標準偏差です（端から端までは標準偏差の2倍）。図の説明に「平均 ± 標準偏差、各電圧で3回測定」のように、棒が何かを書きます。</p>
+<h3>桁の違う数を見せる（semilogy）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=344" target="_blank" rel="noopener">▶ 動画の 5:44〜「桁の違う数を見せる semilogy」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">discharge_semilogy.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="discharge_semilogy.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/discharge_semilogy.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% コンデンサーの放電の電圧を、ふつうの軸と対数の軸で描く（説明用に式で作ったデータ）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln">tD = <span class="n">0</span>:<span class="n">0.25</span>:<span class="n">3</span>;            <span class="c">% 時刻 [s]（モーターの t と混ざらない名前）</span>
+</span><span class="ln">v = <span class="n">10</span>*exp(-<span class="n">2</span>*tD);        <span class="c">% 電圧 [V]</span>
+</span><span class="ln"><span class="c">% ふつうの軸</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(tD, v, <span class="s">&#x27;o-&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln"><span class="c">% 縦の軸だけ対数の目盛り</span>
+</span><span class="ln">figure
+</span><span class="ln">semilogy(tD, v, <span class="s">&#x27;o-&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span></code></pre></div>
+<p>ふつうの軸では、後半の小さな違いが見えません。<code>semilogy</code> で縦の軸を対数の目盛りにすると、同じ時間ごとに同じ割合で減るので、まっすぐな線になります。横だけ対数は <code>semilogx</code>、横も縦も対数は <code>loglog</code> です。</p>
+<h3>2つの縦軸（yyaxis）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=441" target="_blank" rel="noopener">▶ 動画の 7:21〜「2つの縦軸 yyaxis」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_yyaxis.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="motor_yyaxis.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/motor_yyaxis.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% モーターの回転の速さと電流を、左右2つの縦軸で重ねる（説明用の例。R2016a 以降）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
+</span><span class="ln">Vs = <span class="n">10</span>; R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">f = @(t, x) [(Vs - R*x(<span class="n">1</span>) - K*x(<span class="n">2</span>))/L; ...
+</span><span class="ln">             (K*x(<span class="n">1</span>) - b*x(<span class="n">2</span>))/J];
+</span><span class="ln">[t, X] = ode45(f, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span>; <span class="n">0</span>]);
+</span><span class="ln"><span class="c">% t は時刻 [s]、X の1列目は電流 [A]、2列目は回転の速さ [rad/s]</span>
+</span><span class="ln"><span class="c">% 2つの縦軸</span>
+</span><span class="ln">figure
+</span><span class="ln hl">yyaxis left               <span class="c">% 左の縦軸を使う</span>
+</span><span class="ln">plot(t, X(:, <span class="n">2</span>))
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln hl">yyaxis right              <span class="c">% 右の縦軸に切り替える</span>
+</span><span class="ln">plot(t, X(:, <span class="n">1</span>), <span class="s">&#x27;--&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電流 [A]&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;回転の速さ（左軸）&#x27;</span>, <span class="s">&#x27;電流（右軸）&#x27;</span>)
+</span></code></pre></div>
+<p>左右は別々の目盛りなので、2本の線が交わる高さで値が等しいとは言えません。迷わせそうなら、上下に並べてください。</p>
+<h3>論文用に保存する（exportgraphics）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=496" target="_blank" rel="noopener">▶ 動画の 8:16〜「論文用に保存する」</a></p>
+<p>図を描いた後に打ちます。名前だけなら、現在のフォルダーに保存されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで（R2020a 以降）</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">exportgraphics(gcf, <span class="s">&#x27;fig1.png&#x27;</span>, <span class="s">&#x27;Resolution&#x27;</span>, <span class="n">300</span>)        <span class="c">% 1インチあたり 300 個の点の PNG</span>
+</span><span class="ln">exportgraphics(gcf, <span class="s">&#x27;fig1.pdf&#x27;</span>, <span class="s">&#x27;ContentType&#x27;</span>, <span class="s">&#x27;vector&#x27;</span>)  <span class="c">% 線や字を形のまま保存する PDF</span>
+</span></code></pre></div>
+<p><code>Resolution</code> は PNG などの画像のときの指定で、ベクター形式の PDF には効きません。どの形にするかは、出す先の決まりに合わせます。</p>
+<h2 id="s4">GNU Octave で試すとき</h2>
+<p>GNU Octave 11.3 には、<code>subplot</code>・<code>errorbar</code>・<code>semilogy</code>・<code>mean</code>・<code>std</code>・<code>ode45</code> はありますが、<code>fontsize</code>・<code>tiledlayout</code>・<code>nexttile</code>・<code>yyaxis</code>・<code>exportgraphics</code> はありません。次のように置き換えた版が <code>paper_figs_octave.m</code> です。</p>
+<ul><li>字の大きさ：<code>fontsize</code> の行のかわりに、それぞれのグラフを描いた直後に <code>set(gca, &#x27;FontSize&#x27;, 14)</code></li><li>並べる：<code>tiledlayout</code> のかわりに <code>subplot</code></li><li>2つの縦軸：<code>yyaxis</code> のかわりに <code>plotyy</code></li><li>保存：<code>exportgraphics</code> のかわりに <code>print(&#x27;-dpng&#x27;, &#x27;-r300&#x27;, &#x27;fig1.png&#x27;)</code> と <code>print(&#x27;-dpdf&#x27;, &#x27;fig1.pdf&#x27;)</code>（PDF は余白が MATLAB と違うことがあります）</li><li>Octave の <code>errorbar</code> は、<code>&#x27;LineWidth&#x27;, 1.5</code> をいっしょに渡すとエラーになるので、描いた後に <code>set</code> で太くします。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">paper_figs_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="paper_figs_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/paper_figs_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% この回のグラフを GNU Octave で描く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln"><span class="c">% Octave にない fontsize・tiledlayout・yyaxis・exportgraphics を、set・subplot・plotyy・print に置き換えた版</span>
+</span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
+</span><span class="ln">Vs = <span class="n">10</span>; R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">f = @(t, x) [(Vs - R*x(<span class="n">1</span>) - K*x(<span class="n">2</span>))/L; ...
+</span><span class="ln">             (K*x(<span class="n">1</span>) - b*x(<span class="n">2</span>))/J];
+</span><span class="ln">[t, X] = ode45(f, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span>; <span class="n">0</span>]);
+</span><span class="ln"><span class="c">% t は時刻 [s]、X の1列目は電流 [A]、2列目は回転の速さ [rad/s]</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 軸の名前と単位・字の大きさ（fontsize のかわりに、グラフを描いた直後に set）</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(t, X(:, <span class="n">2</span>), <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">set(gca, <span class="s">&#x27;FontSize&#x27;</span>, <span class="n">14</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 上下に並べる（tiledlayout のかわりに subplot）</span>
+</span><span class="ln">figure
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">1</span>)
+</span><span class="ln">plot(t, X(:, <span class="n">2</span>))
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">set(gca, <span class="s">&#x27;FontSize&#x27;</span>, <span class="n">14</span>)
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln">plot(t, X(:, <span class="n">1</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電流 [A]&#x27;</span>)
+</span><span class="ln">set(gca, <span class="s">&#x27;FontSize&#x27;</span>, <span class="n">14</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 誤差棒（3回ずつ測った例）と保存（exportgraphics のかわりに print）</span>
+</span><span class="ln">V = (<span class="n">2</span>:<span class="n">2</span>:<span class="n">10</span>)&#x27;;
+</span><span class="ln">W = [<span class="n">9.2</span> <span class="n">10.9</span> <span class="n">10.1</span>; <span class="n">18.7</span> <span class="n">21.4</span> <span class="n">20.0</span>; <span class="n">28.6</span> <span class="n">31.8</span> <span class="n">29.9</span>;
+</span><span class="ln">     <span class="n">38.2</span> <span class="n">42.1</span> <span class="n">40.3</span>; <span class="n">47.9</span> <span class="n">52.6</span> <span class="n">50.1</span>];
+</span><span class="ln">m = mean(W, <span class="n">2</span>);
+</span><span class="ln">s = std(W, <span class="n">0</span>, <span class="n">2</span>);
+</span><span class="ln">figure
+</span><span class="ln">h = errorbar(V, m, s, <span class="s">&#x27;o&#x27;</span>);       <span class="c">% Octave の errorbar は &#x27;LineWidth&#x27; を一緒に渡せない</span>
+</span><span class="ln">set(h, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">set(gca, <span class="s">&#x27;FontSize&#x27;</span>, <span class="n">14</span>)
+</span><span class="ln">print(<span class="s">&#x27;-dpng&#x27;</span>, <span class="s">&#x27;-r300&#x27;</span>, <span class="s">&#x27;fig1.png&#x27;</span>)
+</span><span class="ln">print(<span class="s">&#x27;-dpdf&#x27;</span>, <span class="s">&#x27;fig1.pdf&#x27;</span>)        <span class="c">% 余白が MATLAB と違うことがある</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 2つの縦軸（yyaxis のかわりに plotyy）</span>
+</span><span class="ln">figure
+</span><span class="ln">[ax, hL, hR] = plotyy(t, X(:, <span class="n">2</span>), t, X(:, <span class="n">1</span>));
+</span><span class="ln">ylabel(ax(<span class="n">1</span>), <span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">2</span>), <span class="s">&#x27;電流 [A]&#x27;</span>)
+</span><span class="ln">set(hR, <span class="s">&#x27;LineStyle&#x27;</span>, <span class="s">&#x27;--&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">legend([hL, hR], <span class="s">&#x27;回転の速さ（左軸）&#x27;</span>, <span class="s">&#x27;電流（右軸）&#x27;</span>)
+</span></code></pre></div>
+<h2 id="s5">うまくいかないとき</h2>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=619" target="_blank" rel="noopener">▶ 動画の 10:19〜「うまくいかないとき」</a></p>
+<ul><li>subplot で前のグラフが消えた：同じ番号の場所で <code>plot</code> すると、前の線が置き換わります。番号を確かめます。</li><li>平均が5つ出ない：<code>mean(W, 2)</code> の2番目の数、<code>std(W, 0, 2)</code> の3番目の数が、計算の向きです。どちらも 2 にして行ごとに計算します。</li><li>保存した画像の字が小さい：保存する前に字を大きくして、貼る大きさで読めるか確かめます。</li></ul>
+<h2 id="s6">ポイント</h2>
+<ul><li><code>mean(W, 2)</code> と <code>std(W, 0, 2)</code> の 2 は、行ごと（横の向き）に計算する指定です。<code>std</code> の真ん中の 0 は、平均との差の2乗の和を n−1（この例では2）で割って平方根をとる、ふつうの標準偏差の指定です。</li><li><code>semilogy</code> は横軸が線形、縦軸だけが対数です。対数の軸に 0 は表示されず、正と負が混ざると正の点だけが表示されます（この例の電圧はすべて正）。点が消えたら、縦のデータに 0 やマイナスがないか見ます。</li><li><code>fontsize(gcf, 14, &#x27;points&#x27;)</code> は R2022a から、<code>tiledlayout</code> と <code>nexttile</code> は R2019b から、<code>exportgraphics</code> は R2020a から、<code>yyaxis</code> は R2016a から使えます。古い MATLAB では、字の大きさは <code>set(gca, &#x27;FontSize&#x27;, 14)</code>（現在の座標軸だけ）で変えます。</li><li><code>gcf</code> は今の図全体、<code>gca</code> は今選んでいるグラフの軸です。</li></ul>
+<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../13/index.html">13本目「連立方程式を行列で解く」</a>：前回</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：plot、凡例、軸の範囲、exportgraphics</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：モーターの回転の速さと電流（ode45）</li></ul>
+<h2 id="s8">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。この回は、上の「GNU Octave で試すとき」の <code>paper_figs_octave.m</code> を使ってください。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s9">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/subplot.html" target="_blank" rel="noopener">subplot（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/tiledlayout.html" target="_blank" rel="noopener">tiledlayout（MATLAB ドキュメント。R2019b から、subplot より推奨）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/errorbar.html" target="_blank" rel="noopener">errorbar（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/semilogy.html" target="_blank" rel="noopener">semilogy（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/yyaxis.html" target="_blank" rel="noopener">yyaxis（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/exportgraphics.html" target="_blank" rel="noopener">exportgraphics（MATLAB ドキュメント。Resolution、ContentType=&quot;vector&quot;）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fontsize.html" target="_blank" rel="noopener">fontsize（MATLAB ドキュメント。R2022a から）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24本目 fprintf と sprintf｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="24本目「fprintf と sprintf」で使った MATLAB のコード。計算した結果を、fprintf で書式を決めて見やすく表示し、sprintf で番号つきのファイル名やグラフの題名を作る">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 24本目</p>
+<p class="badge">MATLAB入門 24本目</p>
+<h1>fprintf と sprintf</h1>
+<div class="tags"><span class="tag tA">プログラムの書き方</span></div>
+<p class="lead">計算した結果を、<code>fprintf</code> で書式を決めて見やすく表示し、<code>sprintf</code> で番号つきのファイル名やグラフの題名を作る回のコードです。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/oSIsObt21zA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="24_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">数字は説明のために作った例です。表示は Windows 版 GNU Octave 11.3 で確かめました（<code>disp</code> の表示の桁数や、書式に合わない値を渡したときの表示は、環境によって変わります）。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>print_results.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>fprintf_steps.m</code>）</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_24</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>print_results</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="print_results.m" download><code>print_results.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。試料ごとの結果を表の形で表示し、保存用のファイル名を作ります。</td></tr><tr><td><a href="fprintf_steps.m" download><code>fprintf_steps.m</code></a></td><td>動画の手順を上から順に並べたもの（書式・幅・並びのくり返し・sprintf・題名）</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません。<code>print_results.m</code> もファイル名を作って表示するだけで、ファイルは作りません。</p>
+<h2 id="s2">動画の最後の形（<code>print_results.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=489" target="_blank" rel="noopener">▶ 動画の 8:09〜「スクリプトにまとめる」</a></p>
+<p>表は試料ごとに1行です。<code>for</code> で、名前・平均・回数の順に渡し、幅をそろえて表示します。最後に、<code>sprintf</code> で保存用のファイル名を作って、画面で確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">print_results.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="print_results.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/print_results.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 試料ごとの結果を表で表示（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」</span>
+</span><span class="ln">names = {<span class="s">&#x27;A&#x27;</span>, <span class="s">&#x27;B&#x27;</span>, <span class="s">&#x27;C&#x27;</span>};
+</span><span class="ln">m = [<span class="n">10.17</span> <span class="n">12.25</span> <span class="n">11.08</span>];   <span class="c">% 平均</span>
+</span><span class="ln">n = [<span class="n">3</span> <span class="n">4</span> <span class="n">5</span>];               <span class="c">% 回数</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%-4s %7s %3s\n&#x27;</span>, <span class="s">&#x27;name&#x27;</span>, <span class="s">&#x27;mean&#x27;</span>, <span class="s">&#x27;n&#x27;</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(names)
+</span><span class="ln">    fprintf(<span class="s">&#x27;%-4s %7.2f %3d\n&#x27;</span>, names{k}, m(k), n(k));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="c">% 保存用のファイル名（表示だけ）</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(names)
+</span><span class="ln">    fn = sprintf(<span class="s">&#x27;res_%02d_%s.csv&#x27;</span>, k, names{k});
+</span><span class="ln">    disp(fullfile(<span class="s">&#x27;results&#x27;</span>, fn))
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>動かすと、次のように表示されます（Windows の例。macOS・Linux では <code>\</code> が <code>/</code> になります）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（GNU Octave 11.3、Windows）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">name    mean   n
+</span><span class="ln">A      10.17   3
+</span><span class="ln">B      12.25   4
+</span><span class="ln">C      11.08   5
+</span><span class="ln">results\res_01_A.csv
+</span><span class="ln">results\res_02_B.csv
+</span><span class="ln">results\res_03_C.csv
+</span></code></pre></div>
+<p>名前は左に、平均と回数は右にそろいます。実際にファイルに保存するときは、8本目の内容を見てください。</p>
+<h2 id="s3">動画の各章と同じにするには（<code>fprintf_steps.m</code>）</h2>
+<p>動画の章と同じ順に、<code>%%</code> で区切って並べています。上から順に実行すると、動画と同じ表示が出ます（MATLAB のエディターでは、<code>%%</code> で区切った部分ごとに実行することもできます）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">fprintf_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="fprintf_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/fprintf_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% fprintf と sprintf：動画の手順を上から順に（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. disp だと困ること</span>
+</span><span class="ln">T = <span class="n">25.4567</span>;
+</span><span class="ln">disp(T)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. fprintf の基本</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;temp = %.2f C\n&#x27;</span>, T)
+</span><span class="ln">fprintf(<span class="s">&#x27;%f\n&#x27;</span>, T)
+</span><span class="ln">fprintf(<span class="s">&#x27;%.0f%%\n&#x27;</span>, <span class="n">50</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. いろいろな書式</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%d times\n&#x27;</span>, <span class="n">3</span>)
+</span><span class="ln">fprintf(<span class="s">&#x27;%d times\n&#x27;</span>, round(<span class="n">2.5</span>))   <span class="c">% 3 times</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;sample %s\n&#x27;</span>, <span class="s">&#x27;A&#x27;</span>)
+</span><span class="ln">fprintf(<span class="s">&#x27;%.3e\n&#x27;</span>, <span class="n">0.000123</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 幅をそろえる</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;[%8.2f]\n&#x27;</span>, T)
+</span><span class="ln">fprintf(<span class="s">&#x27;[%-8.2f]\n&#x27;</span>, T)
+</span><span class="ln">fprintf(<span class="s">&#x27;[%-6s]\n&#x27;</span>, <span class="s">&#x27;A&#x27;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 並びを渡すと、書式がくり返される</span>
+</span><span class="ln">x = [<span class="n">10.17</span> <span class="n">12.25</span> <span class="n">11.08</span>];   <span class="c">% 3つの試料の平均</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%.2f\n&#x27;</span>, x)
+</span><span class="ln">k = <span class="n">1</span>:<span class="n">3</span>;
+</span><span class="ln">fprintf(<span class="s">&#x27;%d: %.2f\n&#x27;</span>, [k; x])
+</span><span class="ln">fprintf(<span class="s">&#x27;%d: %.2f\n&#x27;</span>, k, x)    <span class="c">% 組がずれる例</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 6. sprintf で文字を作る</span>
+</span><span class="ln">name = sprintf(<span class="s">&#x27;sample_%02d.csv&#x27;</span>, <span class="n">3</span>);
+</span><span class="ln">disp(name)
+</span><span class="ln">p = fullfile(<span class="s">&#x27;data&#x27;</span>, name)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 7. グラフの題名にも使う</span>
+</span><span class="ln">caption = sprintf(<span class="s">&#x27;sample %s (%.1f C)&#x27;</span>, <span class="s">&#x27;A&#x27;</span>, T);
+</span><span class="ln">plot(<span class="n">1</span>:<span class="n">3</span>, x, <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">title(caption)
+</span></code></pre></div>
+<h3>disp だと困ること</h3>
+<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=58" target="_blank" rel="noopener">▶ 動画の 0:58〜「dispだと困ること」</a></p>
+<p><code>disp(T)</code> は数だけを表示します。GNU Octave 11.3 では <code>25.457</code> と出ました（表示の桁数は環境や設定で変わります。<code>T</code> の値は 25.4567 のままです）。</p>
+<h3>fprintf の基本・いろいろな書式</h3>
+<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=86" target="_blank" rel="noopener">▶ 動画の 1:26〜「fprintfの基本」</a></p>
+<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=165" target="_blank" rel="noopener">▶ 動画の 2:45〜「いろいろな書式」</a></p>
+<p><code>temp = 25.46 C</code>、<code>25.456700</code>、<code>50%</code>、<code>3 times</code>、<code>3 times</code>、<code>sample A</code>、<code>1.230e-04</code> の順に出ます。</p>
+<h3>幅をそろえる</h3>
+<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=237" target="_blank" rel="noopener">▶ 動画の 3:57〜「幅をそろえる」</a></p>
+<p><code>[   25.46]</code>（右そろえ）、<code>[25.46   ]</code>（左そろえ）、<code>[A     ]</code> と出ます。</p>
+<h3>並びを渡すと、書式がくり返される</h3>
+<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=284" target="_blank" rel="noopener">▶ 動画の 4:44〜「並びを渡すと、書式がくり返される」</a></p>
+<p><code>fprintf(&#x27;%d: %.2f\n&#x27;, [k; x])</code> は <code>1: 10.17</code>、<code>2: 12.25</code>、<code>3: 11.08</code> の3行です。<code>k, x</code> と別々に渡すと、最初の行が <code>1: 2.00</code> になり、組がずれます（その後の行は <code>%d</code> に小数が渡るので、表示が MATLAB と GNU Octave で違うことがあります。GNU Octave 11.3 では <code>3: 10.17</code>、<code>12.25: 11.08</code>）。</p>
+<h3>sprintf で文字を作る・グラフの題名</h3>
+<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=386" target="_blank" rel="noopener">▶ 動画の 6:26〜「sprintfで文字を作る」</a></p>
+<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=453" target="_blank" rel="noopener">▶ 動画の 7:33〜「グラフの題名にも使う」</a></p>
+<p><code>disp(name)</code> で <code>sample_03.csv</code>、<code>p = fullfile(&#x27;data&#x27;, name)</code> で <code>data\sample_03.csv</code>（Windows の例）です。最後のグラフは、題名が <code>sample A (25.5 C)</code> になります。</p>
+<h2 id="s4">MATLAB と GNU Octave の違い</h2>
+<ul><li><code>disp</code> で表示される桁数は、環境や設定で変わります（値そのものは変わりません）。</li><li><code>%d</code> には整数を渡します。書式に合わない値（<code>%d</code> に小数など）や、正しくない書式を渡したときの動きは、MATLAB と GNU Octave で違う場合があります。たとえば GNU Octave 11.3 では、<code>fprintf(&#x27;rate = 50%\n&#x27;)</code> は「invalid format specified」のエラーになりました（% を表示したいときは <code>%%</code> と書きます）。</li></ul>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>fprintf(書式, 値)</code> の書式は引用符の中に書きます。<code>%.2f</code> や <code>%s</code> の位置に、後ろの値が順に入ります。文字はそのまま表示されます。<code>\n</code>（改行）と <code>%%</code>（% を1つ表示）には、対応する値はいりません。</li><li><code>%f</code> は小数（そのままだと小数点以下6けた）、<code>%.2f</code> は小数点以下2けた（丸めるのは表示だけ）、<code>%d</code> は整数、<code>%s</code> は文字、<code>%e</code> は 10 の何乗かを使う書き方（<code>%.3e</code> で <code>1.230e-04</code>）。</li><li><code>%d</code> には回数や番号のような整数を渡します。小数を整数で表示したいときは、先に <code>round</code> で丸めます。</li><li><code>%8.2f</code> の 8 は「最低」8文字分の幅です（小数点や符号も含む。右そろえで、足りない分は左に空白）。<code>%-8.2f</code> は左そろえ、<code>%-6s</code> は文字列を左そろえで最低6文字分。長い値は幅を広げて表示されます。</li><li>数値の並び（配列）を渡すと、書式がくり返されます。<code>[k; x]</code> は上の行が番号、下の行が平均。<code>fprintf</code> は左の列から、各列を上から下へ読むので、最初の行は <code>1: 10.17</code> です。<code>k, x</code> と別々に渡すと、先に <code>k</code> を読むため、最初の行は <code>1: 2.00</code> になり、組がずれます。</li><li><code>sprintf</code> は、書式に従って文字列を返します（<code>name = …</code> で受け取り、<code>disp(name)</code> で確かめる）。<code>%02d</code> は最低2けたで、足りない分を 0 でうめます（3 → 03、100 → 100）。1〜100 をファイル名の文字の順でも番号の順に並べたいときは、最初から <code>%03d</code> で 001〜100 にそろえます。</li><li><code>fullfile</code> はフォルダー名とファイル名をつないで、パス（ファイルの場所を表す文字列）を作ります（Windows では <code>data\sample_03.csv</code>、macOS・Linux では <code>data/sample_03.csv</code>）。</li><li>引用符の外の <code>%</code> はコメントの始まりです。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../23/index.html">23本目「表の間の値を補間で求める」</a>：前回</li><li><a href="../16/index.html">16本目「構造体とセル配列」</a>：セル配列で試料名を並べる</li><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：fullfile と保存</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でもそのまま動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/fprintf.html" target="_blank" rel="noopener">fprintf（MATLAB ドキュメント。書式、列順、%% と \n）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/string.sprintf.html" target="_blank" rel="noopener">sprintf（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fullfile.html" target="_blank" rel="noopener">fullfile（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

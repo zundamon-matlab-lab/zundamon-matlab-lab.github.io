@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>28本目 誤差の伝わり方を調べる｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="28本目「誤差の伝わり方を調べる」で使った MATLAB のコード。測った値のばらつき（標準偏差）が、計算した結果にどう伝わるかを調べます。式で見積もる方法と、randn で測定を10万回">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 28本目</p>
+<p class="badge">MATLAB入門 28本目</p>
+<h1>誤差の伝わり方を調べる</h1>
+<div class="tags"><span class="tag tD">ばらつきと誤差</span></div>
+<p class="lead">測った値のばらつき（標準偏差）が、計算した結果にどう伝わるかを調べます。式で見積もる方法と、<code>randn</code> で測定を10万回まねる方法（モンテカルロ法）をくらべます。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/XlytZhBODyo" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="28_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">長さ・電圧・電流とばらつきの値は、説明のために選んだ例です。動画とこのページの数値は GNU Octave 11.3 での計算例です。乱数の作り方が違うため、MATLAB では同じ <code>rng(0)</code> でも、出る数が少し違います。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>error_mc.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_28</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>error_mc</code> など）を打つと動きます。どのファイルも、ほかのファイルを使わずに1つで動きます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="error_mc.m" download><code>error_mc.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。抵抗の標準偏差を、乱数と式の両方で出してくらべます。</td></tr><tr><td><a href="error_sum.m" download><code>error_sum.m</code></a></td><td>棒の長さの足し算・引き算を、乱数で確かめる（2・3章）</td></tr><tr><td><a href="error_divide.m" download><code>error_divide.m</code></a></td><td>電圧 ÷ 電流で抵抗を求めるときのばらつき（4・5章）。ヒストグラムも描きます</td></tr><tr><td><a href="error_which.m" download><code>error_which.m</code></a></td><td>片方だけばらつかせて、どちらの測定が効いているかを見る（6章）</td></tr><tr><td><a href="error_square.m" download><code>error_square.m</code></a></td><td>2乗が入るとき（電力 P = V² ÷ R。7章）</td></tr><tr><td><a href="error_large.m" download><code>error_large.m</code></a></td><td>電流のばらつきが 10% と大きいとき（8章）。ヒストグラムも描きます</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（<code>randn</code> で測定をまねます）。GNU Octave で動かすときは、<code>error_divide.m</code> と <code>error_large.m</code> の <code>histogram(R)</code> を <code>hist(R, 50)</code> に書きかえてください（下の「MATLAB と Octave の違い」）。</p>
+<h2 id="s2">動画の最後の形（<code>error_mc.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=1026" target="_blank" rel="noopener">▶ 動画の 17:06〜「スクリプトにまとめる」</a></p>
+<p>電圧 5 V（標準偏差 0.02 V）と電流 0.1 A（標準偏差 0.001 A）から抵抗 R = V / I = 50 Ω を求めるとき、抵抗の標準偏差を、10万回まねた乱数と、割合を2乗して足してルートの式で出します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">error_mc.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="error_mc.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_mc.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ばらつきの伝わり方を、乱数と式でくらべる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln">V0 = <span class="n">5</span>;    sV = <span class="n">0.02</span>;     <span class="c">% 電圧 [V] と標準偏差</span>
+</span><span class="ln">I0 = <span class="n">0.1</span>;  sI = <span class="n">0.001</span>;    <span class="c">% 電流 [A] と標準偏差</span>
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">rng(<span class="n">0</span>);
+</span><span class="ln">V = V0 + sV * randn(N, <span class="n">1</span>);
+</span><span class="ln">I = I0 + sI * randn(N, <span class="n">1</span>);
+</span><span class="ln">R = V ./ I;
+</span><span class="ln">est = (V0 / I0) * ...
+</span><span class="ln">      sqrt((sV / V0)^<span class="n">2</span> + (sI / I0)^<span class="n">2</span>);
+</span><span class="ln">fprintf(<span class="s">&#x27;乱数：%.4f Ω、式：%.4f Ω\n&#x27;</span>, ...
+</span><span class="ln">        std(R), est);
+</span></code></pre></div>
+<p>GNU Octave 11.3 では、次のように表示されました（乱数の値は MATLAB と少し違います）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">実行した結果（GNU Octave 11.3）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">乱数：0.5376 Ω、式：0.5385 Ω
+</span></code></pre></div>
+<p>電流の標準偏差を変えたいときは、先頭の数を書きかえて実行し直します。<code>rng(0)</code> から実行すれば、同じ乱数でくらべられます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<p>数は、どれも GNU Octave 11.3 での例です。</p>
+<h3>足し算と引き算のとき・乱数で確かめる</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=129" target="_blank" rel="noopener">▶ 動画の 2:09〜「足し算と引き算のとき」</a></p>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=247" target="_blank" rel="noopener">▶ 動画の 4:07〜「乱数で確かめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">error_sum.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="error_sum.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_sum.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 長さの足し算・引き算で、ばらつきの伝わり方を乱数で確かめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln">sqrt(<span class="n">0.3</span>^<span class="n">2</span> + <span class="n">0.4</span>^<span class="n">2</span>)            <span class="c">% 式の見積もり：0.5 cm（0.7 cm ではない）</span>
+</span><span class="ln">rng(<span class="n">0</span>)                         <span class="c">% 乱数の出発点をそろえる</span>
+</span><span class="ln">N = <span class="n">100000</span>;                    <span class="c">% 10万回まねる</span>
+</span><span class="ln">L1 = <span class="n">10</span> + <span class="n">0.3</span> * randn(N, <span class="n">1</span>);   <span class="c">% 1本目：平均 10 cm、標準偏差 0.3 cm</span>
+</span><span class="ln">L1(<span class="n">1</span>:<span class="n">3</span>)&#x27;                       <span class="c">% 最初の3つ</span>
+</span><span class="ln">L2 = <span class="n">20</span> + <span class="n">0.4</span> * randn(N, <span class="n">1</span>);   <span class="c">% 2本目：平均 20 cm、標準偏差 0.4 cm</span>
+</span><span class="ln">std(L1 + L2)                   <span class="c">% つなげた長さ：約 0.5</span>
+</span><span class="ln">std(L2 - L1)                   <span class="c">% 差：これも約 0.5</span>
+</span></code></pre></div>
+<p>標準偏差 0.3 cm と 0.4 cm の棒をつなげると、ばらつきは √(0.3² ＋ 0.4²) = 0.5 cm（0.7 cm ではない）。乱数では <code>std(L1 + L2)</code> が 0.5009、<code>std(L2 - L1)</code> が 0.4986 でした。引き算でも小さくなりません。</p>
+<h3>かけ算と割り算のとき・割り算を乱数で確かめる</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=394" target="_blank" rel="noopener">▶ 動画の 6:34〜「かけ算と割り算のとき」</a></p>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=486" target="_blank" rel="noopener">▶ 動画の 8:06〜「割り算を乱数で確かめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">error_divide.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="error_divide.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_divide.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 電圧 ÷ 電流で抵抗を求めるときの、ばらつきの伝わり方（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln"><span class="c">% 式の見積もり：割合（0.4% と 1%）を2乗して足してルート</span>
+</span><span class="ln"><span class="n">50</span> * sqrt((<span class="n">0.02</span>/<span class="n">5</span>)^<span class="n">2</span> + (<span class="n">0.001</span>/<span class="n">0.1</span>)^<span class="n">2</span>)   <span class="c">% 0.5385 Ω</span>
+</span><span class="ln"><span class="c">% 乱数でまねる（モンテカルロ法）</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);    <span class="c">% 電圧：5 V、標準偏差 0.02 V</span>
+</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.001</span> * randn(N, <span class="n">1</span>); <span class="c">% 電流：0.1 A、標準偏差 0.001 A</span>
+</span><span class="ln">R = V ./ I;                    <span class="c">% 同じ行どうしを割る</span>
+</span><span class="ln">mean(R)                        <span class="c">% 平均</span>
+</span><span class="ln">std(R)                         <span class="c">% 標準偏差（式の 0.5385 とくらべる）</span>
+</span><span class="ln">histogram(R)                   <span class="c">% GNU Octave では hist(R, 50)</span>
+</span><span class="ln">mean(abs(R - <span class="n">50</span>) &lt;= <span class="n">0.5385</span>)    <span class="c">% 50 ± 0.5385 Ω に入った割合</span>
+</span></code></pre></div>
+<p>式の見積もりは 0.5385 Ω。乱数では <code>mean(R)</code> が 50.004、<code>std(R)</code> が 0.5376 Ω で、50 ± 0.5385 Ω に入った割合は 0.6838（約 68%）でした。</p>
+<h3>どちらが効いているか</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=597" target="_blank" rel="noopener">▶ 動画の 9:57〜「どちらが効いているか」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">error_which.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="error_which.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_which.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% どちらの測定のばらつきが効いているか、片方だけばらつかせて調べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.001</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">std(V ./ <span class="n">0.1</span>)                  <span class="c">% 電圧だけばらつく（電流は 0.1 に固定）</span>
+</span><span class="ln">std(<span class="n">5</span> ./ I)                    <span class="c">% 電流だけばらつく（電圧は 5 に固定）</span>
+</span><span class="ln"><span class="c">% 電流の標準偏差を半分の 0.0005 A にすると</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.0005</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">std(V ./ I)
+</span></code></pre></div>
+<p>電圧だけばらつかせると 0.1998、電流だけだと 0.5001 Ω。この例では電流の分がほとんどです。電流の標準偏差を半分の 0.0005 A にすると、0.3193 Ω まで小さくなりました。</p>
+<h3>2乗が入るとき</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=681" target="_blank" rel="noopener">▶ 動画の 11:21〜「2乗が入るとき」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">error_square.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="error_square.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_square.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 2乗が入るときの、ばらつきの伝わり方（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);    <span class="c">% 電圧：5 V、標準偏差 0.02 V（0.4%）</span>
+</span><span class="ln">P = V.^<span class="n">2</span> / <span class="n">50</span>;                 <span class="c">% 50 Ω での電力：約 0.5 W</span>
+</span><span class="ln">std(P)                         <span class="c">% 割合はおよそ2倍の 0.8%（0.004 W）</span>
+</span><span class="ln">V2 = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);   <span class="c">% 別に測った電圧（V とは独立）</span>
+</span><span class="ln">std(V .* V2 / <span class="n">50</span>)              <span class="c">% 同じ値の2乗とは違う（約 0.0028 W）</span>
+</span></code></pre></div>
+<p>同じ測定の値 V を2乗すると、ずれも同じなので打ち消し合わず、割合はおよそ2倍（0.4% → 0.8%）。<code>std(P)</code> は約 0.0040 W です。別の乱数の <code>V2</code> をかけると約 0.0028 W になり、値が違います。</p>
+<h3>ばらつきが大きいとき</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=794" target="_blank" rel="noopener">▶ 動画の 13:14〜「ばらつきが大きいとき」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">error_large.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="error_large.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_large.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 電流のばらつきが大きい（10%）ときの、抵抗のばらつき（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln"><span class="n">50</span> * sqrt((<span class="n">0.02</span>/<span class="n">5</span>)^<span class="n">2</span> + (<span class="n">0.01</span>/<span class="n">0.1</span>)^<span class="n">2</span>)    <span class="c">% 式の見積もり：約 5.0 Ω</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.01</span> * randn(N, <span class="n">1</span>);  <span class="c">% 電流の標準偏差を 0.01 A（10%）に</span>
+</span><span class="ln">R = V ./ I;
+</span><span class="ln">mean(R)                        <span class="c">% 50 Ω から少しずれる</span>
+</span><span class="ln">std(R)                         <span class="c">% 式の 5.0 Ω から少しずれる</span>
+</span><span class="ln">histogram(R)                   <span class="c">% 右に長いすそ（GNU Octave では hist(R, 50)）</span>
+</span><span class="ln">mean(R &gt; <span class="n">55</span>)                   <span class="c">% 55 Ω より大きくなった割合</span>
+</span><span class="ln">mean(R &lt; <span class="n">45</span>)                   <span class="c">% 45 Ω より小さくなった割合</span>
+</span></code></pre></div>
+<p>式の見積もりは約 5.0 Ω。乱数では <code>mean(R)</code> が 50.513、<code>std(R)</code> が 5.2134 Ω で、どちらも少しずれます。ヒストグラムは右に長いすそを引きます（電流 0.09 A なら 55.6 Ω、0.11 A なら 45.5 Ω）。最後の2行は、55 Ω より大きくなった割合（0.1812）と、45 Ω より小さくなった割合（0.1321）で、上と下で違います。</p>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<ul><li>乱数の作り方が違うので、同じ <code>rng(0)</code> でも、MATLAB と GNU Octave では出る数が少し違います（動画とこのページの数は Octave の例）。</li><li>GNU Octave 11.3 には <code>histogram</code> がありません。<code>hist(R, 50)</code>（50 は棒の数）に書きかえると動きました。</li><li>表示の形が少し違います（たとえば <code>std(P)</code> は、Octave では <code>3.9956e-03</code> と表示されます）。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">GNU Octave で試すとき</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">hist(R, <span class="n">50</span>)                    <span class="c">% histogram(R) のかわり（50 は棒の数）</span>
+</span></code></pre></div>
+<h2 id="s5">ポイント</h2>
+<ul><li>独立な（片方のずれから、もう片方のずれがわからない）測定値の足し算・引き算は、標準偏差を2乗して足して平方根。0.3 cm と 0.4 cm なら 0.5 cm（0.7 cm ではない）。引き算でも小さくなりません。</li><li>かけ算・割り算は、ばらつきの割合（標準偏差 ÷ 値）で考えます。0.4% と 1% なら約 1.08%、50 Ω で約 0.54 Ω。ばらつきが小さいときの近似です。単位の違うばらつき（0.02 V と 0.001 A）は、そのまま足せません。</li><li><code>V ./ I</code> は同じ行どうしを割ります。点のない <code>/</code> は行列の割り算です。<code>mean(abs(R - 50) &lt;= 0.5385)</code> は、50 Ω からの差が 0.5385 Ω 以下だった結果の割合です（比べる式は、満たすと 1、外れると 0）。</li><li>同じ測定の値を2乗すると、独立ではないので割合はおよそ2倍（0.4% → 0.8%、0.5 W の 0.8% で 0.004 W）。別の乱数の <code>V2</code> をかけると約 0.0028 W になり、値が違います。</li><li>電流のばらつきが 10% のように大きいと、ヒストグラムは右に長いすそを引き、今回の10万個の平均は 50 Ω から、標準偏差は近似式の値からずれます。<code>mean(R)</code> と <code>std(R)</code> は、作った10万個を要約した値です。正規分布の乱数で割ると、0 に近い電流で極端な値が出ることがあるので、実際の測定で電流が取り得る範囲を考えて乱数の作り方を決めます。</li><li>いちばん効いている測定から良くすると、結果のばらつきが小さくなります（この例では電圧を良くしても 0.54 → 0.50 Ω）。</li><li>入れるばらつきは、1回の値なら標準偏差、同じ条件で独立に測った値の平均を使うなら標準誤差（標準偏差 ÷ √回数）。測定器の仕様の ± は、何を表すか確かめて標準偏差に直します。使った値と決め方を報告に書きます。</li><li>結果は、ばらつきを1〜2桁にして、値も同じ小数の位にそろえます（例：(50.00 ± 0.54) Ω。± の後ろは標準偏差の見積もり、と書きそえる）。途中の計算では桁を残します。</li><li><code>rng(0)</code> を入れ忘れると、実行するたびに結果が少し変わって、くらべにくくなります。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../27/index.html">27本目「式を integral で積分する」</a>：前回</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：標準偏差、randn、rng、68%、ヒストグラム、標準誤差</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは、<code>histogram</code> を <code>hist</code> に書きかえると GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/randn.html" target="_blank" rel="noopener">randn（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/rng.html" target="_blank" rel="noopener">rng（MATLAB ドキュメント）</a></li><li><a href="https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty" target="_blank" rel="noopener">NIST Technical Note 1297（不確かさの伝播則）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

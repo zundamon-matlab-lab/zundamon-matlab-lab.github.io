@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25本目 ばねの振動を ode45 で解く｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="25本目「ばねの振動を ode45 で解く」で使った MATLAB のコード。ばね・おもり・ダンパー（m = 1 kg、k = 100 N/m、c = 2 N·s/m）の揺れを、2階の微分方程式とし">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 25本目</p>
+<p class="badge">MATLAB入門 25本目</p>
+<h1>ばねの振動を ode45 で解く</h1>
+<div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
+<p class="lead">ばね・おもり・ダンパー（m = 1 kg、k = 100 N/m、c = 2 N·s/m）の揺れを、2階の微分方程式として <code>ode45</code> で解く回のコードです。手で解いた答えとの答え合わせ、ダンパーの強さ（臨界減衰）、外から揺らしたときの共振も試します。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/093yd5G5GvQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="25_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">質量・ばね定数などの値は、説明のために選んだものです。結果の数値は GNU Octave 11.3 で確かめました（ずれの大きさなどは、MATLAB では少し違う値になることがあります）。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>spring_ode.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_25</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>spring_ode</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="spring_ode.m" download><code>spring_ode.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。位置と速度のグラフが上下に出ます。</td></tr><tr><td><a href="spring_check.m" download><code>spring_check.m</code></a></td><td>ダンパーなし（c = 0）で、手で解いた答え 0.1cos(10t) と比べる版</td></tr><tr><td><a href="spring_damping.m" download><code>spring_damping.m</code></a></td><td>ダンパーの強さ c を 2・20・60 に変えてくらべる版</td></tr><tr><td><a href="resonance.m" download><code>resonance.m</code></a></td><td>外から揺らして、揺らす速さと振れ幅の関係（共振）を調べる版</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません（運動方程式から計算します）。</p>
+<h2 id="s2">動画の最後の形（<code>spring_ode.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=178" target="_blank" rel="noopener">▶ 動画の 2:58〜「ode45で解く」</a></p>
+<p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=518" target="_blank" rel="noopener">▶ 動画の 8:38〜「スクリプトにまとめる」</a></p>
+<p>数を決めて、無名関数を作って、<code>ode45</code> で解いて、位置と速度のグラフを描きます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_ode.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="spring_ode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/spring_ode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ばねの揺れを ode45 で解く（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」</span>
+</span><span class="ln">m = <span class="n">1</span>;      <span class="c">% おもりの質量 [kg]</span>
+</span><span class="ln">k = <span class="n">100</span>;    <span class="c">% ばね定数 [N/m]</span>
+</span><span class="ln">c = <span class="n">2</span>;      <span class="c">% ダンパーの係数 [N・s/m]</span>
+</span><span class="ln"><span class="c">% y(1)：位置 [m]、y(2)：速度 [m/s]</span>
+</span><span class="ln">f = @(t, y) [y(<span class="n">2</span>); (-k*y(<span class="n">1</span>) - c*y(<span class="n">2</span>)) / m];
+</span><span class="ln">[t, Y] = ode45(f, [<span class="n">0</span> <span class="n">5</span>], [<span class="n">0.1</span>; <span class="n">0</span>]);
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">1</span>)
+</span><span class="ln">plot(t, Y(:, <span class="n">1</span>))
+</span><span class="ln">ylabel(<span class="s">&#x27;位置 [m]&#x27;</span>)
+</span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">2</span>)
+</span><span class="ln">plot(t, Y(:, <span class="n">2</span>))
+</span><span class="ln">xlabel(<span class="s">&#x27;時刻 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;速度 [m/s]&#x27;</span>)
+</span></code></pre></div>
+<p>動かしたあと、コマンドウィンドウで <code>Y(1, :)</code> と打つと、最初の行（時刻 0）の <code>0.1000 0</code> が出て、初期値と同じになっています。位置のグラフは揺れながら小さくなり、グラフを読むと、最初に一番下まで行くのは約 0.32 秒後（約 −7.3 cm）です。</p>
+<p><code>c</code> を変えたいときは、5行目の数を書きかえて、先頭から実行します（<code>f</code> も作り直されます）。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>答え合わせ（<code>spring_check.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=291" target="_blank" rel="noopener">▶ 動画の 4:51〜「答え合わせ」</a></p>
+<p>ダンパーなし（<code>c = 0</code>）の答えは x = 0.1 cos(10t) です。時間の範囲に <code>0:0.01:5</code> を渡すと、計算の刻みは自動のままで、0.01 秒ごとの答えが返ります。黄色の行（<code>c = 0</code> と、時間の範囲 <code>0:0.01:5</code>）が、<code>spring_ode.m</code> から変えた大事な所です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_check.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="spring_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/spring_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% ダンパーなしの答え 0.1cos(10t) と比べて、ode45 の答えを確かめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」</span>
+</span><span class="ln">m = <span class="n">1</span>;      <span class="c">% おもりの質量 [kg]</span>
+</span><span class="ln">k = <span class="n">100</span>;    <span class="c">% ばね定数 [N/m]</span>
+</span><span class="ln hl">c = <span class="n">0</span>;      <span class="c">% ダンパーなし</span>
+</span><span class="ln">f = @(t, y) [y(<span class="n">2</span>); (-k*y(<span class="n">1</span>) - c*y(<span class="n">2</span>)) / m];   <span class="c">% c を変えたら f も作り直す</span>
+</span><span class="ln hl">[t, Y] = ode45(f, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">5</span>, [<span class="n">0.1</span>; <span class="n">0</span>]);        <span class="c">% 0.01 秒ごとの答えを返す</span>
+</span><span class="ln">plot(t, Y(:, <span class="n">1</span>), <span class="s">&#x27;o&#x27;</span>, t, <span class="n">0.1</span>*cos(<span class="n">10</span>*t))
+</span><span class="ln">xlabel(<span class="s">&#x27;時刻 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;位置 [m]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;ode45&#x27;</span>, <span class="s">&#x27;0.1cos(10t)&#x27;</span>)
+</span><span class="ln">max(abs(Y(:, <span class="n">1</span>) - <span class="n">0.1</span>*cos(<span class="n">10</span>*t)))             <span class="c">% ずれの一番大きい所</span>
+</span><span class="ln"><span class="c">% 許すずれの目安（RelTol）を小さくする</span>
+</span><span class="ln">opt = odeset(<span class="s">&#x27;RelTol&#x27;</span>, <span class="n">1e-6</span>);
+</span><span class="ln">[t, Y] = ode45(f, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">5</span>, [<span class="n">0.1</span>; <span class="n">0</span>], opt);
+</span><span class="ln">max(abs(Y(:, <span class="n">1</span>) - <span class="n">0.1</span>*cos(<span class="n">10</span>*t)))
+</span></code></pre></div>
+<p>ずれの一番大きい所は <code>6.2618e-04</code>（約 0.6 mm）、<code>RelTol</code> を 1e-6 にすると <code>1.4018e-06</code> まで小さくなります（GNU Octave 11.3 での例。MATLAB では少し違う値になることがあります）。1往復の時間は 2π√(m/k) ≒ 0.63 秒です。</p>
+<h3>ダンパーの強さを変える（<code>spring_damping.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=397" target="_blank" rel="noopener">▶ 動画の 6:37〜「ダンパーの強さを変える」</a></p>
+<p><code>c</code> を変えるたびに <code>f</code> を作り直して解き、3本の線を重ねます。最後の行は、臨界減衰の <code>c</code>（2√(mk) = 20）です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_damping.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="spring_damping.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/spring_damping.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% ダンパーの強さ c を 2・20・60 に変えてくらべる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」</span>
+</span><span class="ln">m = <span class="n">1</span>;      <span class="c">% おもりの質量 [kg]</span>
+</span><span class="ln">k = <span class="n">100</span>;    <span class="c">% ばね定数 [N/m]</span>
+</span><span class="ln">figure
+</span><span class="ln">hold on
+</span><span class="ln"><span class="k">for</span> c = [<span class="n">2</span> <span class="n">20</span> <span class="n">60</span>]
+</span><span class="ln">    f = @(t, y) [y(<span class="n">2</span>); (-k*y(<span class="n">1</span>) - c*y(<span class="n">2</span>)) / m];   <span class="c">% c を変えるたびに f を作り直す</span>
+</span><span class="ln">    [t, Y] = ode45(f, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">3</span>, [<span class="n">0.1</span>; <span class="n">0</span>]);
+</span><span class="ln">    plot(t, Y(:, <span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold off
+</span><span class="ln">legend(<span class="s">&#x27;c = 2&#x27;</span>, <span class="s">&#x27;c = 20&#x27;</span>, <span class="s">&#x27;c = 60&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時刻 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;位置 [m]&#x27;</span>)
+</span><span class="ln"><span class="n">2</span> * sqrt(m*k)   <span class="c">% 臨界減衰の c（揺れるか揺れないかの境目）</span>
+</span></code></pre></div>
+<p>c = 2 は 3 秒たってもまだ揺れていて、c = 20 は揺れずにすばやく 0 に近づき、c = 60 は揺れずにゆっくり戻ります。動画の「1 mm より小さくなるまでの時間」は、<code>spring_damping.m</code> を動かしたあとに次のコードで求められます（c = 20 で 0.6700、<code>c = 60;</code> にすると 2.7100）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">1 mm より小さくなる時刻</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">c = <span class="n">20</span>;
+</span><span class="ln">f = @(t, y) [y(<span class="n">2</span>); (-k*y(<span class="n">1</span>) - c*y(<span class="n">2</span>)) / m];
+</span><span class="ln">[t, Y] = ode45(f, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">3</span>, [<span class="n">0.1</span>; <span class="n">0</span>]);
+</span><span class="ln">j = find(abs(Y(:, <span class="n">1</span>)) &gt;= <span class="n">1e-3</span>, <span class="n">1</span>, <span class="s">&#x27;last&#x27;</span>);   <span class="c">% 最後に 1 mm 以上だった所</span>
+</span><span class="ln">t(j + <span class="n">1</span>)                                     <span class="c">% ここから後は 1 mm より小さい</span>
+</span></code></pre></div>
+<h3>外から揺らす（<code>resonance.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=444" target="_blank" rel="noopener">▶ 動画の 7:24〜「外から揺らす」</a></p>
+<p>揺らす速さ <code>w</code> を 2 から 20 rad/s まで 0.5 ずつ変え、そのたびに <code>f</code> を作り直して解きます。揺れが落ち着いた 20 秒より後で一番大きく動いた幅を、振れ幅として記録します。<code>ode45</code> を 37 回動かすので、少し時間がかかります（GNU Octave で約 10 秒）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">resonance.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="resonance.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/resonance.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 外から揺らして、揺らす速さと振れ幅の関係（共振）を調べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」</span>
+</span><span class="ln">m = <span class="n">1</span>;  k = <span class="n">100</span>;
+</span><span class="ln">F0 = <span class="n">1</span>;  c = <span class="n">2</span>;
+</span><span class="ln">W = <span class="n">2</span>:<span class="n">0.5</span>:<span class="n">20</span>;              <span class="c">% 揺らす速さ [rad/s]</span>
+</span><span class="ln">A = zeros(size(W));        <span class="c">% 振れ幅をためる</span>
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(W)
+</span><span class="ln">    w = W(i);
+</span><span class="ln">    f = @(t, y) [y(<span class="n">2</span>); (F0*cos(w*t) - k*y(<span class="n">1</span>) - c*y(<span class="n">2</span>)) / m];
+</span><span class="ln">    [t, Y] = ode45(f, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">40</span>, [<span class="n">0</span>; <span class="n">0</span>]);
+</span><span class="ln">    A(i) = max(abs(Y(t &gt; <span class="n">20</span>, <span class="n">1</span>)));   <span class="c">% 20 秒より後</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">plot(W, A, <span class="s">&#x27;-o&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;揺らす速さ w [rad/s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;振れ幅 [m]&#x27;</span>)
+</span></code></pre></div>
+<p>w = 10 rad/s で振れ幅が最大の約 0.05 m（0.04998）になり、1 N でゆっくり押したときの 0.01 m（F0/k）の約5倍です。w = 2 では約 0.0104 m、w = 20 では約 0.0033 m です。</p>
+<h2 id="s4">ポイント</h2>
+<ul><li>運動方程式は m a = −k x − c v（x：つり合いの位置からの位置、v：速度、a：加速度）。加速度は位置を時間で2回微分したものなので、2階の微分方程式です。</li><li><code>ode45</code> は y&#x27; = f(t, y) の形（1階）の式を解きます。位置の変わり方 = 速度、速度の変わり方 = (−k x − c v) ÷ m の2本に分け、y = [位置; 速度] と縦に並べます。初期値も <code>[0.1; 0]</code> と縦に並べます。</li><li>戻り値の <code>Y</code> は、1行が <code>t</code> の同じ行の時刻、1列目が位置、2列目が速度です。</li><li>時間の範囲に <code>0:0.01:5</code> を渡すと、計算の刻みは <code>ode45</code> が自動で選び、指定した時刻の答えを返します。</li><li>ダンパーなし（c = 0）の答えは x = 0.1 cos(10t)、1往復の時間は 2π√(m/k) ≒ 0.63 秒です。<code>odeset</code> の <code>RelTol</code>（相対許容誤差。既定値は 1e-3）を小さくすると、各ステップの誤差の基準が厳しくなり、ふつうは答えのずれが小さくなります（値が 0 に近いときは <code>AbsTol</code> も効きます）。計算に時間がかかることもあります。</li><li>無名関数は、作ったときの <code>c</code> や <code>w</code> の値を覚えています。値を変えたら <code>f</code> を作り直します。</li><li>c = 2√(mk)（今回は 20）が、揺れながら戻るか揺れずに戻るかの境目（臨界減衰）です。</li><li>ダンパーがないときに自分で揺れる角周波数（非減衰固有角振動数）は √(k/m)（今回は 10 rad/s）。その近くで揺らすと振れ幅が大きくなります（共振）。今回 0.5 rad/s 刻みで調べた範囲では、w = 10 rad/s で振れ幅が最大の約 0.05 m になりました。</li></ul>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../24/index.html">24本目「fprintf と sprintf」</a>：前回</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：ode45、無名関数は作ったときの値を覚える、2つの値を縦に並べる</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for</li></ul>
+<h2 id="s6">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でもそのまま動きました（ずれの大きさなどの数は Octave での例です）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s7">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/ode45.html" target="_blank" rel="noopener">ode45（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/odeset.html" target="_blank" rel="noopener">odeset（MATLAB ドキュメント。RelTol の既定値 1e-3）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

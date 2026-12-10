@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>31本目 ファイル名から条件を読む｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="31本目「ファイル名から条件を読む」で使った MATLAB のコード。「sample_25C_run1.csv」のようなファイル名に書いてある温度と「何回目の測定か」を、fileparts・">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 31本目</p>
+<p class="badge">MATLAB入門 31本目</p>
+<h1>ファイル名から条件を読む</h1>
+<div class="tags"><span class="tag tB">測定データの整理</span></div>
+<p class="lead">「sample_25C_run1.csv」のようなファイル名に書いてある温度と「何回目の測定か」を、fileparts・strsplit・str2double・regexp で数として読み取ります。たくさんのファイルは dir で集めて for で読み、読めなかったファイルは NaN で見分けます。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/7mMdkzkjomk" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="31_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">ファイル名と CSV の中身は、説明用に作った例です。結果は GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>parse_names.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_31</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>parse_names</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="parse_names.m" download><code>parse_names.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。5つの名前から温度と回数を読み取って表示します。</td></tr><tr><td><a href="parse_names_dir.m" download><code>parse_names_dir.m</code></a></td><td>今のフォルダーの CSV ファイルを <code>dir</code> で集めて、名前から読み取る版（温度の順に表示）</td></tr><tr><td><a href="split_name.m" download><code>split_name.m</code></a></td><td>拡張子を外す・区切りで分ける・文字を数に直す</td></tr><tr><td><a href="regexp_name.m" download><code>regexp_name.m</code></a></td><td>regexp で探す・落とし穴・見つからないとき・マイナスや小数の温度</td></tr><tr><td><a href="sort_names.m" download><code>sort_names.m</code></a></td><td>読み取った温度の順に、ファイルの名前を並べる</td></tr><tr><td><a href="sample_25C_run1.csv" download><code>sample_25C_run1.csv</code></a></td><td>説明用の CSV。<code>parse_names_dir.m</code> が名前を読みます</td></tr><tr><td><a href="sample_40C_run1.csv" download><code>sample_40C_run1.csv</code></a></td><td>説明用の CSV</td></tr><tr><td><a href="sample_40C_run2.csv" download><code>sample_40C_run2.csv</code></a></td><td>説明用の CSV</td></tr><tr><td><a href="sample_60C_run1.csv" download><code>sample_60C_run1.csv</code></a></td><td>説明用の CSV</td></tr><tr><td><a href="blank_run1.csv" download><code>blank_run1.csv</code></a></td><td>説明用の CSV（温度が書いていない名前の例）</td></tr></tbody></table>
+<p>CSV ファイルは、動画に出てきた5つの名前で置いてあります。この回で使うのは名前だけなので、中身は時刻と電圧の短い例（5行）です。</p>
+<h2 id="s2">動画の最後の形（<code>parse_names.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/7mMdkzkjomk?t=668" target="_blank" rel="noopener">▶ 動画の 11:08〜「スクリプトにまとめる」</a></p>
+<p>名前を並べて、答えを入れる場所を NaN で作っておき、for で1つずつ、fileparts で拡張子を外して、regexp で温度と回数を探します。見つかったときだけ str2double で数にして入れ、最後に名前と並べて表示します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">parse_names.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="parse_names.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=31/parse_names.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ファイル名から温度と回数を読み取る（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 31本目「ファイル名から条件を読む」</span>
+</span><span class="ln">names = {<span class="s">&#x27;sample_25C_run1.csv&#x27;</span>, <span class="s">&#x27;sample_40C_run2.csv&#x27;</span>, ...
+</span><span class="ln">         <span class="s">&#x27;sample_60C_run1.csv&#x27;</span>, <span class="s">&#x27;sample_40C_run1.csv&#x27;</span>, ...
+</span><span class="ln">         <span class="s">&#x27;blank_run1.csv&#x27;</span>};
+</span><span class="ln">T = NaN(<span class="n">1</span>, numel(names));   <span class="c">% 温度 [℃]</span>
+</span><span class="ln">R = NaN(<span class="n">1</span>, numel(names));   <span class="c">% 測定番号（何回目か）</span>
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(names)
+</span><span class="ln">    [~, name] = fileparts(names{i});
+</span><span class="ln">    tok = regexp(name, <span class="s">&#x27;_(\d+)C_run(\d+)$&#x27;</span>, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>);
+</span><span class="ln">    <span class="k">if</span> ~isempty(tok)
+</span><span class="ln">        T(i) = str2double(tok{<span class="n">1</span>});
+</span><span class="ln">        R(i) = str2double(tok{<span class="n">2</span>});
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(names)
+</span><span class="ln">    fprintf(<span class="s">&#x27;%s：%g ℃、%g 回目\n&#x27;</span>, names{i}, T(i), R(i));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>このとおりに動かすと、温度は 25、40、60、40、NaN、回数は 1、2、1、1、NaN と表示されます。5つ目の <code>blank_run1.csv</code> は温度が書いていないので、最初に入れた NaN のまま残ります。同じ付け方のファイルなら、<code>names</code> に名前を足すだけで読めます。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>拡張子を外す・区切りで分ける・文字を数に直す</h3>
+<p class="time"><a href="https://youtu.be/7mMdkzkjomk?t=72" target="_blank" rel="noopener">▶ 動画の 1:12〜「拡張子を外す」</a></p>
+<p class="time"><a href="https://youtu.be/7mMdkzkjomk?t=128" target="_blank" rel="noopener">▶ 動画の 2:08〜「区切りで分ける」</a></p>
+<p class="time"><a href="https://youtu.be/7mMdkzkjomk?t=187" target="_blank" rel="noopener">▶ 動画の 3:07〜「文字と数は違う」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">split_name.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="split_name.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=31/split_name.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% ファイル名から拡張子を外し、区切りで分けて、文字を数に直す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 31本目「ファイル名から条件を読む」</span>
+</span><span class="ln">fn = <span class="s">&#x27;sample_25C_run1.csv&#x27;</span>;
+</span><span class="ln"><span class="c">% 拡張子を外す</span>
+</span><span class="ln">[folder, name, ext] = fileparts(fn)   <span class="c">% folder は空、name = &#x27;sample_25C_run1&#x27;、ext = &#x27;.csv&#x27;</span>
+</span><span class="ln"><span class="c">% アンダーバーの所で分ける</span>
+</span><span class="ln">parts = strsplit(name, <span class="s">&#x27;_&#x27;</span>)           <span class="c">% {&#x27;sample&#x27;} {&#x27;25C&#x27;} {&#x27;run1&#x27;}（セル配列）</span>
+</span><span class="ln">parts{<span class="n">2</span>}                              <span class="c">% &#x27;25C&#x27;（波かっこ：中身の文字）</span>
+</span><span class="ln">parts(<span class="n">2</span>)                              <span class="c">% {&#x27;25C&#x27;}（丸かっこ：セル配列のまま）</span>
+</span><span class="ln">s = strrep(parts{<span class="n">2</span>}, <span class="s">&#x27;C&#x27;</span>, <span class="s">&#x27;&#x27;</span>)         <span class="c">% &#x27;25&#x27;（C を空っぽの文字に置きかえる）</span>
+</span><span class="ln"><span class="c">% 文字と数は違う</span>
+</span><span class="ln"><span class="s">&#x27;25&#x27;</span> + <span class="n">1</span>                              <span class="c">% 51 54（文字の番号に 1 を足した）</span>
+</span><span class="ln">double(<span class="s">&#x27;25&#x27;</span>)                          <span class="c">% 50 53（2 は 50 番、5 は 53 番）</span>
+</span><span class="ln">x = str2double(s)                     <span class="c">% 25（文字を数に直す）</span>
+</span><span class="ln">x + <span class="n">1</span>                                 <span class="c">% 26</span>
+</span><span class="ln">str2double(<span class="s">&#x27;abc&#x27;</span>)                     <span class="c">% NaN（数に直せない。エラーにはならない）</span>
+</span><span class="ln"><span class="c">% 回数も同じように</span>
+</span><span class="ln">str2double(strrep(parts{<span class="n">3</span>}, <span class="s">&#x27;run&#x27;</span>, <span class="s">&#x27;&#x27;</span>))   <span class="c">% 1</span>
+</span></code></pre></div>
+<p><code>&#x27;25&#x27; + 1</code> が 26 ではなく 51 54 になるのは、文字の「2」「5」の番号（50 と 53）に 1 を足したからです。数に直すのは <code>str2double</code> です。</p>
+<h3>regexp で探す</h3>
+<p class="time"><a href="https://youtu.be/7mMdkzkjomk?t=264" target="_blank" rel="noopener">▶ 動画の 4:24〜「regexpで探す」</a></p>
+<p>黄色の行は、動画で「説明欄に載せておく」と言った、マイナスや小数の温度も読む決まりです。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">regexp_name.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="regexp_name.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=31/regexp_name.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% regexp（正規表現）で、ファイル名から温度と回数を探す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 31本目「ファイル名から条件を読む」</span>
+</span><span class="ln">name = <span class="s">&#x27;sample_25C_run1&#x27;</span>;
+</span><span class="ln">tok = regexp(name, <span class="s">&#x27;(\d+)C&#x27;</span>, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>)   <span class="c">% {&#x27;25&#x27;}（数字が1つ以上並んだあとに C）</span>
+</span><span class="ln">str2double(tok{<span class="n">1</span>})                               <span class="c">% 25</span>
+</span><span class="ln"><span class="c">% 落とし穴：マイナスや小数の温度</span>
+</span><span class="ln">s2 = <span class="s">&#x27;sample_-10.5C_run2&#x27;</span>;
+</span><span class="ln">regexp(s2, <span class="s">&#x27;(\d+)C&#x27;</span>, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>)    <span class="c">% {&#x27;5&#x27;}（最後の「5C」だけを拾う）</span>
+</span><span class="ln">regexp(s2, <span class="s">&#x27;_(\d+)C&#x27;</span>, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>)   <span class="c">% 空（アンダーバーのすぐあとが数字ではない）</span>
+</span><span class="ln"><span class="c">% 温度と回数をいっしょに読む（$ は名前の終わり）</span>
+</span><span class="ln">pat = <span class="s">&#x27;_(\d+)C_run(\d+)$&#x27;</span>;
+</span><span class="ln">tok = regexp(name, pat, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>)        <span class="c">% {&#x27;25&#x27;} {&#x27;1&#x27;}</span>
+</span><span class="ln">T = str2double(tok{<span class="n">1</span>})                           <span class="c">% 25</span>
+</span><span class="ln">R = str2double(tok{<span class="n">2</span>})                           <span class="c">% 1</span>
+</span><span class="ln"><span class="c">% 見つからないと、空の答えになる</span>
+</span><span class="ln">tok = regexp(<span class="s">&#x27;blank_run1&#x27;</span>, pat, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>)     <span class="c">% 空</span>
+</span><span class="ln">isempty(tok)                                          <span class="c">% 1（空っぽ）</span>
+</span><span class="ln">regexp(<span class="s">&#x27;sample_25degC_run1&#x27;</span>, pat, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>)   <span class="c">% 空（数字のすぐあとが C ではない）</span>
+</span><span class="ln"><span class="c">% マイナスや小数の温度も読みたいとき</span>
+</span><span class="ln hl">pat2 = <span class="s">&#x27;_(-?\d+(?:\.\d+)?)C_run(\d+)$&#x27;</span>;
+</span><span class="ln hl">tok = regexp(s2, pat2, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>)         <span class="c">% {&#x27;-10.5&#x27;} {&#x27;2&#x27;}</span>
+</span><span class="ln hl">str2double(tok)                                  <span class="c">% -10.5 2</span>
+</span></code></pre></div>
+<ul><li><code>-?</code> はマイナスが 0 個か 1 個、<code>(?:\.\d+)?</code> は「小数点と数字」が 0 個か 1 個という意味です（<code>(?: )</code> はまとめるだけで、取り出さないかっこ）。<code>str2double(tok)</code> で -10.5 と 2 になります。</li><li><code>parse_names.m</code> で使うときは、regexp に渡す決まりを <code>pat2</code> の中身に置き換えます。</li></ul>
+<h3>たくさんの名前から（dir で集める）</h3>
+<p class="time"><a href="https://youtu.be/7mMdkzkjomk?t=450" target="_blank" rel="noopener">▶ 動画の 7:30〜「たくさんの名前から」</a></p>
+<p>動画で紹介した <code>files = dir(&#x27;*.csv&#x27;)</code> と <code>names = {files.name}</code> で、今のフォルダーの CSV ファイルの名前を集める版です。黄色の行が、<code>parse_names.m</code> から変えた所です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">parse_names_dir.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="parse_names_dir.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=31/parse_names_dir.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 今のフォルダーの CSV ファイルを dir で集めて、名前から温度と回数を読み取る（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 31本目「ファイル名から条件を読む」</span>
+</span><span class="ln hl">files = dir(<span class="s">&#x27;*.csv&#x27;</span>);       <span class="c">% 今のフォルダーの CSV ファイルを探す（8本目）</span>
+</span><span class="ln hl">names = {files.name};       <span class="c">% 名前だけを集めたセル配列</span>
+</span><span class="ln">T = NaN(<span class="n">1</span>, numel(names));   <span class="c">% 温度 [℃]</span>
+</span><span class="ln">R = NaN(<span class="n">1</span>, numel(names));   <span class="c">% 測定番号（何回目か）</span>
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(names)
+</span><span class="ln">    [~, name] = fileparts(names{i});
+</span><span class="ln">    tok = regexp(name, <span class="s">&#x27;_(\d+)C_run(\d+)$&#x27;</span>, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>);
+</span><span class="ln">    <span class="k">if</span> ~isempty(tok)
+</span><span class="ln">        T(i) = str2double(tok{<span class="n">1</span>});
+</span><span class="ln">        R(i) = str2double(tok{<span class="n">2</span>});
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln hl">[~, idx] = sort(T);         <span class="c">% 温度の低い順に（読めなかったファイルの NaN は最後）</span>
+</span><span class="ln hl"><span class="k">for</span> i = idx
+</span><span class="ln">    fprintf(<span class="s">&#x27;%s：%g ℃、%g 回目\n&#x27;</span>, names{i}, T(i), R(i));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>このフォルダーで動かすと、5つの CSV が見つかり、温度の順に 25、40、40、60、NaN（<code>blank_run1.csv</code>）と表示されます。ほかの CSV ファイルを同じフォルダーに置くと、それも読もうとします。</p>
+<h3>読んだ数を使う（温度の順に並べる）</h3>
+<p class="time"><a href="https://youtu.be/7mMdkzkjomk?t=545" target="_blank" rel="noopener">▶ 動画の 9:05〜「読んだ数を使う」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">sort_names.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="sort_names.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=31/sort_names.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 名前から読み取った温度の順に、ファイルの名前を並べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 31本目「ファイル名から条件を読む」</span>
+</span><span class="ln">names = {<span class="s">&#x27;sample_25C_run1.csv&#x27;</span>, <span class="s">&#x27;sample_40C_run2.csv&#x27;</span>, ...
+</span><span class="ln">         <span class="s">&#x27;sample_60C_run1.csv&#x27;</span>, <span class="s">&#x27;sample_40C_run1.csv&#x27;</span>, ...
+</span><span class="ln">         <span class="s">&#x27;blank_run1.csv&#x27;</span>};
+</span><span class="ln">T = NaN(<span class="n">1</span>, numel(names));   <span class="c">% 温度 [℃]</span>
+</span><span class="ln">R = NaN(<span class="n">1</span>, numel(names));   <span class="c">% 測定番号（何回目か）</span>
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(names)
+</span><span class="ln">    [~, name] = fileparts(names{i});
+</span><span class="ln">    tok = regexp(name, <span class="s">&#x27;_(\d+)C_run(\d+)$&#x27;</span>, <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>);
+</span><span class="ln">    <span class="k">if</span> ~isempty(tok)
+</span><span class="ln">        T(i) = str2double(tok{<span class="n">1</span>});
+</span><span class="ln">        R(i) = str2double(tok{<span class="n">2</span>});
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T, R                        <span class="c">% T = 25 40 60 40 NaN、R = 1 2 1 1 NaN</span>
+</span><span class="ln hl">[Ts, idx] = sort(T);        <span class="c">% 温度を小さい順に（NaN は最後）</span>
+</span><span class="ln hl">names(idx)&#x27;                 <span class="c">% 名前も同じ温度順に</span>
+</span><span class="ln"><span class="c">% 文字のまま並べると、run1、run10、run2 の順になる（29本目）</span>
+</span><span class="ln">sort({<span class="s">&#x27;run1&#x27;</span>, <span class="s">&#x27;run2&#x27;</span>, <span class="s">&#x27;run10&#x27;</span>})
+</span></code></pre></div>
+<p><code>[Ts, idx] = sort(T)</code> の <code>idx</code>（並べる順番）で <code>names(idx)</code> とすると、名前も同じ温度の順に並びます。NaN は、小さい順だと最後に来ます。最後の行は、名前を文字のまま並べると run1、run10、run2 の順になる例です（29本目）。</p>
+<h2 id="s4">MATLAB と Octave の違い</h2>
+<ul><li><code>regexp(…, &#x27;tokens&#x27;, &#x27;once&#x27;)</code> の答えは、MATLAB では 1行m列のセル配列です（m はかっこの数。MathWorks の regexp のページ）。GNU Octave 11.3 では、かっこが2つのとき 2行1列（縦）で出ました。<code>tok{1}</code>・<code>tok{2}</code> の使い方は同じですが、<code>str2double(tok)</code> の答えも、MATLAB では横、Octave では縦に並びます。</li><li>見つからないときの空の答えは、Octave 11.3 では <code>{}(0x0)</code> と表示されます。表示の形は違っても、どちらも <code>isempty</code> で確かめられます。</li><li>セル配列や文字の表示の形（<code>parts = 1×3 の cell 配列</code> など）は、MATLAB と Octave で違います。動画の画面は説明用に描いたものです。</li><li><code>dir</code> で集めた名前の順番は、Octave 11.3 では名前の順（<code>blank_run1.csv</code> が最初）でした。<code>parse_names_dir.m</code> は温度の順に並べ替えて表示しますが、温度が同じファイル（40 ℃の2つ）の順番は、dir の順番で変わることがあります。</li></ul>
+<h2 id="s5">ポイント</h2>
+<ul><li><code>fileparts</code> でフォルダー・名前・拡張子に分けます。<code>strsplit(name, &#x27;_&#x27;)</code> の答えはセル配列。中身の文字は <code>parts{2}</code>（波かっこ）、<code>parts(2)</code>（丸かっこ）はセル配列のまま取り出します。</li><li><code>&#x27;25&#x27;</code> は文字です。<code>&#x27;25&#x27; + 1</code> は文字の番号（2 が 50、5 が 53）に 1 を足して 51 54。数に直すのは <code>str2double</code>。読めない文字は NaN になり、エラーにはなりません。</li><li>regexp の <code>&#x27;(\d+)C&#x27;</code> は「数字が1つ以上並んだあとに C」。かっこは取り出す所、<code>&#x27;tokens&#x27;</code> でかっこの中を取り出し、<code>&#x27;once&#x27;</code> で最初の1つだけ使います。答えはセル配列なので <code>tok{1}</code> で中の文字を出します。</li><li><code>&#x27;(\d+)C&#x27;</code> は <code>&#x27;sample_-10.5C&#x27;</code> の最後の「5C」を拾い、温度を 5 とまちがえます。<code>&#x27;_(\d+)C_run(\d+)$&#x27;</code> のように、アンダーバーや名前の終わり（<code>$</code>）で前後も確かめます。これは、拡張子を外した名前の末尾が <code>_25C_run1</code> のような形かを調べる決まりです（先頭の sample は調べていません）。見つからなければ NaN のまま残るので、まちがった数を信じずにすみます。</li><li>見つからないと空の答えになり、そのまま <code>tok{1}</code> を取り出すとエラーになります。<code>isempty</code> で確かめます。<code>&#x27;25degC&#x27;</code> のように付け方がちがうと見つかりません。名前の付け方は測る前に決め、番号は <code>run01</code> のように桁をそろえます。</li><li>最初に NaN を並べておくと、読めなかったファイルがわかります。読めた結果は、名前と並べて目で確かめます。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../30/index.html">30本目「条件ごとに平均を出す」</a>：前回</li><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：dir、fullfile</li><li><a href="../15/index.html">15本目「測ったデータの欠け（NaN）の扱い」</a>：NaN、isnan</li><li><a href="../16/index.html">16本目「構造体とセル配列」</a>：セル配列、() と {} の違い</li><li><a href="../29/index.html">29本目「sort で並べ替える」</a>：sort で並べ替える</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/regexp.html" target="_blank" rel="noopener">regexp（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/str2double.html" target="_blank" rel="noopener">str2double（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

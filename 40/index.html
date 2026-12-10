@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>40本目 小数の計算のずれ｜ずんだもんmatlab研究室 コード置き場</title>
+<meta name="description" content="40本目「小数の計算のずれ」で使った MATLAB のコード。MATLAB で「0.1 + 0.2 == 0.3」が 0（等しくない）になるわけと、困らない書き方を確かめます。数の間">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html" class="site-name">ずんだもんmatlab研究室 コード置き場</a></header>
+<main>
+<p class="crumb"><a href="../index.html">一覧</a> › 40本目</p>
+<p class="badge">MATLAB入門 40本目</p>
+<h1>小数の計算のずれ</h1>
+<div class="tags"><span class="tag tA">プログラムの書き方</span></div>
+<p class="lead">MATLAB で「0.1 + 0.2 == 0.3」が 0（等しくない）になるわけと、困らない書き方を確かめます。数の間隔 eps、許す幅で比べる方法、時刻の配列の探し方、桁落ち、足し算をくり返したときのずれ、整数の型と single、round まであります。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/y5Hp-0YUW_0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="40_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="note">結果の数値は GNU Octave 11.3 で確かめました。MATLAB とは、表示の形や、一部の関数の既定の値が違うことがあります（このページの「MATLAB と GNU Octave の違い」）。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">この回のコード（<code>float_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
+<h2 id="s1">この回のファイル一式</h2>
+<p>zip を展開してできたフォルダー（<code>zundamon_matlab_40</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>float_check</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="float_check.m" download><code>float_check.m</code></a></td><td>この回のコードの全部。<strong>これを実行</strong>します。章ごとに <code>%%</code> で区切ってあります。</td></tr></tbody></table>
+<p>この回は、読み込むデータのファイルはありません。</p>
+<h2 id="s2">この回のコード（<code>float_check.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=799" target="_blank" rel="noopener">▶ 動画の 13:19〜「スクリプトにまとめる」</a></p>
+<p>説明欄の <code>float_check.m</code> と同じ中身で、動画の各章のコードを順番に入れました。<strong>黄色の行</strong>が、動画の「スクリプトにまとめる」で見せた行です（<code>uint8</code> の行は、同じ計算を <code>y</code> で書いています）。MATLAB のエディターでは、<code>%%</code> で区切った所（セクション）ごとに、1つずつ実行することもできます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">float_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="float_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/float_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 小数の計算のずれを確かめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 0.1 + 0.2 と 0.3</span>
+</span><span class="ln"><span class="n">0.1</span> + <span class="n">0.2</span> == <span class="n">0.3</span>                   <span class="c">% 0（等しくない）</span>
+</span><span class="ln hl">(<span class="n">0.1</span> + <span class="n">0.2</span>) - <span class="n">0.3</span>                  <span class="c">% 5.5511e-17</span>
+</span><span class="ln hl">fprintf(<span class="s">&#x27;%.17g\n&#x27;</span>, <span class="n">0.1</span> + <span class="n">0.2</span>)      <span class="c">% 0.30000000000000004</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 数の間隔 eps</span>
+</span><span class="ln">[eps, eps(<span class="n">1000</span>), eps(<span class="n">1e6</span>)]         <span class="c">% 表せる数の間隔</span>
+</span><span class="ln">(<span class="n">1e16</span> + <span class="n">1</span>) - <span class="n">1e16</span>                  <span class="c">% 0</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 比べ方：差の絶対値と許す幅</span>
+</span><span class="ln">a = <span class="n">0.1</span> + <span class="n">0.2</span>;
+</span><span class="ln">abs(a - <span class="n">0.3</span>) &lt; <span class="n">1e-12</span>               <span class="c">% 1（差が 1e-12 より小さい）</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 時刻の配列から 0.3 秒を探す</span>
+</span><span class="ln hl">t = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>;
+</span><span class="ln">find(t == <span class="n">0.3</span>)                     <span class="c">% 空っぽ（この例では見つからない）</span>
+</span><span class="ln">t(<span class="n">4</span>) - <span class="n">0.3</span>                         <span class="c">% 5.5511e-17</span>
+</span><span class="ln hl">k1 = find(abs(t - <span class="n">0.3</span>) &lt; <span class="n">1e-9</span>)     <span class="c">% 4（許す幅で探す）</span>
+</span><span class="ln hl">k2 = find(round(t*<span class="n">10</span>) == <span class="n">3</span>)        <span class="c">% 4（0.1 秒ごとの番号に丸めて探す）</span>
+</span><span class="ln">[hit, loc] = ismembertol(<span class="n">0.3</span>, t, <span class="n">1e-9</span>, <span class="s">&#x27;DataScale&#x27;</span>, <span class="n">1</span>)   <span class="c">% 1 と 4（許す幅 1e-9 秒）</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 桁落ち</span>
+</span><span class="ln hl">x = <span class="n">1e-8</span>;
+</span><span class="ln hl">[<span class="n">1</span> - cos(x), <span class="n">2</span>*sin(x/<span class="n">2</span>)^<span class="n">2</span>]         <span class="c">% 0 と 5.0000e-17</span>
+</span><span class="ln">b = <span class="n">1e8</span>;  c = <span class="n">1</span>;                   <span class="c">% x^2 + b*x + c = 0</span>
+</span><span class="ln">x1 = (-b + sqrt(b^<span class="n">2</span> - <span class="n">4</span>*c))/<span class="n">2</span>      <span class="c">% 公式どおり：約 -7.45e-09</span>
+</span><span class="ln">x2 = -<span class="n">2</span>*c/(b + sqrt(b^<span class="n">2</span> - <span class="n">4</span>*c))    <span class="c">% 書きかえた式：約 -1.00e-08</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 足し算をくり返す</span>
+</span><span class="ln">s = <span class="n">0</span>;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">1e6</span>, s = s + <span class="n">0.1</span>; <span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%.10f\n&#x27;</span>, s)              <span class="c">% 100000.0000013329</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 整数の型と single</span>
+</span><span class="ln hl">y = uint8(<span class="n">200</span>);
+</span><span class="ln">class(y)                           <span class="c">% uint8</span>
+</span><span class="ln hl">y + <span class="n">100</span>                            <span class="c">% 255（上限で止まる）</span>
+</span><span class="ln">uint8(<span class="n">7</span>)/<span class="n">2</span>                         <span class="c">% 4（整数に丸められる）</span>
+</span><span class="ln hl">double(y) + <span class="n">100</span>                    <span class="c">% 300</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%.0f\n&#x27;</span>, single(<span class="n">16777217</span>))   <span class="c">% 16777216</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 丸めと、桁を決めた書き出し</span>
+</span><span class="ln">[round(<span class="n">2.5</span>), round(-<span class="n">2.5</span>)]          <span class="c">% 3 と -3</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;%.3f\n&#x27;</span>, <span class="n">0.1</span> + <span class="n">0.2</span>)       <span class="c">% 0.300</span>
+</span></code></pre></div>
+<p>行の右のコメントが、GNU Octave 11.3 で動かした答えです。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>0.1 足す 0.2・なぜずれるのか</h3>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=69" target="_blank" rel="noopener">▶ 動画の 1:09〜「0.1足す0.2」</a></p>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=137" target="_blank" rel="noopener">▶ 動画の 2:17〜「なぜずれるのか」</a></p>
+<p><code>float_check.m</code> の 4〜7 行目です。差は 5.5511e-17 で、ほんの少しだけ 0.3 より大きくなります。コンピューターは数を2進数で持っていて、0.1 は2進数だと小数がずっと続くので、いちばん近い表せる数に丸めて持っています。</p>
+<p><code>format long</code> にしても、この例は 0.3 と表示されます。末尾まで見るには、<code>fprintf</code> で 17 桁を出します（7行目）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">format long でも末尾は見えない</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">format long
+</span><span class="ln"><span class="n">0.1</span> + <span class="n">0.2</span>                          <span class="c">% 0.300000000000000</span>
+</span><span class="ln">format short
+</span></code></pre></div>
+<h3>数の間隔 eps</h3>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=199" target="_blank" rel="noopener">▶ 動画の 3:19〜「数の間隔 eps」</a></p>
+<p>9〜11 行目です。1・1000・100万のまわりの、表せる数の間隔は 2.2204e-16・1.1369e-13・1.1642e-10。1e16 のまわりでは間隔が 2 なので、1e16 に 1 を足しても、丸めの決まりで 1e16 のままです。</p>
+<h3>比べ方</h3>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=280" target="_blank" rel="noopener">▶ 動画の 4:40〜「比べ方」</a></p>
+<p>13〜15 行目です。「==」ではなく、差の絶対値が許す幅より小さいかで比べます。許す幅の 1e-12 はこの例で使った値で、計算でどれくらいずれそうかと、どこまで同じとみなしてよいかで決めます。</p>
+<h3>時刻の配列</h3>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=349" target="_blank" rel="noopener">▶ 動画の 5:49〜「時刻の配列」</a></p>
+<p>17〜23 行目です。<code>find(t == 0.3)</code> は空っぽで、4番目の要素から 0.3 を引くと 5.5511e-17 です。許す幅で探すか（<code>k1</code>）、<code>round(t*10)</code> で 0.1 秒ごとの番号に丸めてから探すと（<code>k2</code>）、4番目が見つかります。<code>ismembertol</code> は、許す幅つきで、ある数がほかの配列に含まれているかを調べる関数です。</p>
+<h3>桁落ち</h3>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=453" target="_blank" rel="noopener">▶ 動画の 7:33〜「桁落ち」</a></p>
+<p>25〜30 行目です。<code>cos(1e-8)</code> は 1 にとても近いので 1 そのものに丸められ、<code>1 - cos(x)</code> は 0 になります。<code>2*sin(x/2)^2</code> と書きかえると、5.0000e-17 がちゃんと出ます。</p>
+<p>2次方程式 x² ＋ bx ＋ c ＝ 0 が実数の解を持ち、b が正のとき、絶対値が小さいほうの解は、公式どおりだと (−b ＋ √(b² − 4c)) ÷ 2。√(b² − 4c) が b にとても近いと、引き算で桁落ちします。分子と分母に (b ＋ √(b² − 4c)) をかけると、−2c ÷ (b ＋ √(b² − 4c)) になり、近い数どうしの引き算がなくなります。b = 1e8、c = 1 では、公式どおりの −7.45e-09 は、書きかえた式の −1.00e-08 から約 25% ずれています。</p>
+<h3>足し算をくり返すと</h3>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=559" target="_blank" rel="noopener">▶ 動画の 9:19〜「足し算をくり返すと」</a></p>
+<p>32〜35 行目です。0.1 を 100 万回足すと 100000.0000013329 になり、ずれは約 1.3e-06 です。等間隔の時刻は <code>t = t + dt</code> と足し続けず、<code>t = k*dt</code> のように何回目かから計算します。</p>
+<h3>整数の型と single</h3>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=606" target="_blank" rel="noopener">▶ 動画の 10:06〜「整数の型とsingle」</a></p>
+<p>37〜43 行目です。<code>uint8</code> は 0〜255 の整数しか持てないので、<code>y + 100</code> は 255 で止まり、<code>uint8(7)/2</code> は 4 に丸められます。<code>single</code> はだいたい 7 桁で、<code>single(16777217)</code> は 16777216 になります。</p>
+<h3>丸め</h3>
+<p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=701" target="_blank" rel="noopener">▶ 動画の 11:41〜「丸め」</a></p>
+<p>45〜47 行目です。<code>round</code> は、ちょうど真ん中のときは 0 から遠いほうに丸めます（2.5 は 3、−2.5 は −3）。表示の桁を変えても中の数は変わらないので、報告するときは <code>fprintf</code> や <code>sprintf</code> で桁を決めて書き出します。</p>
+<h2 id="s4">MATLAB と GNU Octave の違い</h2>
+<ul><li><code>ismembertol</code> の<strong>既定の幅</strong>：MATLAB は、幅を指定しないと、倍精度では2つの入力全体の絶対値の最大に 1e-12 をかけた幅で比べます。GNU Octave 11.3 は、同じ形で係数が 1e-6 です。そこで <code>float_check.m</code> では幅をはっきり書きました（<code>&#x27;DataScale&#x27;, 1</code> で、1e-9 秒そのものを幅にします）。</li><li><code>round(x, 2)</code> のような、<strong>桁を決めて丸める書き方</strong>は、MATLAB では R2014b からありますが、GNU Octave 11.3 の <code>round</code> にはありません（Octave では「Invalid call to round」のエラーになります）。</li><li><strong>表示の形</strong>：空の配列（Octave は <code>[](1x0)</code>）、<code>class</code> の答え、<code>0.1 + 0.2 == 0.3</code> の答え（logical）などの表示の形は、MATLAB と違います。<code>single(16777217)</code> は、Octave では <code>1.6777e+07</code> と表示されるので、<code>fprintf(&#x27;%.0f\n&#x27;, …)</code> で書き出しました。</li><li><code>format long</code> は、GNU Octave 11.3 で <code>0.300000000000000</code> と表示されました。MATLAB の <code>format long</code> も、倍精度の数を小数点以下 15 桁で表示します。</li></ul>
+<p><code>linspace</code> で作った 11 点でも、GNU Octave 11.3 では4番目が 0.30000000000000004 になり、<code>find(x == 0.3)</code> は空っぽでした。<code>linspace</code> の中の計算のしかたが MATLAB と同じとは限らないので、MATLAB でも同じになるかは確かめていません。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">linspace で作った時刻</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">x = linspace(<span class="n">0</span>, <span class="n">1</span>, <span class="n">11</span>);
+</span><span class="ln">find(x == <span class="n">0.3</span>)                     <span class="c">% GNU Octave 11.3 では空っぽ</span>
+</span></code></pre></div>
+<h2 id="s5">ポイント</h2>
+<ul><li>計算した小数を、近い値として扱いたいときは、「==」ではなく、差の絶対値と許す幅で比べます。許す幅は、計算でどれくらいずれそうかと、どこまで同じとみなしてよいかで決めます。</li><li>予定どおり等間隔で、欠けたデータもない時刻は、何番目か（t = k*dt）で考えます。記録された時刻に揺れや欠けがあるときは、丸めると別の時刻が同じ番号になることもあるので、許す幅の中に何件入るかも確かめます。</li><li>近い数どうしの引き算は桁落ちに注意し、式を書きかえます（<code>1 - cos(x)</code> → <code>2*sin(x/2)^2</code>）。</li><li>足し算をくり返すと、丸めのずれがたまります。等間隔の時刻は <code>t = t + dt</code> と足し続けず、<code>t = k*dt</code> で求めます。</li><li>整数の型は <code>class</code> で確かめます。範囲を超えると上限・下限で止まり、割り算も丸められます。計算の前に <code>double</code> に変えます（ただし、大きな <code>uint64</code> の ID は、元の型のまま比べます）。</li><li><code>single</code> はだいたい 7 桁。2 の 24 乗（16777216）を超えると、全部の整数は持てません。</li><li><code>format</code> で表示の桁を変えても、中の数は変わりません。報告するときは <code>fprintf</code> や <code>sprintf</code> で桁を決めて書き出します。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../39/index.html">39本目「分圧とRC回路」</a>：前回</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：条件でデータを探す（== と論理インデックス）</li><li><a href="../24/index.html">24本目「fprintf と sprintf」</a>：fprintf と sprintf</li><li><a href="../33/index.html">33本目「mod と floor で時刻を分ける」</a>：mod と floor で時刻を分ける（floor と fix）</li></ul>
+<h2 id="s7">無料で試すには</h2>
+<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページの <code>float_check.m</code> は GNU Octave 11.3 でもそのまま動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+<h2 id="s8">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/floating-point-numbers.html" target="_blank" rel="noopener">浮動小数点数（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.eps.html" target="_blank" rel="noopener">eps（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/ismembertol.html" target="_blank" rel="noopener">ismembertol（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/integers.html" target="_blank" rel="noopener">整数（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.round.html" target="_blank" rel="noopener">round（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/display-format-for-numeric-values.html" target="_blank" rel="noopener">数値の表示形式（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/format.html" target="_blank" rel="noopener">format（MATLAB ドキュメント）</a></li></ul></main>
+<footer>
+<p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
+<p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
+<p>MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このサイトは個人が制作したもので、MathWorks の公式サイトではありません。</p>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
