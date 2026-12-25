@@ -15,32 +15,418 @@
 <h1>ファイルをまとめて処理</h1>
 <div class="tags"><span class="tag tB">測定データの整理</span></div>
 <p class="lead">4種類のカップで測ったコーヒーの温度の CSV を、<code>dir</code> でファイルの一覧にし、<code>for</code> で1つずつ <code>readtable</code> で読んで、結果を1つの表（table）にまとめ、<code>writetable</code> で保存する回です。グラフも一度に重ねて描きます。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/ppnkZkIm4ro" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="08_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">温度の数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました（Octave にない <code>readtable</code>・<code>table</code>・<code>writetable</code>・<code>strings</code> の所は、同じ計算を Octave 用のスクリプトで確かめています）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>cups_summary.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_08</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>cups_summary</code> と打てば、そのまま動きます。動画の最後と同じように、CSV は <code>data</code> フォルダーの中に入っています。結果の <code>result.csv</code> は、現在のフォルダー（<code>data</code> の外）にできます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="cups_summary.m" download><code>cups_summary.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。4つの CSV をまとめて読み、表とグラフにして、<code>result.csv</code> に保存します。</td></tr><tr><td><a href="cups_summary_octave.m" download><code>cups_summary_octave.m</code></a></td><td>同じ計算を GNU Octave で動かす版（<code>csvread</code>・セル配列・<code>fprintf</code>）</td></tr><tr><td><a href="data/glass.csv" download><code>data/glass.csv</code></a></td><td>ガラスのコップ</td></tr><tr><td><a href="data/mug.csv" download><code>data/mug.csv</code></a></td><td>マグカップ（5本目の <code>coffee.csv</code> と同じ数）</td></tr><tr><td><a href="data/paper.csv" download><code>data/paper.csv</code></a></td><td>紙コップ</td></tr><tr><td><a href="data/steel.csv" download><code>data/steel.csv</code></a></td><td>ステンレスのタンブラー（60℃以下にならない）</td></tr></tbody></table>
-<h3>データ</h3>
-<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=88" target="_blank" rel="noopener">▶ 動画の 1:28〜「今日のデータ」</a></p>
-<p>4つとも同じ形です。1行目が見出し（time,temp）で、2行目から時間 [分] と温度 [℃] が並びます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">data/mug.csv</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="data/mug.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/data/mug.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln">time,temp
-</span><span class="ln">0,90
-</span><span class="ln">5,73
-</span><span class="ln">10,61
-</span><span class="ln">15,51
-</span><span class="ln">20,45
-</span><span class="ln">25,40
-</span><span class="ln">30,36
+<p class="actions"><a class="btn big yt" href="https://youtu.be/ppnkZkIm4ro" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">温度の数字は、説明のために作った例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">データの形</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="08_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の内容を、研究でそのまま使える形に広げた版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト10個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>フォルダーの CSV を全部読み、列の名前・欠け・時刻の重なり・並び順を確かめる</li><li>読めないファイルがあっても止まらず、<strong>理由を表に残して</strong>次へ進む</li><li>60℃まで冷めた時刻を、5分ごとの記録の間も直線でつないで求める</li><li>冷め方の式 T(t) = Tr + (T0 − Tr)exp(−t/τ) を当てはめて、冷めやすさを1つの数（時定数 τ）で比べる</li><li>表（CSV・Excel）、論文に貼れる図（PDF・PNG）、使った設定と日時を <code>results</code> に保存する</li><li>関数が正しいかを、自動テスト（<code>runtests</code>）でいつでも確かめられる</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_08_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV を <code>data</code> に入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る（テストだけ R2022a 以降）。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/readCoolingFile.m" download><code>readCoolingFile.m</code></a></td><td>CSV を読んで、形を確かめる関数</td></tr><tr><td><a href="matlab/timeToReach.m" download><code>timeToReach.m</code></a></td><td>しきい値まで下がった時刻を求める関数</td></tr><tr><td><a href="matlab/fitCooling.m" download><code>fitCooling.m</code></a></td><td>冷め方の式を当てはめる関数</td></tr><tr><td><a href="matlab/plotCooling.m" download><code>plotCooling.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/saveRunInfo.m" download><code>saveRunInfo.m</code></a></td><td>設定・日時・MATLAB の版を JSON に残す関数</td></tr><tr><td><a href="matlab/tests/testCooling.m" download><code>tests/testCooling.m</code></a></td><td>自動テスト（10個）</td></tr><tr><td><a href="matlab/cups_summary.m" download><code>cups_summary.m</code></a></td><td>動画の最後の形と同じ、短いスクリプト</td></tr><tr><td><a href="matlab/data/glass.csv" download><code>data/glass.csv</code></a></td><td>ガラスのコップ</td></tr><tr><td><a href="matlab/data/mug.csv" download><code>data/mug.csv</code></a></td><td>マグカップ（5本目の <code>coffee.csv</code> と同じ数）</td></tr><tr><td><a href="matlab/data/paper.csv" download><code>data/paper.csv</code></a></td><td>紙コップ</td></tr><tr><td><a href="matlab/data/steel.csv" download><code>data/steel.csv</code></a></td><td>ステンレスのタンブラー（60℃以下にならない）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 冷め方のデータをまとめて処理する（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 8本目「ファイルをまとめて処理」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% data フォルダーの CSV を全部読み、次のことをする。</span>
+</span><span class="ln"><span class="c">%   1. データの形を確かめる（列の名前・欠け・時刻の重なり・並び順）</span>
+</span><span class="ln"><span class="c">%   2. しきい値まで冷めた時刻を、記録の間も直線でつないで求める</span>
+</span><span class="ln"><span class="c">%   3. 冷め方の式 T(t) = Tr + (T0 - Tr) exp(-t/tau) を当てはめる</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV と Excel）・図（PDF と PNG）・使った設定を results に残す</span>
+</span><span class="ln"><span class="c">% 読めないファイルがあっても止まらず、理由を表に残して次へ進む。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln">cfg.dataFolder    = <span class="s">&quot;data&quot;</span>;      <span class="c">% CSV を入れたフォルダー</span>
+</span><span class="ln">cfg.filePattern   = <span class="s">&quot;*.csv&quot;</span>;     <span class="c">% 読むファイルの名前</span>
+</span><span class="ln hl">cfg.expectedFiles = <span class="n">4</span>;           <span class="c">% あるはずのファイルの数（確かめないときは NaN）</span>
+</span><span class="ln hl">cfg.timeColumn    = <span class="s">&quot;time&quot;</span>;      <span class="c">% 時間の列の名前 [分]</span>
+</span><span class="ln hl">cfg.valueColumn   = <span class="s">&quot;temp&quot;</span>;      <span class="c">% 温度の列の名前 [℃]</span>
+</span><span class="ln hl">cfg.threshold     = <span class="n">60</span>;          <span class="c">% 何℃まで冷めた時刻を調べるか</span>
+</span><span class="ln hl">cfg.roomTemp      = <span class="n">25</span>;          <span class="c">% 室温 [℃]（説明用の仮の値。自分で測った値を入れる）</span>
+</span><span class="ln hl">cfg.resultFolder  = <span class="s">&quot;results&quot;</span>;   <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln hl"> 
+</span><span class="ln hl"><span class="c">%% ファイルの一覧</span>
+</span><span class="ln">files = dir(fullfile(cfg.dataFolder, cfg.filePattern));
+</span><span class="ln">files = files(~[files.isdir]);
+</span><span class="ln">n = numel(files);
+</span><span class="ln"><span class="k">if</span> n == <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;main:noFiles&quot;</span>, <span class="s">&quot;%s に %s が見つかりません。現在のフォルダーを確かめてください。&quot;</span>, ...
+</span><span class="ln">        cfg.dataFolder, cfg.filePattern)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isnan(cfg.expectedFiles) &amp;&amp; n ~= cfg.expectedFiles
+</span><span class="ln">    warning(<span class="s">&quot;main:fileCount&quot;</span>, <span class="s">&quot;ファイルは %d 個あるはずですが、%d 個でした。&quot;</span>, cfg.expectedFiles, n)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1つずつ読んで計算する</span>
+</span><span class="ln">name      = strings(n, <span class="n">1</span>);
+</span><span class="ln">nPoints   = zeros(n, <span class="n">1</span>);
+</span><span class="ln">lastTemp  = nan(n, <span class="n">1</span>);
+</span><span class="ln">tRecord   = nan(n, <span class="n">1</span>);
+</span><span class="ln">tInterp   = nan(n, <span class="n">1</span>);
+</span><span class="ln">tau       = nan(n, <span class="n">1</span>);
+</span><span class="ln">rmse      = nan(n, <span class="n">1</span>);
+</span><span class="ln">status    = strings(n, <span class="n">1</span>);
+</span><span class="ln">curves    = cell(n, <span class="n">1</span>);
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    [~, name(k)] = fileparts(files(k).name);
+</span><span class="ln">    <span class="k">try</span>
+</span><span class="ln">        D = readCoolingFile(fullfile(files(k).folder, files(k).name), ...
+</span><span class="ln">            TimeColumn=cfg.timeColumn, ValueColumn=cfg.valueColumn);
+</span><span class="ln">        [tRecord(k), tInterp(k)] = timeToReach(D.time, D.temp, cfg.threshold);
+</span><span class="ln">        fitted      = fitCooling(D.time, D.temp, cfg.roomTemp);
+</span><span class="ln">        nPoints(k)  = height(D);
+</span><span class="ln">        lastTemp(k) = D.temp(<span class="k">end</span>);
+</span><span class="ln">        tau(k)      = fitted.tau;
+</span><span class="ln">        rmse(k)     = fitted.rmse;
+</span><span class="ln">        curves{k}   = struct(<span class="s">&quot;name&quot;</span>, name(k), <span class="s">&quot;data&quot;</span>, D, <span class="s">&quot;fit&quot;</span>, fitted);
+</span><span class="ln">        status(k)   = <span class="s">&quot;OK&quot;</span>;
+</span><span class="ln">    <span class="k">catch</span> err
+</span><span class="ln">        status(k) = <span class="s">&quot;読めない：&quot;</span> + err.message;
+</span><span class="ln">        warning(<span class="s">&quot;main:skipped&quot;</span>, <span class="s">&quot;%s を飛ばしました（%s）&quot;</span>, files(k).name, err.message)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 表にまとめる</span>
+</span><span class="ln">R = table(name, nPoints, lastTemp, tRecord, tInterp, tau, rmse, status, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;name&quot;</span> <span class="s">&quot;nPoints&quot;</span> <span class="s">&quot;lastTemp_degC&quot;</span> <span class="s">&quot;tRecord_min&quot;</span> <span class="s">&quot;tInterp_min&quot;</span> ...
+</span><span class="ln">                   <span class="s">&quot;tau_min&quot;</span> <span class="s">&quot;rmse_degC&quot;</span> <span class="s">&quot;status&quot;</span>]);
+</span><span class="ln">R = sortrows(R, <span class="s">&quot;tau_min&quot;</span>);      <span class="c">% 冷めやすい順（計算できなかったものは最後）</span>
+</span><span class="ln">disp(R)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図・表・設定を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(R, fullfile(cfg.resultFolder, <span class="s">&quot;summary.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(R, fullfile(cfg.resultFolder, <span class="s">&quot;summary.xlsx&quot;</span>))
+</span><span class="ln">good = ~cellfun(@isempty, curves);
+</span><span class="ln"><span class="k">if</span> any(good)
+</span><span class="ln">    fig = plotCooling([curves{good}], cfg.threshold);
+</span><span class="ln">    exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;cooling.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">    exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;cooling.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">saveRunInfo(fullfile(cfg.resultFolder, <span class="s">&quot;run_info.json&quot;</span>), cfg, files)
+</span><span class="ln">fprintf(<span class="s">&quot;%d 個のうち %d 個を計算し、%s に保存しました。\n&quot;</span>, n, nnz(good), cfg.resultFolder)
 </span></code></pre></div>
-<p>ほかの3つ（<code>glass.csv</code>・<code>paper.csv</code>・<code>steel.csv</code>）は、上の表のファイル名からダウンロードできます。</p>
-<h2 id="s2">動画の最後の形（<code>cups_summary.m</code>）</h2>
+<h3>結果の表</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">表 R の主な列（冷めやすい順。表示は簡略化しています）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">name     lastTemp  tRecord  tInterp    tau    rmse
+</span><span class="ln">glass          32       10     7.86   12.9    0.59
+</span><span class="ln">paper          35       10     9.23   15.4    0.55
+</span><span class="ln">mug            36       15    10.50   16.8    0.30
+</span><span class="ln">steel          71      NaN      NaN   85.2    0.33
+</span></code></pre></div>
+<ul><li><code>tRecord</code> は動画の <code>t60</code> と同じ数え方（60℃以下を初めて<strong>記録した</strong>時刻）。5分ごとの記録なので、ガラスと紙コップは同じ10分になります。<code>tInterp</code> は記録の間を直線でつないだ時刻で、差が見えます。</li><li><code>tau</code> は時定数。室温との差が、およそ37%になるまでの分数です。60℃まで冷めなかった <code>steel</code> も、これなら比べられます。</li><li>室温（<code>cfg.roomTemp</code>）の25℃は、説明用の仮の値です。実験では、測った室温を入れてください。τ の値が変わります。</li></ul>
+<p>列の名前が違うファイルをわざとまぜると、こうなります（MATLAB で確かめた表示）。止まらずに、残りの4つは計算されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">読めないファイルがあるとき</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">警告: ファイルは 4 個あるはずですが、5 個でした。
+</span><span class="ln">警告: broken.csv を飛ばしました（列がありません：temp）
+</span></code></pre></div>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">readCoolingFile.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/readCoolingFile.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/matlab/readCoolingFile.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> D = readCoolingFile(file, options)
+</span><span class="ln"><span class="c">%READCOOLINGFILE 時間と温度の CSV を読み、形を確かめて表で返す</span>
+</span><span class="ln"><span class="c">%   D = readCoolingFile(file) は、time と temp の列を読み、時間の順に並べた</span>
+</span><span class="ln"><span class="c">%   表 D（変数 time・temp）を返す。</span>
+</span><span class="ln"><span class="c">%   D = readCoolingFile(file, TimeColumn=&quot;t&quot;, ValueColumn=&quot;T&quot;) で列の名前を変えられる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   欠けた行は、警告を出して取り除く。次のときはエラーにする。</span>
+</span><span class="ln"><span class="c">%     列がない／使える点が 3 つより少ない／同じ時刻が 2 回ある</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 8本目「ファイルをまとめて処理」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string {mustBeFile}
+</span><span class="ln">    options.TimeColumn  (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;time&quot;</span>
+</span><span class="ln">    options.ValueColumn (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;temp&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">wanted = [options.TimeColumn options.ValueColumn];
+</span><span class="ln">opts = detectImportOptions(file, VariableNamingRule=<span class="s">&quot;preserve&quot;</span>);
+</span><span class="ln">missingColumns = setdiff(wanted, string(opts.VariableNames), <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln"><span class="k">if</span> ~isempty(missingColumns)
+</span><span class="ln">    error(<span class="s">&quot;readCoolingFile:missingColumn&quot;</span>, <span class="s">&quot;列がありません：%s&quot;</span>, join(missingColumns, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">opts = setvartype(opts, wanted, <span class="s">&quot;double&quot;</span>);   <span class="c">% 数にできない文字は NaN になる</span>
+</span><span class="ln">opts.SelectedVariableNames = wanted;
+</span><span class="ln">D = readtable(file, opts);
+</span><span class="ln">D = D(:, wanted);                            <span class="c">% 列の順番を time・temp にそろえる</span>
+</span><span class="ln">D.Properties.VariableNames = [<span class="s">&quot;time&quot;</span> <span class="s">&quot;temp&quot;</span>];
+</span><span class="ln">D.Properties.VariableUnits = [<span class="s">&quot;min&quot;</span> <span class="s">&quot;degC&quot;</span>];
+</span><span class="ln"> 
+</span><span class="ln">bad = any(~isfinite(D{:, :}), <span class="n">2</span>);
+</span><span class="ln"><span class="k">if</span> any(bad)
+</span><span class="ln">    warning(<span class="s">&quot;readCoolingFile:missingValue&quot;</span>, <span class="s">&quot;%s：欠けている %d 行を除きました。&quot;</span>, file, nnz(bad))
+</span><span class="ln">    D(bad, :) = [];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> height(D) &lt; <span class="n">3</span>
+</span><span class="ln">    error(<span class="s">&quot;readCoolingFile:tooFewPoints&quot;</span>, <span class="s">&quot;使える点が %d 個しかありません。&quot;</span>, height(D))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">D = sortrows(D, <span class="s">&quot;time&quot;</span>);
+</span><span class="ln"><span class="k">if</span> any(diff(D.time) == <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;readCoolingFile:duplicateTime&quot;</span>, <span class="s">&quot;同じ時刻が 2 回以上あります。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">timeToReach.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/timeToReach.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/matlab/timeToReach.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> [tRecord, tInterp] = timeToReach(t, y, level)
+</span><span class="ln"><span class="c">%TIMETOREACH 下がっていく値 y が、初めて level 以下になる時刻</span>
+</span><span class="ln"><span class="c">%   tRecord は、level 以下を初めて記録した時刻（動画と同じ数え方）。</span>
+</span><span class="ln"><span class="c">%   tInterp は、その 1 つ前の点と直線でつないで、ちょうど level になる時刻。</span>
+</span><span class="ln"><span class="c">%   最後まで level 以下にならないときは、どちらも NaN。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   5 分ごとの記録では、tRecord は本当の時刻より最大 5 分おそくなる。</span>
+</span><span class="ln"><span class="c">%   ばらつきの大きいデータでは、たまたま 1 点だけ下がった所を拾うことがある。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 8本目「ファイルをまとめて処理」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite, mustBeEqualLength(y, t)}
+</span><span class="ln">    level (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">k = find(y &lt;= level, <span class="n">1</span>);
+</span><span class="ln"><span class="k">if</span> isempty(k)
+</span><span class="ln">    tRecord = NaN;
+</span><span class="ln">    tInterp = NaN;
+</span><span class="ln">    <span class="k">return</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">tRecord = t(k);
+</span><span class="ln"><span class="k">if</span> k == <span class="n">1</span>
+</span><span class="ln">    tInterp = t(<span class="n">1</span>);          <span class="c">% 最初から level 以下。それより前のことはわからない</span>
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    ratio = (y(k-<span class="n">1</span>) - level)/(y(k-<span class="n">1</span>) - y(k));
+</span><span class="ln">    tInterp = t(k-<span class="n">1</span>) + ratio*(t(k) - t(k-<span class="n">1</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeEqualLength(a, b)
+</span><span class="ln"><span class="k">if</span> numel(a) ~= numel(b)
+</span><span class="ln">    error(<span class="s">&quot;timeToReach:sizeMismatch&quot;</span>, <span class="s">&quot;時刻と値の数が違います（%d と %d）。&quot;</span>, numel(b), numel(a))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">fitCooling.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/fitCooling.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/matlab/fitCooling.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> result = fitCooling(t, y, roomTemp)
+</span><span class="ln"><span class="c">%FITCOOLING 冷め方の式 T(t) = Tr + (T0 - Tr) exp(-t/tau) を当てはめる</span>
+</span><span class="ln"><span class="c">%   result は構造体：</span>
+</span><span class="ln"><span class="c">%     T0    はじめの温度 [℃]</span>
+</span><span class="ln"><span class="c">%     tau   時定数 [分]（室温との差が、およそ 37% になるまでの時間）</span>
+</span><span class="ln"><span class="c">%     rmse  ずれの 2 乗の平均の平方根 [℃]</span>
+</span><span class="ln"><span class="c">%     r2    決定係数</span>
+</span><span class="ln"><span class="c">%     model 当てはめた式（result.model(t) で温度を計算できる）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   室温 roomTemp は、測った値を渡す。まだ高いうちに測定を終えたデータから</span>
+</span><span class="ln"><span class="c">%   室温まで一緒に求めようとすると、答えが大きくぶれるため。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 8本目「ファイルをまとめて処理」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    roomTemp (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">d = y - roomTemp;                        <span class="c">% 室温との差</span>
+</span><span class="ln"><span class="k">if</span> any(d &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;fitCooling:belowRoom&quot;</span>, <span class="s">&quot;室温 %.1f ℃ 以下の点があります。室温の設定を確かめてください。&quot;</span>, roomTemp)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 出発点：差の対数は直線になるので、polyfit で求める</span>
+</span><span class="ln">p = polyfit(t, log(d), <span class="n">1</span>);
+</span><span class="ln"><span class="k">if</span> p(<span class="n">1</span>) &gt;= <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;fitCooling:notCooling&quot;</span>, <span class="s">&quot;温度が下がっていません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">start = [exp(p(<span class="n">2</span>)), log(-<span class="n">1</span>/p(<span class="n">1</span>))];       <span class="c">% [T0 - Tr, log(tau)]</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 仕上げ：温度のずれの 2 乗の合計を最小にする（log(tau) で探すと tau は必ず正）</span>
+</span><span class="ln">shape = @(q, x) roomTemp + q(<span class="n">1</span>)*exp(-x/exp(q(<span class="n">2</span>)));
+</span><span class="ln">cost  = @(q) sum((shape(q, t) - y).^<span class="n">2</span>);
+</span><span class="ln">opt = optimset(<span class="s">&quot;TolX&quot;</span>, <span class="n">1e-8</span>, <span class="s">&quot;TolFun&quot;</span>, <span class="n">1e-10</span>, <span class="s">&quot;MaxFunEvals&quot;</span>, <span class="n">4000</span>, <span class="s">&quot;MaxIter&quot;</span>, <span class="n">4000</span>);
+</span><span class="ln">[q, sse, exitflag] = fminsearch(cost, start, opt);
+</span><span class="ln"><span class="k">if</span> exitflag ~= <span class="n">1</span>
+</span><span class="ln">    warning(<span class="s">&quot;fitCooling:notConverged&quot;</span>, <span class="s">&quot;当てはめが終わりきっていません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">result.T0    = roomTemp + q(<span class="n">1</span>);
+</span><span class="ln">result.tau   = exp(q(<span class="n">2</span>));
+</span><span class="ln">result.rmse  = sqrt(sse/numel(y));
+</span><span class="ln">result.r2    = <span class="n">1</span> - sse/sum((y - mean(y)).^<span class="n">2</span>);
+</span><span class="ln">result.model = @(x) shape(q, x);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotCooling.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotCooling.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/matlab/plotCooling.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotCooling(curves, threshold)
+</span><span class="ln"><span class="c">%PLOTCOOLING 測った温度と当てはめた式（上）、そのずれ（下）を描く</span>
+</span><span class="ln"><span class="c">%   curves は、name・data・fit をもつ構造体の配列（main.m が作る）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 8本目「ファイルをまとめて処理」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    curves struct {mustBeNonempty}
+</span><span class="ln">    threshold (<span class="n">1</span>,<span class="n">1</span>) double
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">14</span> <span class="n">14</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">3</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">top = nexttile(layout, [<span class="n">2</span> <span class="n">1</span>]);
+</span><span class="ln">bottom = nexttile(layout);
+</span><span class="ln">hold([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">colors = lines(numel(curves));
+</span><span class="ln">shapes = [<span class="s">&quot;o&quot;</span> <span class="s">&quot;s&quot;</span> <span class="s">&quot;^&quot;</span> <span class="s">&quot;d&quot;</span> <span class="s">&quot;v&quot;</span> <span class="s">&quot;p&quot;</span> <span class="s">&quot;h&quot;</span> <span class="s">&quot;&lt;&quot;</span> <span class="s">&quot;&gt;&quot;</span>];
+</span><span class="ln">points = gobjects(numel(curves), <span class="n">1</span>);
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(curves)
+</span><span class="ln">    D = curves(k).data;
+</span><span class="ln">    x = linspace(D.time(<span class="n">1</span>), D.time(<span class="k">end</span>), <span class="n">200</span>);
+</span><span class="ln">    mark = shapes(mod(k-<span class="n">1</span>, numel(shapes)) + <span class="n">1</span>);
+</span><span class="ln">    plot(top, x, curves(k).fit.model(x), <span class="s">&quot;-&quot;</span>, Color=colors(k, :), LineWidth=<span class="n">1.2</span>)
+</span><span class="ln">    points(k) = plot(top, D.time, D.temp, mark, Color=colors(k, :), MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.2</span>);
+</span><span class="ln">    plot(bottom, D.time, D.temp - curves(k).fit.model(D.time), <span class="s">&quot;-&quot;</span> + mark, ...
+</span><span class="ln">        Color=colors(k, :), MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">yline(top, threshold, <span class="s">&quot;--&quot;</span>, threshold + <span class="s">&quot; ℃&quot;</span>, Color=[<span class="n">0.4</span> <span class="n">0.4</span> <span class="n">0.4</span>])
+</span><span class="ln">yline(bottom, <span class="n">0</span>, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.4</span> <span class="n">0.4</span> <span class="n">0.4</span>])
+</span><span class="ln">legend(top, points, [curves.name], Interpreter=<span class="s">&quot;none&quot;</span>, Location=<span class="s">&quot;northeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">ylabel(top, <span class="s">&quot;温度 [℃]&quot;</span>)
+</span><span class="ln">ylabel(bottom, <span class="s">&quot;ずれ [℃]&quot;</span>)
+</span><span class="ln">xlabel(bottom, <span class="s">&quot;時間 [分]&quot;</span>)
+</span><span class="ln">title(top, <span class="s">&quot;点：測った値、線：当てはめた式&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">linkaxes([top bottom], <span class="s">&quot;x&quot;</span>)
+</span><span class="ln">grid([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">set([top bottom], FontSize=<span class="n">10</span>)
+</span><span class="ln">top.XTickLabel = [];
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">saveRunInfo.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/saveRunInfo.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/matlab/saveRunInfo.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> saveRunInfo(file, cfg, files)
+</span><span class="ln"><span class="c">%SAVERUNINFO いつ・どの版で・どの設定とデータで計算したかを JSON に残す</span>
+</span><span class="ln"><span class="c">%   あとで「この図は、どの設定で作ったのか」をたどれるようにする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 8本目「ファイルをまとめて処理」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    cfg (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    files struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">info.date     = string(datetime(<span class="s">&quot;now&quot;</span>, Format=<span class="s">&quot;yyyy-MM-dd HH:mm:ss&quot;</span>));
+</span><span class="ln">info.matlab   = string(version);
+</span><span class="ln">info.settings = cfg;
+</span><span class="ln">info.data     = struct(<span class="s">&quot;name&quot;</span>, {files.name}, <span class="s">&quot;bytes&quot;</span>, {files.bytes}, <span class="s">&quot;modified&quot;</span>, {files.date});
+</span><span class="ln"> 
+</span><span class="ln">fid = fopen(file, <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln"><span class="k">if</span> fid &lt; <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;saveRunInfo:cannotOpen&quot;</span>, <span class="s">&quot;%s に書けません。&quot;</span>, file)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">closeFile = onCleanup(@() fclose(fid));
+</span><span class="ln">fprintf(fid, <span class="s">&quot;%s\n&quot;</span>, jsonencode(info, PrettyPrint=true));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>答えがわかっているデータと、わざと形をくずしたファイルで、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testCooling.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/tests/testCooling.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/matlab/tests/testCooling.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> tests = testCooling
+</span><span class="ln"><span class="c">%TESTCOOLING 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%   関数を書きかえたら、もう一度動かして、全部「成功」になるか見る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 8本目「ファイルをまとめて処理」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.root = root;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setup(testCase)
+</span><span class="ln">f = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+</span><span class="ln">testCase.TestData.file = fullfile(f.Folder, <span class="s">&quot;sample.csv&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 答えがわかっているデータで確かめる ----</span>
+</span><span class="ln"><span class="k">function</span> testRecordedAndInterpolatedTime(testCase)
+</span><span class="ln">[a, b] = timeToReach([<span class="n">0</span> <span class="n">5</span> <span class="n">10</span>], [<span class="n">90</span> <span class="n">70</span> <span class="n">50</span>], <span class="n">60</span>);
+</span><span class="ln">verifyEqual(testCase, a, <span class="n">10</span>)
+</span><span class="ln">verifyEqual(testCase, b, <span class="n">7.5</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNeverReached(testCase)
+</span><span class="ln">[a, b] = timeToReach([<span class="n">0</span> <span class="n">5</span> <span class="n">10</span>], [<span class="n">90</span> <span class="n">80</span> <span class="n">70</span>], <span class="n">60</span>);
+</span><span class="ln">verifyTrue(testCase, isnan(a) &amp;&amp; isnan(b))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testAlreadyBelowAtStart(testCase)
+</span><span class="ln">[a, b] = timeToReach([<span class="n">2</span> <span class="n">5</span>], [<span class="n">50</span> <span class="n">40</span>], <span class="n">60</span>);
+</span><span class="ln">verifyEqual(testCase, [a b], [<span class="n">2</span> <span class="n">2</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testFitRecoversKnownValues(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">2</span>:<span class="n">40</span>)&#x27;;
+</span><span class="ln">r = fitCooling(t, <span class="n">25</span> + <span class="n">65</span>*exp(-t/<span class="n">12</span>), <span class="n">25</span>);
+</span><span class="ln">verifyEqual(testCase, r.T0, <span class="n">90</span>, AbsTol=<span class="n">1e-3</span>)
+</span><span class="ln">verifyEqual(testCase, r.tau, <span class="n">12</span>, AbsTol=<span class="n">1e-3</span>)
+</span><span class="ln">verifyLessThan(testCase, r.rmse, <span class="n">1e-3</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の 4 つのカップ（時定数は、別の計算（Python の SciPy）で求めた値と比べる） ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoData(testCase)
+</span><span class="ln">names    = [<span class="s">&quot;glass&quot;</span> <span class="s">&quot;mug&quot;</span> <span class="s">&quot;paper&quot;</span> <span class="s">&quot;steel&quot;</span>];
+</span><span class="ln">lastTemp = [<span class="n">32</span> <span class="n">36</span> <span class="n">35</span> <span class="n">71</span>];
+</span><span class="ln">tRecord  = [<span class="n">10</span> <span class="n">15</span> <span class="n">10</span> NaN];
+</span><span class="ln">tInterp  = [<span class="n">7.8571</span> <span class="n">10.5</span> <span class="n">9.2308</span> NaN];
+</span><span class="ln">tau      = [<span class="n">12.898</span> <span class="n">16.840</span> <span class="n">15.399</span> <span class="n">85.194</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    D = readCoolingFile(fullfile(testCase.TestData.root, <span class="s">&quot;data&quot;</span>, names(k) + <span class="s">&quot;.csv&quot;</span>));
+</span><span class="ln">    [a, b] = timeToReach(D.time, D.temp, <span class="n">60</span>);
+</span><span class="ln">    r = fitCooling(D.time, D.temp, <span class="n">25</span>);
+</span><span class="ln">    verifyEqual(testCase, D.temp(<span class="k">end</span>), lastTemp(k))
+</span><span class="ln">    verifyEqual(testCase, a, tRecord(k))
+</span><span class="ln">    verifyEqual(testCase, b, tInterp(k), AbsTol=<span class="n">1e-4</span>)
+</span><span class="ln">    verifyEqual(testCase, r.tau, tau(k), AbsTol=<span class="n">2e-3</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 形のおかしいファイル ----</span>
+</span><span class="ln"><span class="k">function</span> testSortsAndDropsMissing(testCase)
+</span><span class="ln">writelines([<span class="s">&quot;time,temp&quot;</span> <span class="s">&quot;10,50&quot;</span> <span class="s">&quot;0,90&quot;</span> <span class="s">&quot;5,&quot;</span>  <span class="s">&quot;15,45&quot;</span> <span class="s">&quot;20,40&quot;</span>], testCase.TestData.file)
+</span><span class="ln">D = verifyWarning(testCase, @() readCoolingFile(testCase.TestData.file), <span class="s">&quot;readCoolingFile:missingValue&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, D.time, [<span class="n">0</span>; <span class="n">10</span>; <span class="n">15</span>; <span class="n">20</span>])
+</span><span class="ln">verifyEqual(testCase, D.temp, [<span class="n">90</span>; <span class="n">50</span>; <span class="n">45</span>; <span class="n">40</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testExtraColumnsAndOrder(testCase)
+</span><span class="ln">writelines([<span class="s">&quot;temp,note,time&quot;</span> <span class="s">&quot;90,a,0&quot;</span> <span class="s">&quot;70,b,5&quot;</span> <span class="s">&quot;50,c,10&quot;</span>], testCase.TestData.file)
+</span><span class="ln">D = readCoolingFile(testCase.TestData.file);
+</span><span class="ln">verifyEqual(testCase, D.time, [<span class="n">0</span>; <span class="n">5</span>; <span class="n">10</span>])
+</span><span class="ln">verifyEqual(testCase, D.temp, [<span class="n">90</span>; <span class="n">70</span>; <span class="n">50</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testMissingColumn(testCase)
+</span><span class="ln">writelines([<span class="s">&quot;time,ondo&quot;</span> <span class="s">&quot;0,90&quot;</span> <span class="s">&quot;5,70&quot;</span> <span class="s">&quot;10,50&quot;</span>], testCase.TestData.file)
+</span><span class="ln">verifyError(testCase, @() readCoolingFile(testCase.TestData.file), <span class="s">&quot;readCoolingFile:missingColumn&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testDuplicateTime(testCase)
+</span><span class="ln">writelines([<span class="s">&quot;time,temp&quot;</span> <span class="s">&quot;0,90&quot;</span> <span class="s">&quot;5,70&quot;</span> <span class="s">&quot;5,69&quot;</span> <span class="s">&quot;10,50&quot;</span>], testCase.TestData.file)
+</span><span class="ln">verifyError(testCase, @() readCoolingFile(testCase.TestData.file), <span class="s">&quot;readCoolingFile:duplicateTime&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBelowRoomTemperature(testCase)
+</span><span class="ln">verifyError(testCase, @() fitCooling([<span class="n">0</span> <span class="n">5</span> <span class="n">10</span>], [<span class="n">90</span> <span class="n">50</span> <span class="n">20</span>], <span class="n">25</span>), <span class="s">&quot;fitCooling:belowRoom&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
 <p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=1086" target="_blank" rel="noopener">▶ 動画の 18:06〜「できあがったスクリプト」</a></p>
-<p>現在のフォルダーに <code>cups_summary.m</code> と <code>data</code> フォルダーがある状態で、<code>cups_summary</code> と打つか、エディタータブの「実行」ボタンを押します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">cups_summary.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="cups_summary.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/cups_summary.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% data フォルダーにある4つのカップの CSV を、まとめて読んで表にする（説明用の例）</span>
+<p>動画の画面と見くらべたいときは、こちらを <code>cups_summary</code> と打って実行します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">cups_summary.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/cups_summary.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/matlab/cups_summary.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% data フォルダーにある4つのカップの CSV を、まとめて読んで表にする（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 8本目「ファイルをまとめて処理」</span>
 </span><span class="ln"><span class="c">% data フォルダーの CSV を、まとめて処理する</span>
-</span><span class="ln hl">folder = <span class="s">&#x27;data&#x27;</span>;
+</span><span class="ln">folder = <span class="s">&#x27;data&#x27;</span>;
 </span><span class="ln">files = dir(fullfile(folder, <span class="s">&#x27;*.csv&#x27;</span>));
 </span><span class="ln">n = numel(files);
 </span><span class="ln"><span class="c">% 答えを入れる入れ物</span>
@@ -54,14 +440,14 @@
 </span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
 </span><span class="ln">    T = readtable(fullfile(folder, files(k).name));
 </span><span class="ln">    names(k) = files(k).name;
-</span><span class="ln hl">    lastTemp(k) = T.temp(<span class="k">end</span>);
-</span><span class="ln hl">    idx = find(T.temp &lt;= <span class="n">60</span>, <span class="n">1</span>);
+</span><span class="ln">    lastTemp(k) = T.temp(<span class="k">end</span>);
+</span><span class="ln">    idx = find(T.temp &lt;= <span class="n">60</span>, <span class="n">1</span>);
 </span><span class="ln">    <span class="k">if</span> isempty(idx)
 </span><span class="ln">        t60(k) = NaN;
 </span><span class="ln">    <span class="k">else</span>
-</span><span class="ln hl">        t60(k) = T.time(idx);
+</span><span class="ln">        t60(k) = T.time(idx);
 </span><span class="ln">    <span class="k">end</span>
-</span><span class="ln hl">    plot(T.time, T.temp, <span class="s">&#x27;o-&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">    plot(T.time, T.temp, <span class="s">&#x27;o-&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
 </span><span class="ln"><span class="k">end</span>
 </span><span class="ln"><span class="c">% 仕上げ：凡例・軸の名前・表・保存</span>
 </span><span class="ln">hold off
@@ -71,40 +457,20 @@
 </span><span class="ln">R = table(names, lastTemp, t60)
 </span><span class="ln">writetable(R, <span class="s">&#x27;result.csv&#x27;</span>)
 </span></code></pre></div>
-<p>このとおりに動かすと、4本の線を重ねたグラフと、次の表ができます。<code>lastTemp</code> は最後の行（30分）の温度、<code>t60</code> は60℃以下を初めて記録した時間です。60℃以下にならなかった <code>steel.csv</code> は NaN になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">表 R の中身（表示は簡略化しています）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">names        lastTemp    t60
-</span><span class="ln">glass.csv       32        10
-</span><span class="ln">mug.csv         36        15
-</span><span class="ln">paper.csv       35        10
-</span><span class="ln">steel.csv       71       NaN
-</span></code></pre></div>
-<p>黄色の行は、ほかのデータで使うときに書きかえる所です。フォルダーの名前（<code>folder</code>）、列の名前（<code>time</code>・<code>temp</code>）、調べたいこと（<code>find</code> の条件など）を、自分のデータに合わせてください。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>dir でファイルの一覧を作る・for で全部読む</h3>
-<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=270" target="_blank" rel="noopener">▶ 動画の 4:30〜「dirでファイルの一覧を作る」</a></p>
-<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=379" target="_blank" rel="noopener">▶ 動画の 6:19〜「forで全部読む」</a></p>
-<p>動画の前半では、CSV を <code>data</code> に分けずに、スクリプトと同じ所（現在のフォルダー）に置いて <code>dir(&#x27;*.csv&#x27;)</code> で探していました。同じにするには、<code>data</code> の中の4つの CSV を1つ上に移し、5行目と16行目を次のようにします。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">5行目と16行目（現在のフォルダーの CSV を読むとき）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">files = dir(<span class="s">&#x27;*.csv&#x27;</span>);
-</span><span class="ln">    T = readtable(files(k).name);
-</span></code></pre></div>
-<p><code>files(1).name</code> は <code>&#x27;glass.csv&#x27;</code>、<code>numel(files)</code> は 4 です。<code>dir</code> の一覧は、名前を1文字ずつ比べた順に並びます。</p>
-<h3>もう一度実行すると</h3>
-<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=924" target="_blank" rel="noopener">▶ 動画の 15:24〜「もう一度実行すると」</a></p>
-<p>CSV を現在のフォルダーに置いたまま2回目を実行すると、1回目に保存した <code>result.csv</code> も <code>*.csv</code> に当てはまるので一覧に入り（名前の順で4番目）、<code>result.csv</code> には temp という列がないため、<code>T.temp</code> の所でエラーで止まります。前の動画の <code>coffee.csv</code> が残っていると、列の名前が同じなので、エラーも出ずに計算にまざってしまいます。そこで、データは <code>data</code> フォルダーに分け、<code>fullfile(folder, …)</code> でフォルダーの名前とファイルの名前をつないで読む形にしました。Windows では <code>fullfile(&#x27;data&#x27;, &#x27;glass.csv&#x27;)</code> が <code>data\glass.csv</code> になります（Mac などでは <code>/</code>）。</p>
-<h3>60度以下になった時間を探す</h3>
-<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=657" target="_blank" rel="noopener">▶ 動画の 10:57〜「60度以下になった時間を探す」</a></p>
-<p><code>find(T.temp &lt;= 60, 1)</code> は、条件に合う最初の位置を返します。<code>steel.csv</code> のように合うものがないと、答えは空になり、<code>t60(k) = T.time(idx);</code> がエラーになります。そこで、20〜24行目の <code>if isempty(idx)</code> で、空のときは NaN を入れています。</p>
-<h2 id="s4">MATLAB と Octave の違い</h2>
-<p>GNU Octave 11.3 の標準の機能には <code>readtable</code>・<code>table</code>・<code>writetable</code>・<code>strings</code> がないため、<code>cups_summary.m</code> はそのままでは動きません（2026年11月に確認）。<code>cups_summary_octave.m</code> は、同じ計算を次のように書き替えた版です（黄色の行が主に変えた所）。</p>
-<ul><li><code>csvread(…, 1, 0)</code> で、1行目の見出しを飛ばして数の行列として読みます（行と列を0から数える指定）。<code>M(:, 1)</code> が time、<code>M(:, 2)</code> が temp です。</li><li>名前は、<code>strings</code> のかわりにセル配列（<code>cell(n, 1)</code>。<code>{ }</code> で出し入れする入れ物）にためます。</li><li>表は作らず、<code>fprintf</code> で <code>result.csv</code> に1行ずつ書き出します。最後に <code>lastTemp</code> と <code>t60</code> を表示します。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">cups_summary_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="cups_summary_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=08/cups_summary_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% data フォルダーにある4つのカップの CSV を、まとめて読む：GNU Octave 用（説明用の例）</span>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="08_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_08_octave</code> を現在のフォルダーにして、<code>cups_summary_octave</code> と打つ。</li><li><code>result.csv</code> が、現在のフォルダーにできます。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/cups_summary_octave.m" download><code>cups_summary_octave.m</code></a></td><td><strong>これを実行</strong>します。4つの CSV をまとめて読み、グラフにして、<code>result.csv</code> に保存します</td></tr><tr><td><a href="octave/data/glass.csv" download><code>data/glass.csv</code></a></td><td>ガラスのコップ</td></tr><tr><td><a href="octave/data/mug.csv" download><code>data/mug.csv</code></a></td><td>マグカップ（5本目の <code>coffee.csv</code> と同じ数）</td></tr><tr><td><a href="octave/data/paper.csv" download><code>data/paper.csv</code></a></td><td>紙コップ</td></tr><tr><td><a href="octave/data/steel.csv" download><code>data/steel.csv</code></a></td><td>ステンレスのタンブラー（60℃以下にならない）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">cups_summary_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/cups_summary_octave.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% data フォルダーにある4つのカップの CSV を、まとめて読む：GNU Octave 用（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 8本目「ファイルをまとめて処理」</span>
 </span><span class="ln"><span class="c">% readtable・table・writetable・strings の代わりに、csvread とセル配列と fprintf を使う</span>
-</span><span class="ln">folder = <span class="s">&#x27;data&#x27;</span>;
+</span><span class="ln hl">folder = <span class="s">&#x27;data&#x27;</span>;
 </span><span class="ln">files = dir(fullfile(folder, <span class="s">&#x27;*.csv&#x27;</span>));
 </span><span class="ln">n = numel(files);
 </span><span class="ln"><span class="c">% 答えを入れる入れ物（名前はセル配列。{ } で取り出す）</span>
-</span><span class="ln hl">names = cell(n, <span class="n">1</span>);
+</span><span class="ln">names = cell(n, <span class="n">1</span>);
 </span><span class="ln">lastTemp = zeros(n, <span class="n">1</span>);
 </span><span class="ln">t60 = zeros(n, <span class="n">1</span>);
 </span><span class="ln"><span class="c">% グラフの準備</span>
@@ -112,13 +478,13 @@
 </span><span class="ln">hold on
 </span><span class="ln"><span class="c">% 1つずつ読んで、ためる（csvread の 1, 0：1行目の見出しを飛ばす）</span>
 </span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
-</span><span class="ln hl">    M = csvread(fullfile(folder, files(k).name), <span class="n">1</span>, <span class="n">0</span>);
-</span><span class="ln hl">    time = M(:, <span class="n">1</span>);
-</span><span class="ln hl">    temp = M(:, <span class="n">2</span>);
-</span><span class="ln hl">    names{k} = files(k).name;
+</span><span class="ln">    M = csvread(fullfile(folder, files(k).name), <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">    time = M(:, <span class="n">1</span>);
+</span><span class="ln">    temp = M(:, <span class="n">2</span>);
+</span><span class="ln">    names{k} = files(k).name;
 </span><span class="ln">    lastTemp(k) = temp(<span class="k">end</span>);
-</span><span class="ln">    idx = find(temp &lt;= <span class="n">60</span>, <span class="n">1</span>);
-</span><span class="ln">    <span class="k">if</span> isempty(idx)
+</span><span class="ln hl">    idx = find(temp &lt;= <span class="n">60</span>, <span class="n">1</span>);
+</span><span class="ln hl">    <span class="k">if</span> isempty(idx)
 </span><span class="ln">        t60(k) = NaN;
 </span><span class="ln">    <span class="k">else</span>
 </span><span class="ln">        t60(k) = time(idx);
@@ -130,33 +496,63 @@
 </span><span class="ln">legend(names)
 </span><span class="ln">xlabel(<span class="s">&#x27;時間 [分]&#x27;</span>)
 </span><span class="ln">ylabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
-</span><span class="ln hl">fid = fopen(<span class="s">&#x27;result.csv&#x27;</span>, <span class="s">&#x27;w&#x27;</span>);
-</span><span class="ln hl">fprintf(fid, <span class="s">&#x27;names,lastTemp,t60\n&#x27;</span>);
-</span><span class="ln hl"><span class="k">for</span> k = <span class="n">1</span>:n
-</span><span class="ln hl">    fprintf(fid, <span class="s">&#x27;%s,%g,%g\n&#x27;</span>, names{k}, lastTemp(k), t60(k));
-</span><span class="ln hl"><span class="k">end</span>
-</span><span class="ln hl">fclose(fid);
+</span><span class="ln">fid = fopen(<span class="s">&#x27;result.csv&#x27;</span>, <span class="s">&#x27;w&#x27;</span>);
+</span><span class="ln">fprintf(fid, <span class="s">&#x27;names,lastTemp,t60\n&#x27;</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    fprintf(fid, <span class="s">&#x27;%s,%g,%g\n&#x27;</span>, names{k}, lastTemp(k), t60(k));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fclose(fid);
 </span><span class="ln">lastTemp
 </span><span class="ln">t60
 </span></code></pre></div>
-<p>Octave で動かすと、<code>result.csv</code> は次のようになりました。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">result.csv（Octave 版で書き出したもの）</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">names,lastTemp,t60
+<p>黄色の行は、ほかのデータで使うときに書きかえる所です（フォルダーの名前、調べたい温度）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">result.csv（Octave で書き出したもの）</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button></div></div><pre><code id="code12"><span class="ln">names,lastTemp,t60
 </span><span class="ln">glass.csv,<span class="n">32</span>,<span class="n">10</span>
 </span><span class="ln">mug.csv,<span class="n">36</span>,<span class="n">15</span>
 </span><span class="ln">paper.csv,<span class="n">35</span>,<span class="n">10</span>
 </span><span class="ln">steel.csv,<span class="n">71</span>,NaN
 </span></code></pre></div>
-<h2 id="s5">ポイント</h2>
+<h3>動画の MATLAB のコードとの違い</h3>
+<p>GNU Octave 11.3 の標準の機能には <code>readtable</code>・<code>table</code>・<code>writetable</code>・<code>strings</code> がないため、次のように書き替えています。</p>
+<ul><li><code>csvread(…, 1, 0)</code> で、1行目の見出しを飛ばして数の行列として読みます（行と列を0から数える指定）。<code>M(:, 1)</code> が time、<code>M(:, 2)</code> が temp です。</li><li>名前は、<code>strings</code> のかわりにセル配列（<code>cell(n, 1)</code>。<code>{ }</code> で出し入れする入れ物）にためます。</li><li>表は作らず、<code>fprintf</code> で <code>result.csv</code> に1行ずつ書き出します。最後に <code>lastTemp</code> と <code>t60</code> を表示します。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">データの形</h2>
+<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=88" target="_blank" rel="noopener">▶ 動画の 1:28〜「今日のデータ」</a></p>
+<p>4つとも同じ形です。1行目が見出し（time,temp）で、2行目から時間 [分] と温度 [℃] が並びます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">mug.csv</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">time,temp
+</span><span class="ln">0,90
+</span><span class="ln">5,73
+</span><span class="ln">10,61
+</span><span class="ln">15,51
+</span><span class="ln">20,45
+</span><span class="ln">25,40
+</span><span class="ln">30,36
+</span></code></pre></div>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>dir でファイルの一覧を作る・for で全部読む</h3>
+<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=270" target="_blank" rel="noopener">▶ 動画の 4:30〜「dirでファイルの一覧を作る」</a></p>
+<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=379" target="_blank" rel="noopener">▶ 動画の 6:19〜「forで全部読む」</a></p>
+<p>動画の前半では、CSV を <code>data</code> に分けずに、スクリプトと同じ所（現在のフォルダー）に置いて <code>dir(&#x27;*.csv&#x27;)</code> で探していました。同じにするには、<code>data</code> の中の4つの CSV を1つ上に移し、<code>cups_summary.m</code>（動画と同じ短いスクリプト）の5行目と16行目を次のようにします。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">5行目と16行目（現在のフォルダーの CSV を読むとき）</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button></div></div><pre><code id="code14"><span class="ln">files = dir(<span class="s">&#x27;*.csv&#x27;</span>);
+</span><span class="ln">    T = readtable(files(k).name);
+</span></code></pre></div>
+<p><code>files(1).name</code> は <code>&#x27;glass.csv&#x27;</code>、<code>numel(files)</code> は 4 です。<code>dir</code> の一覧は、名前を1文字ずつ比べた順に並びます。</p>
+<h3>もう一度実行すると</h3>
+<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=924" target="_blank" rel="noopener">▶ 動画の 15:24〜「もう一度実行すると」</a></p>
+<p>CSV を現在のフォルダーに置いたまま2回目を実行すると、1回目に保存した <code>result.csv</code> も <code>*.csv</code> に当てはまるので一覧に入り（名前の順で4番目）、<code>result.csv</code> には temp という列がないため、<code>T.temp</code> の所でエラーで止まります。前の動画の <code>coffee.csv</code> が残っていると、列の名前が同じなので、エラーも出ずに計算にまざってしまいます。そこで、データは <code>data</code> フォルダーに分け、<code>fullfile(folder, …)</code> でフォルダーの名前とファイルの名前をつないで読む形にしました。Windows では <code>fullfile(&#x27;data&#x27;, &#x27;glass.csv&#x27;)</code> が <code>data\glass.csv</code> になります（Mac などでは <code>/</code>）。</p>
+<h3>60度以下になった時間を探す</h3>
+<p class="time"><a href="https://youtu.be/ppnkZkIm4ro?t=657" target="_blank" rel="noopener">▶ 動画の 10:57〜「60度以下になった時間を探す」</a></p>
+<p><code>find(T.temp &lt;= 60, 1)</code> は、条件に合う最初の位置を返します。<code>steel.csv</code> のように合うものがないと、答えは空になり、<code>t60(k) = T.time(idx);</code> がエラーになります。そこで、20〜24行目の <code>if isempty(idx)</code> で、空のときは NaN を入れています。</p>
+<h2 id="s4">ポイント</h2>
 <ul><li>前の動画のファイル（<code>coffee.csv</code> など）が入っていない、新しいフォルダーで試してください。<code>*.csv</code> に当てはまるファイルは、全部一緒に読み込まれます。</li><li>ファイルが1つも見つからないと、<code>for</code> の中は1回も動かず、エラーも出ないまま、空っぽの表で <code>result.csv</code> が上書きされます。止めたいときは、<code>n = numel(files);</code> の次に、下の3行を入れてください。</li><li>NaN が入っていると、<code>mean(t60)</code> の答えも NaN になります。NaN を飛ばして平均するときは <code>mean(t60, &#x27;omitnan&#x27;)</code> と書きます（このデータでは、60℃以下を記録した3つの平均で 11.6667）。</li><li>ファイルの名前に「_」（アンダーバー）があると、凡例では次の1文字が下付きの小さな字になります。<code>legend(names, &#x27;Interpreter&#x27;, &#x27;none&#x27;)</code> と書くと、名前のまま表示されます。</li><li><code>dir</code> の一覧は、名前を1文字ずつ比べた順に並びます（run10 が run2 より前）。番号は 01、02 のように桁をそろえておくと安心です。R2026b 以降の MATLAB なら、<code>dir(fullfile(folder, &#x27;*.csv&#x27;), SortOrder=&quot;natural&quot;)</code> で、run2 が run10 より前に並びます。</li><li>実験で使うときは、予定していたファイルの数と、表の行の数が合っているかも確かめてください。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">ファイルが見つからないときに止める（n = numel(files); の次に入れる）</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button></div></div><pre><code id="code7"><span class="ln"><span class="k">if</span> n == <span class="n">0</span>
+<div class="codebox"><div class="code-head"><div class="code-title">ファイルが見つからないときに止める（n = numel(files); の次に入れる）</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button></div></div><pre><code id="code15"><span class="ln"><span class="k">if</span> n == <span class="n">0</span>
 </span><span class="ln">    error(<span class="s">&#x27;data フォルダーに CSV ファイルが見つかりません。&#x27;</span>)
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：前回（構造体）</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for、if・else</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：CSVファイル、現在のフォルダー、readtable、plot、hold on、legend</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：find、条件に合うものがないときの find</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。パソコンのファイルを画面にドラッグしても、現在のフォルダーに入ります。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。<code>cups_summary_octave.m</code> は GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
+<h2 id="s6">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/ref/dir.html" target="_blank" rel="noopener">dir（MATLAB ドキュメント。一覧は n 行 1 列の構造体配列、* のワイルドカード、並び順と SortOrder）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fullfile.html" target="_blank" rel="noopener">fullfile（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/readtable.html" target="_blank" rel="noopener">readtable（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/writetable.html" target="_blank" rel="noopener">writetable（MATLAB ドキュメント。テキストファイルは上書き）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/table.html" target="_blank" rel="noopener">table（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mean.html" target="_blank" rel="noopener">mean（MATLAB ドキュメント。&#x27;omitnan&#x27;）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/matlab.graphics.illustration.legend-properties.html" target="_blank" rel="noopener">Legend のプロパティ（MATLAB ドキュメント。Interpreter）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

@@ -15,17 +15,541 @@
 <h1>分圧とRC回路</h1>
 <div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
 <p class="lead">センサーの 0〜5 V の出力を、3.3 V までしか測れない装置で記録するための、抵抗2本の「分圧」と、コンデンサを入れた RC 回路を MATLAB で計算します。装置の入力抵抗の影響、RC 回路の充電（式と ode45）、方形波、ボード線図、測ったデータから時定数を求める方法まであります。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/-q1JUlNxlRE" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="39_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">抵抗・コンデンサの値と、測ったデータ（<code>rc_meas.csv</code>）は説明用の例です。結果の数値は GNU Octave 11.3（control パッケージ 4.2.1）で確かめました。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/-q1JUlNxlRE" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">抵抗・コンデンサの値と、測ったデータ（<code>rc_meas.csv</code>）は説明用の例です。</p>
 <p class="note">実際に配線するときは、電源を切ってからつなぎ、センサーの出せる電流と、記録する装置の入力の決まり（電圧の上限・入力抵抗）を説明書で確かめてください。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>rc_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_39</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>rc_check</code> と打てば、そのまま動きます。ほかのファイルも、名前を打てば1本ずつ動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="rc_check.m" download><code>rc_check.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。分圧の出力と、RC 回路の充電（式と ode45）を計算して、2つの線を重ねて描きます。</td></tr><tr><td><a href="divider.m" download><code>divider.m</code></a></td><td>分圧の式、記録する装置の入力抵抗をつないだとき、抵抗の大きさの決め方（電流・入力の上限・部品のばらつき）</td></tr><tr><td><a href="rc_charge.m" download><code>rc_charge.m</code></a></td><td>RC 回路の充電と放電を式で計算する</td></tr><tr><td><a href="rc_square.m" download><code>rc_square.m</code></a></td><td>方形波を入れて ode45 で解く</td></tr><tr><td><a href="rc_bode.m" download><code>rc_bode.m</code></a></td><td>伝達関数とボード線図（MATLAB は Control System Toolbox を使います）</td></tr><tr><td><a href="rc_fit.m" download><code>rc_fit.m</code></a></td><td>測ったデータ（<code>rc_meas.csv</code>）から時定数を求める</td></tr><tr><td><a href="rc_meas.csv" download><code>rc_meas.csv</code></a></td><td>測ったデータのかわり（81 点。1列目が時刻 [s]、2列目が電圧 [V]）。動画と同じ数です</td></tr></tbody></table>
-<h2 id="s2">動画の最後の形（<code>rc_check.m</code>）</h2>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">ポイント</a></li><li><a href="#s3">この回で使う内容をくわしく説明した回</a></li><li><a href="#s4">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="39_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>条件を書くと、売っている抵抗の組から分圧を選び、測ったデータからは時定数を<strong>信頼区間つき</strong>で求める版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト13個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>入力の最大・装置の上限・入力抵抗・部品のばらつき・流してよい電流を入れると、<strong>いちばん悪い条件でも上限をこえない</strong>抵抗の組を選ぶ</li><li>売っている抵抗の値（E12・E24・E96 系列）だけから選ぶ</li><li>RC 回路に、好きな形の電圧（方形波・測った波形など）を入れたときの電圧を、間隔が粗くても正確に計算する</li><li>充電・放電のデータから、時定数・落ち着く電圧と、時定数の 95% 信頼区間を求める。落ち着く電圧がわからなくても使える</li><li>表（CSV）と、論文に貼れる図（PDF・PNG）を残す</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_39_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の回路で使うときは、<code>main.m</code> の「設定」（黄色の行）を書きかえる。測ったデータは、1列目が時刻 [s]、2列目が電圧 [V] の CSV にして <code>data</code> に入れる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/chooseDivider.m" download><code>chooseDivider.m</code></a></td><td>条件を満たす抵抗の組を、全部の組から探す関数</td></tr><tr><td><a href="matlab/evaluateDivider.m" download><code>evaluateDivider.m</code></a></td><td>抵抗の組を、いちばん悪い条件まで含めて調べる関数</td></tr><tr><td><a href="matlab/eSeries.m" download><code>eSeries.m</code></a></td><td>売っている抵抗の値を並べる関数</td></tr><tr><td><a href="matlab/rcResponse.m" download><code>rcResponse.m</code></a></td><td>RC 回路に好きな電圧を入れたときの反応を計算する関数</td></tr><tr><td><a href="matlab/fitTimeConstant.m" download><code>fitTimeConstant.m</code></a></td><td>データから時定数と信頼区間を求める関数</td></tr><tr><td><a href="matlab/plotDividerStudy.m" download><code>plotDividerStudy.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testDividerRC.m" download><code>tests/testDividerRC.m</code></a></td><td>自動テスト（13個）</td></tr><tr><td><a href="matlab/rc_fit.m" download><code>rc_fit.m</code></a></td><td>動画と同じ短いスクリプト（対数の直線で時定数を求める。<code>readmatrix</code> を使う）</td></tr><tr><td><a href="matlab/data/rc_meas.csv" download><code>data/rc_meas.csv</code></a></td><td>測ったデータのかわり（81 点。1列目が時刻 [s]、2列目が電圧 [V]）。動画と同じ数です</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 分圧の抵抗を選び、RC 回路の反応を計算して、時定数を測る（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 動画の分圧を、入力抵抗・抵抗のばらつき・電流まで入れて調べ直す</span>
+</span><span class="ln"><span class="c">%   2. 売っている抵抗の全部の組から、条件を満たすものを選ぶ</span>
+</span><span class="ln"><span class="c">%   3. RC 回路に方形波を入れたときの電圧を、くり返しが落ち着いた所まで計算する</span>
+</span><span class="ln"><span class="c">%   4. 測ったデータから、時定数と 95% 信頼区間を求める</span>
+</span><span class="ln"><span class="c">%   5. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の回路で使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">spec.vin        = <span class="n">5</span>;                   <span class="c">% ふだんの入力の、いちばん大きい電圧 [V]</span>
+</span><span class="ln hl">spec.vinMax     = <span class="n">5.5</span>;                 <span class="c">% まちがって出るかもしれない、最大の電圧 [V]</span>
+</span><span class="ln hl">spec.limit      = <span class="n">3.3</span>;                 <span class="c">% 記録する装置に入れてよい電圧の上限 [V]</span>
+</span><span class="ln hl">spec.loadR      = <span class="n">1e6</span>;                 <span class="c">% 記録する装置の入力抵抗 [Ω]</span>
+</span><span class="ln hl">spec.tolerance  = <span class="n">0.05</span>;                <span class="c">% 抵抗のばらつき（±5% は 0.05）</span>
+</span><span class="ln hl">spec.maxCurrent = <span class="n">1e-3</span>;                <span class="c">% センサーから流してよい電流 [A]</span>
+</span><span class="ln hl">spec.maxDrop    = <span class="n">0.01</span>;                <span class="c">% 装置をつないで下がってよい割合</span>
+</span><span class="ln hl">cfg.series  = <span class="s">&quot;E24&quot;</span>;                   <span class="c">% 抵抗の系列（&quot;E12&quot;・&quot;E24&quot;・&quot;E96&quot;）</span>
+</span><span class="ln hl">cfg.range   = [<span class="n">1e3</span> <span class="n">1e6</span>];               <span class="c">% 使う抵抗の範囲 [Ω]</span>
+</span><span class="ln"> 
+</span><span class="ln hl">cfg.R = <span class="n">10e3</span>;                          <span class="c">% RC 回路の抵抗 [Ω]</span>
+</span><span class="ln hl">cfg.C = <span class="n">10e-6</span>;                         <span class="c">% コンデンサ [F]</span>
+</span><span class="ln hl">cfg.periods = [<span class="n">1</span> <span class="n">0.2</span> <span class="n">0.02</span>];            <span class="c">% 入れる方形波の周期 [s]</span>
+</span><span class="ln hl">cfg.high    = <span class="n">5</span>;                       <span class="c">% 方形波の高いほうの電圧 [V]</span>
+</span><span class="ln hl">cfg.data    = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;rc_meas.csv&quot;</span>);
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1・2. 分圧</span>
+</span><span class="ln">disp(<span class="s">&quot;動画の 12 kΩ と 20 kΩ を、同じ条件で調べた結果&quot;</span>)
+</span><span class="ln">disp(evaluateDivider(<span class="n">12e3</span>, <span class="n">20e3</span>, spec))
+</span><span class="ln">choices = chooseDivider(spec, Series=cfg.series, Range=cfg.range);
+</span><span class="ln">disp(<span class="s">&quot;条件を全部満たす組（出力の大きい順）&quot;</span>)
+</span><span class="ln">disp(choices)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. RC 回路に方形波を入れる</span>
+</span><span class="ln">tau = cfg.R*cfg.C;
+</span><span class="ln">fprintf(<span class="s">&quot;時定数 %.4g 秒、折れ点周波数 %.4f Hz\n&quot;</span>, tau, <span class="n">1</span>/(<span class="n">2</span>*pi*tau))
+</span><span class="ln"><span class="k">for</span> k = numel(cfg.periods):-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    T = cfg.periods(k);
+</span><span class="ln">    h = T/<span class="n">200</span>;                                             <span class="c">% 1 周期を 200 に分ける</span>
+</span><span class="ln">    cycles = ceil(<span class="n">15</span>*tau/T) + <span class="n">1</span>;                           <span class="c">% 時定数の 15 倍たって、落ち着いてから見る</span>
+</span><span class="ln">    t = (<span class="n">0</span>:<span class="n">200</span>*cycles)&#x27;*h;
+</span><span class="ln">    u = cfg.high*(mod((<span class="n">0</span>:<span class="n">200</span>*cycles)&#x27;, <span class="n">200</span>) &lt; <span class="n">100</span>);        <span class="c">% 前の半分が高い、後ろの半分が 0</span>
+</span><span class="ln">    v = rcResponse(t, u, cfg.R, cfg.C, Hold=<span class="s">&quot;previous&quot;</span>);
+</span><span class="ln">    last = numel(t)-<span class="n">200</span>:numel(t);                          <span class="c">% 最後の 1 周期</span>
+</span><span class="ln">    waves(k) = struct(<span class="s">&quot;period&quot;</span>, T, <span class="s">&quot;time&quot;</span>, t(last) - t(last(<span class="n">1</span>)), <span class="s">&quot;voltage&quot;</span>, v(last));
+</span><span class="ln">    ripple(k, :) = [T min(v(last)) max(v(last)) max(v(last))-min(v(last))];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">ripple = array2table(ripple, VariableNames=[<span class="s">&quot;period_s&quot;</span> <span class="s">&quot;min_V&quot;</span> <span class="s">&quot;max_V&quot;</span> <span class="s">&quot;width_V&quot;</span>]);
+</span><span class="ln">disp(ripple)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 測ったデータから時定数を求める</span>
+</span><span class="ln">D = readtable(cfg.data);
+</span><span class="ln">D.Properties.VariableNames = [<span class="s">&quot;time_s&quot;</span> <span class="s">&quot;voltage_V&quot;</span>];
+</span><span class="ln">fitted = fitTimeConstant(D.time_s, D.voltage_V);
+</span><span class="ln">fprintf(<span class="s">&quot;時定数 %.5f 秒（95%% 信頼区間 %.5f〜%.5f 秒）、落ち着く電圧 %.4f V、ばらつき %.4f V\n&quot;</span>, ...
+</span><span class="ln">    fitted.tau, fitted.tauInterval, fitted.final, fitted.rmse)
+</span><span class="ln">fprintf(<span class="s">&quot;抵抗が %g Ω なら、コンデンサは %.3g μF\n&quot;</span>, cfg.R, fitted.tau/cfg.R*<span class="n">1e6</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(choices, fullfile(cfg.resultFolder, <span class="s">&quot;divider.csv&quot;</span>))
+</span><span class="ln">writetable(ripple, fullfile(cfg.resultFolder, <span class="s">&quot;square_wave.csv&quot;</span>))
+</span><span class="ln">writetable(table(fitted.tau, fitted.tauError, fitted.tauInterval(<span class="n">1</span>), fitted.tauInterval(<span class="n">2</span>), fitted.final, fitted.rmse, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;tau_s&quot;</span> <span class="s">&quot;tauError_s&quot;</span> <span class="s">&quot;tauLow_s&quot;</span> <span class="s">&quot;tauHigh_s&quot;</span> <span class="s">&quot;final_V&quot;</span> <span class="s">&quot;rmse_V&quot;</span>]), ...
+</span><span class="ln">    fullfile(cfg.resultFolder, <span class="s">&quot;time_constant.csv&quot;</span>))
+</span><span class="ln">fig = plotDividerStudy(choices, spec, waves, D, fitted);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;divider_rc.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;divider_rc.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;%s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">分圧の候補（5.5 V まで出るかもしれないセンサーを、3.3 V までの装置につなぐとき）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">  R1     R2     vout_V  lowest_V  highest_V  current_mA  drop_percent  sourceR_ohm   ok
+</span><span class="ln">12000  20000   3.1017    2.9837     3.5648     0.18305       0.74442         7500  false   ← 動画の組
+</span><span class="ln"> 
+</span><span class="ln"> 8200  11000   2.8512    2.7285     3.2846     0.30333       0.46759       4697.9  true
+</span><span class="ln"> 6800   9100   2.8505    2.7277     3.2815     0.36591       0.38767       3891.8  true
+</span><span class="ln"> 5600   7500   2.8534    2.7305     3.2825     0.44374       0.31959       3206.1  true
+</span><span class="ln"> 5100   6800   2.8488    2.7258     3.2766     0.4883        0.29058       2914.3  true
+</span><span class="ln"> 2700   3600   2.8527    2.7296     3.2766      0.92076      0.15405       1542.9  true
+</span></code></pre></div>
+<ul><li><code>highest_V</code> は、入力が 5.5 V で、抵抗の ±5% のずれが悪い向きに重なったときの電圧です。動画の 12 kΩ・20 kΩ は 3.5648 V になり、3.3 V をこえるので <code>false</code> です（動画の「2つが重なると最大 3.56 V」と同じ計算）。</li><li>選んだ組は、いちばん悪いときでも 3.3 V をこえません。そのかわり、ふだんの出力は 2.85 V ほどに下がります。ばらつきの小さい抵抗（<code>cfg.series = &quot;E96&quot;</code>、<code>spec.tolerance = 0.01</code>）にすると、もう少し大きくできます。</li><li><code>drop_percent</code> は、装置をつないだことで出力が下がる割合、<code>sourceR_ohm</code> は出力側から見た抵抗です。</li><li>条件を全部満たす組がないときは、どの条件で落ちたかを伝えて止まります。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">方形波を入れたときの電圧と、データから求めた時定数</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">period_s    min_V     max_V     width_V
+</span><span class="ln">    1      0.033464    4.9665     4.9331
+</span><span class="ln">   0.2       1.3447    3.6553     2.3106
+</span><span class="ln">  0.02       2.3751    2.6249    0.24979
+</span><span class="ln"> 
+</span><span class="ln">時定数 0.09945 秒（95% 信頼区間 0.09850〜0.10041 秒）、落ち着く電圧 4.9916 V、ばらつき 0.0217 V
+</span><span class="ln">抵抗が 10000 Ω なら、コンデンサは 9.95 μF
+</span></code></pre></div>
+<ul><li>方形波の3行は、くり返しが落ち着いた後の1周期の最小と最大です。動画の数（ode45 で解いた 2 秒より後の値）と、ほぼ同じです。</li><li>時定数は、動画の方法（対数の直線）では約 0.101 秒でした。本格版は対数をとらずに、充電の式をそのまま当てはめます。落ち着く電圧を 5 V と決めなくてよく、5 V に近い所の点も使えます。95% 信頼区間に、データを作ったときの本当の値 0.1 秒が入っています。</li><li>コンデンサの値は、時定数 ÷ 抵抗で出しています。抵抗の値が正確にわかっているときだけ使えます。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">chooseDivider.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/chooseDivider.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/matlab/chooseDivider.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> T = chooseDivider(spec, options)
+</span><span class="ln"><span class="c">%CHOOSEDIVIDER 売っている抵抗の全部の組から、条件を満たす分圧を探す</span>
+</span><span class="ln"><span class="c">%   T = chooseDivider(spec) は、条件（evaluateDivider の spec）を全部満たす組を、</span>
+</span><span class="ln"><span class="c">%   ふだんの出力が大きい順（装置の測れる範囲を広く使える順）に並べた表で返す。</span>
+</span><span class="ln"><span class="c">%   出力がほぼ同じなら、流れる電流の小さい組を先にする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   Series   &quot;E12&quot;・&quot;E24&quot;（はじめの設定）・&quot;E96&quot;</span>
+</span><span class="ln"><span class="c">%   Range    使う抵抗の範囲 [Ω]（はじめは 1 kΩ 〜 1 MΩ）</span>
+</span><span class="ln"><span class="c">%   Count    返す組の数（はじめは 5）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    spec (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    options.Series (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;E24&quot;</span>
+</span><span class="ln">    options.Range (<span class="n">1</span>,<span class="n">2</span>) double {mustBePositive} = [<span class="n">1e3</span> <span class="n">1e6</span>]
+</span><span class="ln">    options.Count (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeInteger} = <span class="n">5</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">values = eSeries(options.Series, options.Range(<span class="n">1</span>), options.Range(<span class="n">2</span>));
+</span><span class="ln">[R1, R2] = ndgrid(values, values);
+</span><span class="ln">T = evaluateDivider(R1(:), R2(:), spec);
+</span><span class="ln"><span class="k">if</span> ~any(T.ok)
+</span><span class="ln">    error(<span class="s">&quot;chooseDivider:noChoice&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;条件を全部満たす組がありません（%d 組のうち、電圧 %d 組・電流 %d 組・下がり方 %d 組が合格）。&quot;</span> + ...
+</span><span class="ln">        <span class="s">&quot;条件をゆるめるか、増幅器（ボルテージフォロワー）を間に入れます。&quot;</span>, height(T), ...
+</span><span class="ln">        nnz(T.highest_V &lt;= spec.limit), nnz(T.current_mA &lt;= spec.maxCurrent*<span class="n">1e3</span>), nnz(T.drop_percent &lt;= spec.maxDrop*<span class="n">100</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T = T(T.ok, :);
+</span><span class="ln">T.rounded = round(T.vout_V, <span class="n">2</span>);                  <span class="c">% 10 mV 未満の差は、同じとみなす</span>
+</span><span class="ln">T = sortrows(T, [<span class="s">&quot;rounded&quot;</span> <span class="s">&quot;current_mA&quot;</span>], [<span class="s">&quot;descend&quot;</span> <span class="s">&quot;ascend&quot;</span>]);
+</span><span class="ln">T = removevars(T(<span class="n">1</span>:min(options.Count, height(T)), :), <span class="s">&quot;rounded&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">evaluateDivider.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/evaluateDivider.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/matlab/evaluateDivider.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> T = evaluateDivider(R1, R2, spec)
+</span><span class="ln"><span class="c">%EVALUATEDIVIDER 分圧の抵抗の組を、いちばん悪い条件まで含めて調べる</span>
+</span><span class="ln"><span class="c">%   R1（入力側）と R2（0 V 側）[Ω] は、1 つの数でも、同じ数の並びでもよい。</span>
+</span><span class="ln"><span class="c">%   spec は構造体：</span>
+</span><span class="ln"><span class="c">%     vin        ふだんの入力の、いちばん大きい電圧 [V]</span>
+</span><span class="ln"><span class="c">%     vinMax     まちがって出るかもしれない、最大の電圧 [V]</span>
+</span><span class="ln"><span class="c">%     limit      記録する装置に入れてよい電圧の上限 [V]</span>
+</span><span class="ln"><span class="c">%     loadR      記録する装置の入力抵抗 [Ω]（とても大きいなら Inf）</span>
+</span><span class="ln"><span class="c">%     tolerance  抵抗のばらつき（±5% なら 0.05）</span>
+</span><span class="ln"><span class="c">%     maxCurrent センサーから流してよい電流 [A]</span>
+</span><span class="ln"><span class="c">%     maxDrop    装置をつないだときに、出力が下がってよい割合（1% なら 0.01）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   T は 1 行が 1 組の表：</span>
+</span><span class="ln"><span class="c">%     vout_V      ふだんの出力        lowest_V・highest_V  ばらつきを入れた最小・最大</span>
+</span><span class="ln"><span class="c">%     current_mA  流れる電流の最大    drop_percent  装置をつなぐことで下がる割合</span>
+</span><span class="ln"><span class="c">%     sourceR_ohm 出力側から見た抵抗（R1 と R2 の並列）   ok  全部の条件を満たすか</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   highest_V は、入力が vinMax、R1 が小さめ、R2 が大きめで、装置をつながないとき。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    R1 (:,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    R2 (:,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    spec (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">parallel = @(a, b) <span class="n">1.</span>/(<span class="n">1.</span>/a + <span class="n">1.</span>/b);             <span class="c">% b が Inf でも計算できる形</span>
+</span><span class="ln">divide = @(v, top, bottom) v.*bottom./(top + bottom);
+</span><span class="ln">low  = <span class="n">1</span> - spec.tolerance;
+</span><span class="ln">high = <span class="n">1</span> + spec.tolerance;
+</span><span class="ln"> 
+</span><span class="ln">open_V       = divide(spec.vin, R1, R2);
+</span><span class="ln">vout_V       = divide(spec.vin, R1, parallel(R2, spec.loadR));
+</span><span class="ln">lowest_V     = divide(spec.vin, high*R1, parallel(low*R2, spec.loadR));
+</span><span class="ln">highest_V    = divide(spec.vinMax, low*R1, high*R2);
+</span><span class="ln">current_mA   = spec.vinMax./(low*R1 + parallel(low*R2, spec.loadR))*<span class="n">1e3</span>;
+</span><span class="ln">drop_percent = (<span class="n">1</span> - vout_V./open_V)*<span class="n">100</span>;
+</span><span class="ln">sourceR_ohm  = parallel(R1, R2);
+</span><span class="ln">ok = highest_V &lt;= spec.limit &amp; current_mA &lt;= spec.maxCurrent*<span class="n">1e3</span> &amp; drop_percent &lt;= spec.maxDrop*<span class="n">100</span>;
+</span><span class="ln">T = table(R1, R2, vout_V, lowest_V, highest_V, current_mA, drop_percent, sourceR_ohm, ok);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">eSeries.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/eSeries.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/matlab/eSeries.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> r = eSeries(name, lowest, highest)
+</span><span class="ln"><span class="c">%ESERIES 売っている抵抗の値（E12・E24・E96 系列）を並べる</span>
+</span><span class="ln"><span class="c">%   r = eSeries(&quot;E24&quot;, 1e3, 1e6) は、1 kΩ から 1 MΩ までの値 [Ω] を小さい順に返す。</span>
+</span><span class="ln"><span class="c">%   E12・E24 は ±5%、E96 は ±1% の抵抗でよく使われる（IEC 60063 で決められた値）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    name (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(name, [<span class="s">&quot;E12&quot;</span> <span class="s">&quot;E24&quot;</span> <span class="s">&quot;E96&quot;</span>])}
+</span><span class="ln">    lowest (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    highest (<span class="n">1</span>,<span class="n">1</span>) double {mustBeGreaterThanOrEqual(highest, lowest)}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">e24 = [<span class="n">10</span> <span class="n">11</span> <span class="n">12</span> <span class="n">13</span> <span class="n">15</span> <span class="n">16</span> <span class="n">18</span> <span class="n">20</span> <span class="n">22</span> <span class="n">24</span> <span class="n">27</span> <span class="n">30</span> <span class="n">33</span> <span class="n">36</span> <span class="n">39</span> <span class="n">43</span> <span class="n">47</span> <span class="n">51</span> <span class="n">56</span> <span class="n">62</span> <span class="n">68</span> <span class="n">75</span> <span class="n">82</span> <span class="n">91</span>]/<span class="n">10</span>;
+</span><span class="ln"><span class="k">switch</span> name
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;E12&quot;</span>
+</span><span class="ln">        digits_ = e24(<span class="n">1</span>:<span class="n">2</span>:<span class="k">end</span>);
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;E24&quot;</span>
+</span><span class="ln">        digits_ = e24;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;E96&quot;</span>
+</span><span class="ln">        digits_ = round(<span class="n">10.</span>^((<span class="n">0</span>:<span class="n">95</span>)/<span class="n">96</span>), <span class="n">2</span>);     <span class="c">% 1 けたの中を、同じ倍率で 96 個に分けた値</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">decades = <span class="n">10.</span>^(floor(log10(lowest)):floor(log10(highest)));
+</span><span class="ln">r = digits_&#x27;*decades;
+</span><span class="ln">r = round(r(:), <span class="n">4</span>, <span class="s">&quot;significant&quot;</span>);               <span class="c">% 掛け算でできた、ごく小さな端数を落とす</span>
+</span><span class="ln">r = r(r &gt;= lowest &amp; r &lt;= highest);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">rcResponse.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/rcResponse.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/matlab/rcResponse.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> v = rcResponse(t, u, R, C, options)
+</span><span class="ln"><span class="c">%RCRESPONSE 好きな形の入力を入れたときの、RC 回路のコンデンサの電圧</span>
+</span><span class="ln"><span class="c">%   v = rcResponse(t, u, R, C) は、時刻 t [s] の入力 u [V] に対する電圧 [V] を返す。</span>
+</span><span class="ln"><span class="c">%   R [Ω] と C [F] の直列回路で、コンデンサの両はしの電圧を見る（ローパスフィルター）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   入力は、点と点の間がまっすぐ（Hold=&quot;linear&quot;、はじめの設定）か、</span>
+</span><span class="ln"><span class="c">%   次の点まで同じ値（Hold=&quot;previous&quot;。方形波や、段で変わる信号）と考える。</span>
+</span><span class="ln"><span class="c">%   その形の入力に対する答えを式で計算するので、間隔が粗くても、ずれがたまらない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   V0     はじめの電圧 [V]（はじめは 0）</span>
+</span><span class="ln"><span class="c">%   LoadR  コンデンサと並列につなぐ装置の入力抵抗 [Ω]（はじめは Inf）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    u (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    R (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    C (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    options.V0 (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">0</span>
+</span><span class="ln">    options.LoadR (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = Inf
+</span><span class="ln">    options.Hold (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Hold, [<span class="s">&quot;linear&quot;</span> <span class="s">&quot;previous&quot;</span>])} = <span class="s">&quot;linear&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(t) ~= numel(u) || any(diff(t) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;rcResponse:badInput&quot;</span>, <span class="s">&quot;t と u を同じ数にして、t の小さい順に並べます。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">gain = <span class="n">1</span>/(<span class="n">1</span> + R/options.LoadR);                  <span class="c">% 装置をつなぐと、落ち着く電圧が下がり……</span>
+</span><span class="ln">tau  = R*C*gain;                                 <span class="c">% 時定数も短くなる</span>
+</span><span class="ln">u = gain*u;
+</span><span class="ln">v = zeros(size(t));
+</span><span class="ln">v(<span class="n">1</span>) = options.V0;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(t)-<span class="n">1</span>
+</span><span class="ln">    h = t(k+<span class="n">1</span>) - t(k);
+</span><span class="ln">    <span class="k">if</span> options.Hold == <span class="s">&quot;linear&quot;</span>
+</span><span class="ln">        slope = (u(k+<span class="n">1</span>) - u(k))/h;
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        slope = <span class="n">0</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    <span class="c">% 入力が u(k) + slope*s のとき、落ち着いたあとの電圧は u(k) + slope*(s - tau)</span>
+</span><span class="ln">    v(k+<span class="n">1</span>) = u(k) + slope*(h - tau) + (v(k) - u(k) + slope*tau)*exp(-h/tau);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">fitTimeConstant.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/fitTimeConstant.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/matlab/fitTimeConstant.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> r = fitTimeConstant(t, v)
+</span><span class="ln"><span class="c">%FITTIMECONSTANT 充電・放電・立ち上がりのデータから、時定数と 95% 信頼区間を求める</span>
+</span><span class="ln"><span class="c">%   v(t) = final + (start - final)*exp(-t/tau) を、最小二乗で当てはめる。</span>
+</span><span class="ln"><span class="c">%   対数をとらないので、落ち着く電圧がわからなくても使え、落ち着いた所の点も使える。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   r は構造体：</span>
+</span><span class="ln"><span class="c">%     tau・tauError・tauInterval   時定数 [s]・その標準誤差・95% 信頼区間</span>
+</span><span class="ln"><span class="c">%     start・final                 はじめの電圧・落ち着く電圧</span>
+</span><span class="ln"><span class="c">%     rmse                         ずれの大きさ [V]（点のばらつきのめやす）</span>
+</span><span class="ln"><span class="c">%     model                        当てはめた式（r.model(t)）</span>
+</span><span class="ln"><span class="c">%   信頼区間は、点ごとのばらつきが互いに関係なく、同じ大きさだと考えて計算する。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    v (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">n = numel(t);
+</span><span class="ln"><span class="k">if</span> numel(v) ~= n || n &lt; <span class="n">5</span> || any(diff(t) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;fitTimeConstant:badData&quot;</span>, <span class="s">&quot;t と v を同じ数（5 個以上）にして、t の小さい順に並べます。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% tau を 1 つ決めると、残りの 2 つ（final と start-final）は A\b で決まる。</span>
+</span><span class="ln"><span class="c">% だから、tau だけを動かして、ずれがいちばん小さくなる所を探せばよい。</span>
+</span><span class="ln">s = t - t(<span class="n">1</span>);
+</span><span class="ln">basis = @(q) [ones(n, <span class="n">1</span>) exp(-s/exp(q))];        <span class="c">% q = log(tau) で探すと、tau は必ず正</span>
+</span><span class="ln">cost  = @(q) norm(basis(q)*(basis(q)\v) - v);
+</span><span class="ln">range = log([min(diff(s))/<span class="n">3</span>, <span class="n">20</span>*s(<span class="k">end</span>)]);
+</span><span class="ln">tries = linspace(range(<span class="n">1</span>), range(<span class="n">2</span>), <span class="n">60</span>);
+</span><span class="ln">[~, i] = min(arrayfun(cost, tries));
+</span><span class="ln"><span class="k">if</span> i == <span class="n">1</span> || i == numel(tries)
+</span><span class="ln">    error(<span class="s">&quot;fitTimeConstant:notExponential&quot;</span>, <span class="s">&quot;時定数が決まりません。変化の途中から落ち着くまでのデータが必要です。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">q = fminbnd(cost, tries(i-<span class="n">1</span>), tries(i+<span class="n">1</span>), optimset(<span class="s">&quot;TolX&quot;</span>, <span class="n">1e-10</span>));
+</span><span class="ln">tau = exp(q);
+</span><span class="ln">c = basis(q)\v;
+</span><span class="ln"> 
+</span><span class="ln">J = [basis(q), c(<span class="n">2</span>)*s/tau^<span class="n">2.</span>*exp(-s/tau)];       <span class="c">% final・(start-final)・tau を少し変えたときの変化</span>
+</span><span class="ln">freedom = n - <span class="n">3</span>;
+</span><span class="ln">variance = cost(q)^<span class="n">2</span>/freedom;
+</span><span class="ln">covariance = variance*inv(J&#x27;*J);                 <span class="c">%#ok&lt;MINV&gt;  ここでは逆行列の値そのものが要る</span>
+</span><span class="ln">x = betaincinv(<span class="n">0.05</span>, freedom/<span class="n">2</span>, <span class="n">0.5</span>);            <span class="c">% t 分布の両側 5% の点（Statistics の tinv と同じ値）</span>
+</span><span class="ln">tCritical = sqrt(freedom*(<span class="n">1</span> - x)/x);
+</span><span class="ln"> 
+</span><span class="ln">r.tau = tau;
+</span><span class="ln">r.tauError = sqrt(covariance(<span class="n">3</span>, <span class="n">3</span>));
+</span><span class="ln">r.tauInterval = tau + [-<span class="n">1</span> <span class="n">1</span>]*tCritical*r.tauError;
+</span><span class="ln">r.start = c(<span class="n">1</span>) + c(<span class="n">2</span>);
+</span><span class="ln">r.final = c(<span class="n">1</span>);
+</span><span class="ln">r.rmse = sqrt(variance);
+</span><span class="ln">r.model = @(x) c(<span class="n">1</span>) + c(<span class="n">2</span>)*exp(-(x - t(<span class="n">1</span>))/tau);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotDividerStudy.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/plotDividerStudy.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/matlab/plotDividerStudy.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> fig = plotDividerStudy(choices, spec, waves, D, fitted)
+</span><span class="ln"><span class="c">%PLOTDIVIDERSTUDY 分圧の候補・方形波への反応・時定数の当てはめを描く</span>
+</span><span class="ln"><span class="c">%   choices は evaluateDivider の表、waves は period・time・voltage をもつ構造体の配列、</span>
+</span><span class="ln"><span class="c">%   D は time_s・voltage_V の列をもつ表、fitted は fitTimeConstant の戻り値。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    choices table
+</span><span class="ln">    spec (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    waves struct {mustBeNonempty}
+</span><span class="ln">    D table
+</span><span class="ln">    fitted (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">24</span> <span class="n">9</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">1</span>, <span class="n">3</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">k = (<span class="n">1</span>:height(choices))&#x27;;
+</span><span class="ln">errorbar(ax, k, choices.vout_V, choices.vout_V - choices.lowest_V, choices.highest_V - choices.vout_V, ...
+</span><span class="ln">    <span class="s">&quot;o&quot;</span>, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.3</span>)
+</span><span class="ln">yline(ax, spec.limit, <span class="s">&quot;--&quot;</span>, <span class="s">&quot;上限 &quot;</span> + spec.limit + <span class="s">&quot; V&quot;</span>, Color=[<span class="n">0.8</span> <span class="n">0.2</span> <span class="n">0.2</span>], LabelHorizontalAlignment=<span class="s">&quot;left&quot;</span>, FontSize=<span class="n">8</span>)
+</span><span class="ln">xticks(ax, k)
+</span><span class="ln">xticklabels(ax, compose(<span class="s">&quot;%g k・%g k&quot;</span>, choices.R1/<span class="n">1e3</span>, choices.R2/<span class="n">1e3</span>))
+</span><span class="ln">xtickangle(ax, <span class="n">30</span>)
+</span><span class="ln">xlim(ax, [<span class="n">0.5</span> numel(k)+<span class="n">0.5</span>])
+</span><span class="ln">ylim(ax, [min(choices.lowest_V) spec.limit] + [-<span class="n">0.1</span> <span class="n">0.15</span>])
+</span><span class="ln">ylabel(ax, <span class="s">&quot;出力の電圧 [V]&quot;</span>)
+</span><span class="ln">title(ax, <span class="s">&quot;点：ふだん、棒：いちばん悪い条件まで&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">styles = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;-.&quot;</span> <span class="s">&quot;:&quot;</span>];
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(waves)
+</span><span class="ln">    plot(ax, waves(i).time/waves(i).period, waves(i).voltage, styles(mod(i-<span class="n">1</span>, <span class="n">4</span>) + <span class="n">1</span>), LineWidth=<span class="n">1.4</span>, ...
+</span><span class="ln">        DisplayName=<span class="s">&quot;周期 &quot;</span> + waves(i).period + <span class="s">&quot; 秒&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold(ax, <span class="s">&quot;off&quot;</span>)
+</span><span class="ln">xlim(ax, [<span class="n">0</span> <span class="n">1</span>])
+</span><span class="ln">xlabel(ax, <span class="s">&quot;時間 ÷ 周期&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;コンデンサの電圧 [V]&quot;</span>)
+</span><span class="ln">title(ax, <span class="s">&quot;方形波を入れて、落ち着いたあとの 1 周期&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">legend(ax, Location=<span class="s">&quot;southoutside&quot;</span>, NumColumns=<span class="n">3</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">plot(ax, D.time_s, D.voltage_V, <span class="s">&quot;.&quot;</span>, D.time_s, fitted.model(D.time_s), <span class="s">&quot;-&quot;</span>, LineWidth=<span class="n">1.3</span>, MarkerSize=<span class="n">9</span>)
+</span><span class="ln">xlabel(ax, <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;電圧 [V]&quot;</span>)
+</span><span class="ln">title(ax, sprintf(<span class="s">&quot;時定数 %.4f ± %.4f 秒&quot;</span>, fitted.tau, diff(fitted.tauInterval)/<span class="n">2</span>), FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">legend(ax, [<span class="s">&quot;測った値&quot;</span> <span class="s">&quot;当てはめた式&quot;</span>], Location=<span class="s">&quot;southeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数、手で解いた式、<code>ode45</code> の答え、乱数で作ったデータ（95% 信頼区間に、本当の値が約 95% の割合で入るか）で、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testDividerRC.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/tests/testDividerRC.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/matlab/tests/testDividerRC.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> tests = testDividerRC
+</span><span class="ln"><span class="c">%TESTDIVIDERRC 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.root = root;
+</span><span class="ln">testCase.TestData.spec = struct(<span class="s">&quot;vin&quot;</span>, <span class="n">5</span>, <span class="s">&quot;vinMax&quot;</span>, <span class="n">5.5</span>, <span class="s">&quot;limit&quot;</span>, <span class="n">3.3</span>, <span class="s">&quot;loadR&quot;</span>, <span class="n">1e6</span>, ...
+</span><span class="ln">    <span class="s">&quot;tolerance&quot;</span>, <span class="n">0.05</span>, <span class="s">&quot;maxCurrent&quot;</span>, <span class="n">1e-3</span>, <span class="s">&quot;maxDrop&quot;</span>, <span class="n">0.01</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 分圧 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoDivider(testCase)
+</span><span class="ln">s = testCase.TestData.spec;
+</span><span class="ln">s.loadR = Inf;
+</span><span class="ln">T = evaluateDivider(<span class="n">12e3</span>, <span class="n">20e3</span>, s);
+</span><span class="ln">verifyEqual(testCase, T.vout_V, <span class="n">3.125</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, T.highest_V, <span class="n">3.5648</span>, AbsTol=<span class="n">5e-5</span>)      <span class="c">% 5.5 V で、ばらつきが悪い向きに重なったとき</span>
+</span><span class="ln">verifyFalse(testCase, T.ok)
+</span><span class="ln">s.vinMax = <span class="n">5</span>;
+</span><span class="ln">T = evaluateDivider(<span class="n">12e3</span>, <span class="n">20e3</span>, s);
+</span><span class="ln">verifyEqual(testCase, [T.lowest_V T.highest_V], [<span class="n">3.0063</span> <span class="n">3.2407</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testLoadResistance(testCase)
+</span><span class="ln">s = testCase.TestData.spec;
+</span><span class="ln">load_ = [<span class="n">1e3</span> <span class="n">1e4</span> <span class="n">1e5</span> <span class="n">1e6</span>];
+</span><span class="ln">v = zeros(<span class="n">1</span>, <span class="n">4</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    s.loadR = load_(k);
+</span><span class="ln">    v(k) = evaluateDivider(<span class="n">12e3</span>, <span class="n">20e3</span>, s).vout_V;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, v, [<span class="n">0.3676</span> <span class="n">1.7857</span> <span class="n">2.9070</span> <span class="n">3.1017</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSeries(testCase)
+</span><span class="ln">verifyEqual(testCase, eSeries(<span class="s">&quot;E12&quot;</span>, <span class="n">1</span>, <span class="n">9</span>)&#x27;, [<span class="n">1</span> <span class="n">1.2</span> <span class="n">1.5</span> <span class="n">1.8</span> <span class="n">2.2</span> <span class="n">2.7</span> <span class="n">3.3</span> <span class="n">3.9</span> <span class="n">4.7</span> <span class="n">5.6</span> <span class="n">6.8</span> <span class="n">8.2</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, numel(eSeries(<span class="s">&quot;E24&quot;</span>, <span class="n">1e3</span>, <span class="n">9.99e5</span>)), <span class="n">72</span>)
+</span><span class="ln">e96 = eSeries(<span class="s">&quot;E96&quot;</span>, <span class="n">100</span>, <span class="n">999</span>);
+</span><span class="ln">verifyEqual(testCase, numel(e96), <span class="n">96</span>)
+</span><span class="ln">verifyEqual(testCase, e96([<span class="n">1</span> <span class="n">2</span> <span class="n">48</span> <span class="n">96</span>])&#x27;, [<span class="n">100</span> <span class="n">102</span> <span class="n">309</span> <span class="n">976</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testChoicesSatisfyAll(testCase)
+</span><span class="ln">s = testCase.TestData.spec;
+</span><span class="ln">T = chooseDivider(s, Count=<span class="n">1000</span>);
+</span><span class="ln">verifyGreaterThan(testCase, height(T), <span class="n">100</span>)
+</span><span class="ln">verifyTrue(testCase, all(T.ok))
+</span><span class="ln">rng(<span class="n">39</span>, <span class="s">&quot;twister&quot;</span>)                                           <span class="c">% ばらつきを乱数で入れても、上限をこえない</span>
+</span><span class="ln">n = height(T);
+</span><span class="ln">r1 = T.R1.*(<span class="n">0.95</span> + <span class="n">0.1</span>*rand(n, <span class="n">200</span>));
+</span><span class="ln">r2 = T.R2.*(<span class="n">0.95</span> + <span class="n">0.1</span>*rand(n, <span class="n">200</span>));
+</span><span class="ln">verifyLessThanOrEqual(testCase, max(<span class="n">5.5</span>*r2./(r1 + r2), [], <span class="s">&quot;all&quot;</span>), <span class="n">3.3</span>)
+</span><span class="ln">s.maxCurrent = <span class="n">1e-7</span>;
+</span><span class="ln">verifyError(testCase, @() chooseDivider(s), <span class="s">&quot;chooseDivider:noChoice&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- RC 回路 ----</span>
+</span><span class="ln"><span class="k">function</span> testStepMatchesVideo(testCase)
+</span><span class="ln">v = rcResponse([<span class="n">0</span> <span class="n">0.1</span> <span class="n">0.3</span> <span class="n">0.5</span>], [<span class="n">5</span> <span class="n">5</span> <span class="n">5</span> <span class="n">5</span>], <span class="n">10e3</span>, <span class="n">10e-6</span>);
+</span><span class="ln">verifyEqual(testCase, v&#x27;, [<span class="n">0</span> <span class="n">3.1606</span> <span class="n">4.7511</span> <span class="n">4.9663</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSquareWaveSettles(testCase)
+</span><span class="ln"><span class="c">% 方形波のくり返しが落ち着くと、最大は 5/(1 + exp(-半周期/時定数))、最小は 5 からそれを引いた値になる</span>
+</span><span class="ln">tau = <span class="n">0.1</span>;
+</span><span class="ln"><span class="k">for</span> T = [<span class="n">1</span> <span class="n">0.2</span> <span class="n">0.02</span>]
+</span><span class="ln">    n = <span class="n">200</span>*(ceil(<span class="n">15</span>*tau/T) + <span class="n">1</span>);
+</span><span class="ln">    v = rcResponse((<span class="n">0</span>:n)&#x27;*T/<span class="n">200</span>, <span class="n">5</span>*(mod((<span class="n">0</span>:n)&#x27;, <span class="n">200</span>) &lt; <span class="n">100</span>), <span class="n">10e3</span>, <span class="n">10e-6</span>, Hold=<span class="s">&quot;previous&quot;</span>);
+</span><span class="ln">    top = <span class="n">5</span>/(<span class="n">1</span> + exp(-T/<span class="n">2</span>/tau));
+</span><span class="ln">    verifyEqual(testCase, [min(v(<span class="k">end</span>-<span class="n">200</span>:<span class="k">end</span>)) max(v(<span class="k">end</span>-<span class="n">200</span>:<span class="k">end</span>))], [<span class="n">5</span>-top top], AbsTol=<span class="n">2e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSineMatchesFormula(testCase)
+</span><span class="ln">w = <span class="n">2</span>*pi*<span class="n">1.5915</span>;                                             <span class="c">% 折れ点周波数のあたり</span>
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.001</span>:<span class="n">5</span>)&#x27;;
+</span><span class="ln">v = rcResponse(t, sin(w*t), <span class="n">10e3</span>, <span class="n">10e-6</span>);
+</span><span class="ln">g = <span class="n">1</span>/(<span class="n">1</span> + <span class="n">1</span>i*w*<span class="n">0.1</span>);                                        <span class="c">% 正弦波が何倍になって、どれだけ遅れるか</span>
+</span><span class="ln">late = t &gt; <span class="n">3</span>;
+</span><span class="ln">verifyEqual(testCase, v(late), abs(g)*sin(w*t(late) + angle(g)), AbsTol=<span class="n">1e-4</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testMatchesOde45(testCase)
+</span><span class="ln">u = @(t) <span class="n">2</span> + sin(<span class="n">7</span>*t) + <span class="n">0.5</span>*cos(<span class="n">20</span>*t);
+</span><span class="ln">tau = <span class="n">0.1</span>/(<span class="n">1</span> + <span class="n">10e3</span>/<span class="n">50e3</span>);                                   <span class="c">% 50 kΩ の装置をつないだとき</span>
+</span><span class="ln">options = odeset(RelTol=<span class="n">1e-9</span>, AbsTol=<span class="n">1e-11</span>);
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.0005</span>:<span class="n">1</span>)&#x27;;
+</span><span class="ln">[~, expected] = ode45(@(t, v) (u(t)/(<span class="n">1</span> + <span class="n">10e3</span>/<span class="n">50e3</span>) - v)/tau, t, <span class="n">0.7</span>, options);
+</span><span class="ln">v = rcResponse(t, u(t), <span class="n">10e3</span>, <span class="n">10e-6</span>, V0=<span class="n">0.7</span>, LoadR=<span class="n">50e3</span>);
+</span><span class="ln">verifyEqual(testCase, v, expected, AbsTol=<span class="n">2e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testCoarseGridStaysExact(testCase)
+</span><span class="ln">fine = rcResponse((<span class="n">0</span>:<span class="n">0.001</span>:<span class="n">1</span>)&#x27;, ones(<span class="n">1001</span>, <span class="n">1</span>), <span class="n">10e3</span>, <span class="n">10e-6</span>);
+</span><span class="ln">coarse = rcResponse((<span class="n">0</span>:<span class="n">0.25</span>:<span class="n">1</span>)&#x27;, ones(<span class="n">5</span>, <span class="n">1</span>), <span class="n">10e3</span>, <span class="n">10e-6</span>);   <span class="c">% 時定数より粗くても同じ答え</span>
+</span><span class="ln">verifyEqual(testCase, coarse, fine(<span class="n">1</span>:<span class="n">250</span>:<span class="k">end</span>), AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyError(testCase, @() rcResponse([<span class="n">0</span> <span class="n">0</span>], [<span class="n">1</span> <span class="n">1</span>], <span class="n">1</span>, <span class="n">1</span>), <span class="s">&quot;rcResponse:badInput&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 時定数の当てはめ ----</span>
+</span><span class="ln"><span class="k">function</span> testFitExactData(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.02</span>:<span class="n">0.6</span>)&#x27;;
+</span><span class="ln">r = fitTimeConstant(t, <span class="n">1.2</span> + <span class="n">3.4</span>*exp(-t/<span class="n">0.137</span>));
+</span><span class="ln">verifyEqual(testCase, [r.tau r.start r.final], [<span class="n">0.137</span> <span class="n">4.6</span> <span class="n">1.2</span>], RelTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testFitVideoData(testCase)
+</span><span class="ln">D = readmatrix(fullfile(testCase.TestData.root, <span class="s">&quot;data&quot;</span>, <span class="s">&quot;rc_meas.csv&quot;</span>));
+</span><span class="ln">r = fitTimeConstant(D(:, <span class="n">1</span>), D(:, <span class="n">2</span>));
+</span><span class="ln">verifyEqual(testCase, [r.tau r.final], [<span class="n">0.09945445</span> <span class="n">4.99164996</span>], RelTol=<span class="n">1e-5</span>)       <span class="c">% SciPy の curve_fit の値</span>
+</span><span class="ln">verifyEqual(testCase, r.tauError, <span class="n">0.00048067</span>, RelTol=<span class="n">1e-3</span>)
+</span><span class="ln">verifyEqual(testCase, r.tauInterval, [<span class="n">0.09849751</span> <span class="n">0.10041138</span>], RelTol=<span class="n">1e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testIntervalCoversTruth(testCase)
+</span><span class="ln">rng(<span class="n">390</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.02</span>:<span class="n">0.5</span>)&#x27;;
+</span><span class="ln">hit = false(<span class="n">400</span>, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(hit)
+</span><span class="ln">    r = fitTimeConstant(t, <span class="n">5</span>*(<span class="n">1</span> - exp(-t/<span class="n">0.1</span>)) + <span class="n">0.05</span>*randn(size(t)));
+</span><span class="ln">    hit(k) = r.tauInterval(<span class="n">1</span>) &lt;= <span class="n">0.1</span> &amp;&amp; <span class="n">0.1</span> &lt;= r.tauInterval(<span class="n">2</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, mean(hit), <span class="n">0.95</span>, AbsTol=<span class="n">0.04</span>)          <span class="c">% 95% 区間に、本当の値が約 95% 入る</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testFitRefusesStraightLine(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.01</span>:<span class="n">0.1</span>)&#x27;;
+</span><span class="ln">verifyError(testCase, @() fitTimeConstant(t, <span class="n">3</span>*t), <span class="s">&quot;fitTimeConstant:notExponential&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() fitTimeConstant(t, ones(<span class="n">3</span>, <span class="n">1</span>)), <span class="s">&quot;fitTimeConstant:badData&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p class="time"><a href="https://youtu.be/-q1JUlNxlRE?t=695" target="_blank" rel="noopener">▶ 動画の 11:35〜「測ったデータから時定数を求める」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">rc_fit.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="matlab/rc_fit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/matlab/rc_fit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 測ったデータから RC 回路の時定数を求める（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」</span>
+</span><span class="ln"><span class="c">% rc_meas.csv は、式 5*(1 - exp(-t/0.1)) にばらつきを足して作った、測ったデータのかわり</span>
+</span><span class="ln">M = readmatrix(fullfile(<span class="s">&#x27;data&#x27;</span>, <span class="s">&#x27;rc_meas.csv&#x27;</span>));   <span class="c">% 1列目：時刻 [s]、2列目：電圧 [V]</span>
+</span><span class="ln">t = M(:, <span class="n">1</span>);  v = M(:, <span class="n">2</span>);
+</span><span class="ln">d = <span class="n">5</span> - v;                         <span class="c">% 落ち着く 5 V までの残り</span>
+</span><span class="ln">idx = d &gt; <span class="n">0.25</span>;                    <span class="c">% 5 V に近い所は使わない</span>
+</span><span class="ln">p = polyfit(t(idx), log(d(idx)), <span class="n">1</span>);   <span class="c">% log(5 - v) に直線を当てはめる</span>
+</span><span class="ln">tau = -<span class="n">1</span>/p(<span class="n">1</span>)                      <span class="c">% 時定数 約 0.101 秒</span>
+</span><span class="ln">figure; plot(t, v, <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln">figure; plot(t(idx), log(d(idx)), <span class="s">&#x27;o&#x27;</span>, t(idx), polyval(p, t(idx)))
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>); ylabel(<span class="s">&#x27;log(5 - v)&#x27;</span>)
+</span></code></pre></div>
+<p>ほかの短いスクリプトは「無料で試したい人」の方にあります。<code>rc_bode.m</code> のほかは、MATLAB でもそのまま動きます（MATLAB R2026b で確かめました）。<code>rc_bode.m</code> は、MATLAB では Control System Toolbox が必要です（GNU Octave で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="39_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3（control パッケージ 4.2.1）で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_39_octave</code> を現在のフォルダーにして、<code>rc_check</code> と打つ。ほかのファイルも、名前を打てば1本ずつ動きます。</li><li><code>rc_bode</code> を動かす前に、コマンドウィンドウで <code>pkg load control</code> と打つ。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/rc_check.m" download><code>rc_check.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。分圧の出力と、RC 回路の充電（式と ode45）を計算して、2つの線を重ねて描きます。</td></tr><tr><td><a href="octave/divider.m" download><code>divider.m</code></a></td><td>分圧の式、記録する装置の入力抵抗をつないだとき、抵抗の大きさの決め方（電流・入力の上限・部品のばらつき）</td></tr><tr><td><a href="octave/rc_charge.m" download><code>rc_charge.m</code></a></td><td>RC 回路の充電と放電を式で計算する</td></tr><tr><td><a href="octave/rc_square.m" download><code>rc_square.m</code></a></td><td>方形波を入れて ode45 で解く</td></tr><tr><td><a href="octave/rc_bode.m" download><code>rc_bode.m</code></a></td><td>伝達関数とボード線図（MATLAB は Control System Toolbox を使います）</td></tr><tr><td><a href="octave/rc_fit_octave.m" download><code>rc_fit_octave.m</code></a></td><td>測ったデータ（<code>rc_meas.csv</code>）から時定数を求める</td></tr><tr><td><a href="octave/rc_meas.csv" download><code>rc_meas.csv</code></a></td><td>測ったデータのかわり（81 点。1列目が時刻 [s]、2列目が電圧 [V]）。動画と同じ数です</td></tr></tbody></table>
+<h3>動画の最後の形（<code>rc_check.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/-q1JUlNxlRE?t=860" target="_blank" rel="noopener">▶ 動画の 14:20〜「スクリプトにまとめる」</a></p>
 <p>入力の電圧と R1・R2・入力抵抗から分圧の出力を出し、R と C から時定数を出して、充電の電圧を式と ode45 の両方で計算します。最後に2つの線を重ねて描いて、ずれの最大を表示します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">rc_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="rc_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/rc_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 分圧と RC 回路をまとめて確かめる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">rc_check.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/rc_check.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% 分圧と RC 回路をまとめて確かめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」</span>
 </span><span class="ln">Vin = <span class="n">5</span>;  R1 = <span class="n">12e3</span>;  R2 = <span class="n">20e3</span>;  Rin = <span class="n">1e6</span>;
 </span><span class="ln">Rp = R2*Rin/(R2 + Rin);
@@ -39,13 +563,12 @@
 </span><span class="ln">max(abs(vo - <span class="n">5</span>*(<span class="n">1</span> - exp(-to/tau))))
 </span></code></pre></div>
 <p>このとおりに動かすと、出力は 3.1017 V（入力抵抗 1 MΩ の装置をつないだとき）、式と ode45 のずれの最大は約 0.000016 V（GNU Octave の例）になります。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
 <h3>分圧の式・測る側をつなぐと・抵抗の大きさの決め方</h3>
 <p class="time"><a href="https://youtu.be/-q1JUlNxlRE?t=79" target="_blank" rel="noopener">▶ 動画の 1:19〜「分圧の式」</a></p>
 <p class="time"><a href="https://youtu.be/-q1JUlNxlRE?t=181" target="_blank" rel="noopener">▶ 動画の 3:01〜「測る側をつなぐと」</a></p>
 <p class="time"><a href="https://youtu.be/-q1JUlNxlRE?t=307" target="_blank" rel="noopener">▶ 動画の 5:07〜「抵抗の大きさの決め方」</a></p>
 <p>3つの章の計算を、上から順に並べました。入力抵抗をベクトルで並べて、点つきの <code>.*</code> と <code>./</code> で一度に計算します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">divider.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="divider.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/divider.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 分圧の出力と、記録する装置の入力抵抗・抵抗の決め方（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">divider.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/divider.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% 分圧の出力と、記録する装置の入力抵抗・抵抗の決め方（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」</span>
 </span><span class="ln">Vin = <span class="n">5</span>;  R1 = <span class="n">12e3</span>;  R2 = <span class="n">20e3</span>;   <span class="c">% 12e3 は 12000（12 kΩ）</span>
 </span><span class="ln">Vout = Vin*R2/(R1 + R2)            <span class="c">% 3.125 V</span>
@@ -83,7 +606,7 @@
 <ul><li>R1 = 12 kΩ、R2 = 20 kΩ で 3.125 V。電流は約 0.16 mA。</li><li>装置の入力抵抗が 1 k・10 k・100 kΩ・1 MΩ のとき、出力は 0.37・1.79・2.91・3.10 V。</li><li>入力抵抗が R2 の 10 倍で 3.01 V（3.6% 低い）、100 倍で 3.11 V（0.37% 低い）。</li><li>10 kΩ の装置をつないだまま R1 = 1.2 kΩ、R2 = 2 kΩ にすると、出力は 2.91 V まで戻りますが、電流は 0.27 mA から 1.74 mA に増えます。</li><li>入力が 5.5 V だと 3.44 V。R1・R2 が ±5% ずれると 3.01〜3.24 V。2つが重なると最大 3.56 V。</li></ul>
 <h3>コンデンサと RC 回路（充電と放電）</h3>
 <p class="time"><a href="https://youtu.be/-q1JUlNxlRE?t=378" target="_blank" rel="noopener">▶ 動画の 6:18〜「コンデンサとRC回路」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">rc_charge.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="rc_charge.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/rc_charge.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% RC 回路の充電と放電を式で計算する（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">rc_charge.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/rc_charge.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% RC 回路の充電と放電を式で計算する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」</span>
 </span><span class="ln">R = <span class="n">10e3</span>;  C = <span class="n">10e-6</span>;              <span class="c">% 10 kΩ、10 μF</span>
 </span><span class="ln">tau = R*C                          <span class="c">% 時定数 0.1 秒</span>
@@ -108,7 +631,7 @@
 <h3>方形波を入れる</h3>
 <p class="time"><a href="https://youtu.be/-q1JUlNxlRE?t=560" target="_blank" rel="noopener">▶ 動画の 9:20〜「方形波を入れる」</a></p>
 <p>入れる電圧を、<code>mod</code> で周期の前半は 5 V、後半は 0 V にします。周期 <code>P</code> を <code>1</code> や <code>0.02</code> にも変えて試してください。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">rc_square.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="rc_square.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/rc_square.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% RC 回路に方形波を入れて ode45 で解く（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">rc_square.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/rc_square.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% RC 回路に方形波を入れて ode45 で解く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」</span>
 </span><span class="ln">R = <span class="n">10e3</span>;  C = <span class="n">10e-6</span>;              <span class="c">% 時定数 R*C = 0.1 秒</span>
 </span><span class="ln">P = <span class="n">0.2</span>;                           <span class="c">% 方形波の周期 [s]（1 や 0.02 にも変えて試す）</span>
@@ -124,7 +647,7 @@
 <ul><li>落ち着いたあと（2 秒より後）の電圧：周期 1 秒で 0.03〜4.97 V、0.2 秒で 1.35〜3.65 V、0.02 秒で 2.38〜2.62 V。</li><li>速く切りかえるほど、平均の 2.5 V のまわりで、なめらかになります（ローパスフィルターのはたらき）。</li></ul>
 <h3>周波数で見る（ボード線図）</h3>
 <p class="time"><a href="https://youtu.be/-q1JUlNxlRE?t=632" target="_blank" rel="noopener">▶ 動画の 10:32〜「周波数で見る」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">rc_bode.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="rc_bode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/rc_bode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% RC 回路を周波数で見る：伝達関数とボード線図（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">rc_bode.m</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button><a class="btn" href="octave/rc_bode.m" download>ダウンロード</a></div></div><pre><code id="code16"><span class="ln"><span class="c">% RC 回路を周波数で見る：伝達関数とボード線図（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」</span>
 </span><span class="ln"><span class="c">% MATLAB は Control System Toolbox を使う。GNU Octave は先に pkg load control を実行する</span>
 </span><span class="ln">R = <span class="n">10e3</span>;  C = <span class="n">10e-6</span>;
@@ -141,10 +664,11 @@
 <h3>測ったデータから時定数を求める</h3>
 <p class="time"><a href="https://youtu.be/-q1JUlNxlRE?t=695" target="_blank" rel="noopener">▶ 動画の 11:35〜「測ったデータから時定数を求める」</a></p>
 <p>5 − v は 5 × exp(−t ÷ 時定数) の形なので、その自然対数は時間に対して直線になり、傾きが −1 ÷ 時定数になります。polyfit で直線を当てはめます。5 V に近い所（5 − v が 0.25 V 以下）は使いません。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">rc_fit.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="rc_fit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=39/rc_fit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 測ったデータから RC 回路の時定数を求める（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">rc_fit_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code17" type="button">コピー</button><a class="btn" href="octave/rc_fit_octave.m" download>ダウンロード</a></div></div><pre><code id="code17"><span class="ln"><span class="c">% 測ったデータから RC 回路の時定数を求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 39本目「分圧とRC回路」</span>
+</span><span class="ln"><span class="c">% GNU Octave 用。csvread で、1 行目の見出しを飛ばして読む</span>
 </span><span class="ln"><span class="c">% rc_meas.csv は、式 5*(1 - exp(-t/0.1)) にばらつきを足して作った、測ったデータのかわり</span>
-</span><span class="ln">M = readmatrix(<span class="s">&#x27;rc_meas.csv&#x27;</span>);     <span class="c">% 1列目：時刻 [s]、2列目：電圧 [V]</span>
+</span><span class="ln">M = csvread(<span class="s">&#x27;rc_meas.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);  <span class="c">% 1列目：時刻 [s]、2列目：電圧 [V]</span>
 </span><span class="ln">t = M(:, <span class="n">1</span>);  v = M(:, <span class="n">2</span>);
 </span><span class="ln">d = <span class="n">5</span> - v;                         <span class="c">% 落ち着く 5 V までの残り</span>
 </span><span class="ln">idx = d &gt; <span class="n">0.25</span>;                    <span class="c">% 5 V に近い所は使わない</span>
@@ -157,7 +681,7 @@
 </span></code></pre></div>
 <p><code>rc_meas.csv</code> は、動画と同じ数のデータです。このとおりに動かすと、時定数は約 0.101 秒になります（本当の値は 0.1 秒）。</p>
 <p>データを自分で作るときは、説明欄と同じ次のコードで試せます。乱数を使うので、出る数は動画と少し違います（GNU Octave 11.3 では 0.0997 秒。MATLAB と GNU Octave では、同じ <code>rng(0)</code> でも出る乱数が違います）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">乱数で測ったデータを作るとき</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button></div></div><pre><code id="code7"><span class="ln">R = <span class="n">10e3</span>;  C = <span class="n">10e-6</span>;  tau = R*C;
+<div class="codebox"><div class="code-head"><div class="code-title">乱数で測ったデータを作るとき</div><div class="code-btns"><button class="btn copy" data-target="code18" type="button">コピー</button></div></div><pre><code id="code18"><span class="ln">R = <span class="n">10e3</span>;  C = <span class="n">10e-6</span>;  tau = R*C;
 </span><span class="ln">rng(<span class="n">0</span>)
 </span><span class="ln">tm = (<span class="n">0</span>:<span class="n">0.005</span>:<span class="n">0.4</span>)&#x27;;
 </span><span class="ln">vm = <span class="n">5</span>*(<span class="n">1</span> - exp(-tm/tau)) + <span class="n">0.02</span>*randn(size(tm));
@@ -166,19 +690,16 @@
 </span><span class="ln">p = polyfit(tm(idx), log(d(idx)), <span class="n">1</span>);
 </span><span class="ln">tau_est = -<span class="n">1</span>/p(<span class="n">1</span>)                  <span class="c">% 約 0.1 秒</span>
 </span></code></pre></div>
-<h2 id="s4">MATLAB と GNU Octave の違い</h2>
-<p><code>readmatrix</code> は GNU Octave 11.3 にはありません。Octave で <code>rc_fit.m</code> を動かすときは、4行目を次のようにします（<code>rc_meas.csv</code> の1行目の列の名前を飛ばして読みます）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">GNU Octave で rc_fit.m を動かすとき（4行目）</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">M = csvread(<span class="s">&#x27;rc_meas.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
-</span></code></pre></div>
-<ul><li><code>tf</code> と <code>bode</code>（<code>rc_bode.m</code>）は、MATLAB では Control System Toolbox の関数です。GNU Octave では、先にコマンドウィンドウで <code>pkg load control</code> を実行します（control パッケージ 4.2.1 で確かめました）。<code>G</code> の表示の形は、MATLAB と違います。</li><li>ode45 の刻みの決め方などの中身は、MATLAB と GNU Octave で同じとは限りません。式とのずれの最大（Octave で 0.000016 V）や、方形波の最小・最大は、少し違う数になることがあります。</li></ul>
-<h2 id="s5">ポイント</h2>
+<h3>MATLAB との違い</h3>
+<ul><li><code>readmatrix</code> は GNU Octave 11.3 にはないので、<code>rc_fit_octave.m</code> では <code>csvread(&#x27;rc_meas.csv&#x27;, 1, 0)</code> で、1行目の列の名前を飛ばして読みます。</li><li><code>tf</code> と <code>bode</code>（<code>rc_bode.m</code>）は、MATLAB では Control System Toolbox の関数です。GNU Octave では、先にコマンドウィンドウで <code>pkg load control</code> を実行します（control パッケージ 4.2.1 で確かめました）。<code>G</code> の表示の形は、MATLAB と違います。</li><li>ode45 の刻みの決め方が違うので、ode45 で出した数は少し違います。<code>rc_check.m</code> のずれの最大は、GNU Octave で 0.000016 V、MATLAB R2026b で 0.00010 V。<code>rc_square.m</code>（周期 0.2 秒）の最小・最大は、GNU Octave で 1.3457・3.6541 V、MATLAB R2026b で 1.3456・3.6544 V です。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">ポイント</h2>
 <ul><li>分圧の出力は、入力 × R2 ÷（R1 ＋ R2）。上限ぴったりではなく、少し下をねらいます（10 kΩ・20 kΩ だと 3.33 V で、3.3 V を超えます）。</li><li>記録する装置の入力抵抗は R2 と並列になり、出力が下がります。入力抵抗が R2 の 10 倍で 3.6%、100 倍で 0.37% 低くなります。</li><li>抵抗を小さくすると電流が増えます。入力の電圧のいちばん大きい値（5.5 V なら 3.44 V）と、部品のばらつき（±5% で 3.01〜3.24 V）も確かめます。2つが重なると（5.5 V で ±5%）最大 3.56 V です。</li><li>RC 回路の時定数は R × C。0 V からの充電では、時定数の時間で 63%、3 倍で 95%。カットオフ周波数は 1 ÷（2πRC）で、−3 dB。どれも何もつながないときの値で、測る装置をつなぐと、入力抵抗や入力容量で変わります。</li><li>単位：キロは <code>e3</code>、マイクロは <code>e-6</code>。ベクトルどうしのかけ算・割り算は <code>.*</code> と <code>./</code>。</li><li>対数で時定数を求めるときは、5 − v が小さい所を使いません。ばらつきの影響が大きく、マイナスになると対数が複素数になります（ここでは 0.25 V より大きい所だけ使いました）。</li><li>方形波のように急に切りかわる入力は、<code>odeset</code> の <code>MaxStep</code> で刻みの上限を決めます。もっと正確にするなら、切りかわる時刻で区切り、半周期ごとに入力を 5 V か 0 V に固定して解いて、最後の電圧を次の最初の値にします。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s3">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../38/index.html">38本目「熱の伝わり方を差分法で」</a>：前回</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：近似直線と近似曲線（polyfit）</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：微分方程式を ode45 で解く</li><li><a href="../28/index.html">28本目「誤差の伝わり方を調べる」</a>：誤差の伝わり方（部品のばらつき）</li><li><a href="../32/index.html">32本目「for を使わずにまとめて計算」</a>：for を使わずにまとめて計算（<code>.*</code> と <code>./</code>）</li><li><a href="../33/index.html">33本目「mod と floor で時刻を分ける」</a>：mod と floor</li><li><a href="../36/index.html">36本目「測定データの50 Hzの電源ノイズを取り除く」</a>：ローパスフィルター</li><li><a href="../37/index.html">37本目「伝達関数とボード線図」</a>：伝達関数とボード線図</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで。MATLAB と Control System Toolbox などが入っています（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました（<code>rc_fit.m</code> は4行目を変え、<code>rc_bode.m</code> は <code>pkg load control</code> のあと）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/ode45.html" target="_blank" rel="noopener">ode45（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/odeset.html" target="_blank" rel="noopener">odeset（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/polyfit.html" target="_blank" rel="noopener">polyfit（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/readmatrix.html" target="_blank" rel="noopener">readmatrix（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/tf.html" target="_blank" rel="noopener">tf（Control System Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/dynamicsystem.bode.html" target="_blank" rel="noopener">bode（Control System Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online のバージョン</a></li></ul></main>
+<h2 id="s4">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/ode45.html" target="_blank" rel="noopener">ode45（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/odeset.html" target="_blank" rel="noopener">odeset（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/polyfit.html" target="_blank" rel="noopener">polyfit（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/readmatrix.html" target="_blank" rel="noopener">readmatrix（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/tf.html" target="_blank" rel="noopener">tf（Control System Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/dynamicsystem.bode.html" target="_blank" rel="noopener">bode（Control System Toolbox ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fminbnd.html" target="_blank" rel="noopener">fminbnd（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/betaincinv.html" target="_blank" rel="noopener">betaincinv（MATLAB ドキュメント。95% 信頼区間の t の値に使った）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

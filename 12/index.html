@@ -15,17 +15,427 @@
 <h1>測定データを積分・微分する</h1>
 <div class="tags"><span class="tag tF">測定波形を調べる</span></div>
 <p class="lead">1秒ごとに測った電力を trapz で積分して電力量を、0.1 秒ごとに測った台車の位置を diff と gradient で微分して速度を求めます。微分するとノイズが目立つこと、積分するとずれがたまることも確かめます。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/ZIbbwWRetVQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="12_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">電力・位置・加速度の数字は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>energy_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_12</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>energy_check</code> など。最後の <code>.m</code> は付けない）を打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="energy_check.m" download><code>energy_check.m</code></a></td><td>動画の最後の形（電力から電力量を求める）。<strong>まずこれを実行</strong>します。たまっていく電力量のグラフが出ます。</td></tr><tr><td><a href="velocity_check.m" download><code>velocity_check.m</code></a></td><td>台車の位置から速度を求める（diff と gradient）</td></tr><tr><td><a href="noise_diff.m" download><code>noise_diff.m</code></a></td><td>ノイズのある位置を、そのまま微分したときと、移動平均でならしてから微分したときを比べる</td></tr><tr><td><a href="drift_check.m" download><code>drift_check.m</code></a></td><td>止まっているのに加速度にずれがあると、積分した速度と位置がどれだけずれるか</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（測った数はスクリプトの中に書いてあります）。</p>
-<h2 id="s2">動画の最後の形（<code>energy_check.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/ZIbbwWRetVQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">電力・位置・加速度の数字は、説明しやすいように選んだ例です。「動画の各章と同じにするには」から下の数は、GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="12_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の最後で話した「微分するとノイズが目立つ」「積分するとずれがたまる」を、実験のデータでどう扱うかまで広げた版です。追加のツールボックスは使いません（MATLAB R2022a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト9個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>台車の位置を微分して速度を求める。まわりの点に2次の曲線を当てはめるので、ノイズに強く、測る間隔がそろっていなくてもよい</li><li>微分の<strong>窓の幅を、データだけから選ぶ</strong>（ばらつきと、なまりの両方を見積もって、合わせた誤差が小さい幅にする）</li><li>加速度を積分して速度と位置を求める。止まっている時間で<strong>センサーのずれを引き</strong>、残る不確かさも計算する</li><li>2つの方法で求めた速度が、不確かさの範囲で合うかを確かめる</li><li>表（CSV）、図（PDF・PNG）、使った設定と日時を <code>results</code> に保存する</li><li>関数が正しいかを、自動テスト（<code>runtests</code>）でいつでも確かめられる</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_12_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV（列は time・position・acceleration）を <code>data</code> に入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえ、本当の速度 <code>cartMotion</code> を使う行を消す。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/differentiateSignal.m" download><code>differentiateSignal.m</code></a></td><td>ノイズのある測定値の傾きと、その不確かさを求める関数</td></tr><tr><td><a href="matlab/chooseDerivativeWindow.m" download><code>chooseDerivativeWindow.m</code></a></td><td>微分の窓の幅を、データから選ぶ関数</td></tr><tr><td><a href="matlab/integrateSignal.m" download><code>integrateSignal.m</code></a></td><td>ずれを引いてから1回・2回積分し、不確かさも求める関数</td></tr><tr><td><a href="matlab/tests/testCalculus.m" download><code>tests/testCalculus.m</code></a></td><td>自動テスト（9個）</td></tr><tr><td><a href="matlab/data/cart.csv" download><code>data/cart.csv</code></a></td><td>例のデータ（time：時刻 [s]、position：位置 [m]、acceleration：加速度 [m/s²]。0.01 秒ごと、2001 行。説明用に作ったもの）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 測定データを積分・微分する（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 台車の位置（測距センサー）と加速度（加速度センサー）を同時に測ったデータから、</span>
+</span><span class="ln"><span class="c">%   1. 位置を微分して速度を求める。窓の幅は、データだけから選ぶ</span>
+</span><span class="ln"><span class="c">%   2. 加速度を積分して速度と位置を求める。止まっている時間で、センサーのずれを引く</span>
+</span><span class="ln"><span class="c">%   3. 2 つの方法の速度が、不確かさの範囲で合うかを確かめる</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV）・図（PDF と PNG）・使った設定を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえ、cartMotion を使う行を消す。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2022a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.file         = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;cart.csv&quot;</span>);   <span class="c">% time [s]、position [m]、acceleration [m/s^2]</span>
+</span><span class="ln hl">cfg.windows      = [<span class="n">0.1</span> <span class="n">0.2</span> <span class="n">0.3</span> <span class="n">0.4</span> <span class="n">0.6</span> <span class="n">0.8</span> <span class="n">1</span> <span class="n">1.2</span> <span class="n">1.5</span> <span class="n">2</span>];   <span class="c">% 微分の窓の候補 [s]</span>
+</span><span class="ln hl">cfg.rest         = [<span class="n">0</span> <span class="n">2</span>; <span class="n">14</span> <span class="n">20</span>];                   <span class="c">% 台車が止まっている時間 [始まり 終わり] [s]</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;                      <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 0. 動画の例（1 秒ごとに測った電力 → 電力量）</span>
+</span><span class="ln">P = [<span class="n">0</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">0</span>];              <span class="c">% [W]</span>
+</span><span class="ln">E = integrateSignal(<span class="n">0</span>:<span class="n">10</span>, P);
+</span><span class="ln">fprintf(<span class="s">&quot;電力量 %.0f J = %.4f Wh\n&quot;</span>, E.once(<span class="k">end</span>), E.once(<span class="k">end</span>)/<span class="n">3600</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 位置を微分して速度へ</span>
+</span><span class="ln">D = readtable(cfg.file);
+</span><span class="ln">t = D.time;
+</span><span class="ln">[window, choice] = chooseDerivativeWindow(t, D.position, cfg.windows);
+</span><span class="ln">[v, vError, noise] = differentiateSignal(t, D.position, window);
+</span><span class="ln">disp(choice)
+</span><span class="ln">fprintf(<span class="s">&quot;窓の幅は %g 秒。位置のばらつきは %.1f mm、速度の不確かさは %.1f mm/s\n&quot;</span>, ...
+</span><span class="ln">    window, <span class="n">1000</span>*noise, <span class="n">1000</span>*median(vError))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 加速度を積分して速度と位置へ</span>
+</span><span class="ln">raw = integrateSignal(t, D.acceleration);          <span class="c">% ずれを引かないとき</span>
+</span><span class="ln">[fixed, info] = integrateSignal(t, D.acceleration, cfg.rest);
+</span><span class="ln">fprintf(<span class="s">&quot;加速度のずれ %.4f ± %.4f m/s^2（止まっている %d 点から）\n&quot;</span>, info.offset, info.offsetError, info.restPoints)
+</span><span class="ln">fprintf(<span class="s">&quot;最後の位置：引かないと %.2f m、引くと %.2f ± %.2f m（測った位置 %.3f m）\n&quot;</span>, ...
+</span><span class="ln">    raw.twice(<span class="k">end</span>), fixed.twice(<span class="k">end</span>), fixed.twiceError(<span class="k">end</span>), D.position(<span class="k">end</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 2 つの速度をくらべる</span>
+</span><span class="ln">gap = v - fixed.once;
+</span><span class="ln">gapError = hypot(vError, fixed.onceError);
+</span><span class="ln">fprintf(<span class="s">&quot;2 つの速度の差が、不確かさの 2 倍に入る割合 %.0f%%\n&quot;</span>, <span class="n">100</span>*mean(abs(gap) &lt;= <span class="n">2</span>*gapError))
+</span><span class="ln"> 
+</span><span class="ln">truth = cartMotion(t);                             <span class="c">% 例だから、本当の速度がわかる</span>
+</span><span class="ln">rmse = @(y) <span class="n">1000</span>*sqrt(mean((y - truth).^<span class="n">2</span>));
+</span><span class="ln">methods = [<span class="s">&quot;gradient だけ&quot;</span>; <span class="s">&quot;11 点の移動平均 + gradient（動画）&quot;</span>; <span class="s">&quot;窓 &quot;</span> + window + <span class="s">&quot; 秒の 2 次の当てはめ&quot;</span>; ...
+</span><span class="ln">    <span class="s">&quot;加速度の積分（ずれを引かない）&quot;</span>; <span class="s">&quot;加速度の積分（ずれを引く）&quot;</span>];
+</span><span class="ln">rmse_mm_s = [rmse(gradient(D.position, t)); rmse(gradient(movmean(D.position, <span class="n">11</span>), t)); rmse(v); ...
+</span><span class="ln">    rmse(raw.once); rmse(fixed.once)];
+</span><span class="ln">comparison = table(methods, rmse_mm_s);
+</span><span class="ln">disp(comparison)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 図</span>
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">15</span> <span class="n">19</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">3</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">blue = [<span class="n">0</span> <span class="n">0.45</span> <span class="n">0.74</span>];
+</span><span class="ln">red  = [<span class="n">0.85</span> <span class="n">0.33</span> <span class="n">0.1</span>];
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">plot(ax, t, gradient(D.position, t), <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.82</span> <span class="n">0.82</span> <span class="n">0.82</span>])
+</span><span class="ln">plot(ax, t, fixed.once, <span class="s">&quot;-&quot;</span>, Color=red, LineWidth=<span class="n">1.5</span>)
+</span><span class="ln">plot(ax, t, v, <span class="s">&quot;-&quot;</span>, Color=blue, LineWidth=<span class="n">1.5</span>)
+</span><span class="ln">plot(ax, t, truth, <span class="s">&quot;k--&quot;</span>, LineWidth=<span class="n">1</span>)
+</span><span class="ln">xlabel(ax, <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;速度 [m/s]&quot;</span>)
+</span><span class="ln">legend(ax, [<span class="s">&quot;位置に gradient だけ&quot;</span> <span class="s">&quot;加速度を積分&quot;</span> <span class="s">&quot;位置を微分&quot;</span> <span class="s">&quot;本当の速度&quot;</span>], Location=<span class="s">&quot;northeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">actual = arrayfun(@(w) rmse(differentiateSignal(t, D.position, w)), cfg.windows);
+</span><span class="ln">loglog(ax, choice.window, <span class="n">1000</span>*choice.noise, <span class="s">&quot;v--&quot;</span>, choice.window, <span class="n">1000</span>*choice.bias, <span class="s">&quot;^--&quot;</span>, ...
+</span><span class="ln">    choice.window, <span class="n">1000</span>*choice.total, <span class="s">&quot;o-&quot;</span>, cfg.windows, actual, <span class="s">&quot;kx&quot;</span>, LineWidth=<span class="n">1.2</span>)
+</span><span class="ln">xline(ax, window, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.5</span> <span class="n">0.5</span> <span class="n">0.5</span>])
+</span><span class="ln">xlim(ax, [<span class="n">0.8</span>*min(cfg.windows) <span class="n">1.25</span>*max(cfg.windows)])
+</span><span class="ln">xlabel(ax, <span class="s">&quot;窓の幅 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;速度の誤差 [mm/s]&quot;</span>)
+</span><span class="ln">legend(ax, [<span class="s">&quot;ばらつき&quot;</span> <span class="s">&quot;なまり&quot;</span> <span class="s">&quot;合わせた見積もり&quot;</span> <span class="s">&quot;本当の誤差&quot;</span>], ...
+</span><span class="ln">    Location=<span class="s">&quot;northoutside&quot;</span>, Orientation=<span class="s">&quot;horizontal&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">fill(ax, [t; flipud(t)], [fixed.twice - <span class="n">2</span>*fixed.twiceError; flipud(fixed.twice + <span class="n">2</span>*fixed.twiceError)], ...
+</span><span class="ln">    red, FaceAlpha=<span class="n">0.2</span>, EdgeColor=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln">plot(ax, t, raw.twice, <span class="s">&quot;:&quot;</span>, Color=red, LineWidth=<span class="n">1.5</span>)
+</span><span class="ln">plot(ax, t, fixed.twice, <span class="s">&quot;-&quot;</span>, Color=red, LineWidth=<span class="n">1.5</span>)
+</span><span class="ln">plot(ax, t, D.position, <span class="s">&quot;-&quot;</span>, Color=blue, LineWidth=<span class="n">1.5</span>)
+</span><span class="ln">xlabel(ax, <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;位置 [m]&quot;</span>)
+</span><span class="ln">legend(ax, [<span class="s">&quot;不確かさの 2 倍&quot;</span> <span class="s">&quot;2 回積分（ずれを引かない）&quot;</span> <span class="s">&quot;2 回積分（ずれを引く）&quot;</span> <span class="s">&quot;測った位置&quot;</span>], ...
+</span><span class="ln">    Location=<span class="s">&quot;northwest&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">set(findobj(fig, Type=<span class="s">&quot;axes&quot;</span>), FontSize=<span class="n">10</span>, Box=<span class="s">&quot;on&quot;</span>, XGrid=<span class="s">&quot;on&quot;</span>, YGrid=<span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 表・図・設定を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">motion = table(t, v, vError, fixed.once, fixed.onceError, VariableNames= ...
+</span><span class="ln">    [<span class="s">&quot;time_s&quot;</span> <span class="s">&quot;velocity_from_position&quot;</span> <span class="s">&quot;error1&quot;</span> <span class="s">&quot;velocity_from_acceleration&quot;</span> <span class="s">&quot;error2&quot;</span>]);
+</span><span class="ln">writetable(motion, fullfile(cfg.resultFolder, <span class="s">&quot;velocity.csv&quot;</span>))
+</span><span class="ln">writetable(choice, fullfile(cfg.resultFolder, <span class="s">&quot;window_choice.csv&quot;</span>))
+</span><span class="ln">writetable(comparison, fullfile(cfg.resultFolder, <span class="s">&quot;comparison.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;motion.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;motion.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">run = struct(<span class="s">&quot;date&quot;</span>, string(datetime(<span class="s">&quot;now&quot;</span>)), <span class="s">&quot;matlab&quot;</span>, string(version), <span class="s">&quot;settings&quot;</span>, cfg, <span class="s">&quot;window&quot;</span>, window);
+</span><span class="ln">writelines(jsonencode(run, PrettyPrint=true), fullfile(cfg.resultFolder, <span class="s">&quot;run_info.json&quot;</span>))
+</span><span class="ln">fprintf(<span class="s">&quot;%s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% この下は、例のデータの答え（自分のデータを使うときは要らない）</span>
+</span><span class="ln"><span class="k">function</span> v = cartMotion(t)
+</span><span class="ln"><span class="c">% 2〜6 秒で 1 m 進み、8〜12 秒で戻る台車の、本当の速度 [m/s]</span>
+</span><span class="ln">s = @(t0) min(max((t - t0)/<span class="n">4</span>, <span class="n">0</span>), <span class="n">1</span>);
+</span><span class="ln">speed = @(s) (<span class="n">30</span>*s.^<span class="n">2</span> - <span class="n">60</span>*s.^<span class="n">3</span> + <span class="n">30</span>*s.^<span class="n">4</span>)/<span class="n">4</span>;
+</span><span class="ln">v = speed(s(<span class="n">2</span>)) - speed(s(<span class="n">8</span>));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">main の表示（表は下）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">電力量 <span class="n">420</span> J = <span class="n">0.1167</span> Wh
+</span><span class="ln">窓の幅は <span class="n">0.6</span> 秒。位置のばらつきは <span class="n">2.0</span> mm、速度の不確かさは <span class="n">1.5</span> mm/s
+</span><span class="ln">加速度のずれ <span class="n">0.0094</span> ± <span class="n">0.0007</span> m/s^<span class="n">2</span>（止まっている <span class="n">802</span> 点から）
+</span><span class="ln">最後の位置：引かないと <span class="n">2.03</span> m、引くと <span class="n">0.15</span> ± <span class="n">0.14</span> m（測った位置 -<span class="n">0.002</span> m）
+</span><span class="ln"><span class="n">2</span> つの速度の差が、不確かさの <span class="n">2</span> 倍に入る割合 <span class="n">93</span><span class="c">%</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">表 comparison（RMSE。見やすく並べ直しています）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">速度の求め方                          本当の速度とのずれ [mm/s]
+</span><span class="ln">gradient だけ                              143.7
+</span><span class="ln">11 点の移動平均 + gradient（動画）          19.1
+</span><span class="ln">窓 0.6 秒の 2 次の当てはめ                   2.7
+</span><span class="ln">加速度の積分（ずれを引かない）             117.0
+</span><span class="ln">加速度の積分（ずれを引く）                   8.7
+</span></code></pre></div>
+<ul><li>動画の <code>noise_diff.m</code> と同じ「移動平均 + gradient」でもずっとよくなりますが、窓の幅をデータから決めて2次の曲線を当てはめると、ずれはさらに7分の1くらいになりました。</li><li>窓の幅は、広いほどばらつきが減り、なまりが増えます。<code>chooseDerivativeWindow</code> は、2次と3次の答えの差からなまりを見積もり、両方を合わせた誤差がいちばん小さい幅を選びます。この例では、本当の誤差がいちばん小さい幅も、同じ 0.6 秒でした（図の2段目）。</li><li>加速度のずれは、作るときに 0.01 m/s² にしました。止まっている時間の平均で 0.0094 と見積もり、引いてから積分しています。それでも、残ったわずかなずれが2回の積分でたまり、位置は 20 秒で 0.15 m ずれます。この大きさは、計算した不確かさ（0.14 m）と同じくらいです。</li><li>位置を加速度だけで長い時間追うのはむずかしい、ということです。ときどき位置を測るか、途中で止まる時間を作って、ずれを引き直します。</li><li>この例は、本当の速度がわかる式で作ったデータです。自分のデータでは本当の誤差は出せないので、見積もった誤差と、2つの方法が合うかどうかで判断します。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">differentiateSignal.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/differentiateSignal.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/matlab/differentiateSignal.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> [dx, dxError, noise] = differentiateSignal(t, x, window, order)
+</span><span class="ln"><span class="c">%DIFFERENTIATESIGNAL ノイズのある測定値の傾きを、まわりの点への当てはめで求める</span>
+</span><span class="ln"><span class="c">%   dx = differentiateSignal(t, x, window) は、時刻ごとに、幅 window（t と同じ単位）の中の点へ</span>
+</span><span class="ln"><span class="c">%   2 次の曲線を最小二乗で当てはめ、その時刻での傾きを返す。点の数は x と同じ。</span>
+</span><span class="ln"><span class="c">%   dx = differentiateSignal(t, x, window, order) で、曲線の次数を変えられる。</span>
+</span><span class="ln"><span class="c">%   [dx, dxError, noise] = ... の dxError は、ばらつきによる dx の標準不確かさ、noise は、</span>
+</span><span class="ln"><span class="c">%   当てはめた曲線からのずれで見積もった、点ごとのばらつき。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   測る間隔がそろっていなくても使える。両端では、窓を内側へずらして同じ幅を使う。</span>
+</span><span class="ln"><span class="c">%   窓が広すぎると、急な変化がなまる（このずれは dxError に入らない）。窓の幅は</span>
+</span><span class="ln"><span class="c">%   chooseDerivativeWindow で決める。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite, mustBeEqualLength(x, t)}
+</span><span class="ln">    window (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    order (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive, mustBeLessThan(order, <span class="n">6</span>)} = <span class="n">2</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(t);
+</span><span class="ln"><span class="k">if</span> n &lt; <span class="n">2</span> || any(diff(t) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;differentiateSignal:timeOrder&quot;</span>, <span class="s">&quot;時刻は 2 つ以上、小さい順に並べてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> window &gt; t(<span class="k">end</span>) - t(<span class="n">1</span>)
+</span><span class="ln">    error(<span class="s">&quot;differentiateSignal:windowTooLong&quot;</span>, <span class="s">&quot;窓の幅 %g が、記録の長さ %g より長くなっています。&quot;</span>, window, t(<span class="k">end</span>) - t(<span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">half = window/<span class="n">2</span>;
+</span><span class="ln">tiny = <span class="n">1e-9</span>*window;                                    <span class="c">% 時刻の丸めのための、わずかなゆとり</span>
+</span><span class="ln">dx = zeros(n, <span class="n">1</span>);
+</span><span class="ln">gain = zeros(n, <span class="n">1</span>);
+</span><span class="ln">variance = zeros(n, <span class="n">1</span>);
+</span><span class="ln">first = <span class="n">1</span>;
+</span><span class="ln">last = <span class="n">1</span>;
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:n
+</span><span class="ln">    from = min(max(t(i) - half, t(<span class="n">1</span>)), t(<span class="k">end</span>) - window);
+</span><span class="ln">    <span class="k">while</span> t(first) &lt; from - tiny
+</span><span class="ln">        first = first + <span class="n">1</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    <span class="k">while</span> last &lt; n &amp;&amp; t(last+<span class="n">1</span>) &lt;= from + window + tiny
+</span><span class="ln">        last = last + <span class="n">1</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    use = first:last;
+</span><span class="ln">    <span class="k">if</span> numel(use) &lt; order + <span class="n">2</span>
+</span><span class="ln">        error(<span class="s">&quot;differentiateSignal:tooFewPoints&quot;</span>, <span class="s">&quot;%g の窓に %d 点しか入りません。窓を広げてください。&quot;</span>, window, numel(use))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    z = (t(use) - t(i))/half;                          <span class="c">% 今の時刻を 0、窓の端を 1 くらいにそろえる</span>
+</span><span class="ln">    [Q, R] = qr(z.^(<span class="n">0</span>:order), <span class="s">&quot;econ&quot;</span>);
+</span><span class="ln">    c = R\(Q&#x27;*x(use));                                 <span class="c">% c(2) が、今の時刻での傾き</span>
+</span><span class="ln">    unitError = R\eye(order + <span class="n">1</span>);
+</span><span class="ln">    dx(i) = c(<span class="n">2</span>)/half;
+</span><span class="ln">    gain(i) = norm(unitError(<span class="n">2</span>, :))/half;              <span class="c">% x のばらつきが、傾きで何倍になるか</span>
+</span><span class="ln">    variance(i) = sum((x(use) - Q*(Q&#x27;*x(use))).^<span class="n">2</span>)/(numel(use) - order - <span class="n">1</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">noise = sqrt(mean(variance));
+</span><span class="ln">dxError = noise*gain;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeEqualLength(a, b)
+</span><span class="ln"><span class="k">if</span> numel(a) ~= numel(b)
+</span><span class="ln">    error(<span class="s">&quot;differentiateSignal:sizeMismatch&quot;</span>, <span class="s">&quot;時刻と値の数が違います（%d と %d）。&quot;</span>, numel(b), numel(a))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">chooseDerivativeWindow.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/chooseDerivativeWindow.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/matlab/chooseDerivativeWindow.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> [window, T] = chooseDerivativeWindow(t, x, windows)
+</span><span class="ln"><span class="c">%CHOOSEDERIVATIVEWINDOW 微分に使う窓の幅を、データだけから選ぶ</span>
+</span><span class="ln"><span class="c">%   [window, T] = chooseDerivativeWindow(t, x, windows) は、候補 windows の中から、</span>
+</span><span class="ln"><span class="c">%   傾きの誤差がいちばん小さくなりそうな幅を選ぶ。T はくらべた表で、</span>
+</span><span class="ln"><span class="c">%     noise  ばらつきによる誤差（窓が狭いほど大きい）</span>
+</span><span class="ln"><span class="c">%     bias   変化をなまらせる誤差（窓が広いほど大きい）</span>
+</span><span class="ln"><span class="c">%     total  2 つを合わせた誤差（2 乗の和の平方根）</span>
+</span><span class="ln"><span class="c">%   bias は、2 次と 3 次の曲線で求めた傾きの違いから見積もる。2 つの違いには、ばらつきに</span>
+</span><span class="ln"><span class="c">%   よる分も入るので、それを引いた残りを使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    windows (<span class="n">1</span>,:) double {mustBeNonempty, mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">windows = sort(windows);
+</span><span class="ln">noise = zeros(numel(windows), <span class="n">1</span>);
+</span><span class="ln">bias  = zeros(numel(windows), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(windows)
+</span><span class="ln">    [d2, e2, s2] = differentiateSignal(t, x, windows(k), <span class="n">2</span>);
+</span><span class="ln">    [d3, e3, s3] = differentiateSignal(t, x, windows(k), <span class="n">3</span>);
+</span><span class="ln">    e2 = e2*s3/s2;                                     <span class="c">% ばらつきの大きさは、曲がりに強い 3 次の方の値を使う</span>
+</span><span class="ln">    noise(k) = sqrt(mean(e2.^<span class="n">2</span>));
+</span><span class="ln">    bias(k)  = sqrt(max(mean((d3 - d2).^<span class="n">2</span>) - mean(e3.^<span class="n">2</span> - e2.^<span class="n">2</span>), <span class="n">0</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">total = hypot(noise, bias);
+</span><span class="ln">T = table(windows&#x27;, noise, bias, total, VariableNames=[<span class="s">&quot;window&quot;</span> <span class="s">&quot;noise&quot;</span> <span class="s">&quot;bias&quot;</span> <span class="s">&quot;total&quot;</span>]);
+</span><span class="ln">[~, best] = min(total);
+</span><span class="ln">window = windows(best);
+</span><span class="ln"><span class="k">if</span> best == <span class="n">1</span> || best == numel(windows)
+</span><span class="ln">    warning(<span class="s">&quot;chooseDerivativeWindow:edge&quot;</span>, <span class="s">&quot;候補の端（%g）が選ばれました。候補の範囲を広げてください。&quot;</span>, window)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">integrateSignal.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/integrateSignal.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/matlab/integrateSignal.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> [R, info] = integrateSignal(t, x, rest)
+</span><span class="ln"><span class="c">%INTEGRATESIGNAL 測った値を 1 回・2 回積分する。センサーのずれを引き、答えの不確かさも出す</span>
+</span><span class="ln"><span class="c">%   R = integrateSignal(t, x) は、時刻 t の値 x を台形則で積分した表 R を返す（最初は 0）。</span>
+</span><span class="ln"><span class="c">%     once   1 回積分（電力 → 電力量、加速度 → 速度）</span>
+</span><span class="ln"><span class="c">%     twice  2 回積分（加速度 → 位置）</span>
+</span><span class="ln"><span class="c">%   R = integrateSignal(t, x, rest) は、本当は 0 だとわかっている時間 rest（[始まり 終わり] を</span>
+</span><span class="ln"><span class="c">%   1 行ずつ並べる）の平均を「センサーのずれ」として、積分の前に引く。</span>
+</span><span class="ln"><span class="c">%   このとき、once・twice の標準不確かさが onceError・twiceError に入る。</span>
+</span><span class="ln"><span class="c">%   info.offset は引いたずれ、info.offsetError はその標準不確かさ、info.noise は点ごとのばらつき。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   不確かさは「ずれは一定で、ばらつきは点ごとに独立」と考えた値。温度などで、ずれが</span>
+</span><span class="ln"><span class="c">%   ゆっくり変わるセンサーでは、本当の誤差はこれより大きくなる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite, mustBeEqualLength(x, t)}
+</span><span class="ln">    rest (:,<span class="n">2</span>) double {mustBeFinite} = zeros(<span class="n">0</span>, <span class="n">2</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(t);
+</span><span class="ln"><span class="k">if</span> n &lt; <span class="n">2</span> || any(diff(t) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;integrateSignal:timeOrder&quot;</span>, <span class="s">&quot;時刻は 2 つ以上、小さい順に並べてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">isRest = false(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:size(rest, <span class="n">1</span>)
+</span><span class="ln">    isRest = isRest | (t &gt;= rest(k, <span class="n">1</span>) &amp; t &lt;= rest(k, <span class="n">2</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">m = nnz(isRest);
+</span><span class="ln"><span class="k">if</span> ~isempty(rest) &amp;&amp; m &lt; <span class="n">3</span>
+</span><span class="ln">    error(<span class="s">&quot;integrateSignal:tooFewRestPoints&quot;</span>, <span class="s">&quot;止まっている時間の点が %d 個しかありません。&quot;</span>, m)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">info = struct(<span class="s">&quot;offset&quot;</span>, <span class="n">0</span>, <span class="s">&quot;offsetError&quot;</span>, NaN, <span class="s">&quot;noise&quot;</span>, NaN, <span class="s">&quot;restPoints&quot;</span>, m);
+</span><span class="ln"><span class="k">if</span> m &gt; <span class="n">0</span>
+</span><span class="ln">    info.offset = mean(x(isRest));
+</span><span class="ln">    info.noise = std(x(isRest));
+</span><span class="ln">    info.offsetError = info.noise/sqrt(m);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">once  = cumtrapz(t, x - info.offset);
+</span><span class="ln">twice = cumtrapz(t, once);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 不確かさ：答えは「ばらつき × 重み」の合計になるので、重みの 2 乗を足していく。</span>
+</span><span class="ln"><span class="c">% ずれの見積もりにも同じ点を使っているので、その分（cross の項）も数える。</span>
+</span><span class="ln">h = diff(t);
+</span><span class="ln">w = ([h; <span class="n">0</span>] + [<span class="n">0</span>; h])/<span class="n">2</span>;                               <span class="c">% 台形則の重み</span>
+</span><span class="ln">s = t - t(<span class="n">1</span>);
+</span><span class="ln">cross1 = s.*cumsum(w.*isRest);
+</span><span class="ln">cross2 = s.^<span class="n">2.</span>*(s.*cumsum(w.*isRest) - cumsum(w.*isRest.*s));
+</span><span class="ln">var1 = cumsum(w.^<span class="n">2</span>) - <span class="n">2</span>*cross1/m + s.^<span class="n">2</span>/m;
+</span><span class="ln">var2 = s.^<span class="n">2.</span>*cumsum(w.^<span class="n">2</span>) - <span class="n">2</span>*s.*cumsum(w.^<span class="n">2.</span>*s) + cumsum(w.^<span class="n">2.</span>*s.^<span class="n">2</span>) - cross2/m + s.^<span class="n">4</span>/(<span class="n">4</span>*m);
+</span><span class="ln"> 
+</span><span class="ln">R = table(t, once, twice, info.noise*sqrt(max(var1, <span class="n">0</span>)), info.noise*sqrt(max(var2, <span class="n">0</span>)), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;time&quot;</span> <span class="s">&quot;once&quot;</span> <span class="s">&quot;twice&quot;</span> <span class="s">&quot;onceError&quot;</span> <span class="s">&quot;twiceError&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeEqualLength(a, b)
+</span><span class="ln"><span class="k">if</span> numel(a) ~= numel(b)
+</span><span class="ln">    error(<span class="s">&quot;integrateSignal:sizeMismatch&quot;</span>, <span class="s">&quot;時刻と値の数が違います（%d と %d）。&quot;</span>, numel(b), numel(a))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>等間隔のデータで、両端の点が要らないときは、まわりの点への当てはめは「サビツキー・ゴーレイフィルター」と呼ばれる計算と同じです。Signal Processing Toolbox には、その係数を作る <a href="https://www.mathworks.com/help/signal/ref/sgolay.html" target="_blank" rel="noopener">sgolay</a> もあります（2つ目の出力が微分用）。</p>
+<h3>自動テスト</h3>
+<p>動画と同じ数（420 J、18 m のずれ、速度の両端の 0.05 と 1.95 など）と、答えがわかっている式、まちがった入力で、関数を確かめます。不確かさの式は、乱数で400回くり返したときの散らばりと比べています。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testCalculus.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/tests/testCalculus.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/matlab/tests/testCalculus.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> tests = testCalculus
+</span><span class="ln"><span class="c">%TESTCALCULUS 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%   関数を書きかえたら、もう一度動かして、全部「成功」になるか見る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoEnergy(testCase)
+</span><span class="ln">P = [<span class="n">0</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">0</span>];
+</span><span class="ln">R = integrateSignal(<span class="n">0</span>:<span class="n">10</span>, P);
+</span><span class="ln">verifyEqual(testCase, R.once&#x27;, [<span class="n">0</span> <span class="n">10</span> <span class="n">40</span> <span class="n">90</span> <span class="n">150</span> <span class="n">210</span> <span class="n">270</span> <span class="n">330</span> <span class="n">380</span> <span class="n">410</span> <span class="n">420</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln">R = integrateSignal(<span class="n">0</span>:<span class="n">0.5</span>:<span class="n">5</span>, P);                       <span class="c">% 同じ数を 0.5 秒ごとに測ったとき</span>
+</span><span class="ln">verifyEqual(testCase, R.once(<span class="k">end</span>), <span class="n">210</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoDrift(testCase)
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">60</span>;                                          <span class="c">% 加速度のずれ 0.01 → 60 秒で 0.6 m/s、18 m</span>
+</span><span class="ln">R = integrateSignal(t, <span class="n">0.01</span>*ones(size(t)));
+</span><span class="ln">verifyEqual(testCase, [R.once(<span class="k">end</span>) R.twice(<span class="k">end</span>)], [<span class="n">0.6</span> <span class="n">18</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoVelocity(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.1</span>:<span class="n">2</span>)&#x27;;                                        <span class="c">% 台車の位置 0.5 t^2 → 速度は時刻と同じ数</span>
+</span><span class="ln">v = differentiateSignal(t, <span class="n">0.5</span>*t.^<span class="n">2</span>, <span class="n">0.4</span>);
+</span><span class="ln">verifyEqual(testCase, v, t, AbsTol=<span class="n">1e-9</span>)               <span class="c">% gradient では、両端が 0.05 と 1.95 だった</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 積分：ずれと不確かさ ----</span>
+</span><span class="ln"><span class="k">function</span> testOffsetIsRemoved(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">400</span>)&#x27;/<span class="n">100</span>;
+</span><span class="ln">x = <span class="n">0.3</span> + (t &gt; <span class="n">1</span> &amp; t &lt; <span class="n">3</span>);                             <span class="c">% 1〜3 秒だけ 1。ずっと 0.3 のずれ</span>
+</span><span class="ln">[R, info] = integrateSignal(t, x, [<span class="n">0</span> <span class="n">1</span>; <span class="n">3</span> <span class="n">4</span>]);
+</span><span class="ln">verifyEqual(testCase, info.offset, <span class="n">0.3</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, R.once(<span class="k">end</span>), <span class="n">1.99</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, R.onceError(<span class="k">end</span>), <span class="n">0</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testIntegralErrorIsRealistic(testCase)
+</span><span class="ln">rng(<span class="n">3</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.02</span>:<span class="n">10</span>)&#x27;;
+</span><span class="ln">last = zeros(<span class="n">400</span>, <span class="n">2</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">400</span>                                          <span class="c">% ばらつきだけのデータを 400 回積分する</span>
+</span><span class="ln">    R = integrateSignal(t, <span class="n">0.1</span> + <span class="n">0.05</span>*randn(size(t)), [<span class="n">0</span> <span class="n">2</span>]);
+</span><span class="ln">    last(k, :) = [R.once(<span class="k">end</span>) R.twice(<span class="k">end</span>)];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, std(last), [<span class="n">0.04449</span> <span class="n">0.18377</span>], RelTol=<span class="n">0.12</span>)     <span class="c">% 見積もりの式の値</span>
+</span><span class="ln">verifyEqual(testCase, [R.onceError(<span class="k">end</span>) R.twiceError(<span class="k">end</span>)], [<span class="n">0.04449</span> <span class="n">0.18377</span>], RelTol=<span class="n">0.2</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 微分：不確かさと窓の幅 ----</span>
+</span><span class="ln"><span class="k">function</span> testUnevenSampling(testCase)
+</span><span class="ln">rng(<span class="n">4</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">t = cumsum(<span class="n">0.05</span> + <span class="n">0.1</span>*rand(<span class="n">60</span>, <span class="n">1</span>));                    <span class="c">% 間隔がばらばらでも、2 次の式なら正確</span>
+</span><span class="ln">v = differentiateSignal(t, <span class="n">3</span> - <span class="n">2</span>*t + <span class="n">4</span>*t.^<span class="n">2</span>, <span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, v, -<span class="n">2</span> + <span class="n">8</span>*t, AbsTol=<span class="n">1e-8</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testDerivativeErrorIsRealistic(testCase)
+</span><span class="ln">rng(<span class="n">5</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">400</span>)&#x27;/<span class="n">100</span>;
+</span><span class="ln">[~, vError, noise] = differentiateSignal(t, <span class="n">5</span>*t + <span class="n">0.002</span>*randn(size(t)), <span class="n">0.2</span>);
+</span><span class="ln">verifyEqual(testCase, noise, <span class="n">0.002</span>, RelTol=<span class="n">0.1</span>)
+</span><span class="ln">gain = <span class="n">0</span>;                                              <span class="c">% 1 点だけ動かしたときの傾きの動きを、2 乗して足す</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">41</span>
+</span><span class="ln">    gain = gain + differentiateSignal(t(<span class="n">1</span>:<span class="n">41</span>), double((<span class="n">1</span>:<span class="n">41</span>)&#x27; == k), <span class="n">0.2</span>).^<span class="n">2</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, vError([<span class="n">1</span>:<span class="n">20</span> <span class="k">end</span>-<span class="n">19</span>:<span class="k">end</span>]), noise*sqrt(gain([<span class="n">1</span>:<span class="n">20</span> <span class="k">end</span>-<span class="n">19</span>:<span class="k">end</span>])), RelTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testChosenWindowIsNearBest(testCase)
+</span><span class="ln">rng(<span class="n">6</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.01</span>:<span class="n">10</span>)&#x27;;
+</span><span class="ln">x = <span class="n">0.2</span>*sin(<span class="n">2</span>*pi*<span class="n">0.4</span>*t) + <span class="n">0.002</span>*randn(size(t));
+</span><span class="ln">truth = <span class="n">0.2</span>*<span class="n">2</span>*pi*<span class="n">0.4</span>*cos(<span class="n">2</span>*pi*<span class="n">0.4</span>*t);
+</span><span class="ln">windows = [<span class="n">0.1</span> <span class="n">0.2</span> <span class="n">0.3</span> <span class="n">0.4</span> <span class="n">0.5</span> <span class="n">0.7</span> <span class="n">1</span> <span class="n">1.5</span>];
+</span><span class="ln">window = chooseDerivativeWindow(t, x, windows);
+</span><span class="ln">actual = arrayfun(@(w) sqrt(mean((differentiateSignal(t, x, w) - truth).^<span class="n">2</span>)), windows);
+</span><span class="ln">verifyLessThanOrEqual(testCase, actual(windows == window), <span class="n">1.3</span>*min(actual))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testBadInput(testCase)
+</span><span class="ln">verifyError(testCase, @() integrateSignal([<span class="n">0</span> <span class="n">2</span> <span class="n">1</span>], [<span class="n">1</span> <span class="n">1</span> <span class="n">1</span>]), <span class="s">&quot;integrateSignal:timeOrder&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() integrateSignal(<span class="n">0</span>:<span class="n">9</span>, ones(<span class="n">1</span>, <span class="n">10</span>), [<span class="n">20</span> <span class="n">30</span>]), <span class="s">&quot;integrateSignal:tooFewRestPoints&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() differentiateSignal(<span class="n">0</span>:<span class="n">9</span>, <span class="n">0</span>:<span class="n">9</span>, <span class="n">1</span>), <span class="s">&quot;differentiateSignal:tooFewPoints&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() differentiateSignal(<span class="n">0</span>:<span class="n">9</span>, <span class="n">0</span>:<span class="n">9</span>, <span class="n">20</span>), <span class="s">&quot;differentiateSignal:windowTooLong&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>動画と同じ短いスクリプト（<code>energy_check.m</code> など4つ）は「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="12_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<p>zip を展開し、<code>zundamon_12_octave</code> を現在のフォルダーにして、ファイルの名前（<code>energy_check</code> など。最後の <code>.m</code> は付けない）を打つと動きます。読み込むデータのファイルはありません（測った数はスクリプトの中に書いてあります）。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/energy_check.m" download><code>energy_check.m</code></a></td><td>動画の最後の形（電力から電力量を求める）。<strong>まずこれを実行</strong>します。たまっていく電力量のグラフが出ます。</td></tr><tr><td><a href="octave/velocity_check.m" download><code>velocity_check.m</code></a></td><td>台車の位置から速度を求める（diff と gradient）</td></tr><tr><td><a href="octave/noise_diff.m" download><code>noise_diff.m</code></a></td><td>ノイズのある位置を、そのまま微分したときと、移動平均でならしてから微分したときを比べる</td></tr><tr><td><a href="octave/drift_check.m" download><code>drift_check.m</code></a></td><td>止まっているのに加速度にずれがあると、積分した速度と位置がどれだけずれるか</td></tr></tbody></table>
 <p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=350" target="_blank" rel="noopener">▶ 動画の 5:50〜「スクリプトにまとめる」</a></p>
 <p>1秒ごとに10秒間測った電力 <code>P</code> [W] を、時刻 <code>t</code> [s] といっしょに <code>trapz</code> に渡して、使った電力量を求めます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">energy_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="energy_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/energy_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 測った電力から電力量を求める（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">energy_check.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="octave/energy_check.m" download>ダウンロード</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% 測った電力から電力量を求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」</span>
 </span><span class="ln">t = <span class="n">0</span>:<span class="n">10</span>;     <span class="c">% 時刻 [s]</span>
 </span><span class="ln">P = [<span class="n">0</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">0</span>];   <span class="c">% [W]</span>
@@ -39,23 +449,8 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;電力量 [J]&#x27;</span>)
 </span></code></pre></div>
 <p>動かすと、<code>E = 420</code>（J）と <code>Ewh = 0.1167</code>（Wh）が表示され、たまっていく電力量のグラフが出ます。<code>cumtrapz(t, P)</code> の答えは <code>0 10 40 90 150 210 270 330 380 410 420</code> で、最後は <code>trapz</code> の答えと同じです。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>時刻を渡すのを忘れない</h3>
-<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=193" target="_blank" rel="noopener">▶ 動画の 3:13〜「時刻を渡すのを忘れない」</a></p>
-<p>同じ電力の数を、0.5 秒ごとに測っていたとします。<code>energy_check</code> を動かした後に、続けてコマンドウィンドウで打ちます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">t2 = <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">5</span>;
-</span><span class="ln">trapz(t2, P)    <span class="c">% 210（区間の幅が半分なので、面積も半分）</span>
-</span><span class="ln">trapz(P)        <span class="c">% 420（時刻を省くと、点の間隔を 1 として計算する）</span>
-</span></code></pre></div>
-<p><code>trapz(P)</code> はエラーにならないので、まちがいに気づきにくいです。<code>trapz</code>・<code>cumtrapz</code>・<code>gradient</code> には、いつも時刻もいっしょに渡します。</p>
-<h3>単位をそろえる</h3>
-<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=246" target="_blank" rel="noopener">▶ 動画の 4:06〜「単位をそろえる」</a></p>
-<p>ワット × 秒 ＝ ジュールです。1 Wh ＝ 3600 J なので、<code>energy_check.m</code> の <code>Ewh = E/3600</code> で Wh に直しています。時刻が分のときは、秒に直してから積分すると、電力 [W] から電力量 [J] が求まります。</p>
-<h3>位置から速度を求める（diff と gradient）</h3>
 <p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=396" target="_blank" rel="noopener">▶ 動画の 6:36〜「位置から速さを求める」</a></p>
-<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=539" target="_blank" rel="noopener">▶ 動画の 8:59〜「同じ数で返すgradient」</a></p>
-<p>0.1 秒ごとに測った台車の位置 <code>x = 0.5*t.^2</code>（説明用に式で作ったので、本当の速度は時刻と同じ数）を微分します。動画のボードの図と同じように、本当の速度を破線で重ねて描きます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">velocity_check.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="velocity_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/velocity_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 台車の位置から速度を求める（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">velocity_check.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/velocity_check.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 台車の位置から速度を求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」</span>
 </span><span class="ln">t = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">2</span>;          <span class="c">% 時刻 [s]（0.1 秒ごとに 21 個）</span>
 </span><span class="ln">x = <span class="n">0.5</span>*t.^<span class="n">2</span>;         <span class="c">% 位置 [m]（説明用に式で作ったデータ。本当の速度は時刻と同じ数）</span>
@@ -87,14 +482,8 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;速度 [m/s]&#x27;</span>)
 </span><span class="ln">legend(<span class="s">&#x27;gradient&#x27;</span>, <span class="s">&#x27;本当の速度&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;northwest&#x27;</span>)
 </span></code></pre></div>
-<ul><li><code>diff(x)</code> は隣どうしの差で、答えは <code>x</code> より1つ少ない 20 個（0.005、0.015、…、0.195）です。</li><li><code>v = diff(x)./diff(t)</code> は区間ごとの平均の速度で、<code>v(1:3)</code> は 0.05、0.15、0.25 です。区間の真ん中の時刻 <code>tm</code> で描くと、本当の速度の線にぴったり乗ります。</li><li><code>gradient(x, t)</code> は、測った時刻ごとに前後の点から傾きを見積もり、<code>x</code> と同じ 21 個を返します。<code>v2(11)</code>（1 秒）は 1、両端は片側の点との差で 0.05 と 1.95 です（本当は 0 と 2）。</li></ul>
-<p><code>diff</code> の答えをそのまま時刻 <code>t</code> で描くと、数が合わずエラーになります（動画の「うまくいかないとき」）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">エラーになる例</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">plot(t, v)      <span class="c">% エラー（t は 21 個、v は 20 個）</span>
-</span></code></pre></div>
-<h3>微分するとノイズが目立つ</h3>
 <p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=593" target="_blank" rel="noopener">▶ 動画の 9:53〜「微分するとノイズが目立つ」</a></p>
-<p>0.01 秒ごとの位置に 2 mm くらいのノイズを足して微分します。ノイズは <code>randn</code>（乱数）で作るので、図は動かすたびに少し変わります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">noise_diff.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="noise_diff.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/noise_diff.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% ノイズのある位置を微分する（説明用の例。ノイズは乱数なので、図は毎回少し変わる）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">noise_diff.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/noise_diff.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% ノイズのある位置を微分する（説明用の例。ノイズは乱数なので、図は毎回少し変わる）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」</span>
 </span><span class="ln">tn = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">2</span>;                              <span class="c">% 時刻 [s]（0.01 秒ごと）</span>
 </span><span class="ln">xn = <span class="n">0.5</span>*tn.^<span class="n">2</span> + <span class="n">0.002</span>*randn(size(tn));     <span class="c">% 位置 [m]（2 mm くらいのノイズを足した）</span>
@@ -106,11 +495,8 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;速度 [m/s]&#x27;</span>)
 </span><span class="ln">legend(<span class="s">&#x27;なめらかにする前&#x27;</span>, <span class="s">&#x27;なめらかにした後&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;northwest&#x27;</span>)
 </span></code></pre></div>
-<p>そのまま微分すると、隣どうしのノイズの違いを短い時間で割るので、ぎざぎざが大きくなります。<code>movmean</code>（移動平均）で先になめらかにしてから微分すると、ずっと小さくなります。ならしすぎると、急な変化まで丸まります。</p>
-<h3>積分するとずれがたまる</h3>
 <p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=650" target="_blank" rel="noopener">▶ 動画の 10:50〜「積分するとずれがたまる」</a></p>
-<p>止まっているのに、加速度にずっと 0.01 m/s² の一定のずれがあるセンサーを、最初の速度と位置を 0 として 60 秒積分します。動画ではグラフだけを見せたので、そのグラフを <code>cumtrapz</code> で描くコードにしました。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">drift_check.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="drift_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=12/drift_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 加速度の小さなずれを積分すると、どれだけずれるか（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">drift_check.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/drift_check.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 加速度の小さなずれを積分すると、どれだけずれるか（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 12本目「測定データを積分・微分する」</span>
 </span><span class="ln">t = <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">60</span>;                  <span class="c">% 時刻 [s]</span>
 </span><span class="ln">a = <span class="n">0.01</span>*ones(size(t));        <span class="c">% 止まっているのに出る加速度のずれ [m/s^2]</span>
@@ -127,14 +513,45 @@
 </span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
 </span><span class="ln">ylabel(<span class="s">&#x27;位置のずれ [m]&#x27;</span>)
 </span></code></pre></div>
+<p>出てくる数の意味は、下の「動画の各章と同じにするには」で説明しています。</p>
+<h3>動画の MATLAB のコードとの違い</h3>
+<p>ありません。GNU Octave 11.3 にも <code>trapz</code>・<code>cumtrapz</code>・<code>diff</code>・<code>gradient</code>・<code>movmean</code> があり、動画と同じコードで動きます（表示の桁の出し方は MATLAB と違うことがあります）。</p>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<p>ここに出てくるスクリプトは「無料で試したい人」の方にあります。MATLAB でもそのまま動きます。</p>
+<h3>時刻を渡すのを忘れない</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=193" target="_blank" rel="noopener">▶ 動画の 3:13〜「時刻を渡すのを忘れない」</a></p>
+<p>同じ電力の数を、0.5 秒ごとに測っていたとします。<code>energy_check</code> を動かした後に、続けてコマンドウィンドウで打ちます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button></div></div><pre><code id="code12"><span class="ln">t2 = <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">5</span>;
+</span><span class="ln">trapz(t2, P)    <span class="c">% 210（区間の幅が半分なので、面積も半分）</span>
+</span><span class="ln">trapz(P)        <span class="c">% 420（時刻を省くと、点の間隔を 1 として計算する）</span>
+</span></code></pre></div>
+<p><code>trapz(P)</code> はエラーにならないので、まちがいに気づきにくいです。<code>trapz</code>・<code>cumtrapz</code>・<code>gradient</code> には、いつも時刻もいっしょに渡します。</p>
+<h3>単位をそろえる</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=246" target="_blank" rel="noopener">▶ 動画の 4:06〜「単位をそろえる」</a></p>
+<p>ワット × 秒 ＝ ジュールです。1 Wh ＝ 3600 J なので、<code>energy_check.m</code> の <code>Ewh = E/3600</code> で Wh に直しています。時刻が分のときは、秒に直してから積分すると、電力 [W] から電力量 [J] が求まります。</p>
+<h3>位置から速度を求める（diff と gradient）</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=396" target="_blank" rel="noopener">▶ 動画の 6:36〜「位置から速さを求める」</a></p>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=539" target="_blank" rel="noopener">▶ 動画の 8:59〜「同じ数で返すgradient」</a></p>
+<p>0.1 秒ごとに測った台車の位置 <code>x = 0.5*t.^2</code>（説明用に式で作ったので、本当の速度は時刻と同じ数）を、<code>velocity_check.m</code> で微分します。動画のボードの図と同じように、本当の速度を破線で重ねて描きます。</p>
+<ul><li><code>diff(x)</code> は隣どうしの差で、答えは <code>x</code> より1つ少ない 20 個（0.005、0.015、…、0.195）です。</li><li><code>v = diff(x)./diff(t)</code> は区間ごとの平均の速度で、<code>v(1:3)</code> は 0.05、0.15、0.25 です。区間の真ん中の時刻 <code>tm</code> で描くと、本当の速度の線にぴったり乗ります。</li><li><code>gradient(x, t)</code> は、測った時刻ごとに前後の点から傾きを見積もり、<code>x</code> と同じ 21 個を返します。<code>v2(11)</code>（1 秒）は 1、両端は片側の点との差で 0.05 と 1.95 です（本当は 0 と 2）。</li></ul>
+<p><code>diff</code> の答えをそのまま時刻 <code>t</code> で描くと、数が合わずエラーになります（動画の「うまくいかないとき」）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">エラーになる例</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">plot(t, v)      <span class="c">% エラー（t は 21 個、v は 20 個）</span>
+</span></code></pre></div>
+<h3>微分するとノイズが目立つ</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=593" target="_blank" rel="noopener">▶ 動画の 9:53〜「微分するとノイズが目立つ」</a></p>
+<p>0.01 秒ごとの位置に 2 mm くらいのノイズを足して微分するのが <code>noise_diff.m</code> です。ノイズは <code>randn</code>（乱数）で作るので、図は動かすたびに少し変わります。</p>
+<p>そのまま微分すると、隣どうしのノイズの違いを短い時間で割るので、ぎざぎざが大きくなります。<code>movmean</code>（移動平均）で先になめらかにしてから微分すると、ずっと小さくなります。ならしすぎると、急な変化まで丸まります。</p>
+<h3>積分するとずれがたまる</h3>
+<p class="time"><a href="https://youtu.be/ZIbbwWRetVQ?t=650" target="_blank" rel="noopener">▶ 動画の 10:50〜「積分するとずれがたまる」</a></p>
+<p>止まっているのに、加速度にずっと 0.01 m/s² の一定のずれがあるセンサーを、最初の速度と位置を 0 として 60 秒積分します。動画ではグラフだけを見せたので、そのグラフを <code>cumtrapz</code> で描くコード（<code>drift_check.m</code>）にしました。</p>
 <p>60 秒後に、速度は 0.6 m/s、位置は 18 m ずれます（速度のずれの三角形の面積 60 × 0.6 ÷ 2）。止まっているとわかる間の平均を引くなど、ずれを取ってから積分します。</p>
-<h2 id="s4">ポイント</h2>
+<h2 id="s3">ポイント</h2>
 <ul><li>積分はグラフの下の面積、微分はグラフの傾きです。測ったデータはとびとびの点なので、点の並びから近似で求めます。</li><li><code>trapz</code> は、隣の点を直線でつないで、その下の面積（台形）を足します（台形則）。</li><li><code>cumtrapz</code> は、最初の時刻から各時刻までの積分値を順に返します。</li><li><code>diff(x)./diff(t)</code> は区間ごとの平均の速度（答えは1つ少ない）、<code>gradient(x, t)</code> は測った時刻ごとの傾き（点と同じ数）です。この台車は前に進むだけなので、速度と速さは同じです。</li><li><code>trapz</code>・<code>cumtrapz</code>・<code>gradient</code> は、時刻を省くと点の間隔を 1 として計算します。時刻もいっしょに渡してください。</li><li>時刻の単位（秒・分）と、量の単位（J と Wh など）をそろえてください。</li><li>微分するとノイズが目立ち、積分するとずれがたまります。</li></ul>
-<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../11/index.html">11本目「測定データのノイズを減らす」</a>：前回。movmean（移動平均）</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コロンで数を並べる、plot、スクリプトの保存</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：&#x27;-o&#x27;、xlabel・ylabel</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：.^ と ./ の1つずつの計算</li></ul>
-<h2 id="s6">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。GNU Octave 11.3 にも trapz・cumtrapz・diff・gradient・movmean があり、このページのコードはそのまま動きました（表示の桁の出し方は MATLAB と違うことがあります）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s7">出典・参考</h2>
+<h2 id="s5">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/ref/trapz.html" target="_blank" rel="noopener">trapz（MATLAB ドキュメント。台形則、trapz(Y) は単位間隔）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/cumtrapz.html" target="_blank" rel="noopener">cumtrapz（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.diff.html" target="_blank" rel="noopener">diff（MATLAB ドキュメント。差分と近似微分）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/gradient.html" target="_blank" rel="noopener">gradient（MATLAB ドキュメント。内部は中心差分、端は片側差分）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

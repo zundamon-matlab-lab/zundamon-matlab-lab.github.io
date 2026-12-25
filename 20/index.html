@@ -14,18 +14,423 @@
 <p class="badge">MATLAB入門 20本目</p>
 <h1>関数ファイルを作る</h1>
 <div class="tags"><span class="tag tA">プログラムの書き方</span></div>
-<p class="lead">何度も使う計算（測定値の平均・標準偏差・平均の標準誤差）を、自分で作った関数ファイル spread_stats.m にまとめ、コマンドウィンドウや別のスクリプトから呼び出します。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/36dcHuzsgk0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="20_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">測定値は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">関数ファイル（<code>spread_stats.m</code>）</a></li><li><a href="#s3">動画の最後の形（<code>compare_samples.m</code>）</a></li><li><a href="#s4">動画の各章と同じにするには</a></li><li><a href="#s5">MATLAB と GNU Octave の違い</a></li><li><a href="#s6">ポイント</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_20</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>compare_samples</code> と打てば、そのまま動きます。関数ファイル <code>spread_stats.m</code> が同じフォルダーにあるので、スクリプトから呼び出せます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="spread_stats.m" download><code>spread_stats.m</code></a></td><td>自作の関数ファイル。平均・標準偏差・平均の標準誤差を返します（これだけを実行するものではありません）</td></tr><tr><td><a href="compare_samples.m" download><code>compare_samples.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。3つの試料をセル配列と <code>for</code> で、まとめて計算します</td></tr><tr><td><a href="try_spread_stats.m" download><code>try_spread_stats.m</code></a></td><td>動画と同じ順番で、<code>spread_stats</code> をいろいろな受け取り方で呼び出す（出力を1つだけ、<code>~</code>、<code>help</code>）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（測定値は、コードの中に書いてあります）。</p>
-<h2 id="s2">関数ファイル（<code>spread_stats.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=92" target="_blank" rel="noopener">▶ 動画の 1:32〜「関数ファイルを作る」</a></p>
-<p>1行目に <code>function [m, s, se] = spread_stats(x)</code> と書き、関数名と同じ名前 <code>spread_stats.m</code> で保存します。<code>[m, s, se]</code> が出力（返す値）、<code>(x)</code> が入力（呼び出すときに渡す値）です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">spread_stats.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="spread_stats.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/spread_stats.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="k">function</span> [m, s, se] = spread_stats(x)
+<p class="lead">何度も使う計算（測定値の平均・標準偏差・平均の標準誤差）を、自分で作った関数ファイル spread_stats.m にまとめ、コマンドウィンドウや別のスクリプトから呼び出します。MATLAB を持っている人向けには、その関数を「自分の道具箱」に育てた見本を用意しました。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/36dcHuzsgk0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">測定値は、説明のために作った例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="20_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の <code>spread_stats</code> を、名前空間（<code>+labtools</code> フォルダー）に入れて、入力の確かめ・説明・信頼区間・テストを付けた版です。名前空間は、関数の名前の前に <code>labtools.</code> を付けて呼ぶしくみです。<code>spread</code> のような短い名前でも、ほかの関数とぶつかりません。追加のツールボックスは使いません（MATLAB R2021a 以降）。動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+<h3>できること</h3>
+<ul><li>平均・標準偏差・標準誤差に加えて、<strong>95% 信頼区間</strong>を出す（追加のツールボックスなし）</li><li>動画でまちがいの元と説明した「行列を渡す」「欠けた値がある」を、理由のわかるエラーと警告で知らせる</li><li>いくつもの試料を1つの表にまとめる・2つの試料の平均の差と、その信頼区間を出す</li><li><strong>新しい関数とテストのひな型</strong>を作る（説明の書く所・入力の確かめ・テストの形が最初から入っている）</li><li>外から見せたくない部品を、<code>private</code> フォルダーに分けておく見本</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_20_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ（<code>+labtools</code> の中には入らない）。</li><li><code>help labtools</code> で関数の一覧、<code>help labtools.spread</code> で1つの関数の使い方が出ます。</li><li>自分の関数を足すときは、<code>labtools.newFunction(&quot;関数の名前&quot;, &quot;results&quot;)</code> でひな型を作り、中身を書いてから、関数は <code>+labtools</code> へ、テストは <code>tests</code> へ移す（移したあとは <code>labtools.関数の名前</code> で呼ぶ。テストの中の呼び出しも同じように直す）。</li><li>ほかのフォルダーのプログラムから使うときは、<code>+labtools</code> の<strong>1つ上のフォルダー</strong>を検索パスに入れる（<code>addpath</code>）。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。道具箱の使い方の見本</td></tr><tr><td><a href="matlab/+labtools/spread.m" download><code>+labtools/spread.m</code></a></td><td>1つの試料の平均・標準偏差・標準誤差・信頼区間（動画の関数を広げたもの）</td></tr><tr><td><a href="matlab/+labtools/summarize.m" download><code>+labtools/summarize.m</code></a></td><td>いくつもの試料を1つの表にまとめる関数</td></tr><tr><td><a href="matlab/+labtools/compare.m" download><code>+labtools/compare.m</code></a></td><td>2つの試料の平均の差と、その信頼区間を出す関数</td></tr><tr><td><a href="matlab/+labtools/newFunction.m" download><code>+labtools/newFunction.m</code></a></td><td>新しい関数とテストのひな型を作る関数</td></tr><tr><td><a href="matlab/+labtools/Contents.m" download><code>+labtools/Contents.m</code></a></td><td><code>help labtools</code> で出る、道具箱の目次</td></tr><tr><td><a href="matlab/+labtools/private/tValue.m" download><code>+labtools/private/tValue.m</code></a></td><td>信頼区間の幅を計算する部品（道具箱の中からだけ使える）</td></tr><tr><td><a href="matlab/tests/testLabtools.m" download><code>tests/testLabtools.m</code></a></td><td>自動テスト（9個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 自分の道具箱（関数の集まり）を作って使う見本（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 20本目「関数ファイルを作る」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% +labtools フォルダーが道具箱。中の関数は、labtools.spread(x) のように呼ぶ。</span>
+</span><span class="ln"><span class="c">% 名前の前に labtools. が付くので、MATLAB の関数やほかの人の関数と名前がぶつからない。</span>
+</span><span class="ln"><span class="c">%   1. 3 つの試料の平均・標準誤差・信頼区間を 1 つの表にする</span>
+</span><span class="ln"><span class="c">%   2. 2 つの試料の平均の差と、その信頼区間を出す</span>
+</span><span class="ln"><span class="c">%   3. 新しい関数とテストのひな型を作る</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ（+labtools の中には入らない）。</span>
+</span><span class="ln"><span class="c">%         別のプログラムからも使うときは、+labtools の「1 つ上のフォルダー」を検索パスに入れる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">names = [<span class="s">&quot;A&quot;</span> <span class="s">&quot;B&quot;</span> <span class="s">&quot;C&quot;</span>];                  <span class="c">% 試料の名前（値は動画と同じ）</span>
+</span><span class="ln hl">data  = {[<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>], ...
+</span><span class="ln hl">         [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>], ...
+</span><span class="ln hl">         [<span class="n">11.0</span> <span class="n">11.3</span> <span class="n">10.8</span> <span class="n">11.1</span> <span class="n">11.2</span>]};
+</span><span class="ln hl">confidence   = <span class="n">0.95</span>;                    <span class="c">% 信頼区間（0.95 なら 95%）</span>
+</span><span class="ln hl">pair         = [<span class="s">&quot;C&quot;</span> <span class="s">&quot;B&quot;</span>];               <span class="c">% 差をくらべる 2 つ（2 つ目 − 1 つ目）</span>
+</span><span class="ln hl">newName      = <span class="s">&quot;peakToPeak&quot;</span>;            <span class="c">% ひな型を作る関数の名前</span>
+</span><span class="ln hl">resultFolder = <span class="s">&quot;results&quot;</span>;               <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 0. 道具箱の一覧と、1 つの関数の使い方を見る</span>
+</span><span class="ln">help labtools
+</span><span class="ln">help labtools.spread
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 3 つの試料をまとめて計算する</span>
+</span><span class="ln">T = labtools.summarize(data, names, Confidence=confidence);
+</span><span class="ln">disp(T)
+</span><span class="ln">[~, s2] = labtools.spread(data{<span class="n">2</span>});     <span class="c">% 動画と同じように、2 番目の出力だけも受け取れる</span>
+</span><span class="ln">fprintf(<span class="s">&quot;%s の標準偏差だけを受け取ると %.4f\n&quot;</span>, names(<span class="n">2</span>), s2)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 2 つの試料の平均の差</span>
+</span><span class="ln">R = labtools.compare(data{names == pair(<span class="n">1</span>)}, data{names == pair(<span class="n">2</span>)}, Confidence=confidence);
+</span><span class="ln">fprintf(<span class="s">&quot;%s − %s の平均の差：%.2f（%g%% 信頼区間 %.2f〜%.2f）\n&quot;</span>, ...
+</span><span class="ln">    pair(<span class="n">2</span>), pair(<span class="n">1</span>), R.difference, <span class="n">100</span>*confidence, R.low, R.high)
+</span><span class="ln"><span class="k">if</span> R.includesZero
+</span><span class="ln">    disp(<span class="s">&quot;区間に 0 が入っています。このデータだけでは、差があるとは言い切れません。&quot;</span>)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    disp(<span class="s">&quot;区間に 0 が入っていません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 新しい関数のひな型を作る</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(resultFolder)
+</span><span class="ln">    mkdir(resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> isfile(fullfile(resultFolder, newName + <span class="s">&quot;.m&quot;</span>))
+</span><span class="ln">    fprintf(<span class="s">&quot;%s.m はもうあるので、作りません。\n&quot;</span>, newName)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    files = labtools.newFunction(newName, resultFolder);
+</span><span class="ln">    fprintf(<span class="s">&quot;ひな型を作りました：%s\n&quot;</span>, join(files, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 表と図を残す</span>
+</span><span class="ln">writetable(T, fullfile(resultFolder, <span class="s">&quot;summary.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">11</span> <span class="n">8</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">hold on
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(data)
+</span><span class="ln">    plot(k + <span class="n">0.12</span>*linspace(-<span class="n">1</span>, <span class="n">1</span>, numel(data{k})), data{k}, <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0.55</span> <span class="n">0.55</span> <span class="n">0.55</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">errorbar(<span class="n">1</span>:height(T), T.mean, T.mean - T.low, T.high - T.mean, <span class="s">&quot;s&quot;</span>, ...
+</span><span class="ln">    Color=[<span class="n">0</span> <span class="n">0.45</span> <span class="n">0.74</span>], MarkerFaceColor=[<span class="n">0</span> <span class="n">0.45</span> <span class="n">0.74</span>], LineWidth=<span class="n">1.5</span>, CapSize=<span class="n">12</span>)
+</span><span class="ln">hold off
+</span><span class="ln">xlim([<span class="n">0.5</span> height(T)+<span class="n">0.5</span>])
+</span><span class="ln">xticks(<span class="n">1</span>:height(T))
+</span><span class="ln">xticklabels(T.name)
+</span><span class="ln">xlabel(<span class="s">&quot;試料&quot;</span>)
+</span><span class="ln">ylabel(<span class="s">&quot;測った値&quot;</span>)
+</span><span class="ln">title(<span class="s">&quot;灰色：1 回ごとの値、青：平均と &quot;</span> + <span class="n">100</span>*confidence + <span class="s">&quot;% 信頼区間&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">grid on
+</span><span class="ln">box on
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;summary.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;summary.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<p><code>main</code> を動かすと、道具箱の目次と <code>labtools.spread</code> の使い方が出たあと、3つの試料の表と、B と C の平均の差が出ます（MATLAB R2026b で動かした結果）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">    name    n     mean       std         se        low       high
+</span><span class="ln">    ____    _    ______    _______    ________    ______    ______
+</span><span class="ln"> 
+</span><span class="ln">    &quot;A&quot;     3    10.167    0.35119     0.20276    9.2943    11.039
+</span><span class="ln">    &quot;B&quot;     4     12.25    0.31091     0.15546    11.755    12.745
+</span><span class="ln">    &quot;C&quot;     5     11.08    0.19235    0.086023    10.841    11.319
+</span><span class="ln"> 
+</span><span class="ln">B の標準偏差だけを受け取ると 0.3109
+</span><span class="ln">B − C の平均の差：1.17（95% 信頼区間 0.71〜1.63）
+</span><span class="ln">区間に 0 が入っていません。
+</span><span class="ln">ひな型を作りました：results\peakToPeak.m、results\tests\testpeakToPeak.m
+</span></code></pre></div>
+<p>平均・標準偏差・標準誤差（<code>mean</code>・<code>std</code>・<code>se</code>）は、動画の <code>spread_stats</code> と同じ数です。<code>low</code>〜<code>high</code> が 95% 信頼区間で、3個しか測っていない A の幅が、いちばん広くなっています。</p>
+<p>平均の差の区間に 0 が入っていないときは、「このデータからは、差がありそう」と言えます。差があるかをくわしく調べる方法（t検定）は、41本目で説明しています。</p>
+<p><code>results</code> には、表と図のほかに、新しい関数 <code>peakToPeak</code> のひな型とテストが入ります。2回目に動かしたときは、書きかけのひな型を消さないように、作らずにそのまま残します。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">+labtools/spread.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/+labtools/spread.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/matlab/+labtools/spread.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> [m, s, se, detail] = spread(x, options)
+</span><span class="ln"><span class="c">%SPREAD 1 つの試料の平均・標準偏差・平均の標準誤差・信頼区間</span>
+</span><span class="ln"><span class="c">%   [m, s, se] = labtools.spread(x)</span>
+</span><span class="ln"><span class="c">%   [m, s, se, detail] = labtools.spread(x, Confidence=0.95)</span>
+</span><span class="ln"><span class="c">%     x   1 つの試料の測定値（1 行か 1 列、2 個以上）</span>
+</span><span class="ln"><span class="c">%     m   平均、s 標準偏差（n-1 で割る）、se 平均の標準誤差（s/√n）</span>
+</span><span class="ln"><span class="c">%     detail  構造体。n（使った個数）・missing（欠けの個数）・</span>
+</span><span class="ln"><span class="c">%             halfWidth（区間の片側の幅）・low・high・confidence</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   欠けた値（NaN）は、警告を出して除く。行列を渡すとエラーにする</span>
+</span><span class="ln"><span class="c">%   （列ごとの平均と全体の個数がまざって、まちがった標準誤差になるため）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   例：[m, s, se] = labtools.spread([12.1 12.6 11.9 12.4])</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%   ずんだもんmatlab研究室 20本目「関数ファイルを作る」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x double {mustBeOneSample}
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBeGreaterThan(options.Confidence, <span class="n">0</span>), ...
+</span><span class="ln">        mustBeLessThan(options.Confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">lost = isnan(x);
+</span><span class="ln"><span class="k">if</span> any(lost)
+</span><span class="ln">    warning(<span class="s">&quot;labtools:missingValue&quot;</span>, <span class="s">&quot;欠けた値を %d 個除きました。&quot;</span>, nnz(lost))
+</span><span class="ln">    x = x(~lost);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">n = numel(x);
+</span><span class="ln"><span class="k">if</span> n &lt; <span class="n">2</span>
+</span><span class="ln">    error(<span class="s">&quot;labtools:tooFewValues&quot;</span>, <span class="s">&quot;ばらつきを調べるには 2 個以上の値がいります（%d 個でした）。&quot;</span>, n)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">m  = mean(x);
+</span><span class="ln">s  = std(x);
+</span><span class="ln">se = s/sqrt(n);
+</span><span class="ln"> 
+</span><span class="ln">detail.n          = n;
+</span><span class="ln">detail.missing    = nnz(lost);
+</span><span class="ln">detail.halfWidth  = tValue(options.Confidence, n - <span class="n">1</span>)*se;   <span class="c">% private の中の関数</span>
+</span><span class="ln">detail.low        = m - detail.halfWidth;
+</span><span class="ln">detail.high       = m + detail.halfWidth;
+</span><span class="ln">detail.confidence = options.Confidence;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeOneSample(x)
+</span><span class="ln"><span class="k">if</span> ~isempty(x) &amp;&amp; ~isvector(x)
+</span><span class="ln">    error(<span class="s">&quot;labtools:notOneSample&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;%d×%d の行列です。1 つの試料の値を、1 行か 1 列で渡してください。&quot;</span>, size(x, <span class="n">1</span>), size(x, <span class="n">2</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> any(isinf(x), <span class="s">&quot;all&quot;</span>)
+</span><span class="ln">    error(<span class="s">&quot;labtools:infinite&quot;</span>, <span class="s">&quot;無限大（Inf）が入っています。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p><code>arguments</code> から <code>end</code> までが、入力の確かめです。形や型が合わないと、計算の前に止まります。<code>Confidence=0.95</code> のような「名前=値」の入力は、書かなければ既定の値になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">+labtools/summarize.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/+labtools/summarize.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/matlab/+labtools/summarize.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> T = summarize(data, names, options)
+</span><span class="ln"><span class="c">%SUMMARIZE いくつもの試料の平均・標準偏差・標準誤差・信頼区間を、1 つの表にする</span>
+</span><span class="ln"><span class="c">%   T = labtools.summarize(data, names)</span>
+</span><span class="ln"><span class="c">%     data   セル配列。1 つの箱に 1 試料の測定値（個数は違ってよい）</span>
+</span><span class="ln"><span class="c">%     names  試料の名前（data と同じ数）</span>
+</span><span class="ln"><span class="c">%   T の列は name・n・mean・std・se・low・high（low〜high が信頼区間）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   例：labtools.summarize({[10.2 9.8 10.5], [12.1 12.6 11.9 12.4]}, [&quot;A&quot; &quot;B&quot;])</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%   ずんだもんmatlab研究室 20本目「関数ファイルを作る」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    data cell {mustBeNonempty}
+</span><span class="ln">    names string
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">0.95</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(names) ~= numel(data)
+</span><span class="ln">    error(<span class="s">&quot;labtools:nameCount&quot;</span>, <span class="s">&quot;試料は %d 個、名前は %d 個です。&quot;</span>, numel(data), numel(names))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">count = numel(data);
+</span><span class="ln">n = zeros(count, <span class="n">1</span>);
+</span><span class="ln">[average, deviation, se, low, high] = deal(zeros(count, <span class="n">1</span>));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:count
+</span><span class="ln">    [average(k), deviation(k), se(k), d] = labtools.spread(data{k}, Confidence=options.Confidence);
+</span><span class="ln">    n(k)    = d.n;
+</span><span class="ln">    low(k)  = d.low;
+</span><span class="ln">    high(k) = d.high;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T = table(names(:), n, average, deviation, se, low, high, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;name&quot;</span> <span class="s">&quot;n&quot;</span> <span class="s">&quot;mean&quot;</span> <span class="s">&quot;std&quot;</span> <span class="s">&quot;se&quot;</span> <span class="s">&quot;low&quot;</span> <span class="s">&quot;high&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">+labtools/compare.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/+labtools/compare.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/matlab/+labtools/compare.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> R = compare(x, y, options)
+</span><span class="ln"><span class="c">%COMPARE 2 つの試料の平均の差（y - x）と、その信頼区間</span>
+</span><span class="ln"><span class="c">%   R = labtools.compare(x, y)</span>
+</span><span class="ln"><span class="c">%   R は構造体。difference（差）・se（差の標準誤差）・df（自由度）・</span>
+</span><span class="ln"><span class="c">%   low・high（信頼区間）・includesZero（区間に 0 が入っているか）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   2 つの試料のばらつきは、違っていてもよい（ウェルチの方法）。</span>
+</span><span class="ln"><span class="c">%   includesZero が true なら、このデータだけでは「差がある」とは言い切れない</span>
+</span><span class="ln"><span class="c">%   （「差がない」ことを確かめたわけではない）。</span>
+</span><span class="ln"><span class="c">%   同じ物を前と後で 2 回測ったデータのように、対になっているときは使わない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   例：labtools.compare([12.1 12.6 11.9 12.4], [11.0 11.3 10.8 11.1 11.2])</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%   ずんだもんmatlab研究室 20本目「関数ファイルを作る」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x double
+</span><span class="ln">    y double
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">0.95</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[mx, ~, ex, dx] = labtools.spread(x, Confidence=options.Confidence);
+</span><span class="ln">[my, ~, ey, dy] = labtools.spread(y, Confidence=options.Confidence);
+</span><span class="ln"><span class="k">if</span> ex == <span class="n">0</span> &amp;&amp; ey == <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;labtools:noSpread&quot;</span>, <span class="s">&quot;どちらの試料もばらつきが 0 なので、区間を計算できません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">R.difference = my - mx;
+</span><span class="ln">R.se   = hypot(ex, ey);
+</span><span class="ln">R.df   = (ex^<span class="n">2</span> + ey^<span class="n">2</span>)^<span class="n">2</span>/(ex^<span class="n">4</span>/(dx.n - <span class="n">1</span>) + ey^<span class="n">4</span>/(dy.n - <span class="n">1</span>));
+</span><span class="ln">half   = tValue(options.Confidence, R.df)*R.se;
+</span><span class="ln">R.low  = R.difference - half;
+</span><span class="ln">R.high = R.difference + half;
+</span><span class="ln">R.includesZero = R.low &lt;= <span class="n">0</span> &amp;&amp; <span class="n">0</span> &lt;= R.high;
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">+labtools/private/tValue.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/+labtools/private/tValue.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/matlab/+labtools/private/tValue.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> t = tValue(confidence, df)
+</span><span class="ln"><span class="c">%TVALUE t 分布で、まん中の confidence（0.95 など）が入る幅。df は自由度</span>
+</span><span class="ln"><span class="c">%   private フォルダーの中の関数は、すぐ上のフォルダー（+labtools）の関数からだけ使える。</span>
+</span><span class="ln"><span class="c">%   外から見せたくない部品を、ここに置く。</span>
+</span><span class="ln"><span class="c">%   Statistics and Machine Learning Toolbox の tinv(1 - (1-confidence)/2, df) と同じ値。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   ずんだもんmatlab研究室 20本目「関数ファイルを作る」（説明用の例）</span>
+</span><span class="ln">z = betaincinv(<span class="n">1</span> - confidence, df/<span class="n">2</span>, <span class="n">0.5</span>);
+</span><span class="ln">t = sqrt(df.*(<span class="n">1</span> - z)./z);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">+labtools/newFunction.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/+labtools/newFunction.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/matlab/+labtools/newFunction.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> files = newFunction(name, folder)
+</span><span class="ln"><span class="c">%NEWFUNCTION 新しい関数ファイルと、そのテストのひな型を作る</span>
+</span><span class="ln"><span class="c">%   files = labtools.newFunction(&quot;myPeak&quot;, &quot;results&quot;)</span>
+</span><span class="ln"><span class="c">%   results/myPeak.m と results/tests/testmyPeak.m を作り、その場所を返す。</span>
+</span><span class="ln"><span class="c">%   説明の書く所・入力の確かめ・テストの形が最初から入っているので、中身だけを書けばよい。</span>
+</span><span class="ln"><span class="c">%   同じ名前のファイルがあるときは、上書きせずにエラーにする。</span>
+</span><span class="ln"><span class="c">%   MATLAB にもうある名前（mean など）のときは、警告を出す。</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%   ずんだもんmatlab研究室 20本目「関数ファイルを作る」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    name (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    folder (<span class="n">1</span>,<span class="n">1</span>) string {mustBeFolder}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isvarname(name)
+</span><span class="ln">    error(<span class="s">&quot;labtools:badName&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;「%s」は関数の名前に使えません。英字で始めて、英字・数字・_ だけにしてください。&quot;</span>, name)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">files = [fullfile(folder, name + <span class="s">&quot;.m&quot;</span>) fullfile(folder, <span class="s">&quot;tests&quot;</span>, <span class="s">&quot;test&quot;</span> + name + <span class="s">&quot;.m&quot;</span>)];
+</span><span class="ln"><span class="k">if</span> any(isfile(files))
+</span><span class="ln">    error(<span class="s">&quot;labtools:fileExists&quot;</span>, <span class="s">&quot;同じ名前のファイルがもうあります：%s&quot;</span>, files(find(isfile(files), <span class="n">1</span>)))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">found = which(name);
+</span><span class="ln"><span class="k">if</span> ~isempty(found)
+</span><span class="ln">    warning(<span class="s">&quot;labtools:nameTaken&quot;</span>, <span class="s">&quot;「%s」は、もうある名前です（%s）。別の名前にするのが安全です。&quot;</span>, name, found)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">body = [
+</span><span class="ln">    <span class="s">&quot;function y = NAME(x)&quot;</span>
+</span><span class="ln">    <span class="s">&quot;%NAME ここに、何をする関数かを 1 行で書く&quot;</span>
+</span><span class="ln">    <span class="s">&quot;%   y = NAME(x)&quot;</span>
+</span><span class="ln">    <span class="s">&quot;%     x  測った値の並び&quot;</span>
+</span><span class="ln">    <span class="s">&quot;%     y  計算した値&quot;</span>
+</span><span class="ln">    <span class="s">&quot;%   例：NAME([1 2 3])&quot;</span>
+</span><span class="ln">    <span class="s">&quot;arguments&quot;</span>
+</span><span class="ln">    <span class="s">&quot;    x (:,1) double {mustBeNonempty, mustBeFinite}&quot;</span>
+</span><span class="ln">    <span class="s">&quot;end&quot;</span>
+</span><span class="ln">    <span class="s">&quot;&quot;</span>
+</span><span class="ln">    <span class="s">&quot;y = mean(x);   % ここを、自分の計算に書きかえる&quot;</span>
+</span><span class="ln">    <span class="s">&quot;end&quot;</span>];
+</span><span class="ln">test = [
+</span><span class="ln">    <span class="s">&quot;function tests = testNAME&quot;</span>
+</span><span class="ln">    <span class="s">&quot;tests = functiontests(localfunctions);&quot;</span>
+</span><span class="ln">    <span class="s">&quot;end&quot;</span>
+</span><span class="ln">    <span class="s">&quot;&quot;</span>
+</span><span class="ln">    <span class="s">&quot;function setupOnce(testCase)&quot;</span>
+</span><span class="ln">    <span class="s">&quot;root = fileparts(fileparts(mfilename(&quot;&quot;fullpath&quot;&quot;)));&quot;</span>
+</span><span class="ln">    <span class="s">&quot;testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));&quot;</span>
+</span><span class="ln">    <span class="s">&quot;end&quot;</span>
+</span><span class="ln">    <span class="s">&quot;&quot;</span>
+</span><span class="ln">    <span class="s">&quot;function testKnownAnswer(testCase)   % 手で計算できる例を書く&quot;</span>
+</span><span class="ln">    <span class="s">&quot;verifyEqual(testCase, NAME([1 2 3]), 2, AbsTol=1e-12)&quot;</span>
+</span><span class="ln">    <span class="s">&quot;end&quot;</span>];
+</span><span class="ln"><span class="k">if</span> ~isfolder(fullfile(folder, <span class="s">&quot;tests&quot;</span>))
+</span><span class="ln">    mkdir(fullfile(folder, <span class="s">&quot;tests&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writeText(files(<span class="n">1</span>), replace(body, <span class="s">&quot;NAME&quot;</span>, name))
+</span><span class="ln">writeText(files(<span class="n">2</span>), replace(test, <span class="s">&quot;NAME&quot;</span>, name))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> writeText(file, rows)
+</span><span class="ln">fid = fopen(file, <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln"><span class="k">if</span> fid &lt; <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;labtools:cannotOpen&quot;</span>, <span class="s">&quot;%s に書けません。&quot;</span>, file)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">closeFile = onCleanup(@() fclose(fid));
+</span><span class="ln">fprintf(fid, <span class="s">&quot;%s\n&quot;</span>, rows);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">+labtools/Contents.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/+labtools/Contents.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/matlab/+labtools/Contents.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% LABTOOLS 測定データの道具箱（自分で作った関数の集まり）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   labtools.spread      - 平均・標準偏差・標準誤差・信頼区間（1 つの試料）</span>
+</span><span class="ln"><span class="c">%   labtools.summarize   - いくつもの試料を、1 つの表にまとめる</span>
+</span><span class="ln"><span class="c">%   labtools.compare     - 2 つの試料の平均の差と、その信頼区間</span>
+</span><span class="ln"><span class="c">%   labtools.newFunction - 新しい関数とテストのひな型を作る</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方をくわしく見るには help labtools.spread のように打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 20本目「関数ファイルを作る」（説明用の例）</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の答え、t 分布の表の値、別のソフトで求めた区間、まちがった入力、できたひな型がそのまま動くことを確かめます（<code>runtests(&quot;tests&quot;)</code>）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testLabtools.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/tests/testLabtools.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/matlab/tests/testLabtools.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> tests = testLabtools
+</span><span class="ln"><span class="c">%TESTLABTOOLS 道具箱の関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 20本目「関数ファイルを作る」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));   <span class="c">% +labtools の 1 つ上を検索パスに入れる</span>
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の答え ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoVoltage(testCase)
+</span><span class="ln">x = [<span class="n">5.01</span> <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">4.98</span> <span class="n">5.01</span> <span class="n">5.03</span> <span class="n">5.00</span> <span class="n">4.99</span> <span class="n">5.01</span> ...
+</span><span class="ln">     <span class="n">5.00</span> <span class="n">5.02</span> <span class="n">4.97</span> <span class="n">5.01</span> <span class="n">5.00</span> <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">5.01</span> <span class="n">4.98</span>];
+</span><span class="ln">[m, s, se] = labtools.spread(x);
+</span><span class="ln">verifyEqual(testCase, [m s se], [<span class="n">5.0020</span> <span class="n">0.015424</span> <span class="n">0.0034489</span>], AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoSamples(testCase)
+</span><span class="ln">data = {[<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>], [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>], [<span class="n">11.0</span> <span class="n">11.3</span> <span class="n">10.8</span> <span class="n">11.1</span> <span class="n">11.2</span>]};
+</span><span class="ln">T = labtools.summarize(data, [<span class="s">&quot;A&quot;</span> <span class="s">&quot;B&quot;</span> <span class="s">&quot;C&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, round(T.mean, <span class="n">2</span>), [<span class="n">10.17</span>; <span class="n">12.25</span>; <span class="n">11.08</span>])
+</span><span class="ln">verifyEqual(testCase, round(T.std, <span class="n">2</span>), [<span class="n">0.35</span>; <span class="n">0.31</span>; <span class="n">0.19</span>])
+</span><span class="ln">verifyEqual(testCase, round(T.se, <span class="n">2</span>), [<span class="n">0.20</span>; <span class="n">0.16</span>; <span class="n">0.09</span>])
+</span><span class="ln">verifyEqual(testCase, T.n, [<span class="n">3</span>; <span class="n">4</span>; <span class="n">5</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 信頼区間（t 分布の表の値と比べる） ----</span>
+</span><span class="ln"><span class="k">function</span> testIntervalAgainstTTable(testCase)
+</span><span class="ln"><span class="k">for</span> c = [<span class="n">2</span> <span class="n">12.706</span>; <span class="n">5</span> <span class="n">2.776</span>; <span class="n">20</span> <span class="n">2.093</span>].&#x27;              <span class="c">% 個数 n と、95% の t の値（自由度 n-1）</span>
+</span><span class="ln">    [~, ~, se, d] = labtools.spread(<span class="n">1</span>:c(<span class="n">1</span>));
+</span><span class="ln">    verifyEqual(testCase, d.halfWidth/se, c(<span class="n">2</span>), AbsTol=<span class="n">5e-4</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[~, ~, se, d] = labtools.spread(<span class="n">1</span>:<span class="n">5</span>, Confidence=<span class="n">0.99</span>);
+</span><span class="ln">verifyEqual(testCase, d.halfWidth/se, <span class="n">4.604</span>, AbsTol=<span class="n">5e-4</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testCompareAgainstScipy(testCase)
+</span><span class="ln"><span class="c">% Python の SciPy（ttest_ind、equal_var=False）で求めた値と比べる</span>
+</span><span class="ln">R = labtools.compare([<span class="n">11.0</span> <span class="n">11.3</span> <span class="n">10.8</span> <span class="n">11.1</span> <span class="n">11.2</span>], [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>]);
+</span><span class="ln">verifyEqual(testCase, [R.difference R.df R.low R.high], [<span class="n">1.17</span> <span class="n">4.782233</span> <span class="n">0.706958</span> <span class="n">1.633042</span>], AbsTol=<span class="n">1e-5</span>)
+</span><span class="ln">verifyFalse(testCase, R.includesZero)
+</span><span class="ln">R = labtools.compare([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], [<span class="n">1</span> <span class="n">2</span> <span class="n">3.1</span>]);
+</span><span class="ln">verifyTrue(testCase, R.includesZero)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 入力のまちがい ----</span>
+</span><span class="ln"><span class="k">function</span> testMissingValueIsRemoved(testCase)
+</span><span class="ln">[m, ~, ~, d] = verifyWarning(testCase, @() labtools.spread([<span class="n">1</span> NaN <span class="n">3</span>]), <span class="s">&quot;labtools:missingValue&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, [m d.n d.missing], [<span class="n">2</span> <span class="n">2</span> <span class="n">1</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadInput(testCase)
+</span><span class="ln">verifyError(testCase, @() labtools.spread([<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>]), <span class="s">&quot;labtools:notOneSample&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() labtools.spread(<span class="n">5</span>), <span class="s">&quot;labtools:tooFewValues&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() labtools.spread([<span class="n">1</span> Inf]), <span class="s">&quot;labtools:infinite&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() labtools.summarize({[<span class="n">1</span> <span class="n">2</span>], [<span class="n">3</span> <span class="n">4</span>]}, <span class="s">&quot;A&quot;</span>), <span class="s">&quot;labtools:nameCount&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() labtools.compare([<span class="n">1</span> <span class="n">1</span>], [<span class="n">2</span> <span class="n">2</span>]), <span class="s">&quot;labtools:noSpread&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testPrivateIsHidden(testCase)
+</span><span class="ln">verifyEmpty(testCase, which(<span class="s">&quot;tValue&quot;</span>))                <span class="c">% 外からは見つからない</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- ひな型 ----</span>
+</span><span class="ln"><span class="k">function</span> testNewFunctionRuns(testCase)
+</span><span class="ln">f = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+</span><span class="ln">files = labtools.newFunction(<span class="s">&quot;zmDemoFunction&quot;</span>, f.Folder);
+</span><span class="ln">verifyTrue(testCase, all(isfile(files)))
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(f.Folder));
+</span><span class="ln">verifyEqual(testCase, zmDemoFunction([<span class="n">1</span> <span class="n">2</span> <span class="n">6</span>]), <span class="n">3</span>)
+</span><span class="ln">result = runtests(files(<span class="n">2</span>));                          <span class="c">% できたテストも、そのまま通る</span>
+</span><span class="ln">verifyTrue(testCase, all([result.Passed]))
+</span><span class="ln">verifyError(testCase, @() labtools.newFunction(<span class="s">&quot;zmDemoFunction&quot;</span>, f.Folder), <span class="s">&quot;labtools:fileExists&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNewFunctionNames(testCase)
+</span><span class="ln">f = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+</span><span class="ln">verifyError(testCase, @() labtools.newFunction(<span class="s">&quot;2nd-try&quot;</span>, f.Folder), <span class="s">&quot;labtools:badName&quot;</span>)
+</span><span class="ln">verifyWarning(testCase, @() labtools.newFunction(<span class="s">&quot;mean&quot;</span>, f.Folder), <span class="s">&quot;labtools:nameTaken&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>MATLAB R2026b で、<code>main</code> と自動テスト 9 個が、全部通ることを確かめました。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="20_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いコードです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_20_octave</code> を現在のフォルダーにして、<code>compare_samples</code> と打つ。</li><li>関数ファイル <code>spread_stats.m</code> が同じフォルダーにあるので、スクリプトから呼び出せます。読み込むデータのファイルはありません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/spread_stats.m" download><code>spread_stats.m</code></a></td><td>自作の関数ファイル。平均・標準偏差・平均の標準誤差を返します（これだけを実行するものではありません）</td></tr><tr><td><a href="octave/compare_samples.m" download><code>compare_samples.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。3つの試料をセル配列と <code>for</code> で、まとめて計算します</td></tr><tr><td><a href="octave/try_spread_stats.m" download><code>try_spread_stats.m</code></a></td><td>動画と同じ順番で、<code>spread_stats</code> をいろいろな受け取り方で呼び出す（出力を1つだけ、<code>~</code>、<code>help</code>）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">spread_stats.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/spread_stats.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> [m, s, se] = spread_stats(x)
 </span><span class="ln hl"><span class="c">% SPREAD_STATS 平均・標準偏差・平均の標準誤差</span>
 </span><span class="ln hl"><span class="c">%   [m, s, se] = spread_stats(x)</span>
 </span><span class="ln hl"><span class="c">%   x：1つの試料の測定値（1行か1列）</span>
@@ -39,11 +444,7 @@
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
 <p>黄色の行は、<code>help spread_stats</code> で表示される使い方のメモです（宣言のすぐ下に続けて書いたコメント）。6・7 行目は、このサイトで足した出どころのメモです。空行をはさんでいるので、<code>help</code> には出ません。</p>
-<p>この関数には、1つの試料の測定値を、欠けた値のない1行か1列の並び（2個以上）で渡します。</p>
-<h2 id="s3">動画の最後の形（<code>compare_samples.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=443" target="_blank" rel="noopener">▶ 動画の 7:23〜「スクリプトから使う」</a></p>
-<p><code>spread_stats.m</code> と同じフォルダーに <code>compare_samples.m</code> の名前で保存して、コマンドウィンドウで <code>compare_samples</code> と打つと動きます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">compare_samples.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="compare_samples.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/compare_samples.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 3つの試料をまとめて計算する（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">compare_samples.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/compare_samples.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 3つの試料をまとめて計算する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 20本目「関数ファイルを作る」</span>
 </span><span class="ln">names = {<span class="s">&#x27;A&#x27;</span>, <span class="s">&#x27;B&#x27;</span>, <span class="s">&#x27;C&#x27;</span>};
 </span><span class="ln">data = {[<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>], ...
@@ -55,20 +456,11 @@
 </span><span class="ln">            names{k}, m, s, se, numel(data{k}));
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<p>3つの試料の結果が1行ずつ出ます（GNU Octave 11.3 での例）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">A: m = 10.17, s = 0.35, se = 0.20 (n = 3)
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button></div></div><pre><code id="code12"><span class="ln">A: m = 10.17, s = 0.35, se = 0.20 (n = 3)
 </span><span class="ln">B: m = 12.25, s = 0.31, se = 0.16 (n = 4)
 </span><span class="ln">C: m = 11.08, s = 0.19, se = 0.09 (n = 5)
 </span></code></pre></div>
-<p>実行したあとで <code>data{2}</code> と打つと、試料 B の4個の値（12.1、12.6、11.9、12.4）が見えます。波かっこ <code>{}</code> は中の数値、丸かっこ <code>data(2)</code> はセルごと（セル配列のまま）取り出します。</p>
-<p>スクリプトは手順だけを書き、計算の中身は関数にまとめてあるので、式を直すときは <code>spread_stats.m</code> の1か所だけで済みます。</p>
-<h2 id="s4">動画の各章と同じにするには</h2>
-<h3>呼び出し方と、出力の受け取り方（<code>try_spread_stats.m</code>）</h3>
-<p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが <code>try_spread_stats.m</code> です。<code>spread_stats.m</code> と同じフォルダーで実行します。</p>
-<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=164" target="_blank" rel="noopener">▶ 動画の 2:44〜「保存して呼び出す」</a></p>
-<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=265" target="_blank" rel="noopener">▶ 動画の 4:25〜「出力の受け取り方」</a></p>
-<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=363" target="_blank" rel="noopener">▶ 動画の 6:03〜「使い方のメモを書く」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">try_spread_stats.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="try_spread_stats.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=20/try_spread_stats.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 自作の関数 spread_stats を、いろいろな受け取り方で呼び出す（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">try_spread_stats.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/try_spread_stats.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% 自作の関数 spread_stats を、いろいろな受け取り方で呼び出す（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 20本目「関数ファイルを作る」</span>
 </span><span class="ln"><span class="c">% spread_stats.m と同じフォルダーで実行する。動画の 2:44〜6:35 と同じ順番</span>
 </span><span class="ln">x = [<span class="n">5.01</span> <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">4.98</span> ...   <span class="c">% 17本目の、20回測った電圧 [V]</span>
@@ -82,25 +474,37 @@
 </span><span class="ln">[~, s2] = spread_stats(x)           <span class="c">% ~ で1番目を飛ばして、2番目（標準偏差）だけ</span>
 </span><span class="ln">help spread_stats                   <span class="c">% 宣言のすぐ下のコメントが出る</span>
 </span></code></pre></div>
+<h3>MATLAB との違い</h3>
+<p><code>spread_stats()</code> は、MATLAB では入力引数が足りないエラー、Octave では「&#x27;x&#x27; undefined」と表示されます。数値の表示桁や <code>help</code> の見た目は、環境によって変わります。</p>
+<p>MATLAB も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間までブラウザーで試せます（2026年11月時点。条件は公式サイトで確かめてください）。関数を使うスクリプトは、<code>spread_stats.m</code> があるフォルダーを現在のフォルダーにしてから実行してください。</p>
+</section>
+<h2 id="s2">動画の各章</h2>
+<p>ここで名前を出すファイルは、上の「無料で試したい人」の方に入っています。MATLAB でもそのまま動きます。</p>
+<h3>関数ファイルを作る（<code>spread_stats.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=92" target="_blank" rel="noopener">▶ 動画の 1:32〜「関数ファイルを作る」</a></p>
+<p>1行目に <code>function [m, s, se] = spread_stats(x)</code> と書き、関数名と同じ名前 <code>spread_stats.m</code> で保存します。<code>[m, s, se]</code> が出力（返す値）、<code>(x)</code> が入力（呼び出すときに渡す値）です。この関数には、1つの試料の測定値を、欠けた値のない1行か1列の並び（2個以上）で渡します。</p>
+<h3>呼び出し方と、出力の受け取り方（<code>try_spread_stats.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=164" target="_blank" rel="noopener">▶ 動画の 2:44〜「保存して呼び出す」</a></p>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=265" target="_blank" rel="noopener">▶ 動画の 4:25〜「出力の受け取り方」</a></p>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=363" target="_blank" rel="noopener">▶ 動画の 6:03〜「使い方のメモを書く」</a></p>
 <ul><li><code>[m, s, se] = spread_stats(x)</code> で、平均 5.0020、標準偏差 0.0154、標準誤差 0.0034 が出ます。</li><li>試料 B の <code>y</code> では、12.2500、0.3109、0.1555 です。外で <code>y</code> を渡しても、関数の中では <code>x</code> として使われます。</li><li><code>m2 = spread_stats(x)</code> は1番目（平均）だけ、<code>[~, s2] = spread_stats(x)</code> は2番目（標準偏差）だけを受け取ります。</li><li><code>help spread_stats</code> で、宣言のすぐ下に書いたコメントが表示されます。</li></ul>
 <h3>わざとエラーを見る例</h3>
 <p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=311" target="_blank" rel="noopener">▶ 動画の 5:11〜「関数の中の変数」</a></p>
 <p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=395" target="_blank" rel="noopener">▶ 動画の 6:35〜「つまずきやすいところ」</a></p>
 <p>次の行は、わざとエラーにする例なので、ファイルには入れていません。1行ずつ試してください。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">エラーを確かめる例</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">clear n
+<div class="codebox"><div class="code-head"><div class="code-title">エラーを確かめる例</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button></div></div><pre><code id="code14"><span class="ln">clear n
 </span><span class="ln">n                 <span class="c">% 関数の中の n は、外からは見えない → エラー</span>
 </span><span class="ln">spread_stats()    <span class="c">% x を渡していない → 関数の中の numel(x) の行で止まる</span>
 </span></code></pre></div>
-<h2 id="s5">MATLAB と GNU Octave の違い</h2>
-<p>GNU Octave 11.3 でも、2つのファイルと呼び出しの例はそのまま動きました（2026年11月に確認）。<code>spread_stats()</code> は、MATLAB では入力引数が足りないエラー、Octave では「&#x27;x&#x27; undefined」と表示されます。数値の表示桁や <code>help</code> の見た目は、環境によって変わります。</p>
-<h2 id="s6">ポイント</h2>
-<ul><li>関数ファイルの最初の実行できる行に <code>function [m, s, se] = spread_stats(x)</code> と書き、関数名に .m を付けた <code>spread_stats.m</code> として保存します。この例では、関数の終わりを示す <code>end</code> を書きます（このような関数では省略もできます）。関数名は英字で始め、英字・数字・_ が使えます。</li><li>現在のフォルダーはコマンドを実行するときの作業場所、検索パスは MATLAB が関数を探すフォルダーの一覧です。関数ファイルはどちらかに置きます。見つからないときは、保存した名前と <code>pwd</code> で表示される作業場所を確かめます（<code>which spread_stats</code> で、どのファイルが使われるかがわかります）。</li><li>この関数には、1つの試料の測定値を、欠けた値のない1行か1列の並び（2個以上）で渡します。入力のチェックは省いています。<code>std(x)</code> は既定で n−1 で割り、<code>s / sqrt(n)</code> で平均の標準誤差を求めます。表のような行列を渡すと、<code>mean</code> と <code>std</code> は列ごと、<code>numel</code> は全部の数を数えるので、正しい標準誤差になりません。</li><li>出力は左から順に受け取ります。<code>m2 = spread_stats(x)</code> は1番目（平均）だけ、<code>[~, s2] = spread_stats(x)</code> は2番目（標準偏差）だけを受け取ります。この <code>spread_stats</code> では、受け取る出力を減らしても3つの値を計算します。</li><li>関数の中の変数（<code>n</code> など）は、関数専用のワークスペースに置かれ、コマンドウィンドウからは見えません。外の変数も関数の中からは見えないので、必要な値は入力で渡します。</li><li>宣言のすぐ下に <code>%</code> で続けて書いたコメントは、<code>help 関数名</code> で表示されます。最初の行（H1 行）には、関数名と何をするかを短く書きます。</li><li>現在のフォルダーなどに自作の <code>mean.m</code> があると、そちらが優先され、意図した <code>mean</code> が呼ばれないことがあります（MATLAB では <code>which mean -all</code> で同じ名前の候補を確かめられます）。</li><li>MATLAB では、スクリプトの中にも、そのファイルの中から呼べるローカル関数を書けます（R2024a より前はスクリプトの処理の後に置く）。この回は、コマンドウィンドウと別のスクリプトの両方から呼ぶため、<code>spread_stats.m</code> に分けています。</li></ul>
-<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<h3>スクリプトから使う（<code>compare_samples.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/36dcHuzsgk0?t=443" target="_blank" rel="noopener">▶ 動画の 7:23〜「スクリプトから使う」</a></p>
+<p>実行したあとで <code>data{2}</code> と打つと、試料 B の4個の値（12.1、12.6、11.9、12.4）が見えます。波かっこ <code>{}</code> は中の数値、丸かっこ <code>data(2)</code> はセルごと（セル配列のまま）取り出します。スクリプトは手順だけを書き、計算の中身は関数にまとめてあるので、式を直すときは <code>spread_stats.m</code> の1か所だけで済みます。</p>
+<h2 id="s3">ポイント</h2>
+<ul><li>関数ファイルの最初の実行できる行に <code>function [m, s, se] = spread_stats(x)</code> と書き、関数名に .m を付けた <code>spread_stats.m</code> として保存します。この例では、関数の終わりを示す <code>end</code> を書きます（このような関数では省略もできます）。関数名は英字で始め、英字・数字・_ が使えます。</li><li>現在のフォルダーはコマンドを実行するときの作業場所、検索パスは MATLAB が関数を探すフォルダーの一覧です。関数ファイルはどちらかに置きます。見つからないときは、保存した名前と <code>pwd</code> で表示される作業場所を確かめます（<code>which spread_stats</code> で、どのファイルが使われるかがわかります）。</li><li><code>spread_stats</code> は、入力のチェックを省いています。<code>std(x)</code> は既定で n−1 で割り、<code>s / sqrt(n)</code> で平均の標準誤差を求めます。表のような行列を渡すと、<code>mean</code> と <code>std</code> は列ごと、<code>numel</code> は全部の数を数えるので、正しい標準誤差になりません。</li><li>出力は左から順に受け取ります。この <code>spread_stats</code> では、受け取る出力を減らしても3つの値を計算します。</li><li>関数の中の変数（<code>n</code> など）は、関数専用のワークスペースに置かれ、コマンドウィンドウからは見えません。外の変数も関数の中からは見えないので、必要な値は入力で渡します。</li><li>宣言のすぐ下に <code>%</code> で続けて書いたコメントは、<code>help 関数名</code> で表示されます。最初の行（H1 行）には、関数名と何をするかを短く書きます。</li><li>現在のフォルダーなどに自作の <code>mean.m</code> があると、そちらが優先され、意図した <code>mean</code> が呼ばれないことがあります（MATLAB では <code>which mean -all</code> で同じ名前の候補を確かめられます）。</li><li>MATLAB では、スクリプトの中にも、そのファイルの中から呼べるローカル関数を書けます（R2024a より前はスクリプトの処理の後に置く）。この回は、コマンドウィンドウと別のスクリプトの両方から呼ぶため、<code>spread_stats.m</code> に分けています。</li></ul>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../19/index.html">19本目「方程式を fzero で解く」</a>：前回</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：<code>x</code> の電圧データと計算（平均・標準偏差・標準誤差）</li><li><a href="../16/index.html">16本目「構造体とセル配列」</a>：試料 B、セル配列の <code>{ }</code></li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：<code>for</code></li></ul>
-<h2 id="s8">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。関数を使うスクリプトは、<code>spread_stats.m</code> があるフォルダーを現在のフォルダーにしてから実行してください。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s9">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/function.html" target="_blank" rel="noopener">function（MATLAB ドキュメント。宣言の書き方、関数名、ファイル名）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/ignore-function-outputs.html" target="_blank" rel="noopener">関数の出力の無視（MATLAB ドキュメント。~）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/add-help-for-your-program.html" target="_blank" rel="noopener">プログラムへのヘルプの追加（MATLAB ドキュメント。H1 行）</a></li></ul></main>
+<h2 id="s5">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/function.html" target="_blank" rel="noopener">function（MATLAB ドキュメント。宣言の書き方、関数名、ファイル名）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/ignore-function-outputs.html" target="_blank" rel="noopener">関数の出力の無視（MATLAB ドキュメント。~）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/add-help-for-your-program.html" target="_blank" rel="noopener">プログラムへのヘルプの追加（MATLAB ドキュメント。H1 行）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_oop/namespaces.html" target="_blank" rel="noopener">Create Namespaces（MATLAB ドキュメント。+ の付いたフォルダー）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/private-functions.html" target="_blank" rel="noopener">Private Functions（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/arguments.html" target="_blank" rel="noopener">arguments（MATLAB ドキュメント。入力の確かめ）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/create-a-help-summary-contents-m.html" target="_blank" rel="noopener">Create a Help Summary File（MATLAB ドキュメント。Contents.m）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

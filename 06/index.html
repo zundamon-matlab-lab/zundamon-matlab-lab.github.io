@@ -15,16 +15,347 @@
 <h1>条件でデータを探す</h1>
 <div class="tags"><span class="tag tB">測定データの整理</span></div>
 <p class="lead">測ったデータの中から条件に合うものを探す回です。冷めていくコーヒーの温度で「60℃以下になったのは何分後？」を調べます。比べる式、論理インデックス、<code>find</code>、<code>&amp;</code> と <code>|</code>、表から行を取り出す方法を使います。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/9oyxUuDgCdA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="06_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">コーヒーの温度の数字は、説明のために作った例です（5本目と同じデータ）。結果の数は GNU Octave 11.3 で確かめました（<code>readtable</code> は Octave にないので、Octave 用のファイルも置いています）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>coffee_find.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>coffee_conditions.m</code>）</a></li><li><a href="#s4">つまずきやすい所（<code>coffee_pitfalls.m</code>）</a></li><li><a href="#s5">比べる記号</a></li><li><a href="#s6">MATLAB と Octave の違い</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_06</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>coffee_find</code> と打てば、ふたなし・ふたありで 60℃以下になった時間が出ます。CSV とスクリプトは同じフォルダーに入れておきます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="coffee_find.m" download><code>coffee_find.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。limit 以下になった最初の時間を、ふたなし・ふたありで調べます。</td></tr><tr><td><a href="coffee_conditions.m" download><code>coffee_conditions.m</code></a></td><td>比べる式・論理インデックス・find・&amp; と |・表から行を取り出す（動画でコマンドウィンドウに打ったもの）</td></tr><tr><td><a href="coffee_lid.m" download><code>coffee_lid.m</code></a></td><td>ふたなし・ふたありの、60℃以下になった時間と温度の差</td></tr><tr><td><a href="coffee_pitfalls.m" download><code>coffee_pitfalls.m</code></a></td><td>つまずきやすい所を、わざと試してみる</td></tr><tr><td><a href="coffee.csv" download><code>coffee.csv</code></a></td><td>時間 <code>time</code> と温度 <code>temp</code>（5本目と同じ）</td></tr><tr><td><a href="coffee2.csv" download><code>coffee2.csv</code></a></td><td>時間 <code>time</code>、ふたなし <code>open</code>、ふたあり <code>lid</code>（5本目と同じ）</td></tr><tr><td><a href="coffee_conditions_octave.m" download><code>coffee_conditions_octave.m</code></a></td><td><code>coffee_conditions.m</code> と同じことを GNU Octave で試す形</td></tr><tr><td><a href="coffee_find_octave.m" download><code>coffee_find_octave.m</code></a></td><td><code>coffee_find.m</code> と同じことを GNU Octave で試す形</td></tr></tbody></table>
-<h2 id="s2">動画の最後の形（<code>coffee_find.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/9oyxUuDgCdA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">温度の数字は、説明のために作った例です（コーヒーの温度は5本目と同じデータ）。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の最後の形でわかること</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">つまずきやすい所</a></li><li><a href="#s5">比べる記号</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="06_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の <code>find(T.temp &lt;= 60, 1)</code> は、「最初に 60 以下を記録したのは何番目か」を1つだけ答えます。それを広げて、しきい値（境目の値）を下回っていた<strong>区間を全部</strong>、始まり・終わり・長さの表にする版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト11個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>下回った（上回った）区間を全部探して、始まり・終わり・長さ・いちばん離れた値の表にする</li><li>始まりと終わりの時刻を、記録の間も直線でつないで求める</li><li>しきい値の近くで細かく行き来した分を、<strong>戻り幅</strong>（少し戻っただけでは終わりにしない幅）で1つの区間にまとめる</li><li>短すぎる区間（1点だけの飛びなど）を数えない</li><li>記録の始め・終わりで切れている区間に印を付ける（本当の長さがわからないため）</li><li>もとの表の行に区間の番号を付けて、<code>D(D.event == 1, :)</code> のように取り出せる</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_06_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV を同じフォルダーに入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/findEvents.m" download><code>findEvents.m</code></a></td><td>しきい値を下回って（上回って）いた区間を全部探す関数</td></tr><tr><td><a href="matlab/eventNumber.m" download><code>eventNumber.m</code></a></td><td>もとの行が、何番目の区間に入っているかの番号を付ける関数</td></tr><tr><td><a href="matlab/plotEvents.m" download><code>plotEvents.m</code></a></td><td>値と区間を重ねて描く関数</td></tr><tr><td><a href="matlab/tests/testEvents.m" download><code>tests/testEvents.m</code></a></td><td>自動テスト（11個）</td></tr><tr><td><a href="matlab/bath.csv" download><code>bath.csv</code></a></td><td><code>main</code> が読むデータ。恒温槽の温度を 30 秒おきに 1 時間（説明用の例）</td></tr><tr><td><a href="matlab/coffee_find.m" download><code>coffee_find.m</code></a></td><td>動画の最後の形と同じ、短いスクリプト</td></tr><tr><td><a href="matlab/coffee_conditions.m" download><code>coffee_conditions.m</code></a></td><td>動画でコマンドウィンドウに打ったもの（比べる式・論理インデックス・find・&amp; と |・表から行を取り出す）</td></tr><tr><td><a href="matlab/coffee_lid.m" download><code>coffee_lid.m</code></a></td><td>ふたなし・ふたありの、60℃以下になった時間と温度の差</td></tr><tr><td><a href="matlab/coffee_pitfalls.m" download><code>coffee_pitfalls.m</code></a></td><td>つまずきやすい所を、わざと試してみる</td></tr><tr><td><a href="matlab/coffee.csv" download><code>coffee.csv</code></a></td><td>時間 <code>time</code> と温度 <code>temp</code>（5本目と同じ）</td></tr><tr><td><a href="matlab/coffee2.csv" download><code>coffee2.csv</code></a></td><td>時間 <code>time</code>、ふたなし <code>open</code>、ふたあり <code>lid</code>（5本目と同じ）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% しきい値を下回っていた「区間」を全部探して、表と図にする（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 動画の find(T.temp &lt;= 60, 1) は「最初に 60 以下を記録したのは何番目か」を調べる。</span>
+</span><span class="ln"><span class="c">% ここではそれを広げて、しきい値を下回っていた区間を全部、始まり・終わり・長さ・最小値の表にする。</span>
+</span><span class="ln"><span class="c">%   ・始まりと終わりは、記録の間を直線でつないで求める</span>
+</span><span class="ln"><span class="c">%   ・しきい値の近くで細かく行き来した分は、戻り幅を使って 1 つの区間にまとめる</span>
+</span><span class="ln"><span class="c">%   ・短すぎる区間（1 点だけの飛びなど）は数えない</span>
+</span><span class="ln"><span class="c">%   ・もとの表の行に、何番目の区間かの番号を付けて、あとから取り出せるようにする</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定（説明用の例：恒温槽の温度が、下限の 38 ℃ を下回った区間）</span>
+</span><span class="ln hl">cfg.file        = <span class="s">&quot;bath.csv&quot;</span>;
+</span><span class="ln hl">cfg.timeColumn  = <span class="s">&quot;time&quot;</span>;        <span class="c">% 時間の列 [分]</span>
+</span><span class="ln hl">cfg.valueColumn = <span class="s">&quot;temp&quot;</span>;        <span class="c">% 値の列 [℃]</span>
+</span><span class="ln hl">cfg.level       = <span class="n">38</span>;            <span class="c">% しきい値</span>
+</span><span class="ln hl">cfg.side        = <span class="s">&quot;below&quot;</span>;       <span class="c">% 下回った区間は &quot;below&quot;、上回った区間は &quot;above&quot;</span>
+</span><span class="ln hl">cfg.hysteresis  = <span class="n">0.5</span>;           <span class="c">% 戻り幅：38.5 ℃ をこえるまでは、続いているとみなす</span>
+</span><span class="ln hl">cfg.minDuration = <span class="n">1</span>;             <span class="c">% 1 分より短い区間は数えない</span>
+</span><span class="ln hl">cfg.xLabel      = <span class="s">&quot;時間 [分]&quot;</span>;
+</span><span class="ln hl">cfg.yLabel      = <span class="s">&quot;温度 [℃]&quot;</span>;
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 読む（数でない行があれば、知らせて除く）</span>
+</span><span class="ln">T = readtable(cfg.file, VariableNamingRule=<span class="s">&quot;preserve&quot;</span>);
+</span><span class="ln">D = T(:, [cfg.timeColumn cfg.valueColumn]);
+</span><span class="ln">bad = any(ismissing(D), <span class="n">2</span>);
+</span><span class="ln"><span class="k">if</span> any(bad)
+</span><span class="ln">    warning(<span class="s">&quot;main:missing&quot;</span>, <span class="s">&quot;欠けている %d 行を除きました。&quot;</span>, nnz(bad))
+</span><span class="ln">    D(bad, :) = [];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">t = D.(cfg.timeColumn);
+</span><span class="ln">y = D.(cfg.valueColumn);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 戻り幅と最短の長さで、見つかる数がどう変わるか</span>
+</span><span class="ln">raw    = findEvents(t, y, cfg.level, Side=cfg.side);
+</span><span class="ln">merged = findEvents(t, y, cfg.level, Side=cfg.side, Hysteresis=cfg.hysteresis);
+</span><span class="ln">E      = findEvents(t, y, cfg.level, Side=cfg.side, Hysteresis=cfg.hysteresis, ...
+</span><span class="ln">    MinDuration=cfg.minDuration);
+</span><span class="ln">fprintf(<span class="s">&quot;しきい値だけ：%d 区間 → 戻り幅 %g：%d 区間 → %g 分より短いものを除く：%d 区間\n&quot;</span>, ...
+</span><span class="ln">    height(raw), cfg.hysteresis, height(merged), cfg.minDuration, height(E))
+</span><span class="ln">disp(E)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% まとめ（論理値の平均は、条件に合う割合になる）</span>
+</span><span class="ln">total = sum(E.duration);
+</span><span class="ln">fprintf(<span class="s">&quot;区間の合計 %.1f 分（記録した %.0f 分の %.1f %%）\n&quot;</span>, total, t(<span class="k">end</span>) - t(<span class="n">1</span>), <span class="n">100</span>*total/(t(<span class="k">end</span>) - t(<span class="n">1</span>)))
+</span><span class="ln"><span class="k">if</span> cfg.side == <span class="s">&quot;below&quot;</span>
+</span><span class="ln">    hit = y &lt;= cfg.level;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    hit = y &gt;= cfg.level;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&quot;条件に合う点は %d 個のうち %d 個（%.1f %%）\n&quot;</span>, numel(y), nnz(hit), <span class="n">100</span>*mean(hit))
+</span><span class="ln"><span class="k">if</span> any(E.cutAtStart | E.cutAtEnd)
+</span><span class="ln">    disp(<span class="s">&quot;cutAtStart か cutAtEnd が 1 の区間は、記録の端で切れています。本当の長さはもっと長いかもしれません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図・表を残す</span>
+</span><span class="ln">fig = plotEvents(t, y, cfg.level, E, XLabel=cfg.xLabel, YLabel=cfg.yLabel);
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;events.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;events.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">writetable(E, fullfile(cfg.resultFolder, <span class="s">&quot;events.csv&quot;</span>))
+</span><span class="ln">D.event = eventNumber(t, E);     <span class="c">% 行ごとの区間の番号（どの区間でもない行は 0）</span>
+</span><span class="ln">writetable(D, fullfile(cfg.resultFolder, <span class="s">&quot;data_with_event.csv&quot;</span>))
+</span><span class="ln">fprintf(<span class="s">&quot;図と表を %s に保存しました。1 つ目の区間の行は D(D.event == 1, :) で取り出せます。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（表の列は減らしています）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">しきい値だけ：8 区間 → 戻り幅 0.5：4 区間 → 1 分より短いものを除く：3 区間
+</span><span class="ln">    tStart     tEnd     duration    tRecorded    extreme    tExtreme    cutAtEnd
+</span><span class="ln">    ______    ______    ________    _________    _______    ________    ________
+</span><span class="ln"> 
+</span><span class="ln">     10.55    16.857     6.3071         11        34.4        13.5       false  
+</span><span class="ln">      37.9      46.2        8.3         38        37.6          40       false  
+</span><span class="ln">    57.136        60     2.8636       57.5        35.7        59.5       true   
+</span><span class="ln"> 
+</span><span class="ln">区間の合計 17.5 分（記録した 60 分の 29.1 %）
+</span><span class="ln">条件に合う点は 121 個のうち 32 個（26.4 %）
+</span></code></pre></div>
+<ul><li>しきい値だけで探すと 8 区間です。38℃のあたりを行ったり来たりした所が、いくつもの区間に分かれてしまいます。戻り幅を 0.5℃にすると（38.5℃をこえるまでは続いているとみなす）4 区間、1 分より短いものを除くと 3 区間になりました。</li><li><strong>戻り幅と最短の長さで、答えの数は変わります</strong>。結果といっしょに、使った設定も書いてください。</li><li>戻り幅は、値のばらつきより大きく、区別したい変化より小さく決めます。</li><li>3 番目の区間は <code>cutAtEnd</code> が 1 です。記録の終わりまで下回ったままなので、本当の長さはもっと長いかもしれません。</li><li>動画のデータで試すときは、<code>cfg.file</code> を <code>&quot;coffee2.csv&quot;</code>、<code>cfg.valueColumn</code> を <code>&quot;open&quot;</code>（ふたありは <code>&quot;lid&quot;</code>）、<code>cfg.level</code> を 60 にします。<code>tRecorded</code> が動画と同じ 15 分・20 分、<code>tStart</code>（直線でつないだ時刻）は 10.5 分・17.5 分です。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">findEvents.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/findEvents.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/matlab/findEvents.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> E = findEvents(t, y, level, options)
+</span><span class="ln"><span class="c">%FINDEVENTS 値がしきい値を下回って（上回って）いた区間を全部探して、表にする</span>
+</span><span class="ln"><span class="c">%   E = findEvents(t, y, level) は、y が level 以下だった区間を 1 行ずつ並べた表を返す。</span>
+</span><span class="ln"><span class="c">%   Side=&quot;above&quot;      level 以上だった区間を探す</span>
+</span><span class="ln"><span class="c">%   Hysteresis=h      level から h だけ戻るまでは、区間が続いているとみなす（戻り幅）</span>
+</span><span class="ln"><span class="c">%   MinDuration=d     長さが d より短い区間は入れない（記録の端で切れた区間は残す）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   E の列：</span>
+</span><span class="ln"><span class="c">%     tStart / tEnd   しきい値を横切った時刻（隣の記録と直線でつないで求める）</span>
+</span><span class="ln"><span class="c">%     duration        区間の長さ</span>
+</span><span class="ln"><span class="c">%     tRecorded       区間の中で最初に記録した時刻（動画の T.time(k) と同じ数え方）</span>
+</span><span class="ln"><span class="c">%     extreme / tExtreme  いちばん離れた値（below なら最小値）と、その時刻</span>
+</span><span class="ln"><span class="c">%     nPoints         区間の中の記録の数</span>
+</span><span class="ln"><span class="c">%     cutAtStart / cutAtEnd  記録の始め・終わりで区間が切れているか</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    level (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    options.Side (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Side, [<span class="s">&quot;below&quot;</span> <span class="s">&quot;above&quot;</span>])} = <span class="s">&quot;below&quot;</span>
+</span><span class="ln">    options.Hysteresis (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln">    options.MinDuration (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(t) ~= numel(y)
+</span><span class="ln">    error(<span class="s">&quot;findEvents:sizeMismatch&quot;</span>, <span class="s">&quot;時刻と値の数がちがいます（%d と %d）。&quot;</span>, numel(t), numel(y))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> any(diff(t) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;findEvents:timeOrder&quot;</span>, <span class="s">&quot;時刻は、小さい順に、重ならないように並べてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">s = <span class="n">1</span>;
+</span><span class="ln"><span class="k">if</span> options.Side == <span class="s">&quot;above&quot;</span>
+</span><span class="ln">    s = -<span class="n">1</span>;                              <span class="c">% 符号を逆にすれば、上回る区間も同じ計算で探せる</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">z = s*(y - level);                       <span class="c">% 0 以下なら条件に合う</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 1 点ずつ、区間の中か外かを決める。中にいるときは、戻り幅をこえるまで外に出ない</span>
+</span><span class="ln">inside = false(size(z));
+</span><span class="ln">now = false;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(z)
+</span><span class="ln">    <span class="k">if</span> now
+</span><span class="ln">        now = z(k) &lt;= options.Hysteresis;
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        now = z(k) &lt;= <span class="n">0</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    inside(k) = now;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">edges = diff([false; inside; false]);
+</span><span class="ln">first = find(edges == <span class="n">1</span>);
+</span><span class="ln">last  = find(edges == -<span class="n">1</span>) - <span class="n">1</span>;
+</span><span class="ln"> 
+</span><span class="ln">n = numel(first);
+</span><span class="ln">[tStart, tEnd, tRecorded, extreme, tExtreme, nPoints] = deal(nan(n, <span class="n">1</span>));
+</span><span class="ln">[cutAtStart, cutAtEnd] = deal(false(n, <span class="n">1</span>));
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:n
+</span><span class="ln">    a = first(i);
+</span><span class="ln">    b = a - <span class="n">1</span> + find(z(a:last(i)) &lt;= <span class="n">0</span>, <span class="n">1</span>, <span class="s">&quot;last&quot;</span>);    <span class="c">% 戻り幅の間にいた点を、終わりから除く</span>
+</span><span class="ln">    cutAtStart(i) = a == <span class="n">1</span>;
+</span><span class="ln">    cutAtEnd(i)   = b == numel(z);
+</span><span class="ln">    tStart(i) = t(a);
+</span><span class="ln">    tEnd(i)   = t(b);
+</span><span class="ln">    <span class="k">if</span> ~cutAtStart(i)
+</span><span class="ln">        tStart(i) = crossing(t(a-<span class="n">1</span>:a), z(a-<span class="n">1</span>:a));
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    <span class="k">if</span> ~cutAtEnd(i)
+</span><span class="ln">        tEnd(i) = crossing(t(b:b+<span class="n">1</span>), z(b:b+<span class="n">1</span>));
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    tRecorded(i) = t(a);
+</span><span class="ln">    [~, j] = min(z(a:b));
+</span><span class="ln">    extreme(i)  = y(a+j-<span class="n">1</span>);
+</span><span class="ln">    tExtreme(i) = t(a+j-<span class="n">1</span>);
+</span><span class="ln">    nPoints(i)  = b - a + <span class="n">1</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">duration = tEnd - tStart;
+</span><span class="ln">E = table(tStart, tEnd, duration, tRecorded, extreme, tExtreme, nPoints, cutAtStart, cutAtEnd);
+</span><span class="ln">E = E(duration &gt;= options.MinDuration | cutAtStart | cutAtEnd, :);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> tc = crossing(t, z)
+</span><span class="ln"><span class="c">% 2 点を直線でつないで、z = 0 になる時刻を求める</span>
+</span><span class="ln">tc = t(<span class="n">1</span>) - z(<span class="n">1</span>)*(t(<span class="n">2</span>) - t(<span class="n">1</span>))/(z(<span class="n">2</span>) - z(<span class="n">1</span>));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">eventNumber.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/eventNumber.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/matlab/eventNumber.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> id = eventNumber(t, E)
+</span><span class="ln"><span class="c">%EVENTNUMBER 1 つ 1 つの記録が、何番目の区間に入っているかの番号</span>
+</span><span class="ln"><span class="c">%   id = eventNumber(t, E) は、t と同じ数の番号を返す。E は findEvents の表。</span>
+</span><span class="ln"><span class="c">%   どの区間でもない記録は 0。id == 2 のような条件で、その区間の行だけを取り出せる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double
+</span><span class="ln">    E table
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">id = zeros(size(t));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:height(E)
+</span><span class="ln">    id(t &gt;= E.tStart(k) &amp; t &lt;= E.tEnd(k)) = k;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotEvents.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/plotEvents.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/matlab/plotEvents.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> fig = plotEvents(t, y, level, E, options)
+</span><span class="ln"><span class="c">%PLOTEVENTS 測った値と、見つけた区間（色の帯）を重ねて描く</span>
+</span><span class="ln"><span class="c">%   E は findEvents の表。帯の上の数字は E の行の番号、赤い点は区間の中でいちばん離れた値。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double
+</span><span class="ln">    y (:,<span class="n">1</span>) double
+</span><span class="ln">    level (<span class="n">1</span>,<span class="n">1</span>) double
+</span><span class="ln">    E table
+</span><span class="ln">    options.XLabel (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln">    options.YLabel (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">16</span> <span class="n">9</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">ax = axes(fig);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">curve = plot(ax, t, y, <span class="s">&quot;.-&quot;</span>, Color=[<span class="n">0</span> <span class="n">0.35</span> <span class="n">0.65</span>], LineWidth=<span class="n">1</span>, MarkerSize=<span class="n">8</span>);
+</span><span class="ln">yr = ylim(ax);
+</span><span class="ln">yr(<span class="n">2</span>) = yr(<span class="n">2</span>) + <span class="n">0.12</span>*diff(yr);           <span class="c">% 番号を書く場所を上にあける</span>
+</span><span class="ln">ylim(ax, yr)
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:height(E)
+</span><span class="ln">    x = [E.tStart(k) E.tEnd(k)];
+</span><span class="ln">    band = patch(ax, x([<span class="n">1</span> <span class="n">2</span> <span class="n">2</span> <span class="n">1</span>]), yr([<span class="n">1</span> <span class="n">1</span> <span class="n">2</span> <span class="n">2</span>]), [<span class="n">0.93</span> <span class="n">0.6</span> <span class="n">0.1</span>], FaceAlpha=<span class="n">0.25</span>, EdgeColor=<span class="s">&quot;none&quot;</span>);
+</span><span class="ln">    uistack(band, <span class="s">&quot;bottom&quot;</span>)
+</span><span class="ln">    text(ax, mean(x), yr(<span class="n">2</span>) - <span class="n">0.05</span>*diff(yr), string(k), HorizontalAlignment=<span class="s">&quot;center&quot;</span>, FontSize=<span class="n">11</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> height(E) &gt; <span class="n">0</span>
+</span><span class="ln">    plot(ax, E.tExtreme, E.extreme, <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0.8</span> <span class="n">0.1</span> <span class="n">0.1</span>], MarkerFaceColor=[<span class="n">0.8</span> <span class="n">0.1</span> <span class="n">0.1</span>], MarkerSize=<span class="n">5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">yline(ax, level, <span class="s">&quot;--&quot;</span>, <span class="s">&quot;しきい値 &quot;</span> + level, Color=[<span class="n">0.3</span> <span class="n">0.3</span> <span class="n">0.3</span>], LabelHorizontalAlignment=<span class="s">&quot;left&quot;</span>, ...
+</span><span class="ln">    LabelVerticalAlignment=<span class="s">&quot;bottom&quot;</span>)
+</span><span class="ln">uistack(curve, <span class="s">&quot;top&quot;</span>)
+</span><span class="ln">xlim(ax, [t(<span class="n">1</span>) t(<span class="k">end</span>)])
+</span><span class="ln">xlabel(ax, options.XLabel, Interpreter=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln">ylabel(ax, options.YLabel, Interpreter=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">ax.Layer = <span class="s">&quot;top&quot;</span>;
+</span><span class="ln">ax.FontSize = <span class="n">11</span>;
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の答え、手で計算できる三角の形、戻り幅のはたらき、記録の端で切れた区間、まちがった入力を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testEvents.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/tests/testEvents.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/matlab/tests/testEvents.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> tests = testEvents
+</span><span class="ln"><span class="c">%TESTEVENTS 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.root = root;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoFirstTime(testCase)
+</span><span class="ln"><span class="c">% 60 ℃以下を最初に記録したのは、ふたなし 15 分・ふたあり 20 分</span>
+</span><span class="ln">T = readtable(fullfile(testCase.TestData.root, <span class="s">&quot;coffee2.csv&quot;</span>));
+</span><span class="ln">open = findEvents(T.time, T.open, <span class="n">60</span>);
+</span><span class="ln">lid  = findEvents(T.time, T.lid, <span class="n">60</span>);
+</span><span class="ln">verifyEqual(testCase, [open.tRecorded lid.tRecorded], [<span class="n">15</span> <span class="n">20</span>])
+</span><span class="ln">verifyEqual(testCase, [open.tStart lid.tStart], [<span class="n">10.5</span> <span class="n">17.5</span>], AbsTol=<span class="n">1e-12</span>)    <span class="c">% 直線でつないだ時刻</span>
+</span><span class="ln">verifyTrue(testCase, open.cutAtEnd &amp;&amp; lid.cutAtEnd)
+</span><span class="ln">verifyEqual(testCase, open.nPoints, nnz(T.open &lt;= <span class="n">60</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNothingFound(testCase)
+</span><span class="ln">T = readtable(fullfile(testCase.TestData.root, <span class="s">&quot;coffee2.csv&quot;</span>));
+</span><span class="ln">E = findEvents(T.time, T.open, <span class="n">30</span>);              <span class="c">% 動画の limit = 30：合うものがない</span>
+</span><span class="ln">verifyEqual(testCase, height(E), <span class="n">0</span>)
+</span><span class="ln">verifyEqual(testCase, eventNumber(T.time, E), zeros(<span class="n">7</span>, <span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 答えを手で計算できる形 ----</span>
+</span><span class="ln"><span class="k">function</span> testTriangle(testCase)
+</span><span class="ln">E = findEvents(<span class="n">0</span>:<span class="n">4</span>, [<span class="n">10</span> <span class="n">6</span> <span class="n">2</span> <span class="n">6</span> <span class="n">10</span>], <span class="n">4</span>);           <span class="c">% 6 → 2 → 6 の、真ん中の時刻で横切る</span>
+</span><span class="ln">verifyEqual(testCase, [E.tStart E.tEnd E.duration], [<span class="n">1.5</span> <span class="n">2.5</span> <span class="n">1</span>])
+</span><span class="ln">verifyEqual(testCase, [E.extreme E.tExtreme E.nPoints], [<span class="n">2</span> <span class="n">2</span> <span class="n">1</span>])
+</span><span class="ln">verifyFalse(testCase, E.cutAtStart || E.cutAtEnd)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testAboveIsMirrored(testCase)
+</span><span class="ln">y = [<span class="n">0</span> <span class="n">3</span> <span class="n">9</span> <span class="n">4</span> <span class="n">0</span> <span class="n">0</span> <span class="n">7</span> <span class="n">0</span>];
+</span><span class="ln">A = findEvents(<span class="n">1</span>:<span class="n">8</span>, y, <span class="n">5</span>, Side=<span class="s">&quot;above&quot;</span>);
+</span><span class="ln">B = findEvents(<span class="n">1</span>:<span class="n">8</span>, -y, -<span class="n">5</span>, Side=<span class="s">&quot;below&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, A.tStart, B.tStart)
+</span><span class="ln">verifyEqual(testCase, A.duration, B.duration)
+</span><span class="ln">verifyEqual(testCase, A.extreme, [<span class="n">9</span>; <span class="n">7</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testHysteresisMerges(testCase)
+</span><span class="ln">y = [<span class="n">5</span> <span class="n">1</span> <span class="n">2.4</span> <span class="n">1</span> <span class="n">5</span> <span class="n">5</span> <span class="n">1</span> <span class="n">5</span>];                          <span class="c">% 2.4 は、しきい値 2 を少しだけこえた点</span>
+</span><span class="ln">verifyEqual(testCase, height(findEvents(<span class="n">1</span>:<span class="n">8</span>, y, <span class="n">2</span>)), <span class="n">3</span>)
+</span><span class="ln">E = findEvents(<span class="n">1</span>:<span class="n">8</span>, y, <span class="n">2</span>, Hysteresis=<span class="n">0.5</span>);
+</span><span class="ln">verifyEqual(testCase, height(E), <span class="n">2</span>)
+</span><span class="ln">verifyEqual(testCase, E.nPoints, [<span class="n">3</span>; <span class="n">1</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testHysteresisDoesNotStretchEnd(testCase)
+</span><span class="ln"><span class="c">% 戻り幅の間にいる点（2.3）は、区間の長さに入れない</span>
+</span><span class="ln">E = findEvents(<span class="n">1</span>:<span class="n">5</span>, [<span class="n">5</span> <span class="n">1</span> <span class="n">2.3</span> <span class="n">2.3</span> <span class="n">5</span>], <span class="n">2</span>, Hysteresis=<span class="n">0.5</span>);
+</span><span class="ln">verifyEqual(testCase, E.tEnd, <span class="n">2</span> + <span class="n">1</span>/<span class="n">1.3</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testMinDurationKeepsCutEvents(testCase)
+</span><span class="ln">y = [<span class="n">1</span> <span class="n">5</span> <span class="n">5</span> <span class="n">1</span> <span class="n">5</span> <span class="n">5</span> <span class="n">1</span>];                              <span class="c">% 始めと終わりで切れた区間と、真ん中の短い区間</span>
+</span><span class="ln">E = findEvents(<span class="n">1</span>:<span class="n">7</span>, y, <span class="n">2</span>, MinDuration=<span class="n">3</span>);
+</span><span class="ln">verifyEqual(testCase, E.tRecorded, [<span class="n">1</span>; <span class="n">7</span>])
+</span><span class="ln">verifyEqual(testCase, [E.cutAtStart E.cutAtEnd], [true false; false true])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBathData(testCase)
+</span><span class="ln"><span class="c">% 別の計算（Python）で数えた答えとくらべる</span>
+</span><span class="ln">T = readtable(fullfile(testCase.TestData.root, <span class="s">&quot;bath.csv&quot;</span>));
+</span><span class="ln">verifyEqual(testCase, height(findEvents(T.time, T.temp, <span class="n">38</span>)), <span class="n">8</span>)
+</span><span class="ln">E = findEvents(T.time, T.temp, <span class="n">38</span>, Hysteresis=<span class="n">0.5</span>, MinDuration=<span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, height(E), <span class="n">3</span>)
+</span><span class="ln">id = eventNumber(T.time, E);
+</span><span class="ln">verifyEqual(testCase, min(T.temp(id == <span class="n">1</span>)), E.extreme(<span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testTimeOrder(testCase)
+</span><span class="ln">verifyError(testCase, @() findEvents([<span class="n">0</span> <span class="n">2</span> <span class="n">1</span>], [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], <span class="n">2</span>), <span class="s">&quot;findEvents:timeOrder&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSizeMismatch(testCase)
+</span><span class="ln">verifyError(testCase, @() findEvents(<span class="n">1</span>:<span class="n">3</span>, <span class="n">1</span>:<span class="n">4</span>, <span class="n">2</span>), <span class="s">&quot;findEvents:sizeMismatch&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testMissingValueStops(testCase)
+</span><span class="ln">verifyError(testCase, @() findEvents(<span class="n">1</span>:<span class="n">3</span>, [<span class="n">1</span> NaN <span class="n">3</span>], <span class="n">2</span>), <span class="s">&quot;MATLAB:validators:mustBeFinite&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
 <p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=915" target="_blank" rel="noopener">▶ 動画の 15:15〜「スクリプトにまとめる」</a></p>
-<p>探す温度を変数 <code>limit</code> に入れておき、<code>find</code> で「最初に limit 以下になった番号」を探して、その時間を出します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_find.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="coffee_find.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/coffee_find.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 何度以下になったのが何分後かを、ふたなし・ふたありで調べる（説明用の例）</span>
+<p>探す温度を変数 <code>limit</code> に入れておき、<code>find</code> で「最初に limit 以下になった番号」を探して、その時間を出します。<code>coffee_find</code> と打って実行します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_find.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/coffee_find.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/matlab/coffee_find.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 何度以下になったのが何分後かを、ふたなし・ふたありで調べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」</span>
 </span><span class="ln"><span class="c">% データを読み込む</span>
 </span><span class="ln">T = readtable(<span class="s">&#x27;coffee2.csv&#x27;</span>);
@@ -37,14 +368,8 @@
 </span><span class="ln">k = find(T.lid &lt;= limit, <span class="n">1</span>);
 </span><span class="ln">T.time(k)
 </span></code></pre></div>
-<p>このとおりに動かすと、ふたなし 15 分、ふたあり 20 分と出ます。出てくるのは「測ったデータの中で、初めて limit 以下だった時間」です（5分ごとのデータなので、ちょうど何分何秒で下がったかまではわかりません）。</p>
-<p>6行目の数を変えると、ほかの温度でも調べられます。50 にすると、ふたなし 20 分、ふたあり 30 分です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">6行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">limit = <span class="n">50</span>;
-</span></code></pre></div>
-<p>合うデータが1つもないとき（<code>limit = 30;</code> など）は、エラーではなく、空っぽの答えになります。同じ数は変数にして1か所に書いておくと、直し忘れが起きにくくなります。</p>
-<h2 id="s3">動画の各章と同じにするには（<code>coffee_conditions.m</code>）</h2>
 <p>動画でコマンドウィンドウに1行ずつ打ったものを、順に並べたスクリプトです。1行ずつ打っても同じ結果になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_conditions.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="coffee_conditions.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/coffee_conditions.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 比べる式・論理インデックス・find・&amp; と | で、条件に合うデータを探す（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_conditions.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/coffee_conditions.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/matlab/coffee_conditions.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% 比べる式・論理インデックス・find・&amp; と | で、条件に合うデータを探す（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」</span>
 </span><span class="ln"><span class="c">% 動画でコマンドウィンドウに1行ずつ打ったものを、順に並べた</span>
 </span><span class="ln">T = readtable(<span class="s">&#x27;coffee.csv&#x27;</span>)
@@ -71,24 +396,8 @@
 </span><span class="ln"><span class="c">% 表から条件に合う行を取り出す（表のまま）</span>
 </span><span class="ln">T(T.temp &lt;= <span class="n">60</span>, :)           <span class="c">% → 4×2 table</span>
 </span></code></pre></div>
-<h3>数を比べる・全部のデータと比べる</h3>
-<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=175" target="_blank" rel="noopener">▶ 動画の 2:55〜「数を比べる」</a></p>
-<ul><li>比べる式の答えは、いつも 1（そのとおり、true）か 0（ちがう、false）。これを論理値といいます。</li><li><code>T.temp &lt;= 60</code> は、温度を1つずつ 60 と比べて、同じ順番で 0 0 0 1 1 1 1 と並べます。</li><li><code>sum</code> で 1 と 0 を全部足すと、1 の数（条件に合う数）になります。7回のうち 4回が 60℃以下です。</li></ul>
-<h3>条件に合うデータを取り出す</h3>
-<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=371" target="_blank" rel="noopener">▶ 動画の 6:11〜「条件に合うデータを取り出す」</a></p>
-<p>かっこの中に比べる式を書くと、1 の場所だけを取り出せます（論理インデックス）。<code>T.temp(T.temp &lt;= 60)</code> は 51 45 40 36、温度の条件で時間の列から取り出す <code>T.time(T.temp &lt;= 60)</code> は 15 20 25 30 です。同じ行どうしが、同じ時に測ったデータです。</p>
-<h3>何番目かを探す</h3>
-<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=460" target="_blank" rel="noopener">▶ 動画の 7:40〜「何番目かを探す」</a></p>
-<p><code>find</code> は 1 になっている場所の番号を返します（4 5 6 7）。2つ目に 1 を書くと、最初から数えて1個だけです。<code>k = find(T.temp &lt;= 60, 1)</code> は 4、<code>T.time(k)</code> は 15 です。</p>
-<h3>条件を組み合わせる</h3>
-<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=574" target="_blank" rel="noopener">▶ 動画の 9:34〜「条件を組み合わせる」</a></p>
-<p><code>&amp;</code> は「かつ」（両方に合うときだけ 1）、<code>|</code> は「または」（どちらか片方でも合えば 1）です。40℃より高くて 60℃以下なのは 15・20 分、70℃以上または 40℃以下なのは 0・5・25・30 分です。</p>
-<h3>表から行を取り出す</h3>
-<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=691" target="_blank" rel="noopener">▶ 動画の 11:31〜「表から行を取り出す」</a></p>
-<p><code>T(T.temp &lt;= 60, :)</code> は、カンマの前が行（条件の式）、後ろが列（<code>:</code> は全部）。4行2列の表のまま取り出すので、列の名前も残ります。温度だけ欲しいならドット、時間と温度を表で見たいなら丸かっこを使います。</p>
-<h3>ふたあり・ふたなしで比べる（<code>coffee_lid.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=772" target="_blank" rel="noopener">▶ 動画の 12:52〜「ふたあり・ふたなしで比べる」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_lid.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="coffee_lid.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/coffee_lid.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% ふたなし・ふたありで、60℃以下になった時間と温度の差を比べる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_lid.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/coffee_lid.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/matlab/coffee_lid.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% ふたなし・ふたありで、60℃以下になった時間と温度の差を比べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」</span>
 </span><span class="ln">T = readtable(<span class="s">&#x27;coffee2.csv&#x27;</span>);
 </span><span class="ln">k = find(T.open &lt;= <span class="n">60</span>, <span class="n">1</span>)    <span class="c">% ふたなし → 4</span>
@@ -98,11 +407,9 @@
 </span><span class="ln">T.lid - T.open               <span class="c">% 温度の差 → 0 7 10 12 12 12 12</span>
 </span><span class="ln">T.time(T.lid - T.open &gt;= <span class="n">10</span>) <span class="c">% 差が 10 以上の時間 → 10 15 20 25 30</span>
 </span></code></pre></div>
-<p>60℃以下になったのは、ふたなし 15 分・ふたあり 20 分。列どうしは引き算でき、差（ふたあり − ふたなし）は 0 7 10 12 12 12 12、差が 10℃以上の時間は 10・15・20・25・30 分です。</p>
-<h2 id="s4">つまずきやすい所（<code>coffee_pitfalls.m</code>）</h2>
 <p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=998" target="_blank" rel="noopener">▶ 動画の 16:38〜「うまくいかないとき」</a></p>
 <p>エラーが出ないのにまちがった答えになる例を、わざと試すスクリプトです。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_pitfalls.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="coffee_pitfalls.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/coffee_pitfalls.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% つまずきやすい所を、わざと試してみる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_pitfalls.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/coffee_pitfalls.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/matlab/coffee_pitfalls.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% つまずきやすい所を、わざと試してみる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」</span>
 </span><span class="ln">T = readtable(<span class="s">&#x27;coffee2.csv&#x27;</span>);
 </span><span class="ln"><span class="c">% (1) = が1つだと、比べずに書き換えてしまう（90 が 60 になる）</span>
@@ -118,12 +425,27 @@
 </span><span class="ln"><span class="c">% (4) 小数どうしを == で比べると、合わないことがある</span>
 </span><span class="ln"><span class="n">0.1</span> + <span class="n">0.2</span> == <span class="n">0.3</span>                 <span class="c">% → 0</span>
 </span></code></pre></div>
-<ul><li><code>T.open(1) = 60</code> は比べるのではなく、90 を 60 に書き換えます。CSV はそのままなので、読み込み直せば元どおり。比べるなら <code>==</code> です。</li><li><code>40 &lt; T.open &lt;= 60</code> は左から順に計算され、<code>40 &lt; T.open</code> の 1 や 0 を 60 と比べるので、全部 1 になります。条件は1つずつ最後まで書いて、<code>&amp;</code> でつなぎます。</li><li>合うものがないと、<code>find</code> は空っぽを返します（エラーではない）。1つでもあるかは <code>any</code> で調べられます。</li><li>コンピューターの中の小数はほんの少しずれることがあり、<code>0.1 + 0.2 == 0.3</code> は 0 になります。小数どうしを <code>==</code> で比べるときは気をつけます（今回の整数のデータなら心配いりません）。</li></ul>
-<h2 id="s5">比べる記号</h2>
-<ul><li><code>&gt;</code> より大きい　<code>&lt;</code> より小さい　<code>&gt;=</code> 以上　<code>&lt;=</code> 以下　<code>==</code> 等しい　<code>~=</code> 等しくない（どれも半角で打ちます）</li><li>日本語配列のキーボードでは、<code>~</code> は Shift ＋「へ」、<code>&amp;</code> は Shift ＋「6」、<code>|</code> は Shift ＋「¥」のキーです。</li></ul>
-<h2 id="s6">MATLAB と Octave の違い</h2>
-<p>GNU Octave 11.3 には <code>readtable</code> が入っていません。Octave では、<code>csvread</code> で数の行列として読み込めば、同じように試せます。表ではなく数の行列なので、<code>T.temp</code> のような列の名前は使えません。列は <code>D(:,2)</code> のように番号で取り出します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_conditions_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="coffee_conditions_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/coffee_conditions_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% coffee_conditions.m と同じことを、GNU Octave で試す形（説明用の例）</span>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="06_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じことをする短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_06_octave</code> を現在のフォルダーにして、<code>coffee_find_octave</code> と打つ。</li><li>ふたなし 15 分、ふたあり 20 分と出ます。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/coffee_find_octave.m" download><code>coffee_find_octave.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。limit 以下になった最初の時間を、ふたなし・ふたありで調べます</td></tr><tr><td><a href="octave/coffee_conditions_octave.m" download><code>coffee_conditions_octave.m</code></a></td><td>比べる式・論理インデックス・find・&amp; と |・行の取り出し</td></tr><tr><td><a href="octave/coffee.csv" download><code>coffee.csv</code></a></td><td>時間 <code>time</code> と温度 <code>temp</code>（5本目と同じ）</td></tr><tr><td><a href="octave/coffee2.csv" download><code>coffee2.csv</code></a></td><td>時間 <code>time</code>、ふたなし <code>open</code>、ふたあり <code>lid</code>（5本目と同じ）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_find_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/coffee_find_octave.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% coffee_find.m と同じことを、GNU Octave で試す形（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」</span>
+</span><span class="ln"><span class="c">% Octave には readtable がないので、csvread で読み、列は番号で取り出す（2列目 open、3列目 lid）</span>
+</span><span class="ln">D = csvread(<span class="s">&#x27;coffee2.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">t = D(:,<span class="n">1</span>);
+</span><span class="ln"><span class="c">% 何度以下を探すか</span>
+</span><span class="ln hl">limit = <span class="n">60</span>;
+</span><span class="ln"><span class="c">% ふたなし（2列目）</span>
+</span><span class="ln">k = find(D(:,<span class="n">2</span>) &lt;= limit, <span class="n">1</span>);
+</span><span class="ln">t(k)
+</span><span class="ln"><span class="c">% ふたあり（3列目）</span>
+</span><span class="ln">k = find(D(:,<span class="n">3</span>) &lt;= limit, <span class="n">1</span>);
+</span><span class="ln">t(k)
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_conditions_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/coffee_conditions_octave.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% coffee_conditions.m と同じことを、GNU Octave で試す形（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」</span>
 </span><span class="ln"><span class="c">% Octave には readtable がないので、csvread で数の行列として読む。</span>
 </span><span class="ln"><span class="c">% 「1, 0」は 1行目の見出しを飛ばす指定（行と列は 0 から数える）。列は名前ではなく番号で取り出す。</span>
@@ -141,26 +463,42 @@
 </span><span class="ln">t(temp &gt;= <span class="n">70</span> | temp &lt;= <span class="n">40</span>)   <span class="c">% → 0 5 25 30</span>
 </span><span class="ln">D(temp &lt;= <span class="n">60</span>, :)             <span class="c">% 条件に合う行（表ではなく数の行列）</span>
 </span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_find_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="coffee_find_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=06/coffee_find_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% coffee_find.m と同じことを、GNU Octave で試す形（説明用の例）</span>
-</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 6本目「条件でデータを探す」</span>
-</span><span class="ln"><span class="c">% Octave には readtable がないので、csvread で読み、列は番号で取り出す（2列目 open、3列目 lid）</span>
-</span><span class="ln">D = csvread(<span class="s">&#x27;coffee2.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
-</span><span class="ln">t = D(:,<span class="n">1</span>);
-</span><span class="ln"><span class="c">% 何度以下を探すか</span>
-</span><span class="ln">limit = <span class="n">60</span>;
-</span><span class="ln"><span class="c">% ふたなし（2列目）</span>
-</span><span class="ln">k = find(D(:,<span class="n">2</span>) &lt;= limit, <span class="n">1</span>);
-</span><span class="ln">t(k)
-</span><span class="ln"><span class="c">% ふたあり（3列目）</span>
-</span><span class="ln">k = find(D(:,<span class="n">3</span>) &lt;= limit, <span class="n">1</span>);
-</span><span class="ln">t(k)
-</span></code></pre></div>
+<h3>動画の MATLAB のコードとの違い</h3>
+<p>GNU Octave 11.3 には <code>readtable</code> が入っていません。Octave では、<code>csvread</code> で数の行列として読み込めば、同じように試せます。表ではなく数の行列なので、<code>T.temp</code> のような列の名前は使えません。列は <code>D(:,2)</code> のように番号で取り出します。</p>
 <ul><li><code>csvread</code> の「1, 0」は、1行目の見出しを飛ばして読むための指定です（行と列は 0 から数えます）。</li><li>表示の形は MATLAB と少し違います。たとえば空っぽの答えは、MATLAB では <code>0×1 empty double column vector</code>、Octave では <code>[](0x1)</code> と出ます。</li></ul>
-<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の最後の形でわかること</h2>
+<p>ふたなし 15 分、ふたあり 20 分と出ます。出てくるのは「測ったデータの中で、初めて limit 以下だった時間」です（5分ごとのデータなので、ちょうど何分何秒で下がったかまではわかりません）。</p>
+<p>limit を 50 にすると、ふたなし 20 分、ふたあり 30 分です。合うデータが1つもないとき（<code>limit = 30;</code> など）は、エラーではなく、空っぽの答えになります。同じ数は変数にして1か所に書いておくと、直し忘れが起きにくくなります。</p>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>数を比べる・全部のデータと比べる</h3>
+<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=175" target="_blank" rel="noopener">▶ 動画の 2:55〜「数を比べる」</a></p>
+<ul><li>比べる式の答えは、いつも 1（そのとおり、true）か 0（ちがう、false）。これを論理値といいます。</li><li><code>T.temp &lt;= 60</code> は、温度を1つずつ 60 と比べて、同じ順番で 0 0 0 1 1 1 1 と並べます。</li><li><code>sum</code> で 1 と 0 を全部足すと、1 の数（条件に合う数）になります。7回のうち 4回が 60℃以下です。</li></ul>
+<h3>条件に合うデータを取り出す</h3>
+<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=371" target="_blank" rel="noopener">▶ 動画の 6:11〜「条件に合うデータを取り出す」</a></p>
+<p>かっこの中に比べる式を書くと、1 の場所だけを取り出せます（論理インデックス）。<code>T.temp(T.temp &lt;= 60)</code> は 51 45 40 36、温度の条件で時間の列から取り出す <code>T.time(T.temp &lt;= 60)</code> は 15 20 25 30 です。同じ行どうしが、同じ時に測ったデータです。</p>
+<h3>何番目かを探す</h3>
+<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=460" target="_blank" rel="noopener">▶ 動画の 7:40〜「何番目かを探す」</a></p>
+<p><code>find</code> は 1 になっている場所の番号を返します（4 5 6 7）。2つ目に 1 を書くと、最初から数えて1個だけです。<code>k = find(T.temp &lt;= 60, 1)</code> は 4、<code>T.time(k)</code> は 15 です。</p>
+<h3>条件を組み合わせる</h3>
+<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=574" target="_blank" rel="noopener">▶ 動画の 9:34〜「条件を組み合わせる」</a></p>
+<p><code>&amp;</code> は「かつ」（両方に合うときだけ 1）、<code>|</code> は「または」（どちらか片方でも合えば 1）です。40℃より高くて 60℃以下なのは 15・20 分、70℃以上または 40℃以下なのは 0・5・25・30 分です。</p>
+<h3>表から行を取り出す</h3>
+<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=691" target="_blank" rel="noopener">▶ 動画の 11:31〜「表から行を取り出す」</a></p>
+<p><code>T(T.temp &lt;= 60, :)</code> は、カンマの前が行（条件の式）、後ろが列（<code>:</code> は全部）。4行2列の表のまま取り出すので、列の名前も残ります。温度だけ欲しいならドット、時間と温度を表で見たいなら丸かっこを使います。</p>
+<h3>ふたあり・ふたなしで比べる</h3>
+<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=772" target="_blank" rel="noopener">▶ 動画の 12:52〜「ふたあり・ふたなしで比べる」</a></p>
+<p>60℃以下になったのは、ふたなし 15 分・ふたあり 20 分。列どうしは引き算でき、差（ふたあり − ふたなし）は 0 7 10 12 12 12 12、差が 10℃以上の時間は 10・15・20・25・30 分です。</p>
+<h2 id="s4">つまずきやすい所</h2>
+<p class="time"><a href="https://youtu.be/9oyxUuDgCdA?t=998" target="_blank" rel="noopener">▶ 動画の 16:38〜「うまくいかないとき」</a></p>
+<p>エラーが出ないのに、まちがった答えになる例です。</p>
+<ul><li><code>T.open(1) = 60</code> は比べるのではなく、90 を 60 に書き換えます。CSV はそのままなので、読み込み直せば元どおり。比べるなら <code>==</code> です。</li><li><code>40 &lt; T.open &lt;= 60</code> は左から順に計算され、<code>40 &lt; T.open</code> の 1 や 0 を 60 と比べるので、全部 1 になります。条件は1つずつ最後まで書いて、<code>&amp;</code> でつなぎます。</li><li>合うものがないと、<code>find</code> は空っぽを返します（エラーではない）。1つでもあるかは <code>any</code> で調べられます。</li><li>コンピューターの中の小数はほんの少しずれることがあり、<code>0.1 + 0.2 == 0.3</code> は 0 になります。小数どうしを <code>==</code> で比べるときは気をつけます（今回の整数のデータなら心配いりません）。</li></ul>
+<h2 id="s5">比べる記号</h2>
+<ul><li><code>&gt;</code> より大きい　<code>&lt;</code> より小さい　<code>&gt;=</code> 以上　<code>&lt;=</code> 以下　<code>==</code> 等しい　<code>~=</code> 等しくない（どれも半角で打ちます）</li><li>日本語配列のキーボードでは、<code>~</code> は Shift ＋「へ」、<code>&amp;</code> は Shift ＋「6」、<code>|</code> は Shift ＋「¥」のキーです。</li></ul>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：行列、番号は 1 から</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コマンドウィンドウ、変数、スクリプトの保存</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：関数のしくみ</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：前回。CSV ファイル、readtable、T.temp で列を取り出す</li></ul>
-<h2 id="s8">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。パソコンのファイルを画面にドラッグしても、現在のフォルダーに入ります。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。<code>*_octave.m</code> のファイルは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s9">出典・参考</h2>
+<h2 id="s7">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/find-array-elements-that-meet-a-condition.html" target="_blank" rel="noopener">条件を満たす配列要素の検索（MATLAB ドキュメント。比べる記号、&amp; と |、論理インデックス）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.gt.html" target="_blank" rel="noopener">gt</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.eq.html" target="_blank" rel="noopener">eq</a>（MATLAB ドキュメント。比べた答えは logical）</li><li><a href="https://www.mathworks.com/help/matlab/ref/find.html" target="_blank" rel="noopener">find</a>・<a href="https://www.mathworks.com/help/matlab/ref/any.html" target="_blank" rel="noopener">any</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/operator-precedence.html" target="_blank" rel="noopener">演算子の優先順位（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/access-data-in-a-table.html" target="_blank" rel="noopener">table 内のデータへのアクセス（MATLAB ドキュメント。条件に合う行を取り出す）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/readtable.html" target="_blank" rel="noopener">readtable（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_env/access-files-in-matlab-online.html" target="_blank" rel="noopener">Access Files in MATLAB Online（MATLAB ドキュメント。ファイルのアップロード）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

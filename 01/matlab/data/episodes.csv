@@ -1,0 +1,41 @@
+episode,title,product,scope
+1,MATLABってそもそも何？,MATLAB,全部
+2,MATLABを動かしてみる,MATLAB,全部
+3,繰り返しと条件分岐,MATLAB,全部
+4,Simulinkってなに？,Simulink,全部
+5,データを読み込んでグラフに,MATLAB,全部
+6,条件でデータを探す,MATLAB,全部
+7,近似直線と近似曲線,MATLAB,全部
+8,ファイルをまとめて処理,MATLAB,全部
+9,微分方程式を ode45 で解く,MATLAB,全部
+10,FFT で周波数を調べる,MATLAB,全部
+11,測定データのノイズを減らす,MATLAB,全部
+12,測定データを積分・微分する,MATLAB,全部
+13,連立方程式を行列で解く,MATLAB,全部
+14,論文・発表に使えるグラフ,MATLAB,全部
+15,測ったデータの欠け（NaN）の扱い,MATLAB,全部
+16,構造体とセル配列,MATLAB,全部
+17,測った値のばらつき,MATLAB,全部
+18,データに式を当てはめる,MATLAB,全部
+19,方程式を fzero で解く,MATLAB,全部
+20,関数ファイルを作る,MATLAB,全部
+21,2次元のデータをグラフに,MATLAB,全部
+22,散布図と相関係数,MATLAB,全部
+23,表の間の値を補間で求める,MATLAB,全部
+24,fprintf と sprintf,MATLAB,全部
+25,ばねの振動を ode45 で解く,MATLAB,全部
+26,while で収束するまで繰り返す,MATLAB,全部
+27,式を integral で積分する,MATLAB,全部
+28,誤差の伝わり方を調べる,MATLAB,全部
+29,sort で並べ替える,MATLAB,全部
+30,条件ごとに平均を出す,MATLAB,全部
+31,ファイル名から条件を読む,MATLAB,全部
+32,for を使わずにまとめて計算,MATLAB,全部
+33,mod と floor で時刻を分ける,MATLAB,全部
+34,PID制御でモーターの回転数を合わせる,MATLAB,全部
+35,DCモーターの速度制御（研究実践編 #1）,Simulink,全部
+36,測定データの50 Hzの電源ノイズを取り除く,Signal Processing Toolbox,全部
+37,伝達関数とボード線図,Control System Toolbox,全部
+38,熱の伝わり方を差分法で,MATLAB,全部
+39,分圧とRC回路,Control System Toolbox,一部
+40,小数の計算のずれ,MATLAB,全部

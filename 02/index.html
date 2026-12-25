@@ -14,18 +14,535 @@
 <p class="badge">MATLAB入門 2本目</p>
 <h1>MATLABを動かしてみる</h1>
 <div class="tags"><span class="tag tA">プログラムの書き方</span></div>
-<p class="lead">コマンドウィンドウでの計算、変数、セミコロン、行列の掛け算、グラフ、スクリプトへの保存まで、MATLAB の基本操作を動かしてみる回です。最後にサインとコサインのグラフを描く <code>mygraph.m</code> を作ります。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/-qyyPI2Taog" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="02_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">結果の数は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>mygraph.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_02</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（最後の <code>.m</code> は付けない）を打つと動きます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="mygraph.m" download><code>mygraph.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。サインとコサインのグラフが出ます。</td></tr><tr><td><a href="calc_basics.m" download><code>calc_basics.m</code></a></td><td>電卓として計算する・変数に入れる・セミコロン（「電卓として使う」の章）</td></tr><tr><td><a href="matrix_mult.m" download><code>matrix_mult.m</code></a></td><td>行列の掛け算 <code>*</code> と、同じ場所どうしの掛け算 <code>.*</code>（「行列を計算する」の章）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません。</p>
-<h2 id="s2">動画の最後の形（<code>mygraph.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=364" target="_blank" rel="noopener">▶ 動画の 6:04〜「ファイルに保存する」</a></p>
-<p>現在のフォルダーに <code>mygraph.m</code> の名前で保存して、コマンドウィンドウで <code>mygraph</code> と打つか、エディターの「実行」ボタンを押すと動きます。上から順番にまとめて実行されます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">mygraph.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="mygraph.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/mygraph.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% サインとコサインのグラフを重ねて描く（説明用の例）</span>
+<p class="lead">コマンドウィンドウでの計算、変数、セミコロン、行列の掛け算、グラフ、スクリプトへの保存まで、MATLAB の基本操作を動かしてみる回です。MATLAB を持っている人向けには、測った数を貼り付けるだけで集計とグラフができる道具を用意しました。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/-qyyPI2Taog" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">電圧と電流の数は、説明のために作った例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の最後の形（<code>mygraph.m</code>）</a></li><li><a href="#s3">動画の各章</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="02_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画で使った計算・行列・グラフを、実験の「とりあえず見る」作業に使える形に広げた版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+<h3>できること</h3>
+<ul><li>表計算ソフトやノートから<strong>貼り付けた文字を、数の表に直す</strong>（全角の数字・見出しと単位・欠けに対応。読めない文字は場所を出す）</li><li>個数・平均・標準偏差・標準誤差・中央値・最大最小・欠けの数を、量ごとに1つの表にする</li><li>測った順の点と、値のちらばりを1枚の図にする（だんだんずれていないか、1つだけ飛んでいないかを見る）</li><li>行列の掛け算を「1×5 + 2×7 = 19」のような式で出す（手計算の答え合わせ）</li><li>グラフの刻みを、どこまで細かくすればよいかを、本当の曲線とのずれの大きさで決める</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_02_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の数で使うときは、<code>main.m</code> の <code>pasted</code>（黄色の行）を書きかえる。1行が1回ぶん、列はタブ・カンマ・空白のどれかで区切る。</li><li>表計算ソフトでコピーした直後なら、<code>pasted = clipboard(&quot;paste&quot;);</code> と書けば、貼り付けもいりません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/parsePasted.m" download><code>parsePasted.m</code></a></td><td>貼り付けた文字を、数の行列・列の名前・単位に直す関数</td></tr><tr><td><a href="matlab/quickLook.m" download><code>quickLook.m</code></a></td><td>個数・平均・ばらつきなどを表にする関数</td></tr><tr><td><a href="matlab/plotQuickLook.m" download><code>plotQuickLook.m</code></a></td><td>測った順の点と、ちらばりの図を描く関数</td></tr><tr><td><a href="matlab/explainProduct.m" download><code>explainProduct.m</code></a></td><td>行列の掛け算の1か所を、式で見せる関数</td></tr><tr><td><a href="matlab/stepError.m" download><code>stepError.m</code></a></td><td>刻みごとに、折れ線と本当の曲線のずれを調べる関数</td></tr><tr><td><a href="matlab/tests/testQuickLook.m" download><code>tests/testQuickLook.m</code></a></td><td>自動テスト（13個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 測った数を貼り付けて、集計とグラフをまとめて作る（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 貼り付けた文字を数に直す（全角の数字・欠け・見出しがあっても読む）</span>
+</span><span class="ln"><span class="c">%   2. 個数・平均・標準偏差・最大最小を表にして、図といっしょに残す</span>
+</span><span class="ln"><span class="c">%   3. 行列の掛け算を、手で計算する式で確かめる</span>
+</span><span class="ln"><span class="c">%   4. グラフの刻みを、どこまで細かくすればよいかを数で決める</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の数で使うときは、下の pasted を書きかえる。</span>
+</span><span class="ln"><span class="c">%         表計算ソフトでコピーした直後なら pasted = clipboard(&quot;paste&quot;); でもよい。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln"><span class="c">% 測った数（説明用の例）。全角の「５０．１」と、測りそこねた「-」を、わざと入れてある</span>
+</span><span class="ln hl">pasted = [
+</span><span class="ln hl">    <span class="s">&quot;電圧 [V], 電流 [mA]&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;5.01, 50.2&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;4.99, 49.8&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;5.02, 50.3&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;5.00, ５０．１&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;4.98, 49.7&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;5.01, 50.1&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;5.03, -&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;5.00, 50.0&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;4.99, 49.9&quot;</span>
+</span><span class="ln hl">    <span class="s">&quot;5.01, 50.2&quot;</span>];
+</span><span class="ln hl">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>];                         <span class="c">% 掛け算を確かめる行列（動画と同じ）</span>
+</span><span class="ln hl">B = [<span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span>];
+</span><span class="ln hl">steps        = [<span class="n">0.5</span> <span class="n">0.1</span> <span class="n">0.01</span>];          <span class="c">% くらべる刻み [rad]（0.1 と 0.5 は動画で使った数）</span>
+</span><span class="ln hl">targetError  = <span class="n">0.002</span>;                   <span class="c">% グラフのずれを、これより小さくしたい</span>
+</span><span class="ln hl">resultFolder = <span class="s">&quot;results&quot;</span>;               <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 貼り付けた文字を数に直す</span>
+</span><span class="ln">D = parsePasted(pasted);
+</span><span class="ln">fprintf(<span class="s">&quot;%d 行 %d 列の数を読みました。\n&quot;</span>, size(D.X))
+</span><span class="ln"><span class="k">if</span> ~isempty(D.skipped)
+</span><span class="ln">    disp(D.skipped)                     <span class="c">% 数にできなかった文字があれば見せる</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 集計とグラフ</span>
+</span><span class="ln">S = quickLook(D.X, D.names, D.units);
+</span><span class="ln">disp(S)
+</span><span class="ln">figLook = plotQuickLook(D.X, S);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 行列の掛け算を、式で確かめる</span>
+</span><span class="ln">C = A * B;
+</span><span class="ln"><span class="k">for</span> row = <span class="n">1</span>:size(C, <span class="n">1</span>)
+</span><span class="ln">    <span class="k">for</span> column = <span class="n">1</span>:size(C, <span class="n">2</span>)
+</span><span class="ln">        fprintf(<span class="s">&quot;C(%d,%d)：%s\n&quot;</span>, row, column, explainProduct(A, B, row, column))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&quot;同じ場所どうしの掛け算 A.*B は\n&quot;</span>)
+</span><span class="ln">disp(A .* B)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. サインとコサインのグラフと、刻みの細かさ</span>
+</span><span class="ln">E = stepError(@sin, [<span class="n">0</span> <span class="n">2</span>*pi], steps);
+</span><span class="ln">disp(E)
+</span><span class="ln">good = E.step(find(E.maxError &lt; targetError, <span class="n">1</span>));   <span class="c">% 刻みは大きい順に並べてある</span>
+</span><span class="ln"><span class="k">if</span> isempty(good)
+</span><span class="ln">    warning(<span class="s">&quot;main:noGoodStep&quot;</span>, <span class="s">&quot;どの刻みも、ずれが %g より大きいです。steps に細かい刻みを足してください。&quot;</span>, targetError)
+</span><span class="ln">    good = min(steps);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&quot;ずれを %g より小さくするには、刻み %g で足ります。\n&quot;</span>, targetError, good)
+</span><span class="ln"> 
+</span><span class="ln">figWave = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">14</span> <span class="n">8</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">x = <span class="n">0</span>:good:<span class="n">2</span>*pi;
+</span><span class="ln">plot(x, sin(x), <span class="s">&quot;-&quot;</span>, LineWidth=<span class="n">1.5</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(x, cos(x), <span class="s">&quot;--&quot;</span>, LineWidth=<span class="n">1.5</span>)
+</span><span class="ln">x = <span class="n">0</span>:max(steps):<span class="n">2</span>*pi;
+</span><span class="ln">plot(x, sin(x), <span class="s">&quot;.-&quot;</span>, Color=[<span class="n">0.5</span> <span class="n">0.5</span> <span class="n">0.5</span>], MarkerSize=<span class="n">10</span>)
+</span><span class="ln">hold off
+</span><span class="ln">title(<span class="s">&quot;サインとコサイン&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">legend(<span class="s">&quot;sin（刻み &quot;</span> + good + <span class="s">&quot;）&quot;</span>, <span class="s">&quot;cos（刻み &quot;</span> + good + <span class="s">&quot;）&quot;</span>, <span class="s">&quot;sin（刻み &quot;</span> + max(steps) + <span class="s">&quot;）&quot;</span>, ...
+</span><span class="ln">    Location=<span class="s">&quot;southoutside&quot;</span>, Orientation=<span class="s">&quot;horizontal&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">xlabel(<span class="s">&quot;x [rad]&quot;</span>)
+</span><span class="ln">ylabel(<span class="s">&quot;値&quot;</span>)
+</span><span class="ln">xlim([<span class="n">0</span> <span class="n">2</span>*pi])
+</span><span class="ln">grid on
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(resultFolder)
+</span><span class="ln">    mkdir(resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(S, fullfile(resultFolder, <span class="s">&quot;summary.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(E, fullfile(resultFolder, <span class="s">&quot;step_error.csv&quot;</span>))
+</span><span class="ln">exportgraphics(figLook, fullfile(resultFolder, <span class="s">&quot;quicklook.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(figLook, fullfile(resultFolder, <span class="s">&quot;quicklook.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">exportgraphics(figWave, fullfile(resultFolder, <span class="s">&quot;sine_cosine.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(figWave, fullfile(resultFolder, <span class="s">&quot;sine_cosine.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<p><code>main</code> を動かすと、こうなります（MATLAB R2026b で動かした結果）。例のデータには、全角で打った「５０．１」と、測りそこねた「-」をわざと入れてあります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（前半）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">10 行 2 列の数を読みました。
+</span><span class="ln">     name     unit    count    missing     mean       std          se       median    min     max
+</span><span class="ln">    ______    ____    _____    _______    ______    ________    ________    ______    ____    ____
+</span><span class="ln"> 
+</span><span class="ln">    &quot;電圧&quot;    &quot;V&quot;      10         0        5.004    0.015055    0.004761    5.005     4.98    5.03
+</span><span class="ln">    &quot;電流&quot;    &quot;mA&quot;      9         1       50.033         0.2    0.066667     50.1     49.7    50.3
+</span><span class="ln"> 
+</span><span class="ln">C(1,1)：1×5 + 2×7 = 19
+</span><span class="ln">C(1,2)：1×6 + 2×8 = 22
+</span><span class="ln">C(2,1)：3×5 + 4×7 = 43
+</span><span class="ln">C(2,2)：3×6 + 4×8 = 50
+</span></code></pre></div>
+<p>全角の数字も数として読まれ、電流の欠けは1個と数えられています。欠けた所は 0 ではなく NaN になり、平均には入りません。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（後半：グラフの刻み）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">    step    points     maxError
+</span><span class="ln">    ____    ______    __________
+</span><span class="ln"> 
+</span><span class="ln">     0.5      13        0.031064
+</span><span class="ln">     0.1      63       0.0012493
+</span><span class="ln">    0.01     629      1.2498e-05
+</span><span class="ln"> 
+</span><span class="ln">ずれを 0.002 より小さくするには、刻み 0.1 で足ります。
+</span></code></pre></div>
+<p>動画でカクカクした刻み 0.5 は、本当のサインから最大で約 0.03 ずれています。刻みを 10 分の 1 にすると、ずれはおよそ 100 分の 1 になります。<code>results</code> フォルダーには、集計の表（CSV）と2つの図（PDF と PNG）が残ります。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">parsePasted.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/parsePasted.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/matlab/parsePasted.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> D = parsePasted(text)
+</span><span class="ln"><span class="c">%PARSEPASTED 表計算ソフトやノートから貼り付けた文字を、数の表に直す</span>
+</span><span class="ln"><span class="c">%   D = parsePasted(text) は、改行で行、タブ・カンマ・空白のどれかで列に分ける。</span>
+</span><span class="ln"><span class="c">%   コピーしたものをそのまま使うときは D = parsePasted(clipboard(&quot;paste&quot;))。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   D.X        数の行列。欠けている所・数にできない所は NaN</span>
+</span><span class="ln"><span class="c">%   D.names    列の名前（1 行目が見出しのとき。なければ x1, x2, …）</span>
+</span><span class="ln"><span class="c">%   D.units    単位（見出しが「電圧 [V]」の形のとき）</span>
+</span><span class="ln"><span class="c">%   D.skipped  数にできなかった文字の一覧（row・column・text の表）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   全角の数字・記号・空白は、半角に直してから読む。空のマス・「-」・NaN・N/A は欠けとみなす。</span>
+</span><span class="ln"><span class="c">%   見出しに空白が入るときは、列をタブかカンマで区切る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    text (:,<span class="n">1</span>) string {mustBeNonmissing}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">rows = splitlines(toHalfWidth(join(text, newline)));
+</span><span class="ln">rows = rows(strlength(strtrim(rows)) &gt; <span class="n">0</span>);         <span class="c">% 空の行は飛ばす</span>
+</span><span class="ln"><span class="k">if</span> isempty(rows)
+</span><span class="ln">    error(<span class="s">&quot;parsePasted:empty&quot;</span>, <span class="s">&quot;貼り付けた文字が空です。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">tab = sprintf(<span class="s">&quot;\t&quot;</span>);
+</span><span class="ln"><span class="k">if</span> any(contains(rows, tab))                         <span class="c">% 区切りの文字を決める</span>
+</span><span class="ln">    cells = arrayfun(@(r) split(r, tab).&#x27;, rows, UniformOutput=false);
+</span><span class="ln"><span class="k">elseif</span> any(contains(rows, <span class="s">&quot;,&quot;</span>))
+</span><span class="ln">    cells = arrayfun(@(r) split(r, <span class="s">&quot;,&quot;</span>).&#x27;, rows, UniformOutput=false);
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    cells = arrayfun(@(r) split(regexprep(strtrim(r), <span class="s">&quot;\s+&quot;</span>, <span class="s">&quot; &quot;</span>), <span class="s">&quot; &quot;</span>).&#x27;, rows, UniformOutput=false);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">count = cellfun(@numel, cells);
+</span><span class="ln"><span class="k">if</span> any(count ~= count(<span class="n">1</span>))
+</span><span class="ln">    k = find(count ~= count(<span class="n">1</span>), <span class="n">1</span>);
+</span><span class="ln">    error(<span class="s">&quot;parsePasted:raggedRows&quot;</span>, <span class="s">&quot;%d 行目は %d 列、1 行目は %d 列です。列の数をそろえてください。&quot;</span>, ...
+</span><span class="ln">        k, count(k), count(<span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">C = strtrim(vertcat(cells{:}));
+</span><span class="ln"> 
+</span><span class="ln">isBlank = ismember(upper(C), [<span class="s">&quot;&quot;</span> <span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;NAN&quot;</span> <span class="s">&quot;N/A&quot;</span> <span class="s">&quot;NA&quot;</span>]);
+</span><span class="ln">X = str2double(C);
+</span><span class="ln">X(imag(X) ~= <span class="n">0</span>) = NaN;                              <span class="c">% 「5i」のような文字は数とみなさない</span>
+</span><span class="ln">X = real(X);
+</span><span class="ln"> 
+</span><span class="ln">n = size(C, <span class="n">2</span>);
+</span><span class="ln">D.names = <span class="s">&quot;x&quot;</span> + (<span class="n">1</span>:n);
+</span><span class="ln">D.units = strings(<span class="n">1</span>, n);
+</span><span class="ln"><span class="k">if</span> size(C, <span class="n">1</span>) &gt; <span class="n">1</span> &amp;&amp; all(isnan(X(<span class="n">1</span>, :)) &amp; ~isBlank(<span class="n">1</span>, :))   <span class="c">% 1 行目が見出し</span>
+</span><span class="ln">    <span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">        part = regexp(C(<span class="n">1</span>, k), <span class="s">&quot;^(.*?)\s*[\[(](.*)[\])]$&quot;</span>, <span class="s">&quot;tokens&quot;</span>, <span class="s">&quot;once&quot;</span>);
+</span><span class="ln">        <span class="k">if</span> isempty(part)
+</span><span class="ln">            D.names(k) = C(<span class="n">1</span>, k);
+</span><span class="ln">        <span class="k">else</span>
+</span><span class="ln">            D.names(k) = part(<span class="n">1</span>);
+</span><span class="ln">            D.units(k) = part(<span class="n">2</span>);
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    C(<span class="n">1</span>, :) = [];  X(<span class="n">1</span>, :) = [];  isBlank(<span class="n">1</span>, :) = [];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">lost = isnan(X) &amp; ~isBlank;
+</span><span class="ln">[row, column] = find(lost);
+</span><span class="ln">D.X = X;
+</span><span class="ln">D.skipped = table(row(:), column(:), reshape(C(lost), [], <span class="n">1</span>), VariableNames=[<span class="s">&quot;row&quot;</span> <span class="s">&quot;column&quot;</span> <span class="s">&quot;text&quot;</span>]);
+</span><span class="ln"><span class="k">if</span> ~isempty(row)
+</span><span class="ln">    warning(<span class="s">&quot;parsePasted:notNumber&quot;</span>, <span class="s">&quot;数にできない文字が %d 個ありました（例：「%s」）。欠け（NaN）にします。&quot;</span>, ...
+</span><span class="ln">        numel(row), D.skipped.text(<span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> s = toHalfWidth(s)
+</span><span class="ln">code = double(char(s));
+</span><span class="ln">hit = code &gt;= <span class="n">65281</span> &amp; code &lt;= <span class="n">65374</span>;                <span class="c">% 全角の英数字と記号</span>
+</span><span class="ln">code(hit) = code(hit) - <span class="n">65248</span>;
+</span><span class="ln">code(code == <span class="n">12288</span>) = <span class="n">32</span>;                           <span class="c">% 全角の空白</span>
+</span><span class="ln">code(ismember(code, [<span class="n">8208</span> <span class="n">8209</span> <span class="n">8211</span> <span class="n">8722</span>])) = <span class="n">45</span>;   <span class="c">% 見た目の似たマイナス</span>
+</span><span class="ln">s = string(char(code));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">quickLook.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/quickLook.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/matlab/quickLook.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> S = quickLook(X, names, units)
+</span><span class="ln"><span class="c">%QUICKLOOK 測った数の、個数・平均・ばらつき・最大最小を 1 つの表にする</span>
+</span><span class="ln"><span class="c">%   S = quickLook(X) は、X の列ごとに 1 行の表を返す（1 行だけの並びは、1 つの量とみなす）。</span>
+</span><span class="ln"><span class="c">%   S = quickLook(X, names, units) で、名前と単位を付けられる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   count  使えた数の個数          missing  欠け（NaN）の個数</span>
+</span><span class="ln"><span class="c">%   mean   平均                    std      標準偏差（n-1 で割る）</span>
+</span><span class="ln"><span class="c">%   se     平均の標準誤差（std/√n）  median   真ん中の値（中央値）</span>
+</span><span class="ln"><span class="c">%   欠けは飛ばして計算する。使える数が 1 個のときは、ばらつきを決められないので std・se は NaN。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    X (:,:) double {mustBeNonempty, mustBeReal, mustBeNotInf}
+</span><span class="ln">    names (<span class="n">1</span>,:) string = strings(<span class="n">1</span>, <span class="n">0</span>)
+</span><span class="ln">    units (<span class="n">1</span>,:) string = strings(<span class="n">1</span>, <span class="n">0</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> isrow(X)
+</span><span class="ln">    X = X.&#x27;;                                        <span class="c">% 横に並べた数も、縦 1 列にそろえる</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">n = size(X, <span class="n">2</span>);
+</span><span class="ln"><span class="k">if</span> isempty(names)
+</span><span class="ln">    names = <span class="s">&quot;x&quot;</span> + (<span class="n">1</span>:n);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> isempty(units)
+</span><span class="ln">    units = strings(<span class="n">1</span>, n);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(names) ~= n || numel(units) ~= n
+</span><span class="ln">    error(<span class="s">&quot;quickLook:nameCount&quot;</span>, <span class="s">&quot;列は %d 個、名前は %d 個、単位は %d 個です。&quot;</span>, ...
+</span><span class="ln">        n, numel(names), numel(units))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">count = sum(~isnan(X), <span class="n">1</span>).&#x27;;
+</span><span class="ln"><span class="k">if</span> any(count == <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;quickLook:noData&quot;</span>, <span class="s">&quot;「%s」に使える数がありません。&quot;</span>, names(find(count == <span class="n">0</span>, <span class="n">1</span>)))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">spread = std(X, <span class="n">0</span>, <span class="n">1</span>, <span class="s">&quot;omitnan&quot;</span>).&#x27;;
+</span><span class="ln">spread(count &lt; <span class="n">2</span>) = NaN;
+</span><span class="ln"> 
+</span><span class="ln">S = table(names.&#x27;, units.&#x27;, count, size(X, <span class="n">1</span>) - count, mean(X, <span class="n">1</span>, <span class="s">&quot;omitnan&quot;</span>).&#x27;, spread, ...
+</span><span class="ln">    spread./sqrt(count), median(X, <span class="n">1</span>, <span class="s">&quot;omitnan&quot;</span>).&#x27;, min(X, [], <span class="n">1</span>).&#x27;, max(X, [], <span class="n">1</span>).&#x27;, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;name&quot;</span> <span class="s">&quot;unit&quot;</span> <span class="s">&quot;count&quot;</span> <span class="s">&quot;missing&quot;</span> <span class="s">&quot;mean&quot;</span> <span class="s">&quot;std&quot;</span> <span class="s">&quot;se&quot;</span> <span class="s">&quot;median&quot;</span> <span class="s">&quot;min&quot;</span> <span class="s">&quot;max&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeNotInf(X)
+</span><span class="ln"><span class="k">if</span> any(isinf(X), <span class="s">&quot;all&quot;</span>)
+</span><span class="ln">    error(<span class="s">&quot;quickLook:infinite&quot;</span>, <span class="s">&quot;無限大（Inf）が入っています。0 で割った所がないか確かめてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotQuickLook.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/plotQuickLook.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/matlab/plotQuickLook.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> fig = plotQuickLook(X, S)
+</span><span class="ln"><span class="c">%PLOTQUICKLOOK 測った順の点（左）と、値のちらばり（右）を、量ごとに描く</span>
+</span><span class="ln"><span class="c">%   X は測った数（列ごとに 1 つの量）、S は quickLook の表。</span>
+</span><span class="ln"><span class="c">%   線は平均、うすい帯は平均 ± 標準偏差。</span>
+</span><span class="ln"><span class="c">%   左で「だんだんずれていないか」「1 つだけ飛んでいないか」、右で「かたよっていないか」を見る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    X (:,:) double
+</span><span class="ln">    S table
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> isrow(X)
+</span><span class="ln">    X = X.&#x27;;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">n = size(X, <span class="n">2</span>);
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">16</span> <span class="n">5.5</span>*n], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, n, <span class="n">3</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">blue = [<span class="n">0</span> <span class="n">0.447</span> <span class="n">0.741</span>];
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    label = S.name(k);
+</span><span class="ln">    <span class="k">if</span> S.unit(k) ~= <span class="s">&quot;&quot;</span>
+</span><span class="ln">        label = label + <span class="s">&quot; [&quot;</span> + S.unit(k) + <span class="s">&quot;]&quot;</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    ax = nexttile(layout, [<span class="n">1</span> <span class="n">2</span>]);
+</span><span class="ln">    hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    <span class="k">if</span> ~isnan(S.std(k))
+</span><span class="ln">        low = S.mean(k) - S.std(k);
+</span><span class="ln">        patch(ax, [<span class="n">0</span> size(X,<span class="n">1</span>)+<span class="n">1</span> size(X,<span class="n">1</span>)+<span class="n">1</span> <span class="n">0</span>], [low low low+<span class="n">2</span>*S.std(k) low+<span class="n">2</span>*S.std(k)], blue, ...
+</span><span class="ln">            FaceAlpha=<span class="n">0.12</span>, EdgeColor=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    yline(ax, S.mean(k), <span class="s">&quot;-&quot;</span>, Color=blue)
+</span><span class="ln">    plot(ax, <span class="n">1</span>:size(X,<span class="n">1</span>), X(:, k), <span class="s">&quot;o&quot;</span>, Color=blue, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.2</span>)
+</span><span class="ln">    <span class="k">for</span> lost = find(isnan(X(:, k))).&#x27;               <span class="c">% 欠けた所に印を付ける</span>
+</span><span class="ln">        xline(ax, lost, <span class="s">&quot;:&quot;</span>, <span class="s">&quot;欠け&quot;</span>, LabelVerticalAlignment=<span class="s">&quot;bottom&quot;</span>)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    xlim(ax, [<span class="n">0</span> size(X,<span class="n">1</span>)+<span class="n">1</span>])
+</span><span class="ln">    ylabel(ax, label)
+</span><span class="ln">    grid(ax, <span class="s">&quot;on&quot;</span>), box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    <span class="k">if</span> k == n
+</span><span class="ln">        xlabel(ax, <span class="s">&quot;測った順番 [回目]&quot;</span>)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    limits = ylim(ax) + [-<span class="n">0.06</span> <span class="n">0.06</span>]*diff(ylim(ax));   <span class="c">% 端の点が枠に重ならないように、少し広げる</span>
+</span><span class="ln">    ylim(ax, limits)
+</span><span class="ln"> 
+</span><span class="ln">    ax = nexttile(layout);
+</span><span class="ln">    histogram(ax, X(:, k), edgesBetween(X(:, k)), Orientation=<span class="s">&quot;horizontal&quot;</span>, FaceColor=blue)
+</span><span class="ln">    ylim(ax, limits)                                <span class="c">% 左の図と縦の目盛りをそろえる</span>
+</span><span class="ln">    ax.YTickLabel = [];
+</span><span class="ln">    grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    <span class="k">if</span> k == n
+</span><span class="ln">        xlabel(ax, <span class="s">&quot;個数&quot;</span>)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">title(layout, <span class="s">&quot;点：測った値、線：平均、帯：平均 ± 標準偏差&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>, FontSize=<span class="n">10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> edges = edgesBetween(x)
+</span><span class="ln"><span class="c">% ヒストグラムの区切りを、値と値の真ん中に置く（値が線の上に乗ると、どちらの箱に入るかがあやふやになる）</span>
+</span><span class="ln">x = x(~isnan(x));
+</span><span class="ln">v = unique(x);
+</span><span class="ln"><span class="k">if</span> isscalar(v)
+</span><span class="ln">    edges = v + [-<span class="n">0.5</span> <span class="n">0.5</span>];
+</span><span class="ln">    <span class="k">return</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">step  = min(diff(v));                               <span class="c">% いちばん細かい間隔（表示の最小のけたにあたる）</span>
+</span><span class="ln">span  = v(<span class="k">end</span>) - v(<span class="n">1</span>) + step;
+</span><span class="ln">width = step*ceil(span/step/sqrt(numel(x)) - <span class="n">1e-6</span>); <span class="c">% 箱の数は、個数の平方根くらいまで</span>
+</span><span class="ln">edges = v(<span class="n">1</span>) - step/<span class="n">2</span> + width*(<span class="n">0</span>:ceil(span/width - <span class="n">1e-6</span>));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">explainProduct.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/explainProduct.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/matlab/explainProduct.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> [text, value] = explainProduct(A, B, row, column)
+</span><span class="ln"><span class="c">%EXPLAINPRODUCT 行列の掛け算 A*B の 1 か所を、手で計算する式の形で見せる</span>
+</span><span class="ln"><span class="c">%   [text, value] = explainProduct([1 2; 3 4], [5 6; 7 8], 1, 1) は</span>
+</span><span class="ln"><span class="c">%   text に &quot;1×5 + 2×7 = 19&quot;、value に 19 を返す。</span>
+</span><span class="ln"><span class="c">%   A の row 行目と、B の column 列目を、前から順に掛けて足している。</span>
+</span><span class="ln"><span class="c">%   手計算の答え合わせに使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    A (:,:) double {mustBeNonempty}
+</span><span class="ln">    B (:,:) double {mustBeNonempty}
+</span><span class="ln">    row    (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive}
+</span><span class="ln">    column (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> size(A, <span class="n">2</span>) ~= size(B, <span class="n">1</span>)
+</span><span class="ln">    error(<span class="s">&quot;explainProduct:innerSize&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;A は %d×%d、B は %d×%d です。A の列の数と B の行の数が同じでないと掛けられません。&quot;</span>, ...
+</span><span class="ln">        size(A, <span class="n">1</span>), size(A, <span class="n">2</span>), size(B, <span class="n">1</span>), size(B, <span class="n">2</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> row &gt; size(A, <span class="n">1</span>) || column &gt; size(B, <span class="n">2</span>)
+</span><span class="ln">    error(<span class="s">&quot;explainProduct:outOfRange&quot;</span>, <span class="s">&quot;答えの大きさは %d×%d です。%d 行 %d 列はありません。&quot;</span>, ...
+</span><span class="ln">        size(A, <span class="n">1</span>), size(B, <span class="n">2</span>), row, column)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">value = <span class="n">0</span>;
+</span><span class="ln">terms = strings(<span class="n">1</span>, size(A, <span class="n">2</span>));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:size(A, <span class="n">2</span>)
+</span><span class="ln">    value = value + A(row, k)*B(k, column);
+</span><span class="ln">    terms(k) = signed(A(row, k)) + <span class="s">&quot;×&quot;</span> + signed(B(k, column));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">text = join(terms, <span class="s">&quot; + &quot;</span>) + <span class="s">&quot; = &quot;</span> + string(value);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> s = signed(x)
+</span><span class="ln">s = string(x);
+</span><span class="ln"><span class="k">if</span> x &lt; <span class="n">0</span>
+</span><span class="ln">    s = <span class="s">&quot;(&quot;</span> + s + <span class="s">&quot;)&quot;</span>;                              <span class="c">% マイナスの数はかっこで囲む</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">stepError.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/stepError.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/matlab/stepError.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> R = stepError(f, range, steps)
+</span><span class="ln"><span class="c">%STEPERROR 横軸の刻みごとに、折れ線のグラフが本当の曲線からどれだけずれるかを調べる</span>
+</span><span class="ln"><span class="c">%   R = stepError(@sin, [0 2*pi], [0.5 0.1]) は、刻みごとに 1 行の表を返す。</span>
+</span><span class="ln"><span class="c">%     step      刻み</span>
+</span><span class="ln"><span class="c">%     points    点の数（numel(range(1):step:range(2))）</span>
+</span><span class="ln"><span class="c">%     maxError  点と点の間を直線でつないだ線と、本当の曲線との、最大のずれ</span>
+</span><span class="ln"><span class="c">%   なめらかな曲線なら、刻みを半分にすると、ずれはおよそ 4 分の 1 になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    f (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    range (<span class="n">1</span>,<span class="n">2</span>) double {mustBeFinite}
+</span><span class="ln">    steps (:,<span class="n">1</span>) double {mustBePositive, mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> range(<span class="n">2</span>) &lt;= range(<span class="n">1</span>)
+</span><span class="ln">    error(<span class="s">&quot;stepError:badRange&quot;</span>, <span class="s">&quot;範囲は [小さい数 大きい数] の順に書いてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> any(steps &gt; range(<span class="n">2</span>) - range(<span class="n">1</span>))
+</span><span class="ln">    error(<span class="s">&quot;stepError:stepTooLarge&quot;</span>, <span class="s">&quot;刻みが範囲より大きいです。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">points   = zeros(numel(steps), <span class="n">1</span>);
+</span><span class="ln">maxError = zeros(numel(steps), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(steps)
+</span><span class="ln">    x = range(<span class="n">1</span>):steps(k):range(<span class="n">2</span>);
+</span><span class="ln">    fine = linspace(x(<span class="n">1</span>), x(<span class="k">end</span>), <span class="n">40</span>*numel(x));     <span class="c">% 点と点の間を、細かく見る</span>
+</span><span class="ln">    points(k) = numel(x);
+</span><span class="ln">    maxError(k) = max(abs(interp1(x, f(x), fine) - f(fine)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">R = table(steps, points, maxError, VariableNames=[<span class="s">&quot;step&quot;</span> <span class="s">&quot;points&quot;</span> <span class="s">&quot;maxError&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画に出した数、手で計算できる例、わざと形をくずした貼り付けで、関数を確かめます（<code>runtests(&quot;tests&quot;)</code>）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testQuickLook.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/tests/testQuickLook.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/matlab/tests/testQuickLook.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> tests = testQuickLook
+</span><span class="ln"><span class="c">%TESTQUICKLOOK 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画に出した数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoProducts(testCase)
+</span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>];
+</span><span class="ln">B = [<span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span>];
+</span><span class="ln">[text, value] = explainProduct(A, B, <span class="n">1</span>, <span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, text, <span class="s">&quot;1×5 + 2×7 = 19&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, value, <span class="n">19</span>)
+</span><span class="ln">C = zeros(<span class="n">2</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    [row, column] = ind2sub([<span class="n">2</span> <span class="n">2</span>], k);
+</span><span class="ln">    [~, C(k)] = explainProduct(A, B, row, column);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, C, [<span class="n">19</span> <span class="n">22</span>; <span class="n">43</span> <span class="n">50</span>])
+</span><span class="ln">verifyEqual(testCase, A .* B, [<span class="n">5</span> <span class="n">12</span>; <span class="n">21</span> <span class="n">32</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoNumberOfPoints(testCase)
+</span><span class="ln">R = stepError(@sin, [<span class="n">0</span> <span class="n">2</span>*pi], [<span class="n">0.1</span> <span class="n">0.5</span>]);
+</span><span class="ln">verifyEqual(testCase, R.points, [<span class="n">63</span>; <span class="n">13</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 貼り付けた文字を読む ----</span>
+</span><span class="ln"><span class="k">function</span> testFullWidthAndBlank(testCase)
+</span><span class="ln">D = parsePasted([<span class="s">&quot;１．５　２&quot;</span>; <span class="s">&quot;-  −3&quot;</span>]);        <span class="c">% 全角の数字・空白、見た目の似たマイナス</span>
+</span><span class="ln">verifyEqual(testCase, D.X, [<span class="n">1.5</span> <span class="n">2</span>; NaN -<span class="n">3</span>])
+</span><span class="ln">verifyEmpty(testCase, D.skipped)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testHeaderAndUnit(testCase)
+</span><span class="ln">D = parsePasted(<span class="s">&quot;電圧 [V]&quot;</span> + sprintf(<span class="s">&quot;\t&quot;</span>) + <span class="s">&quot;メモ番号&quot;</span> + newline + <span class="s">&quot;5.0&quot;</span> + sprintf(<span class="s">&quot;\t&quot;</span>) + <span class="s">&quot;1,200&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, D.names, [<span class="s">&quot;電圧&quot;</span> <span class="s">&quot;メモ番号&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, D.units, [<span class="s">&quot;V&quot;</span> <span class="s">&quot;&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, D.X, [<span class="n">5</span> <span class="n">1200</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNotNumberIsReported(testCase)
+</span><span class="ln">D = verifyWarning(testCase, @() parsePasted([<span class="s">&quot;1, 2&quot;</span>; <span class="s">&quot;3, 4V&quot;</span>; <span class="s">&quot;5, 6i&quot;</span>]), <span class="s">&quot;parsePasted:notNumber&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, D.X, [<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> NaN; <span class="n">5</span> NaN])
+</span><span class="ln">verifyEqual(testCase, D.skipped.text, [<span class="s">&quot;4V&quot;</span>; <span class="s">&quot;6i&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, D.skipped.row, [<span class="n">2</span>; <span class="n">3</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testRaggedRows(testCase)
+</span><span class="ln">verifyError(testCase, @() parsePasted([<span class="s">&quot;1 2 3&quot;</span>; <span class="s">&quot;4 5&quot;</span>]), <span class="s">&quot;parsePasted:raggedRows&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() parsePasted(<span class="s">&quot;  &quot;</span>), <span class="s">&quot;parsePasted:empty&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 集計 ----</span>
+</span><span class="ln"><span class="k">function</span> testSummaryByHand(testCase)
+</span><span class="ln">S = quickLook([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span> <span class="n">4</span> NaN]);                     <span class="c">% 横並びでも 1 つの量とみなす</span>
+</span><span class="ln">verifyEqual(testCase, [S.count S.missing], [<span class="n">4</span> <span class="n">1</span>])
+</span><span class="ln">verifyEqual(testCase, [S.mean S.median S.min S.max], [<span class="n">2.5</span> <span class="n">2.5</span> <span class="n">1</span> <span class="n">4</span>])
+</span><span class="ln">verifyEqual(testCase, S.std, sqrt(<span class="n">5</span>/<span class="n">3</span>), AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, S.se, sqrt(<span class="n">5</span>/<span class="n">3</span>)/<span class="n">2</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testOnlyOneValue(testCase)
+</span><span class="ln">S = quickLook([<span class="n">7</span>; NaN]);
+</span><span class="ln">verifyEqual(testCase, S.mean, <span class="n">7</span>)
+</span><span class="ln">verifyTrue(testCase, isnan(S.std) &amp;&amp; isnan(S.se))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadInput(testCase)
+</span><span class="ln">verifyError(testCase, @() quickLook([NaN NaN]), <span class="s">&quot;quickLook:noData&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() quickLook([<span class="n">1</span> Inf]), <span class="s">&quot;quickLook:infinite&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() quickLook([<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>], <span class="s">&quot;a&quot;</span>), <span class="s">&quot;quickLook:nameCount&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() explainProduct([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], <span class="n">1</span>, <span class="n">1</span>), <span class="s">&quot;explainProduct:innerSize&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() explainProduct(<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">1</span>), <span class="s">&quot;explainProduct:outOfRange&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNegativeInExplanation(testCase)
+</span><span class="ln">verifyEqual(testCase, explainProduct([-<span class="n">1</span> <span class="n">2</span>], [<span class="n">3</span>; -<span class="n">4</span>], <span class="n">1</span>, <span class="n">1</span>), <span class="s">&quot;(-1)×3 + 2×(-4) = -11&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 刻みとずれ（なめらかな曲線では、最大のずれは およそ 刻み^2/8 × 曲がり具合） ----</span>
+</span><span class="ln"><span class="k">function</span> testStepErrorMatchesTheory(testCase)
+</span><span class="ln">steps = [<span class="n">0.1</span>; <span class="n">0.05</span>];
+</span><span class="ln">R = stepError(@sin, [<span class="n">0</span> <span class="n">2</span>*pi], steps);
+</span><span class="ln">verifyEqual(testCase, R.maxError, steps.^<span class="n">2</span>/<span class="n">8</span>, RelTol=<span class="n">0.02</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testPlotHasTwoPanelsPerQuantity(testCase)
+</span><span class="ln">X = [<span class="n">1</span> <span class="n">10</span>; <span class="n">2</span> NaN; <span class="n">3</span> <span class="n">30</span>];
+</span><span class="ln">fig = plotQuickLook(X, quickLook(X));
+</span><span class="ln">testCase.addTeardown(@() close(fig))
+</span><span class="ln">verifyEqual(testCase, numel(findobj(fig, <span class="s">&quot;Type&quot;</span>, <span class="s">&quot;axes&quot;</span>)), <span class="n">4</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testHistogramEdgesAreBetweenValues(testCase)
+</span><span class="ln">v = [<span class="n">5.01</span> <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">4.98</span> <span class="n">5.01</span> <span class="n">5.03</span> <span class="n">5.00</span> <span class="n">4.99</span> <span class="n">5.01</span>];   <span class="c">% 4.98〜4.99・5.00〜5.01・5.02〜5.03 の 3 箱</span>
+</span><span class="ln">fig = plotQuickLook(v, quickLook(v));
+</span><span class="ln">testCase.addTeardown(@() close(fig))
+</span><span class="ln">verifyEqual(testCase, findobj(fig, <span class="s">&quot;Type&quot;</span>, <span class="s">&quot;histogram&quot;</span>).Values, [<span class="n">3</span> <span class="n">5</span> <span class="n">2</span>])
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>MATLAB R2026b で、<code>main</code> と自動テスト 13 個が、全部通ることを確かめました。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="02_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_02_octave</code> を現在のフォルダーにして、ファイルの名前（最後の <code>.m</code> は付けない）を打つ。</li><li><strong>まず <code>mygraph</code> を実行</strong>すると、サインとコサインのグラフが出ます。読み込むデータのファイルはありません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/mygraph.m" download><code>mygraph.m</code></a></td><td>動画の最後の形。サインとコサインのグラフを重ねて描く</td></tr><tr><td><a href="octave/calc_basics.m" download><code>calc_basics.m</code></a></td><td>電卓として計算する・変数に入れる・セミコロン（「電卓として使う」の章）</td></tr><tr><td><a href="octave/matrix_mult.m" download><code>matrix_mult.m</code></a></td><td>行列の掛け算 <code>*</code> と、同じ場所どうしの掛け算 <code>.*</code>（「行列を計算する」の章）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">mygraph.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/mygraph.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% サインとコサインのグラフを重ねて描く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」</span>
 </span><span class="ln">x = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">2</span>*pi;
 </span><span class="ln">plot(x, sin(x))
@@ -36,15 +553,7 @@
 </span><span class="ln">grid on
 </span><span class="ln">hold off
 </span></code></pre></div>
-<ul><li><code>x = 0:0.1:2*pi;</code> は「始まり : 刻み : 終わり」。0, 0.1, 0.2, …, 6.2 の 63 個の数が並びます（2π ≈ 6.28 を超えない所で止まる）。</li><li><code>plot(横軸の値, 縦軸の値)</code>。<code>sin</code> の中はラジアン（2π で1周）です。</li><li><code>hold on</code> で今のグラフを残したまま次を描き、<code>hold off</code> で重ね描きを終えます（次の <code>plot</code> は置き換えて描く）。</li><li><code>title</code> は題名、<code>legend</code> は線の名前、<code>grid on</code> は目盛りの線です。</li></ul>
-<p>3行目の 0.1 を 0.5 にすると、点が 13 個になり、カクカクした線になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">3行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">x = <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">2</span>*pi;
-</span></code></pre></div>
-<p>ファイルの名前（<code>.m</code> の前）は、英字で始めて、英字・数字・アンダーバー（<code>_</code>）だけにします。<code>mygraph</code>・<code>graph_2</code> は使えますが、<code>my graph</code>・<code>1graph</code>・<code>グラフ</code> は使えません。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>電卓として使う（<code>calc_basics.m</code>）</h3>
-<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=62" target="_blank" rel="noopener">▶ 動画の 1:02〜「電卓として使う」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">calc_basics.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="calc_basics.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/calc_basics.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 電卓として計算する・変数に入れる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">calc_basics.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/calc_basics.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 電卓として計算する・変数に入れる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」</span>
 </span><span class="ln"><span class="n">1</span> + <span class="n">2</span>              <span class="c">% 名前をつけない計算の結果は ans に入る → ans = 3</span>
 </span><span class="ln">x = <span class="n">5</span>              <span class="c">% 変数 x に 5 を入れる</span>
@@ -55,36 +564,47 @@
 </span><span class="ln">y = <span class="n">3</span>;             <span class="c">% 最後の「;」→ 結果を表示しない（計算はされている）</span>
 </span><span class="ln">y                  <span class="c">% 名前だけ打つと中身が出る → y = 3</span>
 </span></code></pre></div>
-<ul><li>名前をつけずに計算した結果は <code>ans</code> に入ります（answer の略）。</li><li>行の最後に <code>;</code> を付けると、結果を表示しません。計算はされているので、<code>y</code> と打つと中身が出ます。</li><li>大文字と小文字は別物です。<code>x</code> に 5 を入れても、<code>X</code> はまだないので、<code>X</code> と打つとエラーになります。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">わざとエラーを出す（大文字の X はまだない）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">X
-</span></code></pre></div>
-<h3>行列を計算する（<code>matrix_mult.m</code>）</h3>
-<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=189" target="_blank" rel="noopener">▶ 動画の 3:09〜「行列を計算する」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">matrix_mult.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matrix_mult.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=02/matrix_mult.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 行列の掛け算と、同じ場所どうしの掛け算（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">matrix_mult.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/matrix_mult.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% 行列の掛け算と、同じ場所どうしの掛け算（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 2本目「MATLABを動かしてみる」</span>
 </span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>]     <span class="c">% [ ] の中の「;」→ 次の行へ</span>
 </span><span class="ln">B = [<span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span>]
 </span><span class="ln">A * B              <span class="c">% 行列の掛け算 → [19 22; 43 50]（左上は 1×5 + 2×7 = 19）</span>
 </span><span class="ln">A .* B             <span class="c">% 同じ場所どうしの掛け算 → [5 12; 21 32]</span>
 </span></code></pre></div>
+<p>MATLAB も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間までブラウザーで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の最後の形（<code>mygraph.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=364" target="_blank" rel="noopener">▶ 動画の 6:04〜「ファイルに保存する」</a></p>
+<p>現在のフォルダーに <code>mygraph.m</code> の名前で保存して、コマンドウィンドウで <code>mygraph</code> と打つか、エディターの「実行」ボタンを押すと動きます。上から順番にまとめて実行されます（ファイルは、上の「無料で試したい人」の方に入っています）。</p>
+<ul><li><code>x = 0:0.1:2*pi;</code> は「始まり : 刻み : 終わり」。0, 0.1, 0.2, …, 6.2 の 63 個の数が並びます（2π ≈ 6.28 を超えない所で止まる）。</li><li><code>plot(横軸の値, 縦軸の値)</code>。<code>sin</code> の中はラジアン（2π で1周）です。</li><li><code>hold on</code> で今のグラフを残したまま次を描き、<code>hold off</code> で重ね描きを終えます（次の <code>plot</code> は置き換えて描く）。</li><li><code>title</code> は題名、<code>legend</code> は線の名前、<code>grid on</code> は目盛りの線です。</li></ul>
+<p>3行目の 0.1 を 0.5 にすると、点が 13 個になり、カクカクした線になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">3行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">x = <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">2</span>*pi;
+</span></code></pre></div>
+<p>ファイルの名前（<code>.m</code> の前）は、英字で始めて、英字・数字・アンダーバー（<code>_</code>）だけにします。<code>mygraph</code>・<code>graph_2</code> は使えますが、<code>my graph</code>・<code>1graph</code>・<code>グラフ</code> は使えません。</p>
+<h2 id="s3">動画の各章</h2>
+<h3>電卓として使う（<code>calc_basics.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=62" target="_blank" rel="noopener">▶ 動画の 1:02〜「電卓として使う」</a></p>
+<ul><li>名前をつけずに計算した結果は <code>ans</code> に入ります（answer の略）。</li><li>行の最後に <code>;</code> を付けると、結果を表示しません。計算はされているので、<code>y</code> と打つと中身が出ます。</li><li>大文字と小文字は別物です。<code>x</code> に 5 を入れても、<code>X</code> はまだないので、<code>X</code> と打つとエラーになります。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">わざとエラーを出す（大文字の X はまだない）</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button></div></div><pre><code id="code14"><span class="ln">X
+</span></code></pre></div>
+<h3>行列を計算する（<code>matrix_mult.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=189" target="_blank" rel="noopener">▶ 動画の 3:09〜「行列を計算する」</a></p>
 <p><code>;</code> の意味は場所で変わります。行の最後なら「表示しない」、<code>[ ]</code> の中なら「次の行へ」です。<code>A * B</code> の左上は、A の1行目と B の1列目を組み合わせて 1×5 ＋ 2×7 ＝ 19 になります。</p>
 <h3>グラフを描く</h3>
 <p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=273" target="_blank" rel="noopener">▶ 動画の 4:33〜「グラフを描く」</a></p>
 <p>コマンドウィンドウで、<code>mygraph.m</code> の3行目から1行ずつ打っても、同じグラフが描けます。</p>
 <h3>困ったときは</h3>
 <p class="time"><a href="https://youtu.be/-qyyPI2Taog?t=438" target="_blank" rel="noopener">▶ 動画の 7:18〜「困ったときは」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">使い方を調べる</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">help plot
+<div class="codebox"><div class="code-head"><div class="code-title">使い方を調べる</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button></div></div><pre><code id="code15"><span class="ln">help plot
 </span><span class="ln">doc plot
 </span></code></pre></div>
 <p><code>help</code> はコマンドウィンドウに説明を出し、<code>doc</code> は例のついた説明のページを開きます。エラーが出たら、全角の文字（全角のかっこ <code>（）</code> など）が混ざっていないか、つづりが合っているかを確かめましょう。</p>
 <h2 id="s4">ポイント</h2>
 <ul><li>打って Enter → すぐに結果が出ます。行の頭の <code>&gt;&gt;</code> は入力を待っている印で、打たなくてよいものです。</li><li>最後の <code>;</code> → 計算結果を表示しない。</li><li><code>*</code> は行列の掛け算、<code>.*</code> は同じ場所どうしの掛け算。</li><li>コロンで数を並べて <code>plot</code> → 何度も使うコードはスクリプト（<code>.m</code> ファイル）に保存。</li></ul>
 <h2 id="s5">この回で使う内容をくわしく説明した回</h2>
-<ul><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：前回。行列、<code>A * B</code> のクイズ</li></ul>
-<h2 id="s6">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s7">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/ans.html" target="_blank" rel="noopener">ans</a>・<a href="https://www.mathworks.com/help/matlab/ref/semicolon.html" target="_blank" rel="noopener">semicolon</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.colon.html" target="_blank" rel="noopener">colon</a>・<a href="https://www.mathworks.com/help/matlab/ref/plot.html" target="_blank" rel="noopener">plot</a>・<a href="https://www.mathworks.com/help/matlab/ref/hold.html" target="_blank" rel="noopener">hold</a>・<a href="https://www.mathworks.com/help/matlab/ref/help.html" target="_blank" rel="noopener">help</a>・<a href="https://www.mathworks.com/help/matlab/ref/doc.html" target="_blank" rel="noopener">doc</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/variable-names.html" target="_blank" rel="noopener">Variable Names（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/learn_matlab/scripts.html" target="_blank" rel="noopener">Programming and Scripts（MATLAB ドキュメント）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<ul><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：前回。行列、<code>A * B</code> のクイズ</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：平均・標準偏差・標準誤差（MATLAB を持っている人向けの表に出る数）</li></ul>
+<h2 id="s6">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/ans.html" target="_blank" rel="noopener">ans</a>・<a href="https://www.mathworks.com/help/matlab/ref/semicolon.html" target="_blank" rel="noopener">semicolon</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.colon.html" target="_blank" rel="noopener">colon</a>・<a href="https://www.mathworks.com/help/matlab/ref/plot.html" target="_blank" rel="noopener">plot</a>・<a href="https://www.mathworks.com/help/matlab/ref/hold.html" target="_blank" rel="noopener">hold</a>・<a href="https://www.mathworks.com/help/matlab/ref/help.html" target="_blank" rel="noopener">help</a>・<a href="https://www.mathworks.com/help/matlab/ref/doc.html" target="_blank" rel="noopener">doc</a>・<a href="https://www.mathworks.com/help/matlab/ref/clipboard.html" target="_blank" rel="noopener">clipboard</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/variable-names.html" target="_blank" rel="noopener">Variable Names（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/learn_matlab/scripts.html" target="_blank" rel="noopener">Programming and Scripts（MATLAB ドキュメント）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

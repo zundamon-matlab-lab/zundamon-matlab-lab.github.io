@@ -14,17 +14,536 @@
 <p class="badge">MATLAB入門 16本目</p>
 <h1>構造体とセル配列</h1>
 <div class="tags"><span class="tag tA">プログラムの書き方</span></div>
-<p class="lead">試料 A（25 ℃で3回）と B（40 ℃で4回）の実験の、試料名・温度・測った値を、構造体（struct）とセル配列にまとめます。構造体の配列で実験ごとの平均を出し、セル配列の ( ) と { } の違い、save と load での保存・読み込みまで扱います。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/y695miXogFU" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="16_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">試料と測った値の数字は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>samples_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>struct_cell_steps.m</code>）</a></li><li><a href="#s4">うまくいかないとき</a></li><li><a href="#s5">MATLAB だけで試せる例</a></li><li><a href="#s6">GNU Octave で試すとき</a></li><li><a href="#s7">ポイント</a></li><li><a href="#s8">この回で使う内容をくわしく説明した回</a></li><li><a href="#s9">無料で試すには</a></li><li><a href="#s10">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_16</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>samples_check</code> など。最後の <code>.m</code> は付けない）を打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="samples_check.m" download><code>samples_check.m</code></a></td><td>動画の最後の形。2つの実験を構造体の配列にまとめ、平均を表示して保存します。<strong>まずこれを実行</strong>します</td></tr><tr><td><a href="struct_cell_steps.m" download><code>struct_cell_steps.m</code></a></td><td>動画の章の順に、構造体・構造体の配列・セル配列・保存と読み込みを1行ずつ試す</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（測った値はスクリプトの中に書いてあります）。どちらのファイルも、動かすと現在のフォルダーに <code>results.mat</code> ができます（同じ名前のファイルは置き換わります）。</p>
-<h2 id="s2">動画の最後の形（<code>samples_check.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/y695miXogFU?t=475" target="_blank" rel="noopener">▶ 動画の 7:55〜「スクリプトにまとめる」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">samples_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="samples_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/samples_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 実験ごとに、試料名・温度・測った値をまとめる（説明用の例）</span>
+<p class="lead">試料 A（25 ℃で3回）と B（40 ℃で4回）の実験の、試料名・温度・測った値を、構造体（struct）とセル配列にまとめます。MATLAB を持っている人向けには、同じ形の記録帳を確かめて、表や MAT・JSON・CSV のファイルに直す道具を用意しました。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/y695miXogFU" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">試料と測った値の数字は、説明しやすいように選んだ例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章</a></li><li><a href="#s3">うまくいかないとき</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="16_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画で作った「試料ごとに1件」の構造体の配列を、<strong>実験の記録帳</strong>として使える形に広げた版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+<h3>できること</h3>
+<ul><li>試料の名前・温度・測った値・日付・メモを、いつも同じ項目で1件ずつ足していく</li><li>足りない項目・おかしい中身・同じ名前・<strong>打ちまちがい</strong>（<code>temp</code> のつもりの <code>tmp</code> など）を、エラーで止めずに一覧で出す</li><li>温度などの条件に合う記録だけを取り出す</li><li>1行が1試料の表（平均・標準偏差つき）と、1行が1回の測定の表に直す。測定の表から記録帳を作ることもできる</li><li>MAT・JSON・CSV に保存し、<strong>読み直すと元と同じ形に戻る</strong>（JSON を読んだだけでは変わってしまう型や向きをそろえる）</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_16_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の実験で使うときは、<code>main.m</code> の <code>makeRecord(…)</code> の行（黄色）を書きかえる。1件につき1行です。</li><li>次の日に続きを足すときは、<code>s = loadRecords(&quot;results/records.json&quot;);</code> で読んでから、<code>s(end+1) = makeRecord(…);</code> と書く。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/makeRecord.m" download><code>makeRecord.m</code></a></td><td>実験1回ぶんの記録を、決まった項目の構造体で作る関数</td></tr><tr><td><a href="matlab/checkRecords.m" download><code>checkRecords.m</code></a></td><td>記録帳の足りない所・おかしい所を全部さがす関数</td></tr><tr><td><a href="matlab/recordsToTable.m" download><code>recordsToTable.m</code></a></td><td>記録帳を、2通りの表に直す関数</td></tr><tr><td><a href="matlab/tableToRecords.m" download><code>tableToRecords.m</code></a></td><td>1行が1回の測定の表から、記録帳を作る関数</td></tr><tr><td><a href="matlab/saveRecords.m" download><code>saveRecords.m</code></a></td><td>MAT・JSON・CSV に保存する関数</td></tr><tr><td><a href="matlab/loadRecords.m" download><code>loadRecords.m</code></a></td><td>保存したファイルを読んで、同じ形に戻す関数</td></tr><tr><td><a href="matlab/tests/testRecords.m" download><code>tests/testRecords.m</code></a></td><td>自動テスト（10個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 実験の記録帳を作り、確かめて、表とファイルに直す（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 試料の名前・温度・測った値・日付・メモを、構造体の配列（記録帳）にためる</span>
+</span><span class="ln"><span class="c">%   2. 足りない項目・打ちまちがい・同じ名前を、まとめて見つける</span>
+</span><span class="ln"><span class="c">%   3. 条件に合う記録だけを取り出す</span>
+</span><span class="ln"><span class="c">%   4. 1 行が 1 試料の表と、1 行が 1 回の測定の表に直す</span>
+</span><span class="ln"><span class="c">%   5. MAT・JSON・CSV に保存し、読み直して元と同じになるかを確かめる</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の実験で使うときは、「1. 記録帳を作る」の makeRecord の行を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">hotFrom      = <span class="n">30</span>;                      <span class="c">% この温度 [℃] 以上の記録を取り出す</span>
+</span><span class="ln hl">fileTypes    = [<span class="s">&quot;.mat&quot;</span> <span class="s">&quot;.json&quot;</span> <span class="s">&quot;.csv&quot;</span>]; <span class="c">% 保存する形式</span>
+</span><span class="ln hl">resultFolder = <span class="s">&quot;results&quot;</span>;               <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 記録帳を作る（A と B は動画と同じ。C は 1 回しか測れなかった例）</span>
+</span><span class="ln hl">s = makeRecord(<span class="s">&quot;A&quot;</span>, <span class="n">25</span>, [<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>], Date=<span class="s">&quot;2026-11-18&quot;</span>);
+</span><span class="ln hl">s(<span class="k">end</span>+<span class="n">1</span>) = makeRecord(<span class="s">&quot;B&quot;</span>, <span class="n">40</span>, [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>], Date=<span class="s">&quot;2026-11-18&quot;</span>);
+</span><span class="ln hl">s(<span class="k">end</span>+<span class="n">1</span>) = makeRecord(<span class="s">&quot;C&quot;</span>, <span class="n">60</span>, <span class="n">13.7</span>, Date=<span class="s">&quot;2026-11-20&quot;</span>, Note=<span class="s">&quot;途中で試料が割れたので、1回だけ&quot;</span>);
+</span><span class="ln">fprintf(<span class="s">&quot;%d 件の記録があります。\n&quot;</span>, numel(s))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 確かめる</span>
+</span><span class="ln">problems = checkRecords(s);
+</span><span class="ln"><span class="k">if</span> isempty(problems)
+</span><span class="ln">    disp(<span class="s">&quot;記録帳に問題はありません。&quot;</span>)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    disp(problems)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="c">% わざと 2 か所まちがえた記録帳で、見つかるかを見る</span>
+</span><span class="ln">draft = s;
+</span><span class="ln">draft(<span class="n">2</span>).tmp = <span class="n">40</span>;                      <span class="c">% temp と書くつもりだった</span>
+</span><span class="ln">draft(<span class="n">3</span>).name = <span class="s">&quot;A&quot;</span>;                    <span class="c">% 1 件目と同じ名前</span>
+</span><span class="ln">disp(<span class="s">&quot;まちがいを入れた記録帳：&quot;</span>)
+</span><span class="ln">disp(checkRecords(draft))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 条件で取り出す</span>
+</span><span class="ln">hot = s([s.temp] &gt;= hotFrom);           <span class="c">% 温度を並べて比べ、合う記録だけを残す</span>
+</span><span class="ln">fprintf(<span class="s">&quot;%g ℃以上：%s\n&quot;</span>, hotFrom, join([hot.name], <span class="s">&quot;・&quot;</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 表に直す</span>
+</span><span class="ln">[summary, long] = recordsToTable(s);
+</span><span class="ln">disp(summary)
+</span><span class="ln">fprintf(<span class="s">&quot;1 回ずつの表は %d 行です。\n&quot;</span>, height(long))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 保存して、読み直す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(resultFolder)
+</span><span class="ln">    mkdir(resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">for</span> type = fileTypes
+</span><span class="ln">    file = fullfile(resultFolder, <span class="s">&quot;records&quot;</span> + type);
+</span><span class="ln">    saveRecords(file, s)
+</span><span class="ln">    same = isequal(loadRecords(file), s);
+</span><span class="ln">    answer = [<span class="s">&quot;違う&quot;</span> <span class="s">&quot;同じ&quot;</span>];
+</span><span class="ln">    fprintf(<span class="s">&quot;%s：読み直すと、元と%s\n&quot;</span>, file, answer(same + <span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(summary, fullfile(resultFolder, <span class="s">&quot;summary.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図：記録帳から、そのまま描く</span>
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">12</span> <span class="n">8</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">hold on
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(s)
+</span><span class="ln">    plot(repmat(s(k).temp, size(s(k).data)), s(k).data, <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0.5</span> <span class="n">0.5</span> <span class="n">0.5</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">errorbar(summary.temp, summary.mean, summary.std, <span class="s">&quot;s&quot;</span>, Color=[<span class="n">0</span> <span class="n">0.45</span> <span class="n">0.74</span>], ...
+</span><span class="ln">    LineWidth=<span class="n">1.5</span>, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, CapSize=<span class="n">10</span>)
+</span><span class="ln">text(summary.temp + <span class="n">1.5</span>, summary.mean, summary.name)
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&quot;温度 [℃]&quot;</span>)
+</span><span class="ln">ylabel(<span class="s">&quot;測った値&quot;</span>)
+</span><span class="ln">title(<span class="s">&quot;灰色：1 回ごとの値、四角：平均 ± 標準偏差&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">xlim([min(summary.temp)-<span class="n">5</span> max(summary.temp)+<span class="n">5</span>])
+</span><span class="ln">grid on
+</span><span class="ln">box on
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;records.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;records.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図も %s に保存しました。\n&quot;</span>, resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<p><code>main</code> を動かすと、まず記録帳を確かめます。わざと2か所まちがえた記録帳（<code>temp</code> のつもりで <code>tmp</code> と書いた・同じ名前を付けた）では、次の表が出ます（MATLAB R2026b で動かした結果）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（まちがいを入れた記録帳）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">    record    field               problem
+</span><span class="ln">    ______    ______    ___________________________
+</span><span class="ln"> 
+</span><span class="ln">      0       &quot;tmp&quot;     &quot;知らない項目（打ちまちがい？）&quot;
+</span><span class="ln">      3       &quot;name&quot;    &quot;同じ名前が前にもある&quot;
+</span></code></pre></div>
+<p><code>record</code> は何件目かで、0 は記録帳の全体にかかわる問題です。続けて、1行が1試料の表と、保存の確かめが出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（表と保存）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">    name    temp    n     mean       std          date                    note
+</span><span class="ln">    ____    ____    _    ______    _______    ____________    ____________________________
+</span><span class="ln"> 
+</span><span class="ln">    &quot;A&quot;      25     3    10.167    0.35119    &quot;2026-11-18&quot;    &quot;&quot;
+</span><span class="ln">    &quot;B&quot;      40     4     12.25    0.31091    &quot;2026-11-18&quot;    &quot;&quot;
+</span><span class="ln">    &quot;C&quot;      60     1      13.7        NaN    &quot;2026-11-20&quot;    &quot;途中で試料が割れたので、1回だけ&quot;
+</span><span class="ln"> 
+</span><span class="ln">1 回ずつの表は 8 行です。
+</span><span class="ln">results\records.mat：読み直すと、元と同じ
+</span><span class="ln">results\records.json：読み直すと、元と同じ
+</span><span class="ln">results\records.csv：読み直すと、元と同じ
+</span></code></pre></div>
+<p>A と B の平均は、動画の 10.17・12.25 と同じです。C は1回しか測っていないので、標準偏差は NaN（決められない）になります。<code>results</code> フォルダーには、3つの形式の記録帳と、集計の表・図が残ります。</p>
+<h3>JSON で気をつけること</h3>
+<p><code>jsonencode</code> と <code>jsondecode</code> は便利ですが、保存して読み直すと、次の所が変わります。<code>loadRecords.m</code> は、これを元にそろえています。</p>
+<ul><li>文字列（<code>&quot;A&quot;</code>）が、文字ベクトル（<code>&#x27;A&#x27;</code>）になる。</li><li>横に並んだ値が、縦に並ぶ。</li><li>欠けた値（NaN）は <code>null</code> として書かれる。</li><li>2件目だけ項目が足りないファイルを読むと、構造体の配列ではなくセル配列になる。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">makeRecord.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/makeRecord.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/matlab/makeRecord.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> record = makeRecord(name, temp, data, options)
+</span><span class="ln"><span class="c">%MAKERECORD 実験 1 回ぶんの記録を、決まった項目の構造体で作る</span>
+</span><span class="ln"><span class="c">%   record = makeRecord(&quot;A&quot;, 25, [10.2 9.8 10.5])</span>
+</span><span class="ln"><span class="c">%   record = makeRecord(&quot;A&quot;, 25, [10.2 9.8 10.5], Date=&quot;2026-11-20&quot;, Note=&quot;予備実験&quot;)</span>
+</span><span class="ln"><span class="c">%     name 試料の名前、temp 温度 [℃]、data 測った値（何個でもよい）</span>
+</span><span class="ln"><span class="c">%     Date 測った日（yyyy-MM-dd）、Note メモ</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   いつも同じ項目・同じ順番で作るので、s(end+1) = makeRecord(…) で記録帳に足していける。</span>
+</span><span class="ln"><span class="c">%   項目を増やすときは、この関数と checkRecords・recordsToTable・tableToRecords を直す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    name (<span class="n">1</span>,<span class="n">1</span>) string {mustBeNonzeroLengthText}
+</span><span class="ln">    temp (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    data (<span class="n">1</span>,:) double {mustBeNonempty}
+</span><span class="ln">    options.Date (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln">    options.Note (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">record.name = name;
+</span><span class="ln">record.temp = temp;
+</span><span class="ln">record.data = data;
+</span><span class="ln">record.date = options.Date;
+</span><span class="ln">record.note = options.Note;
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">checkRecords.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/checkRecords.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/matlab/checkRecords.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> problems = checkRecords(s)
+</span><span class="ln"><span class="c">%CHECKRECORDS 記録帳（構造体の配列）の、足りない所・おかしい所を全部さがす</span>
+</span><span class="ln"><span class="c">%   problems は 1 行が 1 つの問題の表（record・field・problem）。問題がなければ 0 行。</span>
+</span><span class="ln"><span class="c">%   record は何件目か（記録帳の全体にかかわる問題は 0）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   エラーで止めずに一覧で返すので、まとめて直せる。</span>
+</span><span class="ln"><span class="c">%   項目の名前を打ちまちがえて s(2).tmp = 40 と書くと、エラーは出ずに tmp という項目が増える。</span>
+</span><span class="ln"><span class="c">%   そのような「知らない項目」も見つける。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    s struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">known = [<span class="s">&quot;name&quot;</span> <span class="s">&quot;temp&quot;</span> <span class="s">&quot;data&quot;</span> <span class="s">&quot;date&quot;</span> <span class="s">&quot;note&quot;</span>];
+</span><span class="ln">found = cell(<span class="n">0</span>, <span class="n">3</span>);
+</span><span class="ln">fields = string(fieldnames(s)).&#x27;;
+</span><span class="ln"><span class="k">for</span> f = setdiff(known, fields, <span class="s">&quot;stable&quot;</span>)
+</span><span class="ln">    found(<span class="k">end</span>+<span class="n">1</span>, :) = {<span class="n">0</span>, f, <span class="s">&quot;項目がない&quot;</span>}; <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">for</span> f = setdiff(fields, known, <span class="s">&quot;stable&quot;</span>)
+</span><span class="ln">    found(<span class="k">end</span>+<span class="n">1</span>, :) = {<span class="n">0</span>, f, <span class="s">&quot;知らない項目（打ちまちがい？）&quot;</span>}; <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">names = strings(<span class="n">1</span>, numel(s));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(s)
+</span><span class="ln">    <span class="k">for</span> f = intersect(known, fields, <span class="s">&quot;stable&quot;</span>)
+</span><span class="ln">        text = problemOf(f, s(k).(f));
+</span><span class="ln">        <span class="k">if</span> text ~= <span class="s">&quot;&quot;</span>
+</span><span class="ln">            found(<span class="k">end</span>+<span class="n">1</span>, :) = {k, f, text}; <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln">        <span class="k">elseif</span> f == <span class="s">&quot;name&quot;</span>
+</span><span class="ln">            names(k) = string(s(k).name);
+</span><span class="ln">            <span class="k">if</span> any(names(<span class="n">1</span>:k-<span class="n">1</span>) == names(k))
+</span><span class="ln">                found(<span class="k">end</span>+<span class="n">1</span>, :) = {k, f, <span class="s">&quot;同じ名前が前にもある&quot;</span>}; <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">problems = cell2table(found, VariableNames=[<span class="s">&quot;record&quot;</span> <span class="s">&quot;field&quot;</span> <span class="s">&quot;problem&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> text = problemOf(field, value)
+</span><span class="ln"><span class="c">% 1 つの項目の中身を調べて、問題を文で返す（なければ &quot;&quot;）</span>
+</span><span class="ln">text = <span class="s">&quot;&quot;</span>;
+</span><span class="ln"><span class="k">switch</span> field
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;name&quot;</span>
+</span><span class="ln">        <span class="k">if</span> ~isText(value) || strlength(string(value)) == <span class="n">0</span>
+</span><span class="ln">            text = <span class="s">&quot;名前が空か、文字でない&quot;</span>;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;temp&quot;</span>
+</span><span class="ln">        <span class="k">if</span> ~(isnumeric(value) &amp;&amp; isscalar(value) &amp;&amp; isfinite(value))
+</span><span class="ln">            text = <span class="s">&quot;数 1 個でない&quot;</span>;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;data&quot;</span>
+</span><span class="ln">        <span class="k">if</span> ~(isnumeric(value) &amp;&amp; isvector(value))
+</span><span class="ln">            text = <span class="s">&quot;数の並びでない&quot;</span>;
+</span><span class="ln">        <span class="k">elseif</span> all(isnan(value))
+</span><span class="ln">            text = <span class="s">&quot;使える値がない&quot;</span>;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;date&quot;</span>
+</span><span class="ln">        <span class="k">if</span> ~isText(value)
+</span><span class="ln">            text = <span class="s">&quot;文字でない&quot;</span>;
+</span><span class="ln">        <span class="k">elseif</span> strlength(string(value)) &gt; <span class="n">0</span> &amp;&amp; ~isDate(string(value))
+</span><span class="ln">            text = <span class="s">&quot;yyyy-MM-dd の形でない&quot;</span>;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;note&quot;</span>
+</span><span class="ln">        <span class="k">if</span> ~isText(value)
+</span><span class="ln">            text = <span class="s">&quot;文字でない&quot;</span>;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> yes = isText(value)
+</span><span class="ln">yes = (isstring(value) &amp;&amp; isscalar(value) &amp;&amp; ~ismissing(value)) || ischar(value);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> yes = isDate(text)
+</span><span class="ln">yes = ~isempty(regexp(text, <span class="s">&quot;^\d{4}-\d{2}-\d{2}$&quot;</span>, <span class="s">&quot;once&quot;</span>));
+</span><span class="ln"><span class="k">if</span> yes
+</span><span class="ln">    <span class="k">try</span>
+</span><span class="ln">        datetime(text, InputFormat=<span class="s">&quot;yyyy-MM-dd&quot;</span>);
+</span><span class="ln">    <span class="k">catch</span>                                    <span class="c">% 2026-13-40 のような、ない日付</span>
+</span><span class="ln">        yes = false;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">recordsToTable.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/recordsToTable.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/matlab/recordsToTable.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> [summary, long] = recordsToTable(s)
+</span><span class="ln"><span class="c">%RECORDSTOTABLE 記録帳（構造体の配列）を、2 通りの表に直す</span>
+</span><span class="ln"><span class="c">%   summary  1 行が 1 試料。回数・平均・標準偏差つき（レポートに貼る表）</span>
+</span><span class="ln"><span class="c">%   long     1 行が 1 回の測定。trial は何回目か（表計算ソフトやほかのプログラムに渡す形）</span>
+</span><span class="ln"><span class="c">%   測った回数が試料ごとに違っても、long の形なら欠けのない表になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    s struct {mustBeNonempty}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">s = s(:);
+</span><span class="ln">name = string({s.name}).&#x27;;                  <span class="c">% 1 つの項目を、縦に並べて取り出す</span>
+</span><span class="ln">temp = [s.temp].&#x27;;
+</span><span class="ln">date = string({s.date}).&#x27;;
+</span><span class="ln">note = string({s.note}).&#x27;;
+</span><span class="ln">data = cellfun(@(x) x(:), {s.data}.&#x27;, UniformOutput=false);   <span class="c">% 長さが違うので、セル配列のまま</span>
+</span><span class="ln"> 
+</span><span class="ln">n      = cellfun(@(x) nnz(~isnan(x)), data);
+</span><span class="ln">mean_  = cellfun(@(x) mean(x, <span class="s">&quot;omitnan&quot;</span>), data);
+</span><span class="ln">std_   = cellfun(@(x) std(x, <span class="s">&quot;omitnan&quot;</span>), data);
+</span><span class="ln">std_(n &lt; <span class="n">2</span>) = NaN;                          <span class="c">% 1 回だけでは、ばらつきは決められない</span>
+</span><span class="ln">summary = table(name, temp, n, mean_, std_, date, note, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;name&quot;</span> <span class="s">&quot;temp&quot;</span> <span class="s">&quot;n&quot;</span> <span class="s">&quot;mean&quot;</span> <span class="s">&quot;std&quot;</span> <span class="s">&quot;date&quot;</span> <span class="s">&quot;note&quot;</span>]);
+</span><span class="ln"> 
+</span><span class="ln">count = cellfun(@numel, data);
+</span><span class="ln">who   = repelem((<span class="n">1</span>:numel(s)).&#x27;, count, <span class="n">1</span>);  <span class="c">% 何件目の記録か（回数だけ、縦にくり返す）</span>
+</span><span class="ln">trial = cell2mat(arrayfun(@(c) (<span class="n">1</span>:c).&#x27;, count, UniformOutput=false));
+</span><span class="ln">long  = table(name(who), temp(who), trial, vertcat(data{:}), date(who), note(who), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;name&quot;</span> <span class="s">&quot;temp&quot;</span> <span class="s">&quot;trial&quot;</span> <span class="s">&quot;value&quot;</span> <span class="s">&quot;date&quot;</span> <span class="s">&quot;note&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">tableToRecords.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/tableToRecords.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/matlab/tableToRecords.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> s = tableToRecords(long)
+</span><span class="ln"><span class="c">%TABLETORECORDS 1 行が 1 回の測定の表から、記録帳（構造体の配列）を作る</span>
+</span><span class="ln"><span class="c">%   表には name・temp・trial・value の列がいる（date・note はあれば使う）。</span>
+</span><span class="ln"><span class="c">%   同じ name の行を 1 件にまとめ、trial の順に並べる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    long table {mustBeNonempty}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">columns = string(long.Properties.VariableNames);
+</span><span class="ln">lost = setdiff([<span class="s">&quot;name&quot;</span> <span class="s">&quot;temp&quot;</span> <span class="s">&quot;trial&quot;</span> <span class="s">&quot;value&quot;</span>], columns, <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln"><span class="k">if</span> ~isempty(lost)
+</span><span class="ln">    error(<span class="s">&quot;tableToRecords:missingColumn&quot;</span>, <span class="s">&quot;列がありません：%s&quot;</span>, join(lost, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">for</span> f = setdiff([<span class="s">&quot;date&quot;</span> <span class="s">&quot;note&quot;</span>], columns, <span class="s">&quot;stable&quot;</span>)
+</span><span class="ln">    long.(f) = strings(height(long), <span class="n">1</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">long.name = string(long.name);
+</span><span class="ln">names = unique(long.name, <span class="s">&quot;stable&quot;</span>);        <span class="c">% 出てきた順番のまま、重なりをなくす</span>
+</span><span class="ln"><span class="k">for</span> k = numel(names):-<span class="n">1</span>:<span class="n">1</span>                   <span class="c">% 後ろから入れると、配列の大きさが 1 回で決まる</span>
+</span><span class="ln">    part = sortrows(long(long.name == names(k), :), <span class="s">&quot;trial&quot;</span>);
+</span><span class="ln">    <span class="k">if</span> numel(unique(part.temp)) &gt; <span class="n">1</span>
+</span><span class="ln">        error(<span class="s">&quot;tableToRecords:mixedTemp&quot;</span>, ...
+</span><span class="ln">            <span class="s">&quot;「%s」に、違う温度の行がまざっています。別の名前に分けてください。&quot;</span>, names(k))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    s(k) = makeRecord(names(k), part.temp(<span class="n">1</span>), part.value.&#x27;, ...
+</span><span class="ln">        Date=clean(part.date(<span class="n">1</span>)), Note=clean(part.note(<span class="n">1</span>)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> text = clean(text)
+</span><span class="ln">text = string(text);
+</span><span class="ln">text(ismissing(text)) = <span class="s">&quot;&quot;</span>;                 <span class="c">% CSV の空のマスは missing になるので、空の文字に直す</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">saveRecords.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/saveRecords.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/matlab/saveRecords.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> saveRecords(file, s)
+</span><span class="ln"><span class="c">%SAVERECORDS 記録帳を保存する。形式はファイルの名前の終わりで決まる</span>
+</span><span class="ln"><span class="c">%   .mat   MATLAB 用。そのままの形で残る</span>
+</span><span class="ln"><span class="c">%   .json  文字のファイル。ほかの言語でも読め、エディターで中が見える</span>
+</span><span class="ln"><span class="c">%   .csv   1 行が 1 回の測定の表。表計算ソフトで開ける</span>
+</span><span class="ln"><span class="c">%   おかしい所がある記録帳は、保存せずにエラーにする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    s struct {mustBeNonempty}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">problems = checkRecords(s);
+</span><span class="ln"><span class="k">if</span> ~isempty(problems)
+</span><span class="ln">    error(<span class="s">&quot;saveRecords:badRecords&quot;</span>, <span class="s">&quot;記録帳に %d 個の問題があります（%d 件目の %s：%s）。checkRecords で確かめてください。&quot;</span>, ...
+</span><span class="ln">        height(problems), problems.record(<span class="n">1</span>), problems.field(<span class="n">1</span>), problems.problem(<span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[~, ~, extension] = fileparts(file);
+</span><span class="ln"><span class="k">switch</span> lower(extension)
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;.mat&quot;</span>
+</span><span class="ln">        records = s;
+</span><span class="ln">        save(file, <span class="s">&quot;records&quot;</span>)
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;.json&quot;</span>
+</span><span class="ln">        content.records = s;
+</span><span class="ln">        fid = fopen(file, <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln">        <span class="k">if</span> fid &lt; <span class="n">0</span>
+</span><span class="ln">            error(<span class="s">&quot;saveRecords:cannotOpen&quot;</span>, <span class="s">&quot;%s に書けません。フォルダーがあるか確かめてください。&quot;</span>, file)
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        closeFile = onCleanup(@() fclose(fid));
+</span><span class="ln">        fprintf(fid, <span class="s">&quot;%s\n&quot;</span>, jsonencode(content, PrettyPrint=true));
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;.csv&quot;</span>
+</span><span class="ln">        [~, long] = recordsToTable(s);
+</span><span class="ln">        writetable(long, file, Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">    <span class="k">otherwise</span>
+</span><span class="ln">        error(<span class="s">&quot;saveRecords:unknownType&quot;</span>, <span class="s">&quot;「%s」では保存できません。.mat・.json・.csv のどれかにしてください。&quot;</span>, extension)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">loadRecords.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/loadRecords.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/matlab/loadRecords.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> s = loadRecords(file)
+</span><span class="ln"><span class="c">%LOADRECORDS saveRecords で保存した .mat・.json・.csv を読んで、同じ形の記録帳に戻す</span>
+</span><span class="ln"><span class="c">%   JSON は、読んだだけでは元と同じ形に戻らない（文字は char、並びは縦、</span>
+</span><span class="ln"><span class="c">%   項目がそろっていないとセル配列になる）。ここで、項目の順番・型・向きをそろえる。</span>
+</span><span class="ln"><span class="c">%   足りない項目は空で補うので、読んだ後に checkRecords で確かめる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string {mustBeFile}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[~, ~, extension] = fileparts(file);
+</span><span class="ln"><span class="k">switch</span> lower(extension)
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;.mat&quot;</span>
+</span><span class="ln">        content = load(file);                <span class="c">% 構造体で受け取ると、今ある変数を上書きしない</span>
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;.json&quot;</span>
+</span><span class="ln">        content = jsondecode(fileread(file, Encoding=<span class="s">&quot;UTF-8&quot;</span>));
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;.csv&quot;</span>
+</span><span class="ln">        content.records = tableToRecords(readtable(file, TextType=<span class="s">&quot;string&quot;</span>, Encoding=<span class="s">&quot;UTF-8&quot;</span>));
+</span><span class="ln">    <span class="k">otherwise</span>
+</span><span class="ln">        error(<span class="s">&quot;loadRecords:unknownType&quot;</span>, <span class="s">&quot;「%s」は読めません。&quot;</span>, extension)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isstruct(content) || ~isfield(content, <span class="s">&quot;records&quot;</span>)
+</span><span class="ln">    error(<span class="s">&quot;loadRecords:noRecords&quot;</span>, <span class="s">&quot;%s に records がありません。&quot;</span>, file)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">raw = content.records;
+</span><span class="ln"><span class="k">if</span> isstruct(raw)
+</span><span class="ln">    raw = num2cell(raw);                     <span class="c">% 1 件ずつの箱に分けて、同じ手順でそろえる</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">known = [<span class="s">&quot;name&quot;</span> <span class="s">&quot;temp&quot;</span> <span class="s">&quot;data&quot;</span> <span class="s">&quot;date&quot;</span> <span class="s">&quot;note&quot;</span>];
+</span><span class="ln"><span class="k">for</span> k = numel(raw):-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    r = raw{k};
+</span><span class="ln">    <span class="k">for</span> f = known(~isfield(r, known))
+</span><span class="ln">        r.(f) = <span class="s">&quot;&quot;</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    extra = setdiff(string(fieldnames(r)).&#x27;, known, <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln">    <span class="k">if</span> ~isempty(extra)
+</span><span class="ln">        warning(<span class="s">&quot;loadRecords:extraField&quot;</span>, <span class="s">&quot;%d 件目の知らない項目（%s）は読みません。&quot;</span>, k, join(extra, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    t = struct();
+</span><span class="ln">    <span class="k">for</span> f = known
+</span><span class="ln">        value = r.(f);
+</span><span class="ln">        <span class="k">if</span> ischar(value) || (isempty(value) &amp;&amp; ismember(f, [<span class="s">&quot;name&quot;</span> <span class="s">&quot;date&quot;</span> <span class="s">&quot;note&quot;</span>]))
+</span><span class="ln">            value = string(value);
+</span><span class="ln">            <span class="k">if</span> isempty(value)
+</span><span class="ln">                value = <span class="s">&quot;&quot;</span>;
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">        <span class="k">elseif</span> f == <span class="s">&quot;data&quot;</span> &amp;&amp; isnumeric(value)
+</span><span class="ln">            value = reshape(value, <span class="n">1</span>, []);   <span class="c">% 横 1 列にそろえる</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        t.(f) = value;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    s(k) = t;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の答え、3つの形式で保存して読み直すと元と同じになること、わざとまちがえた記録帳などを確かめます（<code>runtests(&quot;tests&quot;)</code>）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testRecords.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/tests/testRecords.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/matlab/tests/testRecords.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> tests = testRecords
+</span><span class="ln"><span class="c">%TESTRECORDS 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setup(testCase)
+</span><span class="ln">f = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+</span><span class="ln">testCase.TestData.folder = f.Folder;
+</span><span class="ln">testCase.TestData.s = [makeRecord(<span class="s">&quot;A&quot;</span>, <span class="n">25</span>, [<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>]) ...
+</span><span class="ln">    makeRecord(<span class="s">&quot;B&quot;</span>, <span class="n">40</span>, [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>], Date=<span class="s">&quot;2026-11-18&quot;</span>, Note=<span class="s">&quot;水, 2回目&quot;</span>)];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画に出した数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoMeans(testCase)
+</span><span class="ln">s = testCase.TestData.s;
+</span><span class="ln">summary = recordsToTable(s);
+</span><span class="ln">verifyEqual(testCase, summary.mean, [<span class="n">30.5</span>/<span class="n">3</span>; <span class="n">12.25</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, summary.n, [<span class="n">3</span>; <span class="n">4</span>])
+</span><span class="ln">verifyEqual(testCase, [s.temp], [<span class="n">25</span> <span class="n">40</span>])
+</span><span class="ln">verifyEqual(testCase, numel([s.data]), <span class="n">7</span>)          <span class="c">% 角かっこでつなぐと、7 個が 1 本になる</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoCell(testCase)
+</span><span class="ln">c = {<span class="s">&#x27;A&#x27;</span>, <span class="n">25</span>, [<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>]};
+</span><span class="ln">verifyClass(testCase, c(<span class="n">2</span>), <span class="s">&quot;cell&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, c{<span class="n">2</span>} + <span class="n">1</span>, <span class="n">26</span>)
+</span><span class="ln">verifyEqual(testCase, c{<span class="n">3</span>}(<span class="n">2</span>), <span class="n">9.8</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 保存して読み直すと、元と同じか ----</span>
+</span><span class="ln"><span class="k">function</span> testRoundTrip(testCase)
+</span><span class="ln">s = testCase.TestData.s;
+</span><span class="ln">s(<span class="n">3</span>) = makeRecord(<span class="s">&quot;C&quot;</span>, <span class="n">60</span>, <span class="n">13.7</span>);                  <span class="c">% 値が 1 個だけの記録</span>
+</span><span class="ln"><span class="k">for</span> type = [<span class="s">&quot;.mat&quot;</span> <span class="s">&quot;.json&quot;</span> <span class="s">&quot;.csv&quot;</span>]
+</span><span class="ln">    file = fullfile(testCase.TestData.folder, <span class="s">&quot;r&quot;</span> + type);
+</span><span class="ln">    saveRecords(file, s)
+</span><span class="ln">    verifyEqual(testCase, loadRecords(file), s, type + <span class="s">&quot; で元に戻らない&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testRoundTripOneRecordWithMissing(testCase)
+</span><span class="ln">s = makeRecord(<span class="s">&quot;A&quot;</span>, <span class="n">25</span>, [<span class="n">1</span> NaN <span class="n">3</span>]);                <span class="c">% 1 件だけで、測定値に欠けがある</span>
+</span><span class="ln"><span class="k">for</span> type = [<span class="s">&quot;.mat&quot;</span> <span class="s">&quot;.json&quot;</span> <span class="s">&quot;.csv&quot;</span>]
+</span><span class="ln">    file = fullfile(testCase.TestData.folder, <span class="s">&quot;r&quot;</span> + type);
+</span><span class="ln">    saveRecords(file, s)
+</span><span class="ln">    verifyEqual(testCase, loadRecords(file), s, type + <span class="s">&quot; で元に戻らない&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがいを見つける ----</span>
+</span><span class="ln"><span class="k">function</span> testCheckFindsAllProblems(testCase)
+</span><span class="ln">s = testCase.TestData.s;
+</span><span class="ln">s(<span class="n">2</span>).tmp = <span class="n">40</span>;                                     <span class="c">% 打ちまちがい</span>
+</span><span class="ln">s(<span class="n">2</span>).name = <span class="s">&quot;A&quot;</span>;                                   <span class="c">% 同じ名前</span>
+</span><span class="ln">s(<span class="n">1</span>).temp = [];                                    <span class="c">% 空</span>
+</span><span class="ln">s(<span class="n">1</span>).date = <span class="s">&quot;2026-13-40&quot;</span>;                          <span class="c">% ない日付</span>
+</span><span class="ln">p = checkRecords(s);
+</span><span class="ln">verifyEqual(testCase, p.record, [<span class="n">0</span>; <span class="n">1</span>; <span class="n">1</span>; <span class="n">2</span>])
+</span><span class="ln">verifyEqual(testCase, p.field, [<span class="s">&quot;tmp&quot;</span>; <span class="s">&quot;temp&quot;</span>; <span class="s">&quot;date&quot;</span>; <span class="s">&quot;name&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testCheckAcceptsGoodRecords(testCase)
+</span><span class="ln">verifyEqual(testCase, height(checkRecords(testCase.TestData.s)), <span class="n">0</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadRecordsAreNotSaved(testCase)
+</span><span class="ln">s = testCase.TestData.s;
+</span><span class="ln">s(<span class="n">1</span>).name = <span class="s">&quot;&quot;</span>;
+</span><span class="ln">file = fullfile(testCase.TestData.folder, <span class="s">&quot;r.mat&quot;</span>);
+</span><span class="ln">verifyError(testCase, @() saveRecords(file, s), <span class="s">&quot;saveRecords:badRecords&quot;</span>)
+</span><span class="ln">verifyFalse(testCase, isfile(file))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testJsonWithLostField(testCase)
+</span><span class="ln"><span class="c">% 手で書いた JSON で、2 件目に temp がないとき</span>
+</span><span class="ln">file = fullfile(testCase.TestData.folder, <span class="s">&quot;hand.json&quot;</span>);
+</span><span class="ln">fid = fopen(file, <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln">fprintf(fid, <span class="s">&#x27;{&quot;records&quot;:[{&quot;name&quot;:&quot;A&quot;,&quot;temp&quot;:25,&quot;data&quot;:[1,2]},{&quot;name&quot;:&quot;B&quot;,&quot;data&quot;:3}]}&#x27;</span>);
+</span><span class="ln">fclose(fid);
+</span><span class="ln">s = loadRecords(file);
+</span><span class="ln">verifyEqual(testCase, [s.name], [<span class="s">&quot;A&quot;</span> <span class="s">&quot;B&quot;</span>])
+</span><span class="ln">p = checkRecords(s);
+</span><span class="ln">verifyEqual(testCase, [p.record p.field], [<span class="s">&quot;2&quot;</span> <span class="s">&quot;temp&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 表から作る ----</span>
+</span><span class="ln"><span class="k">function</span> testTableToRecords(testCase)
+</span><span class="ln">long = table([<span class="s">&quot;B&quot;</span>; <span class="s">&quot;A&quot;</span>; <span class="s">&quot;B&quot;</span>], [<span class="n">40</span>; <span class="n">25</span>; <span class="n">40</span>], [<span class="n">2</span>; <span class="n">1</span>; <span class="n">1</span>], [<span class="n">12.6</span>; <span class="n">10.2</span>; <span class="n">12.1</span>], ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;name&quot;</span> <span class="s">&quot;temp&quot;</span> <span class="s">&quot;trial&quot;</span> <span class="s">&quot;value&quot;</span>]);
+</span><span class="ln">s = tableToRecords(long);
+</span><span class="ln">verifyEqual(testCase, [s.name], [<span class="s">&quot;B&quot;</span> <span class="s">&quot;A&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, s(<span class="n">1</span>).data, [<span class="n">12.1</span> <span class="n">12.6</span>])      <span class="c">% trial の順</span>
+</span><span class="ln">long.temp(<span class="n">3</span>) = <span class="n">41</span>;
+</span><span class="ln">verifyError(testCase, @() tableToRecords(long), <span class="s">&quot;tableToRecords:mixedTemp&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadInput(testCase)
+</span><span class="ln">s = testCase.TestData.s;
+</span><span class="ln">verifyError(testCase, @() saveRecords(<span class="s">&quot;r.txt&quot;</span>, s), <span class="s">&quot;saveRecords:unknownType&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() tableToRecords(table(<span class="n">1</span>, <span class="n">2</span>)), <span class="s">&quot;tableToRecords:missingColumn&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>MATLAB R2026b で、<code>main</code> と自動テスト 10 個が、全部通ることを確かめました。</p>
+<h3>動画のデータを、string 配列と table にする</h3>
+<p>短く試すなら、次の2つです（GNU Octave 11.3 の標準機能にはありません）。無料で試したい人向けの <code>struct_cell_steps</code> か <code>samples_check</code> を動かした後に打ちます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">string 配列（MATLAB）</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button></div></div><pre><code id="code11"><span class="ln">cupNames = [<span class="s">&quot;glass&quot;</span>, <span class="s">&quot;mug&quot;</span>, <span class="s">&quot;stainless&quot;</span>];   <span class="c">% 二重引用符で並べると string 配列</span>
+</span><span class="ln">strings(<span class="n">1</span>, <span class="n">3</span>)                               <span class="c">% 空の文字列 &quot;&quot; が3つ入った 1×3 の string 配列</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">表（table）にする（MATLAB）</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button></div></div><pre><code id="code12"><span class="ln">T = struct2table(s)    <span class="c">% 1試料が1行の表（table）。測定回数が違うので T.data はセル配列</span>
+</span><span class="ln">T.data{<span class="n">2</span>}              <span class="c">% B の測定値</span>
+</span></code></pre></div>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="16_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_16_octave</code> を現在のフォルダーにして、<code>samples_check</code> と打つ（最後の <code>.m</code> は付けない）。</li><li>どちらのファイルも、動かすと現在のフォルダーに <code>results.mat</code> ができます（同じ名前のファイルは置き換わります）。読み込むデータのファイルはありません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/samples_check.m" download><code>samples_check.m</code></a></td><td>動画の最後の形。2つの実験を構造体の配列にまとめ、平均を表示して保存します。<strong>まずこれを実行</strong>します</td></tr><tr><td><a href="octave/struct_cell_steps.m" download><code>struct_cell_steps.m</code></a></td><td>動画の章の順に、構造体・構造体の配列・セル配列・保存と読み込みを1行ずつ試す</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">samples_check.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/samples_check.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% 実験ごとに、試料名・温度・測った値をまとめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」</span>
 </span><span class="ln">s = struct();
 </span><span class="ln">s(<span class="n">1</span>).name = <span class="s">&#x27;A&#x27;</span>;
@@ -43,15 +562,13 @@
 </span><span class="ln">save(<span class="s">&#x27;results.mat&#x27;</span>, <span class="s">&#x27;s&#x27;</span>)
 </span></code></pre></div>
 <p>動かすと、実験ごとの平均と、温度の並びが表示されます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">A: 10.17
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button></div></div><pre><code id="code14"><span class="ln">A: 10.17
 </span><span class="ln">B: 12.25
 </span><span class="ln">temps =
 </span><span class="ln">    25    40
 </span></code></pre></div>
 <p>3件目を足すときは、<code>s(3).name</code>・<code>s(3).temp</code>・<code>s(3).data</code> の全部の引き出しに入れます。</p>
-<h2 id="s3">動画の各章と同じにするには（<code>struct_cell_steps.m</code>）</h2>
-<p>動画で1行ずつ打ったコードを、章の順に1つにしました。上から順に答えが表示されます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">struct_cell_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="struct_cell_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=16/struct_cell_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 試料の名前・温度・測った値を、構造体とセル配列にまとめる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">struct_cell_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/struct_cell_steps.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% 試料の名前・温度・測った値を、構造体とセル配列にまとめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 16本目「構造体とセル配列」</span>
 </span><span class="ln"><span class="c">% 構造体：名前のついた引き出し（フィールド）にデータを入れる</span>
 </span><span class="ln">s = struct();
@@ -89,6 +606,12 @@
 </span><span class="ln">saved = load(<span class="s">&#x27;results.mat&#x27;</span>);
 </span><span class="ln">saved.s(<span class="n">2</span>).name
 </span></code></pre></div>
+<h3>MATLAB との違い</h3>
+<ul><li>Octave の <code>save</code> の既定は、拡張子が <code>.mat</code> でも Octave のテキスト形式です。MATLAB でも読める形式にするなら <code>save(&#x27;-v7&#x27;, &#x27;results.mat&#x27;, &#x27;s&#x27;)</code> と書きます。</li><li>Octave で二重引用符を並べると、string 配列ではなく1本の文字になります。名前は <code>names = {&#x27;glass&#x27;, &#x27;mug&#x27;, &#x27;stainless&#x27;};</code> のようにセル配列で並べてください。</li><li>表示の形（構造体やセル配列の見え方）は、MATLAB と違います。</li></ul>
+<p>MATLAB も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間までブラウザーで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章</h2>
+<p>行の番号は、上の「無料で試したい人」の方にある <code>struct_cell_steps.m</code> のものです。MATLAB でもそのまま動きます。</p>
 <p class="time"><a href="https://youtu.be/y695miXogFU?t=107" target="_blank" rel="noopener">▶ 動画の 1:47〜「構造体を作る」</a></p>
 <p>4〜11行目：<code>s.name</code> のように、ドットのあとに引き出し（フィールド）の名前を書いて、データを入れます。取り出すときもドットで書きます（<code>s.temp</code> は 25、<code>mean(s.data)</code> は 10.1667）。<code>fieldnames(s)</code> で引き出しの名前の一覧が出ます。</p>
 <p class="time"><a href="https://youtu.be/y695miXogFU?t=188" target="_blank" rel="noopener">▶ 動画の 3:08〜「構造体の配列」</a></p>
@@ -101,28 +624,19 @@
 <p>32〜33行目：長さの違う名前は、セル配列で並べると扱いやすいです。<code>names{3}</code> は <code>&#x27;stainless&#x27;</code> です。</p>
 <p class="time"><a href="https://youtu.be/y695miXogFU?t=427" target="_blank" rel="noopener">▶ 動画の 7:07〜「保存して、あとで読み込む」</a></p>
 <p>35〜37行目：<code>save(&#x27;results.mat&#x27;, &#x27;s&#x27;)</code> で、現在のフォルダーの <code>results.mat</code> に <code>s</code> を保存します。<code>saved = load(&#x27;results.mat&#x27;)</code> のように受け取ると、<code>saved.s</code> で元の <code>s</code> を取り出せます（<code>saved.s(2).name</code> は <code>&#x27;B&#x27;</code>）。</p>
-<h2 id="s4">うまくいかないとき</h2>
-<div class="codebox"><div class="code-head"><div class="code-title">エラーになる例（struct_cell_steps のあとに打つ）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">c(<span class="n">2</span>) + <span class="n">1</span>      <span class="c">% エラー（箱ごとでは計算できない。c{2} + 1 にする）</span>
+<p class="time"><a href="https://youtu.be/y695miXogFU?t=475" target="_blank" rel="noopener">▶ 動画の 7:55〜「スクリプトにまとめる」</a></p>
+<p>最後の形が <code>samples_check.m</code> です。</p>
+<h2 id="s3">うまくいかないとき</h2>
+<div class="codebox"><div class="code-head"><div class="code-title">エラーになる例（struct_cell_steps のあとに打つ）</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button></div></div><pre><code id="code16"><span class="ln">c(<span class="n">2</span>) + <span class="n">1</span>      <span class="c">% エラー（箱ごとでは計算できない。c{2} + 1 にする）</span>
 </span><span class="ln">s.tmp         <span class="c">% エラー（tmp という引き出しはない。fieldnames(s) で名前を確かめる）</span>
 </span></code></pre></div>
-<h2 id="s5">MATLAB だけで試せる例</h2>
-<p>次の2つは、MATLAB で試す例です（GNU Octave 11.3 の標準機能にはありません）。<code>struct_cell_steps</code> か <code>samples_check</code> を動かした後に打ちます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">string 配列（MATLAB）</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">cupNames = [<span class="s">&quot;glass&quot;</span>, <span class="s">&quot;mug&quot;</span>, <span class="s">&quot;stainless&quot;</span>];   <span class="c">% 二重引用符で並べると string 配列</span>
-</span><span class="ln">strings(<span class="n">1</span>, <span class="n">3</span>)                               <span class="c">% 空の文字列 &quot;&quot; が3つ入った 1×3 の string 配列</span>
-</span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">表（table）にする（MATLAB）</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">T = struct2table(s)    <span class="c">% 1試料が1行の表（table）。測定回数が違うので T.data はセル配列</span>
-</span><span class="ln">T.data{<span class="n">2</span>}              <span class="c">% B の測定値</span>
-</span></code></pre></div>
-<h2 id="s6">GNU Octave で試すとき</h2>
-<ul><li>構造体・セル配列と、この回の2つのファイルは、GNU Octave 11.3 でそのまま動きました。</li><li>Octave の <code>save</code> の既定は、拡張子が <code>.mat</code> でも Octave のテキスト形式です。MATLAB でも読める形式にするなら <code>save(&#x27;-v7&#x27;, &#x27;results.mat&#x27;, &#x27;s&#x27;)</code> と書きます。</li><li>Octave で二重引用符を並べると、string 配列ではなく1本の文字になります。名前は <code>names = {&#x27;glass&#x27;, &#x27;mug&#x27;, &#x27;stainless&#x27;};</code> のようにセル配列で並べてください。</li><li>表示の形（構造体やセル配列の見え方）は、MATLAB と違います。</li></ul>
-<h2 id="s7">ポイント</h2>
+<p>取り出すときの打ちまちがいはエラーになりますが、<strong>入れるとき</strong>の打ちまちがい（<code>s(2).tmp = 40</code>）はエラーになりません。<code>tmp</code> という新しい引き出しができて、<code>temp</code> は空のままになります。</p>
+<h2 id="s4">ポイント</h2>
 <ul><li>構造体は、フィールド（名前のついた引き出し）にデータを入れる入れ物です。フィールド名は半角英字で始め、続きに半角英数字や <code>_</code> を使えます。</li><li>構造体の配列では、番号で実験を選び、ドットで項目を選びます（<code>s(2).temp</code>）。どの実験も同じフィールド名ですが、中身の大きさは実験ごとに違ってかまいません。</li><li><code>[s.temp]</code> は温度を横に並べます。<code>[s.data]</code> は測定値が全部つながるので、実験ごとの計算は1件ずつします。</li><li>セル配列の <code>c(2)</code> は箱ごと（セル配列のまま）、<code>c{2}</code> は箱の中身です。</li><li><code>saved = load(&#x27;results.mat&#x27;)</code> の <code>saved</code> は、保存した変数の名前をフィールドに持つ構造体になります。</li></ul>
-<h2 id="s8">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../15/index.html">15本目「測ったデータの欠け（NaN）の扱い」</a>：前回</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：table</li><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：コップの名前、strings</li></ul>
-<h2 id="s9">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのファイルは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s10">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/struct.html" target="_blank" rel="noopener">struct（MATLAB ドキュメント。フィールド、ドット表記、フィールド名の決まり）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/access-data-in-a-cell-array.html" target="_blank" rel="noopener">cell 配列のデータへのアクセス（MATLAB ドキュメント。( ) と { }）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/save.html" target="_blank" rel="noopener">save（MATLAB ドキュメント。MAT ファイル）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/struct2table.html" target="_blank" rel="noopener">struct2table（MATLAB ドキュメント）</a></li></ul></main>
+<h2 id="s6">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/struct.html" target="_blank" rel="noopener">struct（MATLAB ドキュメント。フィールド、ドット表記、フィールド名の決まり）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/access-data-in-a-cell-array.html" target="_blank" rel="noopener">cell 配列のデータへのアクセス（MATLAB ドキュメント。( ) と { }）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/save.html" target="_blank" rel="noopener">save（MATLAB ドキュメント。MAT ファイル）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/jsonencode.html" target="_blank" rel="noopener">jsonencode</a>・<a href="https://www.mathworks.com/help/matlab/ref/jsondecode.html" target="_blank" rel="noopener">jsondecode（MATLAB ドキュメント。型の変わり方）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/struct2table.html" target="_blank" rel="noopener">struct2table（MATLAB ドキュメント）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

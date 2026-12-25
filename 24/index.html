@@ -14,18 +14,486 @@
 <p class="badge">MATLAB入門 24本目</p>
 <h1>fprintf と sprintf</h1>
 <div class="tags"><span class="tag tA">プログラムの書き方</span></div>
-<p class="lead">計算した結果を、<code>fprintf</code> で書式を決めて見やすく表示し、<code>sprintf</code> で番号つきのファイル名やグラフの題名を作る回のコードです。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/oSIsObt21zA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="24_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">数字は説明のために作った例です。表示は Windows 版 GNU Octave 11.3 で確かめました（<code>disp</code> の表示の桁数や、書式に合わない値を渡したときの表示は、環境によって変わります）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>print_results.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>fprintf_steps.m</code>）</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_24</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>print_results</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="print_results.m" download><code>print_results.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。試料ごとの結果を表の形で表示し、保存用のファイル名を作ります。</td></tr><tr><td><a href="fprintf_steps.m" download><code>fprintf_steps.m</code></a></td><td>動画の手順を上から順に並べたもの（書式・幅・並びのくり返し・sprintf・題名）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません。<code>print_results.m</code> もファイル名を作って表示するだけで、ファイルは作りません。</p>
-<h2 id="s2">動画の最後の形（<code>print_results.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=489" target="_blank" rel="noopener">▶ 動画の 8:09〜「スクリプトにまとめる」</a></p>
-<p>表は試料ごとに1行です。<code>for</code> で、名前・平均・回数の順に渡し、幅をそろえて表示します。最後に、<code>sprintf</code> で保存用のファイル名を作って、画面で確かめます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">print_results.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="print_results.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/print_results.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 試料ごとの結果を表で表示（説明用の例）</span>
+<p class="lead">計算した結果を、<code>fprintf</code> で書式を決めて見やすく表示し、<code>sprintf</code> で番号つきのファイル名やグラフの題名を作る回のコードです。MATLAB を持っている人向けには、結果の表を、レポートや論文にそのまま貼れる形で書き出す道具を用意しました。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/oSIsObt21zA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">数字は説明のために作った例です。<code>disp</code> の表示の桁数や、書式に合わない値を渡したときの表示は、環境によって変わります。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の最後の形（<code>print_results.m</code>）</a></li><li><a href="#s3">動画の各章（<code>fprintf_steps.m</code>）</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="24_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の「表の形に並べて表示する」と「番号つきのファイル名を作る」を、レポート・論文で使える形に広げた版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+<h3>できること</h3>
+<ul><li><strong>不確かさに合わせて値を丸める</strong>（10.1667 と 0.2028 から「10.17 ± 0.20」。不確かさ 0.0996 が 0.10 になるような、けたが上がる場合も扱う）</li><li>1つの結果の表を、4つの形で書き出す：画面用の文字・CSV（Excel 用）・Markdown・LaTeX</li><li>見出しに単位を入れ、LaTeX では <code>_</code> や <code>%</code> のような特別な文字を、そのまま印刷される形に直す</li><li>丸める前の値も、別の CSV に残す（あとで計算し直せるように）</li><li>番号のけたをそろえたファイル名をまとめて作る（100 個以上なら自動で3けた）</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_24_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の結果で使うときは、<code>main.m</code> の <code>names</code>・<code>data</code>・<code>unit</code>・<code>caption</code>（黄色の行）を書きかえる。</li><li>できた <code>results/table.tex</code> は、LaTeX の文書に <code>\input{table.tex}</code> で入れられます（追加のパッケージはいりません）。<code>table.md</code> は、Markdown の表が使える所に貼り付けます。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/formatUncertain.m" download><code>formatUncertain.m</code></a></td><td>不確かさの有効数字に合わせて、値を丸めた文字にする関数</td></tr><tr><td><a href="matlab/tableToCells.m" download><code>tableToCells.m</code></a></td><td>結果の表を、見出しと文字のマスに直す関数</td></tr><tr><td><a href="matlab/writeResultTable.m" download><code>writeResultTable.m</code></a></td><td>画面用・CSV・Markdown・LaTeX の表を作る関数</td></tr><tr><td><a href="matlab/numberedNames.m" download><code>numberedNames.m</code></a></td><td>番号のけたをそろえたファイル名を作る関数</td></tr><tr><td><a href="matlab/tests/testTables.m" download><code>tests/testTables.m</code></a></td><td>自動テスト（11個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 結果の表を、画面・Excel・Markdown・LaTeX の形で書き出す（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 測った値から、平均と標準誤差の表を作る（見出しの言葉と単位も、表に持たせる）</span>
+</span><span class="ln"><span class="c">%   2. 不確かさに合わせてけたをそろえ、「10.17 ± 0.20」の形の文字にする</span>
+</span><span class="ln"><span class="c">%   3. 同じ表を、4 つの形（文字・CSV・Markdown・LaTeX）で書き出す</span>
+</span><span class="ln"><span class="c">%   4. 番号のけたをそろえた名前で、試料ごとの値を保存する</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の結果で使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定（値は 20 本目と同じ 3 つの試料。平均が 10.17・12.25・11.08 になる）</span>
+</span><span class="ln hl">names = [<span class="s">&quot;A&quot;</span> <span class="s">&quot;B&quot;</span> <span class="s">&quot;C&quot;</span>];
+</span><span class="ln hl">data  = {[<span class="n">10.2</span> <span class="n">9.8</span> <span class="n">10.5</span>], ...
+</span><span class="ln hl">         [<span class="n">12.1</span> <span class="n">12.6</span> <span class="n">11.9</span> <span class="n">12.4</span>], ...
+</span><span class="ln hl">         [<span class="n">11.0</span> <span class="n">11.3</span> <span class="n">10.8</span> <span class="n">11.1</span> <span class="n">11.2</span>]};
+</span><span class="ln hl">quantity     = <span class="s">&quot;平均&quot;</span>;                  <span class="c">% 見出しの言葉</span>
+</span><span class="ln hl">unit         = <span class="s">&quot;N&quot;</span>;                     <span class="c">% 単位（説明用に付けた）</span>
+</span><span class="ln hl">digits       = <span class="n">2</span>;                       <span class="c">% 不確かさを、有効数字何けたで出すか</span>
+</span><span class="ln hl">caption      = <span class="s">&quot;3つの試料の平均と標準誤差&quot;</span>;
+</span><span class="ln hl">label        = <span class="s">&quot;tab:samples&quot;</span>;           <span class="c">% LaTeX で参照するときの名前</span>
+</span><span class="ln hl">resultFolder = <span class="s">&quot;results&quot;</span>;               <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 表を作る</span>
+</span><span class="ln">n  = cellfun(@numel, data).&#x27;;
+</span><span class="ln">m  = cellfun(@mean, data).&#x27;;
+</span><span class="ln">se = cellfun(@std, data).&#x27; ./ sqrt(n);
+</span><span class="ln">T = table(names.&#x27;, m, se, n, VariableNames=[<span class="s">&quot;name&quot;</span> <span class="s">&quot;mean&quot;</span> <span class="s">&quot;se&quot;</span> <span class="s">&quot;n&quot;</span>]);
+</span><span class="ln">T.Properties.VariableDescriptions = [<span class="s">&quot;試料&quot;</span> quantity <span class="s">&quot;標準誤差&quot;</span> <span class="s">&quot;回数&quot;</span>];
+</span><span class="ln">T.Properties.VariableUnits = [<span class="s">&quot;&quot;</span> unit unit <span class="s">&quot;&quot;</span>];
+</span><span class="ln">disp(<span class="s">&quot;そのまま表示した表（けたが多い）&quot;</span>)
+</span><span class="ln">disp(T)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. けたをそろえて、文字のマス目に直す</span>
+</span><span class="ln">[cells, align] = tableToCells(T, Uncertain=[<span class="s">&quot;mean&quot;</span> <span class="s">&quot;se&quot;</span>], Digits=digits);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 4 つの形で書き出す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(resultFolder)
+</span><span class="ln">    mkdir(resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">formats    = [<span class="s">&quot;text&quot;</span> <span class="s">&quot;csv&quot;</span> <span class="s">&quot;markdown&quot;</span> <span class="s">&quot;latex&quot;</span>];
+</span><span class="ln">extensions = [<span class="s">&quot;.txt&quot;</span> <span class="s">&quot;.csv&quot;</span> <span class="s">&quot;.md&quot;</span> <span class="s">&quot;.tex&quot;</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(formats)
+</span><span class="ln">    file = fullfile(resultFolder, <span class="s">&quot;table&quot;</span> + extensions(k));
+</span><span class="ln">    text = writeResultTable(cells, Format=formats(k), Align=align, File=file, ...
+</span><span class="ln">        Caption=caption, Label=label, Bom=(formats(k) == <span class="s">&quot;csv&quot;</span>));
+</span><span class="ln">    fprintf(<span class="s">&quot;---- %s（%s）\n%s\n&quot;</span>, formats(k), file, text)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="c">% 計算の続きに使う数は、丸めた表ではなく、もとの数のまま残す</span>
+</span><span class="ln">writetable(T, fullfile(resultFolder, <span class="s">&quot;values.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 試料ごとの値を、番号つきの名前で保存する</span>
+</span><span class="ln">files = numberedNames(names);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(files)
+</span><span class="ln">    fid = fopen(fullfile(resultFolder, files(k)), <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln">    <span class="k">if</span> fid &lt; <span class="n">0</span>
+</span><span class="ln">        error(<span class="s">&quot;main:cannotOpen&quot;</span>, <span class="s">&quot;%s に書けません。&quot;</span>, files(k))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    fprintf(fid, <span class="s">&quot;trial,value\n&quot;</span>);
+</span><span class="ln">    fprintf(fid, <span class="s">&quot;%d,%.4f\n&quot;</span>, [<span class="n">1</span>:numel(data{k}); data{k}]);   <span class="c">% 2 行の並び。列ごとに 1 行ずつ書かれる</span>
+</span><span class="ln">    fclose(fid);
+</span><span class="ln">    fprintf(<span class="s">&quot;保存しました：%s\n&quot;</span>, fullfile(resultFolder, files(k)))
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>結果</h3>
+<p><code>main</code> を動かすと、同じ結果が4つの形で出ます（MATLAB R2026b で動かした結果）。値は動画と同じ3つの試料で、<code>±</code> の右は平均の標準誤差です。単位の N は、見出しの例として付けました。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（画面用。results/table.txt）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">試料  平均 ± 標準誤差 [N]  回数
+</span><span class="ln">-------------------------------
+</span><span class="ln">A            10.17 ± 0.20     3
+</span><span class="ln">B            12.25 ± 0.16     4
+</span><span class="ln">C          11.080 ± 0.086     5
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">Markdown（results/table.md）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">| 試料 | 平均 ± 標準誤差 [N] | 回数 |
+</span><span class="ln">| :--- | ---: | ---: |
+</span><span class="ln">| A    |        <span class="n">10.17</span> ± <span class="n">0.20</span> |    <span class="n">3</span> |
+</span><span class="ln">| B    |        <span class="n">12.25</span> ± <span class="n">0.16</span> |    <span class="n">4</span> |
+</span><span class="ln">| C    |      <span class="n">11.080</span> ± <span class="n">0.086</span> |    <span class="n">5</span> |
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">LaTeX（results/table.tex）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">\begin{table}[tb]
+</span><span class="ln">\centering
+</span><span class="ln">\caption{<span class="n">3</span>つの試料の平均と標準誤差}
+</span><span class="ln">\label{tab:samples}
+</span><span class="ln">\begin{tabular}{lrr}
+</span><span class="ln">\hline
+</span><span class="ln">試料 &amp; 平均 $\pm$ 標準誤差 [N] &amp; 回数 \\
+</span><span class="ln">\hline
+</span><span class="ln">A &amp; <span class="n">10.17</span> $\pm$ <span class="n">0.20</span> &amp; <span class="n">3</span> \\
+</span><span class="ln">B &amp; <span class="n">12.25</span> $\pm$ <span class="n">0.16</span> &amp; <span class="n">4</span> \\
+</span><span class="ln">C &amp; <span class="n">11.080</span> $\pm$ <span class="n">0.086</span> &amp; <span class="n">5</span> \\
+</span><span class="ln">\hline
+</span><span class="ln">\<span class="k">end</span>{tabular}
+</span><span class="ln">\<span class="k">end</span>{table}
+</span></code></pre></div>
+<p>C だけ小数点以下が3けたなのは、標準誤差が 0.086 と小さく、有効数字2けたに合わせて値も小数第3位まで出しているためです。不確かさを1けたで出したいときは、設定の <code>digits</code> を 1 にします。どちらにするかは、分野や投稿先の決まりに合わせてください。</p>
+<p>このほかに、Excel で開ける <code>table.csv</code>、丸める前の値の <code>values.csv</code>、試料ごとの値の <code>res_01_A.csv</code>・<code>res_02_B.csv</code>・<code>res_03_C.csv</code> が残ります。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">formatUncertain.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/formatUncertain.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/matlab/formatUncertain.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> [valueText, errorText] = formatUncertain(value, uncertainty, options)
+</span><span class="ln"><span class="c">%FORMATUNCERTAIN 不確かさに合わせて、値のけたをそろえた文字を作る</span>
+</span><span class="ln"><span class="c">%   [v, e] = formatUncertain(10.1667, 0.2028) は v = &quot;10.17&quot;、e = &quot;0.20&quot;。</span>
+</span><span class="ln"><span class="c">%   不確かさ（標準誤差など）を有効数字 2 けたに丸め、値を同じ所で丸める。</span>
+</span><span class="ln"><span class="c">%   Digits=1 で、不確かさを 1 けたにできる（&quot;10.2&quot; と &quot;0.2&quot;）。</span>
+</span><span class="ln"><span class="c">%   並びを渡すと、同じ大きさの文字列の並びで返る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   不確かさがないとき（NaN か 0）は、値を有効数字 4 けたで出し、不確かさは &quot;—&quot; にする。</span>
+</span><span class="ln"><span class="c">%   何けたにするかの決まりは、分野や投稿先で違う。手引きがあれば、それに合わせる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    value double {mustBeReal}
+</span><span class="ln">    uncertainty double {mustBeReal, mustBeSameSize(uncertainty, value)}
+</span><span class="ln">    options.Digits (<span class="n">1</span>,<span class="n">1</span>) double {mustBeMember(options.Digits, [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>])} = <span class="n">2</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> any(uncertainty &lt; <span class="n">0</span>, <span class="s">&quot;all&quot;</span>)
+</span><span class="ln">    error(<span class="s">&quot;formatUncertain:negative&quot;</span>, <span class="s">&quot;不確かさに、マイナスの数が入っています。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">valueText = strings(size(value));
+</span><span class="ln">errorText = strings(size(value));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(value)
+</span><span class="ln">    v = value(k);
+</span><span class="ln">    e = uncertainty(k);
+</span><span class="ln">    <span class="k">if</span> ~isfinite(v)
+</span><span class="ln">        valueText(k) = <span class="s">&quot;—&quot;</span>;
+</span><span class="ln">        errorText(k) = <span class="s">&quot;—&quot;</span>;
+</span><span class="ln">        <span class="k">continue</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    <span class="k">if</span> ~isfinite(e) || e == <span class="n">0</span>
+</span><span class="ln">        valueText(k) = sprintf(<span class="s">&quot;%.4g&quot;</span>, v);
+</span><span class="ln">        errorText(k) = <span class="s">&quot;—&quot;</span>;
+</span><span class="ln">        <span class="k">continue</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    top = floor(log10(e));                          <span class="c">% いちばん上のけた（0.2028 なら -1）</span>
+</span><span class="ln">    place = options.Digits - <span class="n">1</span> - top;               <span class="c">% 小数点以下、何けたまで残すか</span>
+</span><span class="ln">    <span class="k">if</span> floor(log10(round(e, place)) + <span class="n">1e-9</span>) &gt; top   <span class="c">% 0.0996 → 0.100 のように、丸めてけたが増えたとき</span>
+</span><span class="ln">        place = place - <span class="n">1</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    shown = max(place, <span class="n">0</span>);                          <span class="c">% 100 の位などで丸めるときは、小数を出さない</span>
+</span><span class="ln">    valueText(k) = sprintf(<span class="s">&quot;%.*f&quot;</span>, shown, round(v, place) + <span class="n">0</span>);
+</span><span class="ln">    errorText(k) = sprintf(<span class="s">&quot;%.*f&quot;</span>, shown, round(e, place));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeSameSize(a, b)
+</span><span class="ln"><span class="k">if</span> ~isequal(size(a), size(b))
+</span><span class="ln">    error(<span class="s">&quot;formatUncertain:sizeMismatch&quot;</span>, <span class="s">&quot;値と不確かさの個数が違います。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">tableToCells.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/tableToCells.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/matlab/tableToCells.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> [cells, align] = tableToCells(T, options)
+</span><span class="ln"><span class="c">%TABLETOCELLS 表（table）を、見せるための文字のマス目に直す</span>
+</span><span class="ln"><span class="c">%   [cells, align] = tableToCells(T, Uncertain=[&quot;mean&quot; &quot;se&quot;])</span>
+</span><span class="ln"><span class="c">%   cells は文字列の行列。1 行目が見出し、2 行目からが中身。</span>
+</span><span class="ln"><span class="c">%   align は列ごとの寄せ方（文字の列は &quot;l&quot; 左、数の列は &quot;r&quot; 右）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   見出しは、T の VariableDescriptions（なければ列の名前）と VariableUnits（単位）から作る。</span>
+</span><span class="ln"><span class="c">%   Uncertain に [値の列 不確かさの列] を書くと、「10.17 ± 0.20」の 1 列にまとめる</span>
+</span><span class="ln"><span class="c">%   （何組もあるときは、1 行に 1 組ずつ書く）。Digits は不確かさの有効数字。</span>
+</span><span class="ln"><span class="c">%   そのほかの数の列は、全部が整数ならそのまま、小数があれば有効数字 4 けたにする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    T table {mustBeNonempty}
+</span><span class="ln">    options.Uncertain (:,<span class="n">2</span>) string = strings(<span class="n">0</span>, <span class="n">2</span>)
+</span><span class="ln">    options.Digits (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">2</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">names = string(T.Properties.VariableNames);
+</span><span class="ln">lost = setdiff(options.Uncertain(:), names);
+</span><span class="ln"><span class="k">if</span> ~isempty(lost)
+</span><span class="ln">    error(<span class="s">&quot;tableToCells:missingColumn&quot;</span>, <span class="s">&quot;列がありません：%s&quot;</span>, join(lost, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">heads = names;
+</span><span class="ln"><span class="k">if</span> ~isempty(T.Properties.VariableDescriptions)
+</span><span class="ln">    given = string(T.Properties.VariableDescriptions);
+</span><span class="ln">    heads(given ~= <span class="s">&quot;&quot;</span>) = given(given ~= <span class="s">&quot;&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">units = strings(<span class="n">1</span>, width(T));
+</span><span class="ln"><span class="k">if</span> ~isempty(T.Properties.VariableUnits)
+</span><span class="ln">    units = string(T.Properties.VariableUnits);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">cells = strings(height(T) + <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">align = strings(<span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:width(T)
+</span><span class="ln">    <span class="k">if</span> ismember(names(k), options.Uncertain(:, <span class="n">2</span>))
+</span><span class="ln">        <span class="k">continue</span>                                    <span class="c">% 不確かさの列は、値の列といっしょに出す</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    x = T.(names(k));
+</span><span class="ln">    head = heads(k);
+</span><span class="ln">    pair = find(options.Uncertain(:, <span class="n">1</span>) == names(k), <span class="n">1</span>);
+</span><span class="ln">    <span class="k">if</span> ~isempty(pair)
+</span><span class="ln">        partner = options.Uncertain(pair, <span class="n">2</span>);
+</span><span class="ln">        [v, e] = formatUncertain(x, T.(partner), Digits=options.Digits);
+</span><span class="ln">        body = v + <span class="s">&quot; ± &quot;</span> + e;
+</span><span class="ln">        head = head + <span class="s">&quot; ± &quot;</span> + heads(names == partner);
+</span><span class="ln">    <span class="k">elseif</span> isnumeric(x)
+</span><span class="ln">        body = formatNumbers(x);
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        body = string(x);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    body(ismissing(body)) = <span class="s">&quot;—&quot;</span>;
+</span><span class="ln">    <span class="k">if</span> units(k) ~= <span class="s">&quot;&quot;</span>
+</span><span class="ln">        head = head + <span class="s">&quot; [&quot;</span> + units(k) + <span class="s">&quot;]&quot;</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    cells(:, <span class="k">end</span>+<span class="n">1</span>) = [head; body(:)]; <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln">    <span class="k">if</span> isnumeric(x)
+</span><span class="ln">        align(<span class="k">end</span>+<span class="n">1</span>) = <span class="s">&quot;r&quot;</span>; <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        align(<span class="k">end</span>+<span class="n">1</span>) = <span class="s">&quot;l&quot;</span>; <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> body = formatNumbers(x)
+</span><span class="ln">good = isfinite(x);
+</span><span class="ln"><span class="k">if</span> all(x(good) == round(x(good)))
+</span><span class="ln">    form = <span class="s">&quot;%d&quot;</span>;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    form = <span class="s">&quot;%.4g&quot;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">body = repmat(<span class="s">&quot;—&quot;</span>, size(x));
+</span><span class="ln">body(good) = compose(form, x(good));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">writeResultTable.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/writeResultTable.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/matlab/writeResultTable.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> text = writeResultTable(cells, options)
+</span><span class="ln"><span class="c">%WRITERESULTTABLE 文字のマス目を、使う場所に合わせた形の表に書き出す</span>
+</span><span class="ln"><span class="c">%   text = writeResultTable(cells, Format=&quot;latex&quot;, Align=[&quot;l&quot; &quot;r&quot;], File=&quot;table.tex&quot;)</span>
+</span><span class="ln"><span class="c">%     Format  &quot;text&quot;      画面・メモ用。幅をそろえる</span>
+</span><span class="ln"><span class="c">%             &quot;csv&quot;       表計算ソフト用。カンマを含むマスは &quot; で囲む</span>
+</span><span class="ln"><span class="c">%             &quot;markdown&quot;  レポートのノートや GitHub 用</span>
+</span><span class="ln"><span class="c">%             &quot;latex&quot;     論文用の tabular</span>
+</span><span class="ln"><span class="c">%     Align   列ごとの寄せ方（&quot;l&quot; 左、&quot;r&quot; 右）。File を書くと、UTF-8 で保存する。</span>
+</span><span class="ln"><span class="c">%     Caption・Label は LaTeX の題と参照の名前。Bom=true は、CSV を Excel で開いて</span>
+</span><span class="ln"><span class="c">%     日本語が化けるときに使う（ファイルの頭に UTF-8 の印を付ける）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   Markdown の | や、LaTeX の % &amp; _ などは、そのまま文字として出るように直す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    cells (:,:) string {mustBeNonempty}
+</span><span class="ln">    options.Format (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Format, [<span class="s">&quot;text&quot;</span> <span class="s">&quot;csv&quot;</span> <span class="s">&quot;markdown&quot;</span> <span class="s">&quot;latex&quot;</span>])} = <span class="s">&quot;text&quot;</span>
+</span><span class="ln">    options.Align (<span class="n">1</span>,:) string {mustBeMember(options.Align, [<span class="s">&quot;l&quot;</span> <span class="s">&quot;r&quot;</span>])} = repmat(<span class="s">&quot;l&quot;</span>, <span class="n">1</span>, <span class="n">0</span>)
+</span><span class="ln">    options.File (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln">    options.Caption (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln">    options.Label (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln">    options.Bom (<span class="n">1</span>,<span class="n">1</span>) logical = false
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = size(cells, <span class="n">2</span>);
+</span><span class="ln">align = options.Align;
+</span><span class="ln"><span class="k">if</span> isempty(align)
+</span><span class="ln">    align = repmat(<span class="s">&quot;l&quot;</span>, <span class="n">1</span>, n);
+</span><span class="ln"><span class="k">elseif</span> numel(align) ~= n
+</span><span class="ln">    error(<span class="s">&quot;writeResultTable:alignCount&quot;</span>, <span class="s">&quot;列は %d 個、寄せ方は %d 個です。&quot;</span>, n, numel(align))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">switch</span> options.Format
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;text&quot;</span>
+</span><span class="ln">        rows = join(padCells(cells, align), <span class="s">&quot;  &quot;</span>, <span class="n">2</span>);
+</span><span class="ln">        rule = string(repmat(<span class="s">&#x27;-&#x27;</span>, <span class="n">1</span>, max(displayWidth(rows))));
+</span><span class="ln">        rows = [rows(<span class="n">1</span>); rule; rows(<span class="n">2</span>:<span class="k">end</span>)];
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;csv&quot;</span>
+</span><span class="ln">        quote = contains(cells, [<span class="s">&quot;,&quot;</span> <span class="s">&quot;&quot;&quot;&quot;</span> newline]);
+</span><span class="ln">        cells(quote) = <span class="s">&quot;&quot;&quot;&quot;</span> + replace(cells(quote), <span class="s">&quot;&quot;&quot;&quot;</span>, <span class="s">&quot;&quot;&quot;&quot;&quot;&quot;</span>) + <span class="s">&quot;&quot;&quot;&quot;</span>;
+</span><span class="ln">        rows = join(cells, <span class="s">&quot;,&quot;</span>, <span class="n">2</span>);
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;markdown&quot;</span>
+</span><span class="ln">        body = join(padCells(replace(cells, <span class="s">&quot;|&quot;</span>, <span class="s">&quot;\|&quot;</span>), align), <span class="s">&quot; | &quot;</span>, <span class="n">2</span>);
+</span><span class="ln">        marks = replace(align, [<span class="s">&quot;l&quot;</span> <span class="s">&quot;r&quot;</span>], [<span class="s">&quot;:---&quot;</span> <span class="s">&quot;---:&quot;</span>]);
+</span><span class="ln">        rows = <span class="s">&quot;| &quot;</span> + [body(<span class="n">1</span>); join(marks, <span class="s">&quot; | &quot;</span>); body(<span class="n">2</span>:<span class="k">end</span>)] + <span class="s">&quot; |&quot;</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;latex&quot;</span>
+</span><span class="ln">        body = join(escapeLatex(cells), <span class="s">&quot; &amp; &quot;</span>, <span class="n">2</span>) + <span class="s">&quot; \\&quot;</span>;
+</span><span class="ln">        rows = [<span class="s">&quot;\begin{tabular}{&quot;</span> + join(align, <span class="s">&quot;&quot;</span>) + <span class="s">&quot;}&quot;</span>; <span class="s">&quot;\hline&quot;</span>; body(<span class="n">1</span>); <span class="s">&quot;\hline&quot;</span>; ...
+</span><span class="ln">                body(<span class="n">2</span>:<span class="k">end</span>); <span class="s">&quot;\hline&quot;</span>; <span class="s">&quot;\end{tabular}&quot;</span>];
+</span><span class="ln">        <span class="k">if</span> options.Caption ~= <span class="s">&quot;&quot;</span>
+</span><span class="ln">            rows = [<span class="s">&quot;\begin{table}[tb]&quot;</span>; <span class="s">&quot;\centering&quot;</span>; ...
+</span><span class="ln">                <span class="s">&quot;\caption{&quot;</span> + escapeLatex(options.Caption) + <span class="s">&quot;}&quot;</span>; ...
+</span><span class="ln">                <span class="s">&quot;\label{&quot;</span> + options.Label + <span class="s">&quot;}&quot;</span>; rows; <span class="s">&quot;\end{table}&quot;</span>];
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">text = join(rows, newline);
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> options.File ~= <span class="s">&quot;&quot;</span>
+</span><span class="ln">    fid = fopen(options.File, <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln">    <span class="k">if</span> fid &lt; <span class="n">0</span>
+</span><span class="ln">        error(<span class="s">&quot;writeResultTable:cannotOpen&quot;</span>, <span class="s">&quot;%s に書けません。フォルダーがあるか確かめてください。&quot;</span>, options.File)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    closeFile = onCleanup(@() fclose(fid));
+</span><span class="ln">    <span class="k">if</span> options.Bom
+</span><span class="ln">        fprintf(fid, <span class="s">&quot;%s&quot;</span>, char(<span class="n">65279</span>));            <span class="c">% UTF-8 の印（BOM）</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    fprintf(fid, <span class="s">&quot;%s\n&quot;</span>, text);                     <span class="c">% 中身は %s で渡す。書式の所に直接入れると、% や \ が化ける</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> cells = padCells(cells, align)
+</span><span class="ln"><span class="c">% 列ごとに、いちばん長いマスに合わせて空白を足す</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:size(cells, <span class="n">2</span>)
+</span><span class="ln">    w = displayWidth(cells(:, k));
+</span><span class="ln">    <span class="k">for</span> i = <span class="n">1</span>:size(cells, <span class="n">1</span>)
+</span><span class="ln">        space = string(repmat(<span class="s">&#x27; &#x27;</span>, <span class="n">1</span>, max(w) - w(i)));
+</span><span class="ln">        <span class="k">if</span> align(k) == <span class="s">&quot;r&quot;</span>
+</span><span class="ln">            cells(i, k) = space + cells(i, k);
+</span><span class="ln">        <span class="k">else</span>
+</span><span class="ln">            cells(i, k) = cells(i, k) + space;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> w = displayWidth(text)
+</span><span class="ln"><span class="c">% 画面での幅。漢字・かな・全角の記号は 2 文字ぶんに数える（fprintf の %8s は 1 文字と数えるので、ずれる）</span>
+</span><span class="ln">w = zeros(numel(text), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(text)
+</span><span class="ln">    code = double(char(text(i)));
+</span><span class="ln">    wide = (code &gt;= <span class="n">11904</span> &amp; code &lt;= <span class="n">42191</span>) | (code &gt;= <span class="n">44032</span> &amp; code &lt;= <span class="n">55203</span>) | ...
+</span><span class="ln">           (code &gt;= <span class="n">63744</span> &amp; code &lt;= <span class="n">64255</span>) | (code &gt;= <span class="n">65281</span> &amp; code &lt;= <span class="n">65376</span>);
+</span><span class="ln">    w(i) = numel(code) + nnz(wide);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> text = escapeLatex(text)
+</span><span class="ln"><span class="c">% LaTeX で特別な意味をもつ文字を、そのまま出る書き方に直す（\ は最初に、別の印へよけておく）</span>
+</span><span class="ln">mark = string(char(<span class="n">1</span>));
+</span><span class="ln">text = replace(text, <span class="s">&quot;\&quot;</span>, mark);
+</span><span class="ln">text = replace(text, [<span class="s">&quot;{&quot;</span> <span class="s">&quot;}&quot;</span> <span class="s">&quot;%&quot;</span> <span class="s">&quot;&amp;&quot;</span> <span class="s">&quot;_&quot;</span> <span class="s">&quot;#&quot;</span> <span class="s">&quot;$&quot;</span>], [<span class="s">&quot;\{&quot;</span> <span class="s">&quot;\}&quot;</span> <span class="s">&quot;\%&quot;</span> <span class="s">&quot;\&amp;&quot;</span> <span class="s">&quot;\_&quot;</span> <span class="s">&quot;\#&quot;</span> <span class="s">&quot;\$&quot;</span>]);
+</span><span class="ln">text = replace(text, [<span class="s">&quot;^&quot;</span> <span class="s">&quot;~&quot;</span>], [<span class="s">&quot;\textasciicircum{}&quot;</span> <span class="s">&quot;\textasciitilde{}&quot;</span>]);
+</span><span class="ln">text = replace(text, [<span class="s">&quot;±&quot;</span> <span class="s">&quot;×&quot;</span> <span class="s">&quot;℃&quot;</span> <span class="s">&quot;Ω&quot;</span> <span class="s">&quot;μ&quot;</span> <span class="s">&quot;—&quot;</span>], ...
+</span><span class="ln">    [<span class="s">&quot;$\pm$&quot;</span> <span class="s">&quot;$\times$&quot;</span> <span class="s">&quot;$^{\circ}$C&quot;</span> <span class="s">&quot;$\Omega$&quot;</span> <span class="s">&quot;$\mu$&quot;</span> <span class="s">&quot;---&quot;</span>]);
+</span><span class="ln">text = replace(text, mark, <span class="s">&quot;\textbackslash{}&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">numberedNames.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/numberedNames.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/matlab/numberedNames.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> names = numberedNames(labels, options)
+</span><span class="ln"><span class="c">%NUMBEREDNAMES 番号のけたをそろえた、保存用のファイル名をまとめて作る</span>
+</span><span class="ln"><span class="c">%   numberedNames([&quot;A&quot; &quot;B&quot; &quot;C&quot;]) は [&quot;res_01_A.csv&quot; &quot;res_02_B.csv&quot; &quot;res_03_C.csv&quot;]。</span>
+</span><span class="ln"><span class="c">%   番号のけたは、いちばん大きい番号に合わせる（最低 2 けた）。</span>
+</span><span class="ln"><span class="c">%   けたがそろっていると、名前の順に並べても番号の順になる。</span>
+</span><span class="ln"><span class="c">%   ファイル名に使えない文字（/ : * ? など）と空白は - に直す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    labels string {mustBeNonempty}
+</span><span class="ln">    options.Prefix (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;res&quot;</span>
+</span><span class="ln">    options.Extension (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;.csv&quot;</span>
+</span><span class="ln">    options.Start (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeNonnegative} = <span class="n">1</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">clean = regexprep(labels, <span class="s">&quot;[\\/:*?&quot;&quot;&lt;&gt;|\s]+&quot;</span>, <span class="s">&quot;-&quot;</span>);
+</span><span class="ln">number = reshape(options.Start - <span class="n">1</span> + (<span class="n">1</span>:numel(labels)), size(labels));
+</span><span class="ln">digits = max(<span class="n">2</span>, strlength(string(max(number(:)))));
+</span><span class="ln">names = strings(size(labels));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(labels)
+</span><span class="ln">    names(k) = sprintf(<span class="s">&quot;%s_%0*d_%s%s&quot;</span>, options.Prefix, digits, number(k), clean(k), options.Extension);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の答え、丸めてけたが上がるとき、10 の位で丸めるとき、欠けた値、LaTeX の特別な文字などを確かめます（<code>runtests(&quot;tests&quot;)</code>）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testTables.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/tests/testTables.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/matlab/tests/testTables.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> tests = testTables
+</span><span class="ln"><span class="c">%TESTTABLES 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画に出した表示 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoFormats(testCase)
+</span><span class="ln">verifyEqual(testCase, sprintf(<span class="s">&quot;%-4s %7.2f %3d&quot;</span>, <span class="s">&quot;A&quot;</span>, <span class="n">10.17</span>, <span class="n">3</span>), <span class="s">&quot;A      10.17   3&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, sprintf(<span class="s">&quot;[%8.2f][%-8.2f]&quot;</span>, <span class="n">25.4567</span>, <span class="n">25.4567</span>), <span class="s">&quot;[   25.46][25.46   ]&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, sprintf(<span class="s">&quot;%.3e&quot;</span>, <span class="n">0.000123</span>), <span class="s">&quot;1.230e-04&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, sprintf(<span class="s">&quot;%d: %.2f|&quot;</span>, [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>; <span class="n">10.17</span> <span class="n">12.25</span> <span class="n">11.08</span>]), <span class="s">&quot;1: 10.17|2: 12.25|3: 11.08|&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, sprintf(<span class="s">&quot;sample_%02d.csv&quot;</span>, <span class="n">3</span>), <span class="s">&quot;sample_03.csv&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoFileNames(testCase)
+</span><span class="ln">verifyEqual(testCase, numberedNames([<span class="s">&quot;A&quot;</span> <span class="s">&quot;B&quot;</span> <span class="s">&quot;C&quot;</span>]), [<span class="s">&quot;res_01_A.csv&quot;</span> <span class="s">&quot;res_02_B.csv&quot;</span> <span class="s">&quot;res_03_C.csv&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 不確かさに合わせた丸め ----</span>
+</span><span class="ln"><span class="k">function</span> testRoundingByHand(testCase)
+</span><span class="ln">[v, e] = formatUncertain([<span class="n">10.1667</span> <span class="n">12.25</span> <span class="n">11.08</span>], [<span class="n">0.2028</span> <span class="n">0.1555</span> <span class="n">0.0860</span>]);
+</span><span class="ln">verifyEqual(testCase, v, [<span class="s">&quot;10.17&quot;</span> <span class="s">&quot;12.25&quot;</span> <span class="s">&quot;11.080&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, e, [<span class="s">&quot;0.20&quot;</span> <span class="s">&quot;0.16&quot;</span> <span class="s">&quot;0.086&quot;</span>])
+</span><span class="ln">[v, e] = formatUncertain(<span class="n">12345</span>, <span class="n">678</span>);               <span class="c">% 10 の位まで</span>
+</span><span class="ln">verifyEqual(testCase, [v e], [<span class="s">&quot;12350&quot;</span> <span class="s">&quot;680&quot;</span>])
+</span><span class="ln">[v, e] = formatUncertain(<span class="n">10.1667</span>, <span class="n">0.2028</span>, Digits=<span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, [v e], [<span class="s">&quot;10.2&quot;</span> <span class="s">&quot;0.2&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testRoundingThatAddsDigit(testCase)
+</span><span class="ln">[v, e] = formatUncertain([<span class="n">1.23456</span> <span class="n">5</span>], [<span class="n">0.0996</span> <span class="n">9.97</span>]);
+</span><span class="ln">verifyEqual(testCase, v, [<span class="s">&quot;1.23&quot;</span> <span class="s">&quot;5&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, e, [<span class="s">&quot;0.10&quot;</span> <span class="s">&quot;10&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNoUncertainty(testCase)
+</span><span class="ln">[v, e] = formatUncertain([<span class="n">3.14159</span> NaN], [NaN <span class="n">0.1</span>]);
+</span><span class="ln">verifyEqual(testCase, v, [<span class="s">&quot;3.142&quot;</span> <span class="s">&quot;—&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, e, [<span class="s">&quot;—&quot;</span> <span class="s">&quot;—&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, formatUncertain(-<span class="n">0.001</span>, <span class="n">0.1</span>), <span class="s">&quot;0.00&quot;</span>)     <span class="c">% 「-0.00」にしない</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 表の形 ----</span>
+</span><span class="ln"><span class="k">function</span> testCellsFromTable(testCase)
+</span><span class="ln">T = table([<span class="s">&quot;a&quot;</span>; <span class="s">&quot;b&quot;</span>], [<span class="n">1.234</span>; <span class="n">5.678</span>], [<span class="n">0.1</span>; <span class="n">0.2</span>], [<span class="n">3</span>; <span class="n">4</span>], VariableNames=[<span class="s">&quot;name&quot;</span> <span class="s">&quot;x&quot;</span> <span class="s">&quot;dx&quot;</span> <span class="s">&quot;n&quot;</span>]);
+</span><span class="ln">T.Properties.VariableUnits = [<span class="s">&quot;&quot;</span> <span class="s">&quot;V&quot;</span> <span class="s">&quot;V&quot;</span> <span class="s">&quot;&quot;</span>];
+</span><span class="ln">[cells, align] = tableToCells(T, Uncertain=[<span class="s">&quot;x&quot;</span> <span class="s">&quot;dx&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, cells, [<span class="s">&quot;name&quot;</span> <span class="s">&quot;x ± dx [V]&quot;</span> <span class="s">&quot;n&quot;</span>; <span class="s">&quot;a&quot;</span> <span class="s">&quot;1.23 ± 0.10&quot;</span> <span class="s">&quot;3&quot;</span>; <span class="s">&quot;b&quot;</span> <span class="s">&quot;5.68 ± 0.20&quot;</span> <span class="s">&quot;4&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, align, [<span class="s">&quot;l&quot;</span> <span class="s">&quot;r&quot;</span> <span class="s">&quot;r&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTextIsAligned(testCase)
+</span><span class="ln">text = writeResultTable([<span class="s">&quot;試料&quot;</span> <span class="s">&quot;n&quot;</span>; <span class="s">&quot;A&quot;</span> <span class="s">&quot;10&quot;</span>; <span class="s">&quot;長い名前&quot;</span> <span class="s">&quot;5&quot;</span>], Align=[<span class="s">&quot;l&quot;</span> <span class="s">&quot;r&quot;</span>]);
+</span><span class="ln">rows = splitlines(text);
+</span><span class="ln">verifyEqual(testCase, rows(<span class="n">1</span>), <span class="s">&quot;試料       n&quot;</span>)       <span class="c">% 全角は 2 文字ぶん</span>
+</span><span class="ln">verifyEqual(testCase, rows(<span class="n">3</span>), <span class="s">&quot;A         10&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, rows(<span class="n">4</span>), <span class="s">&quot;長い名前   5&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSpecialCharacters(testCase)
+</span><span class="ln">c = [<span class="s">&quot;a,b&quot;</span> <span class="s">&quot;x_1&quot;</span>; <span class="s">&quot;5%&quot;</span> <span class="s">&quot;a|b&quot;</span>];
+</span><span class="ln">verifyEqual(testCase, splitlines(writeResultTable(c, Format=<span class="s">&quot;csv&quot;</span>)), [<span class="s">&quot;&quot;&quot;a,b&quot;&quot;,x_1&quot;</span>; <span class="s">&quot;5%,a|b&quot;</span>])
+</span><span class="ln">verifySubstring(testCase, writeResultTable(c, Format=<span class="s">&quot;markdown&quot;</span>), <span class="s">&quot;a\|b&quot;</span>)
+</span><span class="ln">tex = writeResultTable(c, Format=<span class="s">&quot;latex&quot;</span>);
+</span><span class="ln">verifySubstring(testCase, tex, <span class="s">&quot;x\_1&quot;</span>)
+</span><span class="ln">verifySubstring(testCase, tex, <span class="s">&quot;5\%&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSavedFileIsSameText(testCase)
+</span><span class="ln">f = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+</span><span class="ln">file = fullfile(f.Folder, <span class="s">&quot;t.tex&quot;</span>);
+</span><span class="ln">text = writeResultTable([<span class="s">&quot;平均 [℃]&quot;</span> <span class="s">&quot;100%&quot;</span>; <span class="s">&quot;1&quot;</span> <span class="s">&quot;2&quot;</span>], Format=<span class="s">&quot;latex&quot;</span>, File=file, Caption=<span class="s">&quot;題&quot;</span>, Label=<span class="s">&quot;t&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, string(strip(fileread(file, Encoding=<span class="s">&quot;UTF-8&quot;</span>))), text)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNamesAreSafeAndSorted(testCase)
+</span><span class="ln">names = numberedNames(<span class="s">&quot;run &quot;</span> + (<span class="n">1</span>:<span class="n">120</span>), Prefix=<span class="s">&quot;a&quot;</span>, Extension=<span class="s">&quot;.txt&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, names(<span class="n">1</span>), <span class="s">&quot;a_001_run-1.txt&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, sort(names), names)            <span class="c">% 名前の順＝番号の順</span>
+</span><span class="ln">verifyEqual(testCase, numberedNames(<span class="s">&quot;25℃/1:a&quot;</span>), <span class="s">&quot;res_01_25℃-1-a.csv&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadInput(testCase)
+</span><span class="ln">verifyError(testCase, @() formatUncertain([<span class="n">1</span> <span class="n">2</span>], <span class="n">0.1</span>), <span class="s">&quot;formatUncertain:sizeMismatch&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() formatUncertain(<span class="n">1</span>, -<span class="n">0.1</span>), <span class="s">&quot;formatUncertain:negative&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() tableToCells(table(<span class="n">1</span>), Uncertain=[<span class="s">&quot;x&quot;</span> <span class="s">&quot;dx&quot;</span>]), <span class="s">&quot;tableToCells:missingColumn&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() writeResultTable([<span class="s">&quot;a&quot;</span> <span class="s">&quot;b&quot;</span>], Align=<span class="s">&quot;l&quot;</span>), <span class="s">&quot;writeResultTable:alignCount&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>MATLAB R2026b で、<code>main</code> と自動テスト 11 個が、全部通ることを確かめました。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="24_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_24_octave</code> を現在のフォルダーにして、<code>print_results</code> と打つ（最後の <code>.m</code> は付けない）。</li><li>読み込むデータのファイルはありません。<code>print_results.m</code> もファイル名を作って表示するだけで、ファイルは作りません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/print_results.m" download><code>print_results.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。試料ごとの結果を表の形で表示し、保存用のファイル名を作ります</td></tr><tr><td><a href="octave/fprintf_steps.m" download><code>fprintf_steps.m</code></a></td><td>動画の手順を上から順に並べたもの（書式・幅・並びのくり返し・sprintf・題名）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">print_results.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/print_results.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 試料ごとの結果を表で表示（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」</span>
 </span><span class="ln">names = {<span class="s">&#x27;A&#x27;</span>, <span class="s">&#x27;B&#x27;</span>, <span class="s">&#x27;C&#x27;</span>};
 </span><span class="ln">m = [<span class="n">10.17</span> <span class="n">12.25</span> <span class="n">11.08</span>];   <span class="c">% 平均</span>
@@ -41,7 +509,7 @@
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
 <p>動かすと、次のように表示されます（Windows の例。macOS・Linux では <code>\</code> が <code>/</code> になります）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">表示（GNU Octave 11.3、Windows）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">name    mean   n
+<div class="codebox"><div class="code-head"><div class="code-title">表示（GNU Octave 11.3、Windows）</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button></div></div><pre><code id="code11"><span class="ln">name    mean   n
 </span><span class="ln">A      10.17   3
 </span><span class="ln">B      12.25   4
 </span><span class="ln">C      11.08   5
@@ -49,10 +517,7 @@
 </span><span class="ln">results\res_02_B.csv
 </span><span class="ln">results\res_03_C.csv
 </span></code></pre></div>
-<p>名前は左に、平均と回数は右にそろいます。実際にファイルに保存するときは、8本目の内容を見てください。</p>
-<h2 id="s3">動画の各章と同じにするには（<code>fprintf_steps.m</code>）</h2>
-<p>動画の章と同じ順に、<code>%%</code> で区切って並べています。上から順に実行すると、動画と同じ表示が出ます（MATLAB のエディターでは、<code>%%</code> で区切った部分ごとに実行することもできます）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">fprintf_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="fprintf_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=24/fprintf_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% fprintf と sprintf：動画の手順を上から順に（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">fprintf_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/fprintf_steps.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% fprintf と sprintf：動画の手順を上から順に（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 24本目「fprintf と sprintf」</span>
 </span><span class="ln"> 
 </span><span class="ln"><span class="c">%% 1. disp だと困ること</span>
@@ -92,6 +557,15 @@
 </span><span class="ln">plot(<span class="n">1</span>:<span class="n">3</span>, x, <span class="s">&#x27;o&#x27;</span>)
 </span><span class="ln">title(caption)
 </span></code></pre></div>
+<h3>MATLAB との違い</h3>
+<ul><li><code>disp</code> で表示される桁数は、環境や設定で変わります（値そのものは変わりません）。</li><li><code>%d</code> には整数を渡します。書式に合わない値（<code>%d</code> に小数など）や、正しくない書式を渡したときの動きは、MATLAB と GNU Octave で違う場合があります。たとえば GNU Octave 11.3 では、<code>fprintf(&#x27;rate = 50%\n&#x27;)</code> は「invalid format specified」のエラーになりました（% を表示したいときは <code>%%</code> と書きます）。</li></ul>
+<p>MATLAB も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間までブラウザーで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の最後の形（<code>print_results.m</code>）</h2>
+<p class="time"><a href="https://youtu.be/oSIsObt21zA?t=489" target="_blank" rel="noopener">▶ 動画の 8:09〜「スクリプトにまとめる」</a></p>
+<p>表は試料ごとに1行です。<code>for</code> で、名前・平均・回数の順に渡し、幅をそろえて表示します。名前は左に、平均と回数は右にそろいます。最後に、<code>sprintf</code> で保存用のファイル名を作って、画面で確かめます。実際にファイルに保存するときは、8本目の内容を見てください。</p>
+<h2 id="s3">動画の各章（<code>fprintf_steps.m</code>）</h2>
+<p>上の「無料で試したい人」の方にある <code>fprintf_steps.m</code> に、動画の章と同じ順で、<code>%%</code> で区切って並べています。MATLAB でもそのまま動き、エディターでは <code>%%</code> で区切った部分ごとに実行できます。</p>
 <h3>disp だと困ること</h3>
 <p class="time"><a href="https://youtu.be/oSIsObt21zA?t=58" target="_blank" rel="noopener">▶ 動画の 0:58〜「dispだと困ること」</a></p>
 <p><code>disp(T)</code> は数だけを表示します。GNU Octave 11.3 では <code>25.457</code> と出ました（表示の桁数は環境や設定で変わります。<code>T</code> の値は 25.4567 のままです）。</p>
@@ -104,21 +578,17 @@
 <p><code>[   25.46]</code>（右そろえ）、<code>[25.46   ]</code>（左そろえ）、<code>[A     ]</code> と出ます。</p>
 <h3>並びを渡すと、書式がくり返される</h3>
 <p class="time"><a href="https://youtu.be/oSIsObt21zA?t=284" target="_blank" rel="noopener">▶ 動画の 4:44〜「並びを渡すと、書式がくり返される」</a></p>
-<p><code>fprintf(&#x27;%d: %.2f\n&#x27;, [k; x])</code> は <code>1: 10.17</code>、<code>2: 12.25</code>、<code>3: 11.08</code> の3行です。<code>k, x</code> と別々に渡すと、最初の行が <code>1: 2.00</code> になり、組がずれます（その後の行は <code>%d</code> に小数が渡るので、表示が MATLAB と GNU Octave で違うことがあります。GNU Octave 11.3 では <code>3: 10.17</code>、<code>12.25: 11.08</code>）。</p>
+<p><code>fprintf(&#x27;%d: %.2f\n&#x27;, [k; x])</code> は <code>1: 10.17</code>、<code>2: 12.25</code>、<code>3: 11.08</code> の3行です。<code>k, x</code> と別々に渡すと、最初の行が <code>1: 2.00</code> になり、組がずれます（その後の行は <code>%d</code> に小数が渡るので、表示が MATLAB と GNU Octave で違うことがあります。GNU Octave 11.3 では <code>3: 10.17</code>、<code>12.25: 11.08</code>、MATLAB R2026b では <code>3: 10.17</code>、<code>1.225000e+01: 11.08</code>）。</p>
 <h3>sprintf で文字を作る・グラフの題名</h3>
 <p class="time"><a href="https://youtu.be/oSIsObt21zA?t=386" target="_blank" rel="noopener">▶ 動画の 6:26〜「sprintfで文字を作る」</a></p>
 <p class="time"><a href="https://youtu.be/oSIsObt21zA?t=453" target="_blank" rel="noopener">▶ 動画の 7:33〜「グラフの題名にも使う」</a></p>
 <p><code>disp(name)</code> で <code>sample_03.csv</code>、<code>p = fullfile(&#x27;data&#x27;, name)</code> で <code>data\sample_03.csv</code>（Windows の例）です。最後のグラフは、題名が <code>sample A (25.5 C)</code> になります。</p>
-<h2 id="s4">MATLAB と GNU Octave の違い</h2>
-<ul><li><code>disp</code> で表示される桁数は、環境や設定で変わります（値そのものは変わりません）。</li><li><code>%d</code> には整数を渡します。書式に合わない値（<code>%d</code> に小数など）や、正しくない書式を渡したときの動きは、MATLAB と GNU Octave で違う場合があります。たとえば GNU Octave 11.3 では、<code>fprintf(&#x27;rate = 50%\n&#x27;)</code> は「invalid format specified」のエラーになりました（% を表示したいときは <code>%%</code> と書きます）。</li></ul>
-<h2 id="s5">ポイント</h2>
+<h2 id="s4">ポイント</h2>
 <ul><li><code>fprintf(書式, 値)</code> の書式は引用符の中に書きます。<code>%.2f</code> や <code>%s</code> の位置に、後ろの値が順に入ります。文字はそのまま表示されます。<code>\n</code>（改行）と <code>%%</code>（% を1つ表示）には、対応する値はいりません。</li><li><code>%f</code> は小数（そのままだと小数点以下6けた）、<code>%.2f</code> は小数点以下2けた（丸めるのは表示だけ）、<code>%d</code> は整数、<code>%s</code> は文字、<code>%e</code> は 10 の何乗かを使う書き方（<code>%.3e</code> で <code>1.230e-04</code>）。</li><li><code>%d</code> には回数や番号のような整数を渡します。小数を整数で表示したいときは、先に <code>round</code> で丸めます。</li><li><code>%8.2f</code> の 8 は「最低」8文字分の幅です（小数点や符号も含む。右そろえで、足りない分は左に空白）。<code>%-8.2f</code> は左そろえ、<code>%-6s</code> は文字列を左そろえで最低6文字分。長い値は幅を広げて表示されます。</li><li>数値の並び（配列）を渡すと、書式がくり返されます。<code>[k; x]</code> は上の行が番号、下の行が平均。<code>fprintf</code> は左の列から、各列を上から下へ読むので、最初の行は <code>1: 10.17</code> です。<code>k, x</code> と別々に渡すと、先に <code>k</code> を読むため、最初の行は <code>1: 2.00</code> になり、組がずれます。</li><li><code>sprintf</code> は、書式に従って文字列を返します（<code>name = …</code> で受け取り、<code>disp(name)</code> で確かめる）。<code>%02d</code> は最低2けたで、足りない分を 0 でうめます（3 → 03、100 → 100）。1〜100 をファイル名の文字の順でも番号の順に並べたいときは、最初から <code>%03d</code> で 001〜100 にそろえます。</li><li><code>fullfile</code> はフォルダー名とファイル名をつないで、パス（ファイルの場所を表す文字列）を作ります（Windows では <code>data\sample_03.csv</code>、macOS・Linux では <code>data/sample_03.csv</code>）。</li><li>引用符の外の <code>%</code> はコメントの始まりです。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
-<ul><li><a href="../23/index.html">23本目「表の間の値を補間で求める」</a>：前回</li><li><a href="../16/index.html">16本目「構造体とセル配列」</a>：セル配列で試料名を並べる</li><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：fullfile と保存</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でもそのまま動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/fprintf.html" target="_blank" rel="noopener">fprintf（MATLAB ドキュメント。書式、列順、%% と \n）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/string.sprintf.html" target="_blank" rel="noopener">sprintf（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fullfile.html" target="_blank" rel="noopener">fullfile（MATLAB ドキュメント）</a></li></ul></main>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../23/index.html">23本目「表の間の値を補間で求める」</a>：前回</li><li><a href="../16/index.html">16本目「構造体とセル配列」</a>：セル配列で試料名を並べる</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：平均の標準誤差（値の不確かさ）</li><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：fullfile と保存</li></ul>
+<h2 id="s6">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/fprintf.html" target="_blank" rel="noopener">fprintf（MATLAB ドキュメント。書式、列順、%% と \n）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/string.sprintf.html" target="_blank" rel="noopener">sprintf（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fullfile.html" target="_blank" rel="noopener">fullfile（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/writetable.html" target="_blank" rel="noopener">writetable（MATLAB ドキュメント）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

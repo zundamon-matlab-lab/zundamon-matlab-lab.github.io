@@ -15,18 +15,490 @@
 <h1>データに式を当てはめる</h1>
 <div class="tags"><span class="tag tE">データに合う式を探す</span></div>
 <p class="lead">DCモーターの回転の速さの立ち上がり（13点）に、式 w = a(1 − e^(−t/τ)) を当てはめて、落ち着く速さ a と時定数 τ を、無名関数・最小二乗法・fminsearch で求めます。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/HlRPOX9tSzM" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="18_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">13点のデータは、9本目の DCモーター（10 V）の計算結果に、手で決めた揺れを足して丸めた説明用のデータです。結果の数値は GNU Octave 11.3 で確かめました。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/HlRPOX9tSzM" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">13点のデータは、9本目の DCモーター（10 V）の計算結果に、手で決めた揺れを足して丸めた説明用のデータです。</p>
 <p class="note"><code>fminsearch</code> は MATLAB 本体の関数で、ツールボックスは要りません。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>fit_motor.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">もっと進んだ方法（この動画では使っていません）</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_18</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>fit_motor</code> と打てば、そのまま動きます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="fit_motor.m" download><code>fit_motor.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。a と τ を表示して、点と当てはめた曲線・残差のグラフを描きます。</td></tr><tr><td><a href="fit_steps.m" download><code>fit_steps.m</code></a></td><td>動画と同じ順番で、直線を当てはめる → 式を書く → ずれを1つの数に → fminsearch → グラフと残差、を1つずつ確かめる</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（13点の時刻と速さは、コードの中に書いてあります）。</p>
-<h2 id="s2">動画の最後の形（<code>fit_motor.m</code>）</h2>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="18_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の内容を、研究のデータでそのまま使える形に広げた版です。<strong>好きな式</strong>を渡せば、答えに信頼区間を付け、別の式とどちらがよいかもくらべます。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト10個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>好きな式（<code>@(p, x) …</code>）を当てはめて、パラメーターの標準誤差と 95% 信頼区間を求める</li><li>いろいろな初めの値から探して、一番よい答えを選ぶ（動画の「局所的な最小点」につかまるのを防ぐ）</li><li>ばらつきの大きい点を軽く見る、重みつきの当てはめ（<code>Sigma</code>）</li><li>2つの式の当てはまりを、パラメーターの数も考えてくらべる（AICc）</li><li>このデータではパラメーターを決めきれないとき、警告を出す</li><li>点・曲線・信頼区間の帯・残差を、論文に貼れる図（PDF・PNG）にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_18_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV を <code>data</code> に入れて、<code>main.m</code> の「設定」と「式と、初めの値の候補」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・式・全体の流れ</td></tr><tr><td><a href="matlab/fitModel.m" download><code>fitModel.m</code></a></td><td>好きな式を当てはめて、信頼区間を求める関数</td></tr><tr><td><a href="matlab/startGrid.m" download><code>startGrid.m</code></a></td><td>初めの値の候補を、全部の組み合わせにする関数</td></tr><tr><td><a href="matlab/numericJacobian.m" download><code>numericJacobian.m</code></a></td><td>パラメーターを少し動かしたときの、式の変わり方を求める関数</td></tr><tr><td><a href="matlab/compareModels.m" download><code>compareModels.m</code></a></td><td>いくつかの式の当てはまりをくらべる関数</td></tr><tr><td><a href="matlab/plotFitModel.m" download><code>plotFitModel.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testFitModel.m" download><code>tests/testFitModel.m</code></a></td><td>自動テスト（10個）</td></tr><tr><td><a href="matlab/data/motor.csv" download><code>data/motor.csv</code></a></td><td>モーターのデータ（time：時刻 [s]、speed：回転の速さ [rad/s]）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 式を当てはめて、パラメーターを信頼区間つきで求める（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% data/motor.csv（DC モーターの回転の速さ）に、2 つの式を当てはめて比べる。</span>
+</span><span class="ln"><span class="c">%   式 1（動画の式）：w = a (1 - exp(-t/tau))</span>
+</span><span class="ln"><span class="c">%   式 2：電流が増えるまでの小さな遅れ tau2 も入れた式</span>
+</span><span class="ln"><span class="c">% どちらも、いろいろな初めの値から探し、答えの 95% 信頼区間・残差・式の選び方の目安を出す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」と「式」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.file         = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;motor.csv&quot;</span>);
+</span><span class="ln hl">cfg.x            = <span class="s">&quot;time&quot;</span>;                   <span class="c">% 横軸の列の名前</span>
+</span><span class="ln hl">cfg.y            = <span class="s">&quot;speed&quot;</span>;                  <span class="c">% 縦軸の列の名前</span>
+</span><span class="ln hl">cfg.xText        = <span class="s">&quot;時刻 [s]&quot;</span>;
+</span><span class="ln hl">cfg.yText        = <span class="s">&quot;回転の速さ [rad/s]&quot;</span>;
+</span><span class="ln hl">cfg.confidence   = <span class="n">0.95</span>;
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 式と、初めの値の候補（グラフを見て、ありそうな範囲をはさむように選ぶ）</span>
+</span><span class="ln"><span class="c">% 式 1：p = [a tau]</span>
+</span><span class="ln hl">model1  = @(p, t) p(<span class="n">1</span>).*(<span class="n">1</span> - exp(-t./p(<span class="n">2</span>)));
+</span><span class="ln hl">starts1 = startGrid([<span class="n">20</span> <span class="n">50</span> <span class="n">80</span>], [<span class="n">0.1</span> <span class="n">0.5</span> <span class="n">2</span>]);
+</span><span class="ln hl"><span class="c">% 式 2：p = [a tau1 tau2]</span>
+</span><span class="ln hl">model2  = @(p, t) p(<span class="n">1</span>).*(<span class="n">1</span> - (p(<span class="n">2</span>).*exp(-t./p(<span class="n">2</span>)) - p(<span class="n">3</span>).*exp(-t./p(<span class="n">3</span>)))./(p(<span class="n">2</span>) - p(<span class="n">3</span>)));
+</span><span class="ln hl">starts2 = startGrid([<span class="n">20</span> <span class="n">50</span> <span class="n">80</span>], [<span class="n">0.3</span> <span class="n">1</span>], [<span class="n">0.02</span> <span class="n">0.1</span>]);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 読む</span>
+</span><span class="ln">D = readtable(cfg.file);
+</span><span class="ln">x = D.(cfg.x);
+</span><span class="ln">y = D.(cfg.y);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 当てはめる</span>
+</span><span class="ln">fit1 = fitModel(model1, x, y, starts1, Names=[<span class="s">&quot;a&quot;</span> <span class="s">&quot;tau&quot;</span>], Confidence=cfg.confidence);
+</span><span class="ln">fit2 = fitModel(model2, x, y, starts2, Names=[<span class="s">&quot;a&quot;</span> <span class="s">&quot;tau1&quot;</span> <span class="s">&quot;tau2&quot;</span>], Confidence=cfg.confidence);
+</span><span class="ln">fits = {fit1, fit2};
+</span><span class="ln">names = [<span class="s">&quot;式 1（時定数 1 つ）&quot;</span> <span class="s">&quot;式 2（時定数 2 つ）&quot;</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(fits)
+</span><span class="ln">    f = fits{k};
+</span><span class="ln">    fprintf(<span class="s">&quot;%s：初めの値 %d 組のうち %d 組が、いちばんよい答えに着いた\n&quot;</span>, ...
+</span><span class="ln">        names(k), height(f.search), f.nSameAnswer)
+</span><span class="ln">    disp(f.parameters)
+</span><span class="ln">    fprintf(<span class="s">&quot;  残差の標準偏差 %.3f、残差の 2 乗の合計 %.3f、決定係数 %.4f\n\n&quot;</span>, f.s, f.sse, f.r2)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 式を比べる</span>
+</span><span class="ln">C = compareModels(fits, names);
+</span><span class="ln">fprintf(<span class="s">&quot;式の比べ方（aicc が小さい順）\n&quot;</span>)
+</span><span class="ln">disp(C)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 表と図を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(fit1.parameters, fullfile(cfg.resultFolder, <span class="s">&quot;parameters_model1.csv&quot;</span>), WriteRowNames=true)
+</span><span class="ln">writetable(fit2.parameters, fullfile(cfg.resultFolder, <span class="s">&quot;parameters_model2.csv&quot;</span>), WriteRowNames=true)
+</span><span class="ln">writetable(C, fullfile(cfg.resultFolder, <span class="s">&quot;models.csv&quot;</span>), WriteRowNames=true, Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">fig = plotFitModel(fits, names, x, y, cfg.xText, cfg.yText);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;fit.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;fit.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">main を実行したときのコマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">式 1（時定数 1 つ）：初めの値 9 組のうち 9 組が、いちばんよい答えに着いた
+</span><span class="ln">           estimate       se         low       high
+</span><span class="ln">           ________    ________    _______    _______
+</span><span class="ln"> 
+</span><span class="ln">    a       50.476      0.43554     49.517     51.434
+</span><span class="ln">    tau    0.53678     0.019305    0.49429    0.57927
+</span><span class="ln"> 
+</span><span class="ln">  残差の標準偏差 0.945、残差の 2 乗の合計 9.819、決定係数 0.9966
+</span><span class="ln"> 
+</span><span class="ln">式 2（時定数 2 つ）：初めの値 12 組のうち 12 組が、いちばんよい答えに着いた
+</span><span class="ln">            estimate       se          low         high
+</span><span class="ln">            ________    ________    _________    ________
+</span><span class="ln"> 
+</span><span class="ln">    a          50.06      0.3729       49.229       50.89
+</span><span class="ln">    tau1     0.47718    0.026663      0.41777     0.53659
+</span><span class="ln">    tau2    0.047346    0.016975    0.0095228    0.085169
+</span><span class="ln"> 
+</span><span class="ln">  残差の標準偏差 0.779、残差の 2 乗の合計 6.061、決定係数 0.9979
+</span><span class="ln"> 
+</span><span class="ln">式の比べ方（aicc が小さい順）
+</span><span class="ln">                         nParam       s       maxAbs     aicc     deltaAicc
+</span><span class="ln">                         ______    _______    ______    ______    _________
+</span><span class="ln"> 
+</span><span class="ln">    式 2（時定数 2 つ）      3       0.77853    1.0755    3.0803          0
+</span><span class="ln">    式 1（時定数 1 つ）      2       0.94478    1.6586    5.0181     1.9377
+</span></code></pre></div>
+<ul><li>式 1 の答えは動画と同じ（a ≒ 50.48、τ ≒ 0.537）。信頼区間が付いたので、「τ は 0.49〜0.58 秒」と書けます。</li><li>式 2 は、電圧をかけてから電流が増えるまでの小さな遅れ（<code>tau2</code>）も入れた式です。残差の標準偏差が 0.94 から 0.78 に減り、<code>aicc</code>（小さいほどよい）も式 2 の方が小さくなりました。</li><li>このデータは、<a href="../09/index.html">9本目</a>のモーターの計算から作ったので、本当の答えがわかります。落ち着く速さ 50 rad/s、時定数 0.472 秒と 0.053 秒です。式 2 の区間は3つとも本当の値をふくみますが、式 1 の τ の区間（0.494〜0.579）は 0.472 をふくみません。<strong>信頼区間は「式の形が正しい」ときの幅</strong>で、式の形のまちがいまでは教えてくれないのです。</li><li>それでも、AICc の差は 1.9 しかありません。13点では、どちらの式とも決めきれないのが正直なところです。実験なら、立ち上がりの部分を細かく測り直します。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">fitModel.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/fitModel.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/matlab/fitModel.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> fit = fitModel(model, x, y, starts, options)
+</span><span class="ln"><span class="c">%FITMODEL 好きな式を当てはめ、パラメーターの信頼区間も求める（最小二乗法）</span>
+</span><span class="ln"><span class="c">%   fit = fitModel(model, x, y, starts)</span>
+</span><span class="ln"><span class="c">%     model   式。@(p, x) … の形の関数。p はパラメーターの並び</span>
+</span><span class="ln"><span class="c">%     x, y    測ったデータ（縦に並べて使う）</span>
+</span><span class="ln"><span class="c">%     starts  初めの値。1 行が 1 組。何行か渡すと、全部から探して一番よい答えを選ぶ</span>
+</span><span class="ln"><span class="c">%   名前つきの指定：</span>
+</span><span class="ln"><span class="c">%     Names=[&quot;a&quot; &quot;tau&quot;]   パラメーターの名前（表に出る）</span>
+</span><span class="ln"><span class="c">%     Sigma=s             点ごとの標準偏差。ばらつきの大きい点を軽く見る</span>
+</span><span class="ln"><span class="c">%     AbsoluteSigma=true  Sigma が本当の大きさのとき（false なら大小の比だけを使う）</span>
+</span><span class="ln"><span class="c">%     Confidence=0.95     信頼区間の割合</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   返す構造体の主な中身：</span>
+</span><span class="ln"><span class="c">%     p, parameters   答えと、標準誤差・信頼区間の表</span>
+</span><span class="ln"><span class="c">%     correlation     答えどうしの相関。±1 に近いと、2 つを別々に決めにくい</span>
+</span><span class="ln"><span class="c">%     sse, s, r2      残差の 2 乗の合計、残差の標準偏差、決定係数</span>
+</span><span class="ln"><span class="c">%     aicc            式の選び方の目安（compareModels で使う）</span>
+</span><span class="ln"><span class="c">%     search          どの初めの値から、どこに着いたか</span>
+</span><span class="ln"><span class="c">%     curve           当てはめた式。fit.curve(x) で値を計算できる</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   信頼区間は、答えのまわりで式をまっすぐとみなした近似。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    model (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    starts (:,:) double {mustBeFinite, mustBeNonempty}
+</span><span class="ln">    options.Names (<span class="n">1</span>,:) string = <span class="s">&quot;p&quot;</span> + (<span class="n">1</span>:size(starts, <span class="n">2</span>))
+</span><span class="ln">    options.Sigma (:,<span class="n">1</span>) double {mustBePositive} = <span class="n">1</span>
+</span><span class="ln">    options.AbsoluteSigma (<span class="n">1</span>,<span class="n">1</span>) logical = false
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(options.Confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(y);
+</span><span class="ln">nParam = size(starts, <span class="n">2</span>);
+</span><span class="ln"><span class="k">if</span> numel(x) ~= n
+</span><span class="ln">    error(<span class="s">&quot;fitModel:sizeMismatch&quot;</span>, <span class="s">&quot;x と y の数が違います（%d と %d）。&quot;</span>, numel(x), n)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> n &lt;= nParam
+</span><span class="ln">    error(<span class="s">&quot;fitModel:tooFewPoints&quot;</span>, <span class="s">&quot;パラメーター %d 個には、点が %d 個以上必要です。&quot;</span>, nParam, nParam + <span class="n">1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isequal(size(model(starts(<span class="n">1</span>, :), x)), [n <span class="n">1</span>])
+</span><span class="ln">    error(<span class="s">&quot;fitModel:modelSize&quot;</span>, <span class="s">&quot;式の答えが %d 行 1 列になりません。.* や ./ の点を確かめてください。&quot;</span>, n)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">weight = ones(n, <span class="n">1</span>)./options.Sigma;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% いろいろな初めの値から探す</span>
+</span><span class="ln">found = nan(size(starts));
+</span><span class="ln">sse = inf(size(starts, <span class="n">1</span>), <span class="n">1</span>);
+</span><span class="ln">exitflag = nan(size(starts, <span class="n">1</span>), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:size(starts, <span class="n">1</span>)
+</span><span class="ln">    [found(k, :), sse(k), exitflag(k)] = searchFrom(starts(k, :));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[bestSse, best] = min(sse);
+</span><span class="ln">p = found(best, :);
+</span><span class="ln"><span class="k">if</span> ~isfinite(bestSse)
+</span><span class="ln">    error(<span class="s">&quot;fitModel:noAnswer&quot;</span>, <span class="s">&quot;どの初めの値からも、答えが見つかりませんでした。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> exitflag(best) ~= <span class="n">1</span>
+</span><span class="ln">    warning(<span class="s">&quot;fitModel:notConverged&quot;</span>, <span class="s">&quot;探す回数の上限で止まりました。初めの値を見直してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 答えの確からしさ：少し動かしたときの式の変わり方（ヤコビ行列）から求める</span>
+</span><span class="ln">df = n - nParam;
+</span><span class="ln">J = numericJacobian(model, p, x).*weight;
+</span><span class="ln">size1 = vecnorm(J);
+</span><span class="ln">[~, R] = qr(J./size1, <span class="n">0</span>);
+</span><span class="ln"><span class="k">if</span> any(size1 == <span class="n">0</span>) || rcond(R) &lt; <span class="n">1e-7</span>
+</span><span class="ln">    warning(<span class="s">&quot;fitModel:notIdentifiable&quot;</span>, <span class="s">&quot;このデータでは、パラメーターを別々に決めきれません。&quot;</span>)
+</span><span class="ln">    covariance = nan(nParam);
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    rInv = (R \ eye(nParam))./size1&#x27;;
+</span><span class="ln">    covariance = rInv*rInv&#x27;;
+</span><span class="ln">    <span class="k">if</span> ~options.AbsoluteSigma
+</span><span class="ln">        covariance = covariance*bestSse/df;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">se = sqrt(diag(covariance));
+</span><span class="ln">b = betaincinv(options.Confidence, <span class="n">1</span>/<span class="n">2</span>, df/<span class="n">2</span>);
+</span><span class="ln">half = sqrt(df*b/(<span class="n">1</span> - b))*se;                 <span class="c">% t 分布の幅 × 標準誤差</span>
+</span><span class="ln"> 
+</span><span class="ln">estimate = p(:);
+</span><span class="ln">residual = y - model(p, x);
+</span><span class="ln">fit.model = model;
+</span><span class="ln">fit.p = p;
+</span><span class="ln">fit.parameters = table(estimate, se, estimate - half, estimate + half, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;estimate&quot;</span> <span class="s">&quot;se&quot;</span> <span class="s">&quot;low&quot;</span> <span class="s">&quot;high&quot;</span>], RowNames=options.Names);
+</span><span class="ln">fit.covariance = covariance;
+</span><span class="ln">fit.correlation = covariance./(se*se&#x27;);
+</span><span class="ln">fit.residual = residual;
+</span><span class="ln">fit.sse = bestSse;                            <span class="c">% Sigma を渡したときは、重みつきの合計</span>
+</span><span class="ln">fit.s = sqrt(bestSse/df);
+</span><span class="ln">fit.r2 = <span class="n">1</span> - sum(residual.^<span class="n">2</span>)/sum((y - mean(y)).^<span class="n">2</span>);
+</span><span class="ln">k = nParam + <span class="n">1</span>;                               <span class="c">% 式のパラメーターと、ばらつきの大きさ</span>
+</span><span class="ln">fit.aicc = n*log(bestSse/n) + <span class="n">2</span>*k + <span class="n">2</span>*k*(k + <span class="n">1</span>)/max(n - k - <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">fit.n = n;
+</span><span class="ln">fit.df = df;
+</span><span class="ln">fit.confidence = options.Confidence;
+</span><span class="ln">fit.search = table(starts, found, sse, exitflag, VariableNames=[<span class="s">&quot;start&quot;</span> <span class="s">&quot;found&quot;</span> <span class="s">&quot;sse&quot;</span> <span class="s">&quot;exitflag&quot;</span>]);
+</span><span class="ln">fit.nSameAnswer = nnz(sse &lt;= bestSse*(<span class="n">1</span> + <span class="n">1e-6</span>) + eps);
+</span><span class="ln">fit.curve = @(xNew) model(p, xNew);
+</span><span class="ln"> 
+</span><span class="ln">    <span class="k">function</span> [q, value, flag] = searchFrom(start)
+</span><span class="ln">        <span class="c">% fminsearch は大きさのちがうパラメーターが苦手なので、初めの値で割ってから探す。</span>
+</span><span class="ln">        <span class="c">% 着いた所からもう一度始めて、よくならなくなるまでくり返す</span>
+</span><span class="ln">        scale = abs(start);
+</span><span class="ln">        scale(scale == <span class="n">0</span>) = <span class="n">1</span>;
+</span><span class="ln">        opt = optimset(TolX=<span class="n">1e-9</span>, TolFun=<span class="n">1e-10</span>, MaxIter=<span class="n">4000</span>, MaxFunEvals=<span class="n">8000</span>);
+</span><span class="ln">        q = start./scale;
+</span><span class="ln">        value = Inf;
+</span><span class="ln">        <span class="k">for</span> attempt = <span class="n">1</span>:<span class="n">10</span>
+</span><span class="ln">            before = value;
+</span><span class="ln">            [q, value, flag] = fminsearch(@(r) cost(r.*scale), q, opt);
+</span><span class="ln">            <span class="k">if</span> ~(value &lt; before*(<span class="n">1</span> - <span class="n">1e-9</span>))
+</span><span class="ln">                <span class="k">break</span>
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        q = q.*scale;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">    <span class="k">function</span> value = cost(q)
+</span><span class="ln">        value = sum(((y - model(q, x)).*weight).^<span class="n">2</span>);
+</span><span class="ln">        <span class="k">if</span> ~isreal(value) || isnan(value)
+</span><span class="ln">            value = Inf;                      <span class="c">% 計算できない所は「とても悪い」とみなす</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">startGrid.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/startGrid.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/matlab/startGrid.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> starts = startGrid(varargin)
+</span><span class="ln"><span class="c">%STARTGRID 初めの値の候補を、全部の組み合わせにする</span>
+</span><span class="ln"><span class="c">%   starts = startGrid([20 50], [0.1 0.5 2]) は、2 × 3 = 6 行 2 列。</span>
+</span><span class="ln"><span class="c">%   1 行が 1 組の初めの値で、そのまま fitModel に渡せる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   fminsearch は、初めの値の近くの「くぼみ」に着くだけなので、</span>
+</span><span class="ln"><span class="c">%   離れた所からいくつか始めて、同じ答えに集まるかを見る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」（説明用の例）</span>
+</span><span class="ln"><span class="k">if</span> nargin == <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;startGrid:noInput&quot;</span>, <span class="s">&quot;候補を 1 つ以上渡してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> nargin == <span class="n">1</span>
+</span><span class="ln">    starts = varargin{<span class="n">1</span>}(:);
+</span><span class="ln">    <span class="k">return</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">grids = cell(<span class="n">1</span>, nargin);
+</span><span class="ln">[grids{:}] = ndgrid(varargin{:});
+</span><span class="ln">starts = cell2mat(cellfun(@(g) g(:), grids, UniformOutput=false));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">numericJacobian.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/numericJacobian.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/matlab/numericJacobian.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> J = numericJacobian(model, p, x)
+</span><span class="ln"><span class="c">%NUMERICJACOBIAN パラメーターを 1 つずつ少し動かしたときの、式の値の変わり方</span>
+</span><span class="ln"><span class="c">%   J の i 行 j 列は、x の i 番目での「式の値の増え方 ÷ p(j) の増え方」。</span>
+</span><span class="ln"><span class="c">%   前と後ろの両方に動かして引く（中心差分）ので、片側だけより正確。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    model (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    p (<span class="n">1</span>,:) double
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">J = zeros(numel(x), numel(p));
+</span><span class="ln"><span class="k">for</span> j = <span class="n">1</span>:numel(p)
+</span><span class="ln">    size1 = abs(p(j));
+</span><span class="ln">    <span class="k">if</span> size1 == <span class="n">0</span>
+</span><span class="ln">        size1 = <span class="n">1</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    step = eps^(<span class="n">1</span>/<span class="n">3</span>)*size1;                   <span class="c">% 小さすぎると計算の丸めが目立つ</span>
+</span><span class="ln">    up = p;
+</span><span class="ln">    down = p;
+</span><span class="ln">    up(j) = p(j) + step;
+</span><span class="ln">    down(j) = p(j) - step;
+</span><span class="ln">    J(:, j) = (model(up, x) - model(down, x))/(up(j) - down(j));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">compareModels.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/compareModels.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/matlab/compareModels.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> C = compareModels(fits, names)
+</span><span class="ln"><span class="c">%COMPAREMODELS いくつかの式の当てはまりを、よい順に並べる</span>
+</span><span class="ln"><span class="c">%   C = compareModels({fit1, fit2}, [&quot;式1&quot; &quot;式2&quot;]) の列：</span>
+</span><span class="ln"><span class="c">%     nParam     パラメーターの数</span>
+</span><span class="ln"><span class="c">%     s          残差の標準偏差</span>
+</span><span class="ln"><span class="c">%     maxAbs     いちばん大きい残差</span>
+</span><span class="ln"><span class="c">%     aicc       小さいほどよい。式を複雑にした分だけ損をするように数えた目安（AICc）</span>
+</span><span class="ln"><span class="c">%     deltaAicc  いちばんよい式との差。2 より小さければ、ほとんど差はないと見ることが多い</span>
+</span><span class="ln"><span class="c">%   同じデータに当てはめたものどうしだけを比べられる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    fits (<span class="n">1</span>,:) cell {mustBeNonempty}
+</span><span class="ln">    names (<span class="n">1</span>,:) string
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fits = [fits{:}];
+</span><span class="ln"><span class="k">if</span> any([fits.n] ~= fits(<span class="n">1</span>).n)
+</span><span class="ln">    error(<span class="s">&quot;compareModels:differentData&quot;</span>, <span class="s">&quot;点の数が違うデータの結果は比べられません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">nParam = arrayfun(@(f) numel(f.p), fits)&#x27;;
+</span><span class="ln">s = [fits.s]&#x27;;
+</span><span class="ln">maxAbs = arrayfun(@(f) max(abs(f.residual)), fits)&#x27;;
+</span><span class="ln">aicc = [fits.aicc]&#x27;;
+</span><span class="ln">deltaAicc = aicc - min(aicc);
+</span><span class="ln">C = sortrows(table(nParam, s, maxAbs, aicc, deltaAicc, RowNames=names), <span class="s">&quot;aicc&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotFitModel.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotFitModel.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/matlab/plotFitModel.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotFitModel(fits, names, x, y, xText, yText)
+</span><span class="ln"><span class="c">%PLOTFITMODEL 点と当てはめた式（上）、残差（下）を描く</span>
+</span><span class="ln"><span class="c">%   うすい帯は、最後の式の「曲線そのもの」の信頼区間。</span>
+</span><span class="ln"><span class="c">%   残差が同じ符号で続く所は、式の形が合っていない目印。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    fits (<span class="n">1</span>,:) cell {mustBeNonempty}
+</span><span class="ln">    names (<span class="n">1</span>,:) string
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    y (:,<span class="n">1</span>) double
+</span><span class="ln">    xText (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;x&quot;</span>
+</span><span class="ln">    yText (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;y&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">colors = [<span class="n">0.55</span> <span class="n">0.55</span> <span class="n">0.55</span>; <span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>; <span class="n">0.10</span> <span class="n">0.55</span> <span class="n">0.35</span>; <span class="n">0.55</span> <span class="n">0.25</span> <span class="n">0.65</span>];
+</span><span class="ln">styles = [<span class="s">&quot;--&quot;</span> <span class="s">&quot;-&quot;</span> <span class="s">&quot;-.&quot;</span> <span class="s">&quot;:&quot;</span>];
+</span><span class="ln">marks = [<span class="s">&quot;s&quot;</span> <span class="s">&quot;o&quot;</span> <span class="s">&quot;^&quot;</span> <span class="s">&quot;d&quot;</span>];
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">14</span> <span class="n">14</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">3</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">top = nexttile(layout, [<span class="n">2</span> <span class="n">1</span>]);
+</span><span class="ln">bottom = nexttile(layout);
+</span><span class="ln">hold([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">g = linspace(min(x), max(x), <span class="n">200</span>)&#x27;;
+</span><span class="ln"> 
+</span><span class="ln">last = fits{<span class="k">end</span>};
+</span><span class="ln">J = numericJacobian(last.model, last.p, g);
+</span><span class="ln">b = betaincinv(last.confidence, <span class="n">1</span>/<span class="n">2</span>, last.df/<span class="n">2</span>);
+</span><span class="ln">half = sqrt(last.df*b/(<span class="n">1</span> - b))*sqrt(sum((J*last.covariance).*J, <span class="n">2</span>));
+</span><span class="ln">fill(top, [g; flipud(g)], [last.curve(g) - half; flipud(last.curve(g) + half)], ...
+</span><span class="ln">    [<span class="n">0.84</span> <span class="n">0.90</span> <span class="n">0.98</span>], EdgeColor=<span class="s">&quot;none&quot;</span>, DisplayName=<span class="s">&quot;曲線の &quot;</span> + <span class="n">100</span>*last.confidence + <span class="s">&quot;% 信頼区間&quot;</span>)
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(fits)
+</span><span class="ln">    i = mod(k - <span class="n">1</span>, <span class="n">4</span>) + <span class="n">1</span>;
+</span><span class="ln">    plot(top, g, fits{k}.curve(g), styles(i), Color=colors(i, :), LineWidth=<span class="n">1.4</span>, DisplayName=names(k))
+</span><span class="ln">    plot(bottom, x, fits{k}.residual, <span class="s">&quot;:&quot;</span> + marks(i), Color=colors(i, :), ...
+</span><span class="ln">        MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.2</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">plot(top, x, y, <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0.80</span> <span class="n">0.30</span> <span class="n">0.10</span>], MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.4</span>, DisplayName=<span class="s">&quot;測った値&quot;</span>)
+</span><span class="ln">yline(bottom, <span class="n">0</span>, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.4</span> <span class="n">0.4</span> <span class="n">0.4</span>])
+</span><span class="ln"> 
+</span><span class="ln">legend(top, Location=<span class="s">&quot;southeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">ylabel(top, yText)
+</span><span class="ln">ylabel(bottom, <span class="s">&quot;残差&quot;</span>)
+</span><span class="ln">xlabel(bottom, xText)
+</span><span class="ln">linkaxes([top bottom], <span class="s">&quot;x&quot;</span>)
+</span><span class="ln"><span class="k">for</span> ax = [top bottom]
+</span><span class="ln">    set(ax, FontSize=<span class="n">10</span>, Layer=<span class="s">&quot;top&quot;</span>, Box=<span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">top.XTickLabel = [];
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の答え、別の計算（Python の SciPy の <code>curve_fit</code>）で求めた標準誤差、直線を当てはめたときの <code>polyfit</code> との一致、わざと答えの決まらない式などで、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testFitModel.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/tests/testFitModel.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/matlab/tests/testFitModel.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> tests = testFitModel
+</span><span class="ln"><span class="c">%TESTFITMODEL 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">D = readtable(fullfile(root, <span class="s">&quot;data&quot;</span>, <span class="s">&quot;motor.csv&quot;</span>));
+</span><span class="ln">testCase.TestData.t = D.time;
+</span><span class="ln">testCase.TestData.w = D.speed;
+</span><span class="ln">testCase.TestData.model = @(p, t) p(<span class="n">1</span>).*(<span class="n">1</span> - exp(-t./p(<span class="n">2</span>)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoAnswer(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">fit = fitModel(D.model, D.t, D.w, [<span class="n">40</span> <span class="n">1</span>]);
+</span><span class="ln">verifyEqual(testCase, fit.p, [<span class="n">50.48</span> <span class="n">0.537</span>], AbsTol=[<span class="n">0.005</span> <span class="n">0.0005</span>])
+</span><span class="ln">verifyEqual(testCase, fit.sse, <span class="n">9.8187</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 別の計算（Python の SciPy の curve_fit）で求めた値と比べる ----</span>
+</span><span class="ln"><span class="k">function</span> testStandardErrors(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">P = fitModel(D.model, D.t, D.w, [<span class="n">40</span> <span class="n">1</span>]).parameters;
+</span><span class="ln">verifyEqual(testCase, P.estimate, [<span class="n">50.47578855</span>; <span class="n">0.53677631</span>], RelTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, P.se, [<span class="n">0.43554063</span>; <span class="n">0.01930472</span>], RelTol=<span class="n">1e-5</span>)
+</span><span class="ln">verifyEqual(testCase, P.low, [<span class="n">49.51717008</span>; <span class="n">0.49428691</span>], RelTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, P.high, [<span class="n">51.43440701</span>; <span class="n">0.57926570</span>], RelTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testWeights(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">fit = fitModel(D.model, D.t, D.w, [<span class="n">40</span> <span class="n">1</span>], Sigma=<span class="n">0.5</span> + <span class="n">0.02</span>*D.w);
+</span><span class="ln">verifyEqual(testCase, fit.parameters.estimate, [<span class="n">50.67566747</span>; <span class="n">0.55262741</span>], RelTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, fit.parameters.se, [<span class="n">0.50196828</span>; <span class="n">0.01841254</span>], RelTol=<span class="n">1e-5</span>)
+</span><span class="ln">fit = fitModel(D.model, D.t, D.w, [<span class="n">40</span> <span class="n">1</span>], Sigma=<span class="n">0.8</span>, AbsoluteSigma=true);
+</span><span class="ln">verifyEqual(testCase, fit.parameters.se, [<span class="n">0.36879756</span>; <span class="n">0.01634643</span>], RelTol=<span class="n">1e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTwoTimeConstants(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">model = @(p, t) p(<span class="n">1</span>).*(<span class="n">1</span> - (p(<span class="n">2</span>).*exp(-t./p(<span class="n">2</span>)) - p(<span class="n">3</span>).*exp(-t./p(<span class="n">3</span>)))./(p(<span class="n">2</span>) - p(<span class="n">3</span>)));
+</span><span class="ln">fit = fitModel(model, D.t, D.w, startGrid([<span class="n">40</span> <span class="n">60</span>], [<span class="n">0.3</span> <span class="n">1</span>], <span class="n">0.05</span>));
+</span><span class="ln">verifyEqual(testCase, fit.p, [<span class="n">50.05956836</span> <span class="n">0.47718149</span> <span class="n">0.04734602</span>], RelTol=<span class="n">1e-5</span>)
+</span><span class="ln">verifyEqual(testCase, fit.parameters.se, [<span class="n">0.37290107</span>; <span class="n">0.02666331</span>; <span class="n">0.01697526</span>], RelTol=<span class="n">1e-4</span>)
+</span><span class="ln">one = fitModel(D.model, D.t, D.w, [<span class="n">40</span> <span class="n">1</span>]);
+</span><span class="ln">C = compareModels({one, fit}, [<span class="s">&quot;one&quot;</span> <span class="s">&quot;two&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, C.aicc, [<span class="n">3.08033698</span>; <span class="n">5.01807667</span>], AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, string(C.Properties.RowNames), [<span class="s">&quot;two&quot;</span>; <span class="s">&quot;one&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 答えがわかっている例 ----</span>
+</span><span class="ln"><span class="k">function</span> testStraightLineMatchesPolyfit(testCase)
+</span><span class="ln">x = (<span class="n">1</span>:<span class="n">8</span>)&#x27;;
+</span><span class="ln">y = [<span class="n">2.1</span> <span class="n">3.9</span> <span class="n">6.2</span> <span class="n">7.8</span> <span class="n">10.1</span> <span class="n">12.2</span> <span class="n">13.8</span> <span class="n">16.1</span>]&#x27;;
+</span><span class="ln">fit = fitModel(@(p, x) p(<span class="n">1</span>)*x + p(<span class="n">2</span>), x, y, [<span class="n">1</span> <span class="n">1</span>]);
+</span><span class="ln">[q, S] = polyfit(x, y, <span class="n">1</span>);
+</span><span class="ln">rInv = S.R \ eye(<span class="n">2</span>);
+</span><span class="ln">verifyEqual(testCase, fit.p, q, AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, fit.parameters.se, S.normr/sqrt(S.df)*sqrt(sum(rInv.^<span class="n">2</span>, <span class="n">2</span>)), RelTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSeveralStartsAvoidWrongValley(testCase)
+</span><span class="ln"><span class="c">% 波の当てはめは、初めの周波数がずれていると別のくぼみに落ちる</span>
+</span><span class="ln">t = linspace(<span class="n">0</span>, <span class="n">1</span>, <span class="n">60</span>)&#x27;;
+</span><span class="ln">wave = @(p, t) p(<span class="n">1</span>)*sin(<span class="n">2</span>*pi*p(<span class="n">2</span>)*t);
+</span><span class="ln">y = wave([<span class="n">1</span> <span class="n">7</span>], t);
+</span><span class="ln">bad = fitModel(wave, t, y, [<span class="n">1</span> <span class="n">3</span>]);
+</span><span class="ln">good = fitModel(wave, t, y, startGrid(<span class="n">1</span>, <span class="n">2.2</span>:<span class="n">0.5</span>:<span class="n">12</span>));
+</span><span class="ln">verifyGreaterThan(testCase, bad.sse, <span class="n">1</span>)
+</span><span class="ln">verifyEqual(testCase, good.p(<span class="n">2</span>), <span class="n">7</span>, AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testJacobian(testCase)
+</span><span class="ln">J = numericJacobian(@(p, x) p(<span class="n">1</span>)*x.^p(<span class="n">2</span>), [<span class="n">2</span> <span class="n">3</span>], [<span class="n">1</span>; <span class="n">2</span>]);
+</span><span class="ln">verifyEqual(testCase, J, [<span class="n">1</span> <span class="n">0</span>; <span class="n">8</span> <span class="n">16</span>*log(<span class="n">2</span>)], AbsTol=<span class="n">1e-7</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testStartGrid(testCase)
+</span><span class="ln">verifyEqual(testCase, startGrid([<span class="n">1</span> <span class="n">2</span>], [<span class="n">5</span> <span class="n">6</span> <span class="n">7</span>]), [<span class="n">1</span> <span class="n">5</span>; <span class="n">2</span> <span class="n">5</span>; <span class="n">1</span> <span class="n">6</span>; <span class="n">2</span> <span class="n">6</span>; <span class="n">1</span> <span class="n">7</span>; <span class="n">2</span> <span class="n">7</span>])
+</span><span class="ln">verifyEqual(testCase, startGrid([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>]), [<span class="n">1</span>; <span class="n">2</span>; <span class="n">3</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- うまくいかない場合と、まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testNotIdentifiable(testCase)
+</span><span class="ln"><span class="c">% a と b をかけた数しか決まらない式</span>
+</span><span class="ln">f = @() fitModel(@(p, x) p(<span class="n">1</span>)*p(<span class="n">2</span>)*x, (<span class="n">1</span>:<span class="n">5</span>)&#x27;, <span class="n">2</span>*(<span class="n">1</span>:<span class="n">5</span>)&#x27;, [<span class="n">1</span> <span class="n">1</span>]);
+</span><span class="ln">fit = verifyWarning(testCase, f, <span class="s">&quot;fitModel:notIdentifiable&quot;</span>);
+</span><span class="ln">verifyTrue(testCase, all(isnan(fit.parameters.se)))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadInputs(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">verifyError(testCase, @() fitModel(D.model, D.t, D.w(<span class="n">1</span>:<span class="n">5</span>), [<span class="n">40</span> <span class="n">1</span>]), <span class="s">&quot;fitModel:sizeMismatch&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() fitModel(D.model, D.t(<span class="n">1</span>:<span class="n">2</span>), D.w(<span class="n">1</span>:<span class="n">2</span>), [<span class="n">40</span> <span class="n">1</span>]), <span class="s">&quot;fitModel:tooFewPoints&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() fitModel(@(p, t) p(<span class="n">1</span>)*sum(t), D.t, D.w, [<span class="n">40</span> <span class="n">1</span>]), <span class="s">&quot;fitModel:modelSize&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコード（<code>fit_motor.m</code>・<code>fit_steps.m</code>）は「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+<h3>ほかの方法</h3>
+<p>Optimization Toolbox の <a href="https://www.mathworks.com/help/optim/ug/lsqcurvefit.html" target="_blank" rel="noopener">lsqcurvefit</a>、Curve Fitting Toolbox の <a href="https://www.mathworks.com/help/curvefit/fit.html" target="_blank" rel="noopener">fit</a>、Statistics and Machine Learning Toolbox の <a href="https://www.mathworks.com/help/stats/fitnlm.html" target="_blank" rel="noopener">fitnlm</a> も、式の当てはめに使えます（どれも MATLAB 本体とは別の製品）。大学のライセンスに入っていれば、答えをくらべてみると安心です。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="18_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_18_octave</code> を現在のフォルダーにして、<code>fit_motor</code> と打つ。</li><li>データを変えたら、初期値もグラフから読み直して、先頭から実行します。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/fit_motor.m" download><code>fit_motor.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。a と τ を表示して、点と当てはめた曲線・残差のグラフを描きます</td></tr><tr><td><a href="octave/fit_steps.m" download><code>fit_steps.m</code></a></td><td>動画と同じ順番で、直線を当てはめる → 式を書く → ずれを1つの数に → fminsearch → グラフと残差、を1つずつ確かめる</td></tr></tbody></table>
 <p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=626" target="_blank" rel="noopener">▶ 動画の 10:26〜「スクリプトにまとめる」</a></p>
-<p>現在のフォルダーに <code>fit_motor.m</code> の名前で保存して、コマンドウィンドウで <code>fit_motor</code> と打つと動きます。グラフは上下に2つ（上が点と当てはめた曲線、下が残差）出ます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">fit_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="fit_motor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/fit_motor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% モーターの回転の速さに、式を当てはめる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">fit_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/fit_motor.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% モーターの回転の速さに、式を当てはめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」</span>
 </span><span class="ln">t = <span class="n">0</span>:<span class="n">0.25</span>:<span class="n">3</span>;                          <span class="c">% 時刻 [s]</span>
 </span><span class="ln">w = [<span class="n">0.0</span> <span class="n">17.5</span> <span class="n">29.6</span> <span class="n">38.9</span> <span class="n">44.3</span> <span class="n">45.3</span> ...  <span class="c">% 速さ [rad/s]</span>
@@ -46,17 +518,8 @@
 </span><span class="ln">subplot(<span class="n">2</span>, <span class="n">1</span>, <span class="n">2</span>)
 </span><span class="ln">plot(t, w - model(p, t), <span class="s">&#x27;o&#x27;</span>, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span> <span class="n">0</span>], <span class="s">&#x27;--&#x27;</span>)
 </span></code></pre></div>
-<p>このとおりに動かすと、<code>a = 50.48 rad/s, tau = 0.537 s</code> と <code>exitflag = 1</code> が出ます（GNU Octave 11.3 での例）。</p>
-<p>初期値は、グラフから読んだ <code>[50 0.5]</code> にしてあります（終わりの速さが約 50 rad/s、その約63%に達するのが約 0.5 秒）。データを変えたら、初期値も読み直して、先頭から実行します。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが <code>fit_steps.m</code> です。セミコロン（<code>;</code>）のない行は、結果がコマンドウィンドウに出ます。グラフは、1つずつ別のウィンドウ（<code>figure</code>）に描くようにしてあります。</p>
-<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=67" target="_blank" rel="noopener">▶ 動画の 1:07〜「回転の速さのデータ」</a></p>
-<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=114" target="_blank" rel="noopener">▶ 動画の 1:54〜「直線では合わない」</a></p>
-<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=201" target="_blank" rel="noopener">▶ 動画の 3:21〜「式を無名関数で書く」</a></p>
-<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=276" target="_blank" rel="noopener">▶ 動画の 4:36〜「ずれを1つの数にする」</a></p>
-<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=396" target="_blank" rel="noopener">▶ 動画の 6:36〜「fminsearchで当てはめる」</a></p>
-<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=471" target="_blank" rel="noopener">▶ 動画の 7:51〜「グラフと残差で確かめる」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">fit_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="fit_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=18/fit_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% モーターの回転の速さに式を当てはめる手順を、1つずつ確かめる（説明用の例）</span>
+<p>このとおりに動かすと、<code>a = 50.48 rad/s, tau = 0.537 s</code> と <code>exitflag = 1</code> が出ます。初期値は、グラフから読んだ <code>[50 0.5]</code> にしてあります（終わりの速さが約 50 rad/s、その約63%に達するのが約 0.5 秒）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">fit_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/fit_steps.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% モーターの回転の速さに式を当てはめる手順を、1つずつ確かめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 18本目「データに式を当てはめる」</span>
 </span><span class="ln"><span class="c">% 動画の 1:07〜9:04 と同じ順番。セミコロン（;）のない行は、結果がコマンドウィンドウに出る</span>
 </span><span class="ln">t = <span class="n">0</span>:<span class="n">0.25</span>:<span class="n">3</span>;                          <span class="c">% 時刻 [s]（0〜3 秒、0.25 秒ごとの13個）</span>
@@ -86,25 +549,30 @@
 </span><span class="ln">figure
 </span><span class="ln">plot(t, r, <span class="s">&#x27;o&#x27;</span>, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span> <span class="n">0</span>], <span class="s">&#x27;--&#x27;</span>)
 </span></code></pre></div>
-<p>GNU Octave 11.3 で動かすと、次のような数になります。</p>
-<ul><li>直線 <code>c = polyfit(t, w, 1)</code> は、傾き 12.9099、切片 20.6505。グラフを見ると全然合っていません。</li><li><code>E([40 1])</code> は 2616.4、グラフから読んだ <code>E([50 0.5])</code> は 13.516 で、ずっと小さくなります。</li><li>黄色の行の <code>fminsearch(E, [40 1])</code> は、<code>p</code> = 50.4753、0.5368、<code>fval</code> = 9.8187、<code>exitflag</code> = 1 を返します。a ≒ 50.5 rad/s、τ ≒ 0.54 s で、どちらも正の数です。</li><li>残差の絶対値の最大は約 1.7 rad/s で、同じ符号がずっと続くような偏りは目立ちません。</li></ul>
+<h3>動画の MATLAB のコードとの違い</h3>
+<p>違いはありません。この2つは、動画のコードがそのまま GNU Octave 11.3 で動きました（2026年11月に確認）。<code>fminsearch</code> の答えは決まった細かさまで探した「約」の値なので、最後のけたや反復の回数は、MATLAB と違うことがあります。</p>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが <code>fit_steps.m</code>（「無料で試したい人」の方）です。セミコロン（<code>;</code>）のない行は、結果がコマンドウィンドウに出ます。</p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=67" target="_blank" rel="noopener">▶ 動画の 1:07〜「回転の速さのデータ」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=114" target="_blank" rel="noopener">▶ 動画の 1:54〜「直線では合わない」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=201" target="_blank" rel="noopener">▶ 動画の 3:21〜「式を無名関数で書く」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=276" target="_blank" rel="noopener">▶ 動画の 4:36〜「ずれを1つの数にする」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=396" target="_blank" rel="noopener">▶ 動画の 6:36〜「fminsearchで当てはめる」</a></p>
+<p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=471" target="_blank" rel="noopener">▶ 動画の 7:51〜「グラフと残差で確かめる」</a></p>
+<ul><li>直線 <code>c = polyfit(t, w, 1)</code> は、傾き 12.9099、切片 20.6505。グラフを見ると全然合っていません。</li><li><code>E([40 1])</code> は 2616.4、グラフから読んだ <code>E([50 0.5])</code> は 13.516 で、ずっと小さくなります。</li><li><code>fminsearch(E, [40 1])</code> は、<code>p</code> = 50.4753、0.5368、<code>fval</code> = 9.8187、<code>exitflag</code> = 1 を返します。a ≒ 50.5 rad/s、τ ≒ 0.54 s で、どちらも正の数です。</li><li>残差の絶対値の最大は約 1.7 rad/s で、同じ符号がずっと続くような偏りは目立ちません。</li></ul>
 <h3>並びの向きがそろっていないと（つまずきやすいところ）</h3>
 <p class="time"><a href="https://youtu.be/HlRPOX9tSzM?t=583" target="_blank" rel="noopener">▶ 動画の 9:43〜「つまずきやすいところ」</a></p>
 <p><code>t</code> が横の並び（1×13）、<code>w</code> が縦の並び（13×1）のままだと、引き算が 13×13 の表に広がって、<code>E</code> が1つの数になりません（<code>fminsearch</code> はエラーになります）。<code>fit_steps.m</code> を実行したあとで、次の1行目を打つと確かめられます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">並びの向き</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">size(w(:) - t)     <span class="c">% 13×13 の表に広がる</span>
+<div class="codebox"><div class="code-head"><div class="code-title">並びの向き</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button></div></div><pre><code id="code11"><span class="ln">size(w(:) - t)     <span class="c">% 13×13 の表に広がる</span>
 </span><span class="ln">t = t(:);  w = w(:);   <span class="c">% 両方を縦の並びにそろえる</span>
 </span></code></pre></div>
-<h2 id="s4">MATLAB と GNU Octave の違い</h2>
-<p>GNU Octave 11.3 でも、この回のコードとスクリプトはそのまま動きました（2026年11月に確認）。<code>fminsearch</code> の答えは決まった細かさまで探した「約」の値で、表示される値や反復の回数は、MATLAB と GNU Octave で違うことがあります。</p>
-<h2 id="s5">ポイント</h2>
+<h2 id="s3">ポイント</h2>
 <ul><li>式 w = a(1 − e^(−t/τ)) は、τ が正のとき、時刻 0 で 0 から始まり、落ち着く速さ a に近づく形です。t = τ で a の約63%、3τ で約95%、5τ で約99% になります。τ を時定数と呼びます。今回の τ ≒ 0.54 s は、9本目で計算したモーターの立ち上がりを、この簡単な式で近似したときの時定数です。</li><li><code>model = @(p, t) …</code> は無名関数です。<code>@</code> の後ろのかっこに、関数に渡す値を書きます。<code>p(1)</code> が a、<code>p(2)</code> が τ です。点の付いた <code>.*</code> と <code>./</code> は、1つずつかける・割る記号です。</li><li><code>E = @(p) …</code> は、作ったときの <code>t</code>、<code>w</code>、<code>model</code> を覚えます。だから <code>E</code> に渡すのは <code>p</code> だけです。データや式を変えたら、<code>E</code> の行も実行し直します。</li><li><code>fminsearch(E, 初期値)</code> は、初期値から候補を試して、<code>E</code> の局所的な最小点を探します。全体で一番小さい所が見つかるとは限らず、初期値によって返る値が変わることがあります。初期値はグラフから読みます（終盤の約 50 rad/s と、その約63%に達する時刻の約 0.5 s から <code>[50 0.5]</code>）。動画では、よくなる様子を見るために <code>[40 1]</code> から始めています。</li><li><code>fval</code> は返った <code>p</code> での残差の2乗和 <code>E(p)</code>、<code>exitflag</code> は止まった理由です。1 は収束の条件を満たした、0 は反復回数か関数を計算する回数の上限に達したという意味です。0 のときは、そのまま使わずに見直します。1 でも、曲線と残差を確かめます。</li><li><code>fminsearch</code> は a や τ を正の数に限って探すわけではありません。答えが正の数かを確かめます。残差（データの値から、同じ時刻の曲線の値を引いた差）が正なら点は曲線より上、負なら下です。同じ符号が長く続くような偏りがあれば、式の形を見直します。</li><li><code>t</code> と <code>w</code> の並びの向き（横か縦か）はそろえます。片方が縦だと差が表の形に広がり、<code>E</code> が1つの数になりません。<code>t = t(:); w = w(:);</code> で両方を縦の並びにそろえられます。時刻と速さは、同じ点数を同じ順に並べます。</li></ul>
-<h2 id="s6">もっと進んだ方法（この動画では使っていません）</h2>
-<p>この回のコードは MATLAB 本体の <code>fminsearch</code> で動きます。ほかの方法に、Optimization Toolbox の <code>lsqcurvefit</code> や、Curve Fitting Toolbox の <code>fit</code> があります（どちらも MATLAB 本体とは別の製品）。</p>
-<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：前回</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：<code>polyfit</code>・<code>polyval</code>、最小二乗法</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：無名関数、DCモーター</li><li><a href="../14/index.html">14本目「論文・発表に使えるグラフ」</a>：<code>subplot</code></li></ul>
-<h2 id="s8">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s9">出典・参考</h2>
+<h2 id="s5">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/ref/fminsearch.html" target="_blank" rel="noopener">fminsearch（MATLAB ドキュメント。局所的最小化、Nelder-Mead、TolX・TolFun）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/anonymous-functions.html" target="_blank" rel="noopener">無名関数（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/polyfit.html" target="_blank" rel="noopener">polyfit（MATLAB ドキュメント）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

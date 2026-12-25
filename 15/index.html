@@ -15,18 +15,427 @@
 <h1>測ったデータの欠け（NaN）の扱い</h1>
 <div class="tags"><span class="tag tB">測定データの整理</span></div>
 <p class="lead">1分おきに測った温度に、測れなかった所（NaN）があるときの扱い方です。NaN を見つけ、平均から除き、時刻といっしょに取り除き、直線で埋めます。端が欠けているときの違いと、測定器の欠損コード（−999 など）の置き換えも扱います。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/25jvuC3pEl0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="15_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">温度の数字は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<p class="note"><code>rmmissing</code> と <code>fillmissing</code> は、GNU Octave では statistics パッケージの関数です。Octave では先に <code>pkg load statistics</code> を実行してください。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>missing_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>missing_steps.m</code>）</a></li><li><a href="#s4">GNU Octave で試すとき</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_15</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>missing_check</code> など。最後の <code>.m</code> は付けない）を打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="missing_check.m" download><code>missing_check.m</code></a></td><td>動画の最後の形。欠けを数えて、欠けを飛ばした平均を表示し、直線で埋めた線を描きます。<strong>まずこれを実行</strong>します</td></tr><tr><td><a href="missing_steps.m" download><code>missing_steps.m</code></a></td><td>動画の章の順に、NaN を見つける・取り除く・埋める（rmmissing・fillmissing を使う）</td></tr><tr><td><a href="end_values.m" download><code>end_values.m</code></a></td><td>最初の測定が欠けているときの、interp1 と fillmissing の端の扱いの違い</td></tr><tr><td><a href="missing_code.m" download><code>missing_code.m</code></a></td><td>測定器の欠損コード（−999）を NaN にする</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（測った温度はスクリプトの中に書いてあります）。<code>rmmissing</code> と <code>fillmissing</code> は R2016b から使えます。</p>
-<h2 id="s2">動画の最後の形（<code>missing_check.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/25jvuC3pEl0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">温度の数字は、説明しやすいように選んだ例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="15_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画では、欠け（NaN）を全部、直線で埋めました。この版は、<strong>どれくらいの長さの欠けまでなら埋めてよいか</strong>を自分のデータで調べて、短い欠けだけを埋めます。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト11個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>欠損コード（−999 など）と空欄を NaN にそろえ、<strong>行そのものがない時刻</strong>も見つけて NaN の行を入れる</li><li>どこが、何点、何分間欠けているかを表にする</li><li>測れている所をわざと隠して埋めてみて、埋めた値がどれくらいずれるかを、埋め方（直線・なめらかな曲線・直前の値）ごとにくらべる</li><li>ずれが許せる長さの欠けだけを埋め、長い欠けと、記録の始め・終わりの欠けは NaN のまま残す</li><li>埋めた行に印を付けて保存する（あとで「測った値」だけに戻せる）</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_15_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV を同じフォルダーに入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる。<code>cfg.tolerance</code>（許せるずれ）は、測りたい変化の大きさや測定器の精度から決める。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/insertMissingRows.m" download><code>insertMissingRows.m</code></a></td><td>行がない時刻に、NaN の行を入れる関数</td></tr><tr><td><a href="matlab/gapReport.m" download><code>gapReport.m</code></a></td><td>欠け1か所を1行にした表を作る関数</td></tr><tr><td><a href="matlab/compareFillMethods.m" download><code>compareFillMethods.m</code></a></td><td>わざと隠して、埋めた値のずれを調べる関数</td></tr><tr><td><a href="matlab/fillShortGaps.m" download><code>fillShortGaps.m</code></a></td><td>短い欠けだけを埋めて、印を返す関数</td></tr><tr><td><a href="matlab/plotGaps.m" download><code>plotGaps.m</code></a></td><td>測った値・埋めた値・残した欠けと、ずれのグラフを描く関数</td></tr><tr><td><a href="matlab/tests/testGaps.m" download><code>tests/testGaps.m</code></a></td><td>自動テスト（11個）</td></tr><tr><td><a href="matlab/room.csv" download><code>room.csv</code></a></td><td><code>main</code> が読むデータ。1分おきに3時間測った室温（説明用の例）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 測定データの欠けを調べ、短い欠けだけを埋めて、埋めた印を残す（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 欠けを埋めた値は「測った値」ではなく「見積もった値」なので、次の順に進める。</span>
+</span><span class="ln"><span class="c">%   1. 欠損コード（-999 など）を NaN にし、行そのものがない時刻も NaN の行として入れる</span>
+</span><span class="ln"><span class="c">%   2. どこが、何点、何分間欠けているかを表にする</span>
+</span><span class="ln"><span class="c">%   3. 測れている所をわざと隠して埋めてみて、埋めた値がどれくらいずれるかを確かめる</span>
+</span><span class="ln"><span class="c">%   4. ずれが許せる長さの欠けだけを埋め、長い欠けは NaN のまま残す</span>
+</span><span class="ln"><span class="c">%   5. 埋めた行に印を付けて保存する（あとで取り除ける）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定（説明用の例：1 分おきに 3 時間測った室温）</span>
+</span><span class="ln hl">cfg.file        = <span class="s">&quot;room.csv&quot;</span>;
+</span><span class="ln hl">cfg.timeColumn  = <span class="s">&quot;time&quot;</span>;               <span class="c">% 時間の列 [分]</span>
+</span><span class="ln hl">cfg.valueColumn = <span class="s">&quot;temp&quot;</span>;               <span class="c">% 値の列 [℃]</span>
+</span><span class="ln hl">cfg.missingCode = -<span class="n">999</span>;                 <span class="c">% 測れなかったときに入る数（測定器の説明書で確かめる）</span>
+</span><span class="ln hl">cfg.interval    = <span class="n">1</span>;                    <span class="c">% 測る間隔 [分]</span>
+</span><span class="ln hl">cfg.method      = <span class="s">&quot;linear&quot;</span>;             <span class="c">% 埋め方：&quot;linear&quot;・&quot;pchip&quot;・&quot;previous&quot;</span>
+</span><span class="ln hl">cfg.tolerance   = <span class="n">0.25</span>;                 <span class="c">% 埋めた値のずれは、ここまで許す [℃]（95 % の点で）</span>
+</span><span class="ln hl">cfg.testLengths = [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span> <span class="n">4</span> <span class="n">6</span> <span class="n">8</span> <span class="n">12</span>];     <span class="c">% わざと隠してみる点の数</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 読んで、欠けを NaN にそろえる</span>
+</span><span class="ln">T = readtable(cfg.file, VariableNamingRule=<span class="s">&quot;preserve&quot;</span>);
+</span><span class="ln">raw = standardizeMissing(double(T.(cfg.valueColumn)), cfg.missingCode);
+</span><span class="ln">[t, x, nInserted] = insertMissingRows(T.(cfg.timeColumn), raw, cfg.interval);
+</span><span class="ln">fprintf(<span class="s">&quot;%d 行を読みました。行がなかった %d 点を NaN として入れました。\n&quot;</span>, height(T), nInserted)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 欠けの表</span>
+</span><span class="ln">G = gapReport(t, x);
+</span><span class="ln">fprintf(<span class="s">&quot;%d 点のうち %d 点が欠けています（%d か所）。\n&quot;</span>, numel(x), nnz(isnan(x)), height(G))
+</span><span class="ln">disp(G)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. わざと隠して、埋め方ごとのずれを調べる</span>
+</span><span class="ln">C = compareFillMethods(t, x, cfg.testLengths, [<span class="s">&quot;linear&quot;</span> <span class="s">&quot;pchip&quot;</span> <span class="s">&quot;previous&quot;</span>]);
+</span><span class="ln">disp(unstack(C(:, [<span class="s">&quot;nHidden&quot;</span> <span class="s">&quot;method&quot;</span> <span class="s">&quot;error95&quot;</span>]), <span class="s">&quot;error95&quot;</span>, <span class="s">&quot;method&quot;</span>))
+</span><span class="ln">mine = C(C.method == cfg.method, :);
+</span><span class="ln">passed = cumprod(mine.error95 &lt;= cfg.tolerance) == <span class="n">1</span>;    <span class="c">% 短い方から続けて合格した所まで</span>
+</span><span class="ln"><span class="k">if</span> any(passed)
+</span><span class="ln">    maxGap = max(mine.gap(passed));
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    maxGap = <span class="n">0</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&quot;%s で、95 %% の点のずれが %g ℃ 以下なのは、間が %g 分までの欠けです。\n&quot;</span>, ...
+</span><span class="ln">    cfg.method, cfg.tolerance, maxGap)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 短い欠けだけを埋める</span>
+</span><span class="ln">[y, filled] = fillShortGaps(t, x, maxGap, Method=cfg.method);
+</span><span class="ln">fprintf(<span class="s">&quot;%d 点を埋め、%d 点は NaN のまま残しました。\n&quot;</span>, nnz(filled), nnz(isnan(y)))
+</span><span class="ln">fprintf(<span class="s">&quot;平均：欠けを飛ばして %.3f ℃、短い欠けを埋めたあと %.3f ℃\n&quot;</span>, ...
+</span><span class="ln">    mean(x, <span class="s">&quot;omitnan&quot;</span>), mean(y, <span class="s">&quot;omitnan&quot;</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 図と、印つきのデータを残す</span>
+</span><span class="ln">fig = plotGaps(t, x, y, filled, C, cfg.tolerance);
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;gaps.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;gaps.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">writetable(G, fullfile(cfg.resultFolder, <span class="s">&quot;gap_report.csv&quot;</span>))
+</span><span class="ln">writetable(table(t, x, y, filled, VariableNames=[<span class="s">&quot;time&quot;</span> <span class="s">&quot;measured&quot;</span> <span class="s">&quot;used&quot;</span> <span class="s">&quot;filled&quot;</span>]), ...
+</span><span class="ln">    fullfile(cfg.resultFolder, <span class="s">&quot;filled.csv&quot;</span>))
+</span><span class="ln">fprintf(<span class="s">&quot;図と表を %s に保存しました。filled が 1 の行は、測った値ではなく見積もった値です。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">177 行を読みました。行がなかった 4 点を NaN として入れました。
+</span><span class="ln">181 点のうち 23 点が欠けています（5 か所）。
+</span><span class="ln">    first    nMissing    from    to     gap    place
+</span><span class="ln">    _____    ________    ____    ___    ___    ______
+</span><span class="ln"> 
+</span><span class="ln">      18         2        16      19     3     &quot;途中&quot;
+</span><span class="ln">      61         1        59      61     2     &quot;途中&quot;
+</span><span class="ln">      75         4        73      78     5     &quot;途中&quot;
+</span><span class="ln">     102         3       100     104     4     &quot;途中&quot;
+</span><span class="ln">     125        13       123     137    14     &quot;途中&quot;
+</span><span class="ln"> 
+</span><span class="ln">    nHidden    linear      pchip     previous
+</span><span class="ln">    _______    _______    _______    ________
+</span><span class="ln"> 
+</span><span class="ln">       1          0.15    0.15412      0.2
+</span><span class="ln">       2       0.16667    0.17024      0.3
+</span><span class="ln">       3          0.15    0.17996      0.4
+</span><span class="ln">       4          0.16    0.18535      0.5
+</span><span class="ln">       6           0.2    0.22157      0.7
+</span><span class="ln">       8       0.23333    0.26417      0.9
+</span><span class="ln">      12       0.36923    0.35711      1.2
+</span><span class="ln"> 
+</span><span class="ln">linear で、95 % の点のずれが 0.25 ℃ 以下なのは、間が 9 分までの欠けです。
+</span><span class="ln">10 点を埋め、13 点は NaN のまま残しました。
+</span><span class="ln">平均：欠けを飛ばして 23.561 ℃、短い欠けを埋めたあと 23.561 ℃
+</span><span class="ln">図と表を results に保存しました。filled が 1 の行は、測った値ではなく見積もった値です。
+</span></code></pre></div>
+<ul><li>2つ目の表は、測れている所を <code>nHidden</code> 点つづけて隠し、埋めてみたときのずれ [℃] です。「95 % の点で、ずれがこの値以下」という数です。直前の値で埋める方法（<code>previous</code>）は、3分隠しただけで 0.4 ℃ ずれました。</li><li>この室温では、直線（<code>linear</code>）で埋めると、8点つづけて隠しても（欠けの前後の間が9分）、ずれは 0.25 ℃ 以下でした。そこで、間が9分までの4か所（10 点）だけを埋めて、間が 14 分の欠けは NaN のまま残しています。</li><li>許せるずれ <code>cfg.tolerance</code> を小さくすると、埋める欠けも短くなります。何分までなら埋めてよいかは、データの変わり方で決まるので、ほかのデータに同じ「9分」を使わないでください。</li><li>埋めた値は、測った値ではありません。測定の回数を数えるときや、標準偏差・検定には、<code>filled.csv</code> の <code>measured</code> の列（NaN のまま）を使います。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">insertMissingRows.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/insertMissingRows.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/matlab/insertMissingRows.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> [t, x, nInserted] = insertMissingRows(t, x, interval)
+</span><span class="ln"><span class="c">%INSERTMISSINGROWS 記録が抜けた時刻に、値が NaN の行を入れる</span>
+</span><span class="ln"><span class="c">%   [t, x, nInserted] = insertMissingRows(t, x, interval) は、interval おきの時刻をそろえる。</span>
+</span><span class="ln"><span class="c">%   測定器によっては、測れなかった行を書かずに飛ばす。そのままだと isnan では見つからない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   時刻が interval の 1/4 より大きくずれている記録や、同じ時刻の重なりはエラーにする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite, mustBeNonempty}
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    interval (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(t) ~= numel(x)
+</span><span class="ln">    error(<span class="s">&quot;insertMissingRows:sizeMismatch&quot;</span>, <span class="s">&quot;時刻と値の数がちがいます（%d と %d）。&quot;</span>, numel(t), numel(x))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">place = (t - t(<span class="n">1</span>))/interval;                 <span class="c">% 0, 1, 2, … になるはず</span>
+</span><span class="ln">k = round(place);
+</span><span class="ln"><span class="k">if</span> any(abs(place - k) &gt; <span class="n">0.25</span>)
+</span><span class="ln">    error(<span class="s">&quot;insertMissingRows:notRegular&quot;</span>, <span class="s">&quot;時刻が %g おきになっていません。interval を確かめてください。&quot;</span>, interval)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> any(diff(k) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;insertMissingRows:timeOrder&quot;</span>, <span class="s">&quot;時刻は、小さい順に、重ならないように並べてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">tAll = t(<span class="n">1</span>) + (<span class="n">0</span>:k(<span class="k">end</span>))&#x27;*interval;
+</span><span class="ln">xAll = nan(size(tAll));
+</span><span class="ln">tAll(k+<span class="n">1</span>) = t;                               <span class="c">% 記録のある時刻は、もとの数のまま使う</span>
+</span><span class="ln">xAll(k+<span class="n">1</span>) = x;
+</span><span class="ln">nInserted = numel(tAll) - numel(t);
+</span><span class="ln">t = tAll;
+</span><span class="ln">x = xAll;
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">gapReport.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/gapReport.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/matlab/gapReport.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> G = gapReport(t, x)
+</span><span class="ln"><span class="c">%GAPREPORT 続けて欠けている所（NaN）を 1 か所 1 行にまとめた表を作る</span>
+</span><span class="ln"><span class="c">%   G の列：</span>
+</span><span class="ln"><span class="c">%     first / nMissing   欠けの始まりの番号 / 続けて欠けた点の数</span>
+</span><span class="ln"><span class="c">%     from / to          欠けの直前・直後に測れた時刻</span>
+</span><span class="ln"><span class="c">%     gap                その間の長さ（to - from）。1 点だけの欠けなら、測る間隔の 2 倍になる</span>
+</span><span class="ln"><span class="c">%     place              &quot;途中&quot;、または記録の &quot;始め&quot;・&quot;終わり&quot;（端では from か to が NaN）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(t) ~= numel(x)
+</span><span class="ln">    error(<span class="s">&quot;gapReport:sizeMismatch&quot;</span>, <span class="s">&quot;時刻と値の数がちがいます（%d と %d）。&quot;</span>, numel(t), numel(x))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">edges = diff([false; isnan(x); false]);
+</span><span class="ln">first = find(edges == <span class="n">1</span>);
+</span><span class="ln">last  = find(edges == -<span class="n">1</span>) - <span class="n">1</span>;
+</span><span class="ln">nMissing = last - first + <span class="n">1</span>;
+</span><span class="ln">n = numel(first);
+</span><span class="ln">from = nan(n, <span class="n">1</span>);
+</span><span class="ln">to   = nan(n, <span class="n">1</span>);
+</span><span class="ln">place = repmat(<span class="s">&quot;途中&quot;</span>, n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    <span class="k">if</span> first(k) &gt; <span class="n">1</span>
+</span><span class="ln">        from(k) = t(first(k) - <span class="n">1</span>);
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        place(k) = <span class="s">&quot;始め&quot;</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    <span class="k">if</span> last(k) &lt; numel(x)
+</span><span class="ln">        to(k) = t(last(k) + <span class="n">1</span>);
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        place(k) = <span class="s">&quot;終わり&quot;</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">gap = to - from;
+</span><span class="ln">G = table(first, nMissing, from, to, gap, place);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">compareFillMethods.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/compareFillMethods.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/matlab/compareFillMethods.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> C = compareFillMethods(t, x, lengths, methods)
+</span><span class="ln"><span class="c">%COMPAREFILLMETHODS 測れている所をわざと隠して埋め、本当の値とのずれを調べる</span>
+</span><span class="ln"><span class="c">%   lengths は、続けて隠す点の数（[1 2 3 6] など）。methods は埋め方の名前。</span>
+</span><span class="ln"><span class="c">%   隠せる場所を 1 点ずつずらしながら全部試し、隠した点での「埋めた値 - 本当の値」を集める。</span>
+</span><span class="ln"><span class="c">%   C の列：</span>
+</span><span class="ln"><span class="c">%     method / nHidden / gap   埋め方 / 隠した点の数 / 前後の測れた時刻の間の長さ（真ん中の値）</span>
+</span><span class="ln"><span class="c">%     nTrials                  試した場所の数</span>
+</span><span class="ln"><span class="c">%     rmse                     ずれの 2 乗の平均の平方根</span>
+</span><span class="ln"><span class="c">%     error95                  95 % の点が、このずれ以下に入る</span>
+</span><span class="ln"><span class="c">%   このデータで試した結果なので、ふだんとちがう動きをした時間の欠けには当てはまらない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    lengths (<span class="n">1</span>,:) double {mustBePositive, mustBeInteger}
+</span><span class="ln">    methods (<span class="n">1</span>,:) string {mustBeMember(methods, [<span class="s">&quot;linear&quot;</span> <span class="s">&quot;pchip&quot;</span> <span class="s">&quot;previous&quot;</span>])} = [<span class="s">&quot;linear&quot;</span> <span class="s">&quot;pchip&quot;</span>]
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">side = <span class="n">3</span>;                                        <span class="c">% 前後 3 点ずつ測れている所だけで試す</span>
+</span><span class="ln">C = table();
+</span><span class="ln"><span class="k">for</span> m = methods
+</span><span class="ln">    <span class="k">for</span> len = lengths
+</span><span class="ln">        width = len + <span class="n">2</span>*side;
+</span><span class="ln">        d = [];
+</span><span class="ln">        gaps = [];
+</span><span class="ln">        <span class="k">for</span> a = <span class="n">1</span>:numel(x) - width + <span class="n">1</span>
+</span><span class="ln">            window = a:a+width-<span class="n">1</span>;
+</span><span class="ln">            truth = x(window);
+</span><span class="ln">            <span class="k">if</span> any(isnan(truth))
+</span><span class="ln">                <span class="k">continue</span>
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            hide = side + (<span class="n">1</span>:len);
+</span><span class="ln">            test = truth;
+</span><span class="ln">            test(hide) = NaN;
+</span><span class="ln">            test = fillmissing(test, m, SamplePoints=t(window));
+</span><span class="ln">            d = [d; test(hide) - truth(hide)];                          <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln">            gaps = [gaps; t(window(hide(<span class="k">end</span>)+<span class="n">1</span>)) - t(window(side))];    <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        <span class="k">if</span> isempty(d)
+</span><span class="ln">            error(<span class="s">&quot;compareFillMethods:tooFewPoints&quot;</span>, <span class="s">&quot;%d 点を続けて隠せる場所がありません。&quot;</span>, len)
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        sorted = sort(abs(d));
+</span><span class="ln">        row = table(m, len, median(gaps), numel(gaps), sqrt(mean(d.^<span class="n">2</span>)), sorted(ceil(<span class="n">0.95</span>*numel(d))), ...
+</span><span class="ln">            VariableNames=[<span class="s">&quot;method&quot;</span> <span class="s">&quot;nHidden&quot;</span> <span class="s">&quot;gap&quot;</span> <span class="s">&quot;nTrials&quot;</span> <span class="s">&quot;rmse&quot;</span> <span class="s">&quot;error95&quot;</span>]);
+</span><span class="ln">        C = [C; row];                                                   <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">fillShortGaps.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/fillShortGaps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/matlab/fillShortGaps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> [y, filled] = fillShortGaps(t, x, maxGap, options)
+</span><span class="ln"><span class="c">%FILLSHORTGAPS 短い欠けだけを埋めて、どこを埋めたかの印を返す</span>
+</span><span class="ln"><span class="c">%   [y, filled] = fillShortGaps(t, x, maxGap) は、欠けの前後の測れた時刻の間が</span>
+</span><span class="ln"><span class="c">%   maxGap 以下の所だけを埋める。filled は、埋めた所が 1 の並び。</span>
+</span><span class="ln"><span class="c">%   Method は &quot;linear&quot;（直線。既定）・&quot;pchip&quot;（なめらかな曲線）・&quot;previous&quot;（直前の値）。</span>
+</span><span class="ln"><span class="c">%   長い欠けと、記録の始め・終わりの欠けは NaN のまま残す（片側しか測れていないため）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    maxGap (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative}
+</span><span class="ln">    options.Method (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Method, [<span class="s">&quot;linear&quot;</span> <span class="s">&quot;pchip&quot;</span> <span class="s">&quot;previous&quot;</span>])} = <span class="s">&quot;linear&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">G = gapReport(t, x);
+</span><span class="ln">filled = false(size(x));
+</span><span class="ln"><span class="k">for</span> k = find(G.gap &lt;= maxGap)&#x27;                   <span class="c">% 端の欠けは gap が NaN なので、入らない</span>
+</span><span class="ln">    filled(G.first(k) + (<span class="n">0</span>:G.nMissing(k)-<span class="n">1</span>)) = true;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">y = x;
+</span><span class="ln"><span class="k">if</span> any(filled)
+</span><span class="ln">    estimate = fillmissing(x, options.Method, SamplePoints=t, EndValues=<span class="s">&quot;none&quot;</span>);
+</span><span class="ln">    y(filled) = estimate(filled);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotGaps.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotGaps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/matlab/plotGaps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotGaps(t, x, y, filled, C, tolerance)
+</span><span class="ln"><span class="c">%PLOTGAPS 測った点・埋めた点・残した欠け（上）と、欠けの長さとずれの関係（下）を描く</span>
+</span><span class="ln"><span class="c">%   C は compareFillMethods の表。tolerance は、許すずれの線を引く高さ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    y (:,<span class="n">1</span>) double
+</span><span class="ln">    filled (:,<span class="n">1</span>) logical
+</span><span class="ln">    C table
+</span><span class="ln">    tolerance (<span class="n">1</span>,<span class="n">1</span>) double
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">16</span> <span class="n">14</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">2</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">plot(ax, t, x, <span class="s">&quot;.-&quot;</span>, Color=[<span class="n">0</span> <span class="n">0.35</span> <span class="n">0.65</span>], DisplayName=<span class="s">&quot;測った値&quot;</span>)
+</span><span class="ln">plot(ax, t(filled), y(filled), <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0.85</span> <span class="n">0.33</span> <span class="n">0.1</span>], MarkerSize=<span class="n">5</span>, LineWidth=<span class="n">1</span>, ...
+</span><span class="ln">    DisplayName=<span class="s">&quot;埋めた値（見積もり）&quot;</span>)
+</span><span class="ln">left = gapReport(t, y);                          <span class="c">% 埋めずに残した欠け</span>
+</span><span class="ln">yr = ylim(ax);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:height(left)
+</span><span class="ln">    a = max([left.from(k) t(<span class="n">1</span>)]);                <span class="c">% max と min は NaN を飛ばす</span>
+</span><span class="ln">    b = min([left.to(k) t(<span class="k">end</span>)]);
+</span><span class="ln">    gray = patch(ax, [a b b a], yr([<span class="n">1</span> <span class="n">1</span> <span class="n">2</span> <span class="n">2</span>]), [<span class="n">0.6</span> <span class="n">0.6</span> <span class="n">0.6</span>], FaceAlpha=<span class="n">0.3</span>, EdgeColor=<span class="s">&quot;none&quot;</span>, ...
+</span><span class="ln">        DisplayName=<span class="s">&quot;埋めずに残した欠け&quot;</span>);
+</span><span class="ln">    <span class="k">if</span> k &gt; <span class="n">1</span>
+</span><span class="ln">        gray.HandleVisibility = <span class="s">&quot;off&quot;</span>;           <span class="c">% 凡例には 1 つだけ出す</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">ylim(ax, yr)
+</span><span class="ln">xlim(ax, [t(<span class="n">1</span>) t(<span class="k">end</span>)])
+</span><span class="ln">xlabel(ax, <span class="s">&quot;時間 [分]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;温度 [℃]&quot;</span>)
+</span><span class="ln">legend(ax, Location=<span class="s">&quot;southoutside&quot;</span>, Orientation=<span class="s">&quot;horizontal&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">marks = [<span class="s">&quot;o&quot;</span> <span class="s">&quot;^&quot;</span> <span class="s">&quot;s&quot;</span>];
+</span><span class="ln">names = unique(C.method, <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(names)
+</span><span class="ln">    R = C(C.method == names(k), :);
+</span><span class="ln">    plot(ax, R.gap, R.error95, <span class="s">&quot;-&quot;</span> + marks(k), MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.2</span>, DisplayName=names(k))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">yline(ax, tolerance, <span class="s">&quot;--&quot;</span>, <span class="s">&quot;許すずれ&quot;</span>, HandleVisibility=<span class="s">&quot;off&quot;</span>, LabelVerticalAlignment=<span class="s">&quot;bottom&quot;</span>)
+</span><span class="ln">xlabel(ax, <span class="s">&quot;欠けの前後の間 [分]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;95 % の点のずれ [℃]&quot;</span>)
+</span><span class="ln">legend(ax, Location=<span class="s">&quot;northwest&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数（3か所の欠け、20.95・22.2・22.6）、長い欠けと端の欠けが残るか、まっすぐ変わるデータなら直線でぴったり埋まるかなどを確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testGaps.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/tests/testGaps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/matlab/tests/testGaps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> tests = testGaps
+</span><span class="ln"><span class="c">%TESTGAPS 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.root = root;
+</span><span class="ln">testCase.TestData.t = <span class="n">0</span>:<span class="n">10</span>;                                                       <span class="c">% 動画のデータ</span>
+</span><span class="ln">testCase.TestData.x = [<span class="n">20.1</span> <span class="n">20.5</span> NaN <span class="n">21.4</span> <span class="n">21.8</span> NaN NaN <span class="n">23.0</span> <span class="n">23.5</span> <span class="n">23.9</span> <span class="n">24.2</span>];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoGaps(testCase)
+</span><span class="ln">G = gapReport(testCase.TestData.t, testCase.TestData.x);
+</span><span class="ln">verifyEqual(testCase, G.first, [<span class="n">3</span>; <span class="n">6</span>])
+</span><span class="ln">verifyEqual(testCase, G.nMissing, [<span class="n">1</span>; <span class="n">2</span>])
+</span><span class="ln">verifyEqual(testCase, [G.from G.to G.gap], [<span class="n">1</span> <span class="n">3</span> <span class="n">2</span>; <span class="n">4</span> <span class="n">7</span> <span class="n">3</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoFill(testCase)
+</span><span class="ln">[y, filled] = fillShortGaps(testCase.TestData.t, testCase.TestData.x, Inf);
+</span><span class="ln">verifyEqual(testCase, y([<span class="n">3</span> <span class="n">6</span> <span class="n">7</span>])&#x27;, [<span class="n">20.95</span> <span class="n">22.2</span> <span class="n">22.6</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, find(filled)&#x27;, [<span class="n">3</span> <span class="n">6</span> <span class="n">7</span>])
+</span><span class="ln">verifyEqual(testCase, mean(testCase.TestData.x, <span class="s">&quot;omitnan&quot;</span>), <span class="n">22.3</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 長い欠けと端は残す ----</span>
+</span><span class="ln"><span class="k">function</span> testLongGapStays(testCase)
+</span><span class="ln">[y, filled] = fillShortGaps(testCase.TestData.t, testCase.TestData.x, <span class="n">2</span>);
+</span><span class="ln">verifyEqual(testCase, y(<span class="n">3</span>), <span class="n">20.95</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyTrue(testCase, all(isnan(y(<span class="n">6</span>:<span class="n">7</span>))))
+</span><span class="ln">verifyEqual(testCase, nnz(filled), <span class="n">1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testEndsStay(testCase)
+</span><span class="ln">x = [NaN <span class="n">1</span> <span class="n">2</span> NaN <span class="n">4</span> NaN];
+</span><span class="ln">G = gapReport(<span class="n">0</span>:<span class="n">5</span>, x);
+</span><span class="ln">verifyEqual(testCase, G.place, [<span class="s">&quot;始め&quot;</span>; <span class="s">&quot;途中&quot;</span>; <span class="s">&quot;終わり&quot;</span>])
+</span><span class="ln">y = fillShortGaps(<span class="n">0</span>:<span class="n">5</span>, x, Inf);
+</span><span class="ln">verifyEqual(testCase, y&#x27;, [NaN <span class="n">1</span> <span class="n">2</span> <span class="n">3</span> <span class="n">4</span> NaN])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNoGap(testCase)
+</span><span class="ln">verifyEqual(testCase, height(gapReport(<span class="n">1</span>:<span class="n">3</span>, [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>])), <span class="n">0</span>)
+</span><span class="ln">[y, filled] = fillShortGaps(<span class="n">1</span>:<span class="n">3</span>, [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], <span class="n">5</span>);
+</span><span class="ln">verifyEqual(testCase, y&#x27;, [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>])
+</span><span class="ln">verifyFalse(testCase, any(filled))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testUnevenTime(testCase)
+</span><span class="ln"><span class="c">% 間隔がばらばらでも、実際の時刻で直線を引く</span>
+</span><span class="ln">y = fillShortGaps([<span class="n">0</span> <span class="n">1</span> <span class="n">4</span>], [<span class="n">0</span> NaN <span class="n">8</span>], Inf);
+</span><span class="ln">verifyEqual(testCase, y(<span class="n">2</span>), <span class="n">2</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 行そのものがない時刻 ----</span>
+</span><span class="ln"><span class="k">function</span> testInsertMissingRows(testCase)
+</span><span class="ln">[t, x, n] = insertMissingRows([<span class="n">0</span> <span class="n">1</span> <span class="n">4</span> <span class="n">5</span>], [<span class="n">10</span> <span class="n">11</span> <span class="n">14</span> <span class="n">15</span>], <span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, t&#x27;, <span class="n">0</span>:<span class="n">5</span>)
+</span><span class="ln">verifyEqual(testCase, x&#x27;, [<span class="n">10</span> <span class="n">11</span> NaN NaN <span class="n">14</span> <span class="n">15</span>])
+</span><span class="ln">verifyEqual(testCase, n, <span class="n">2</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testWrongInterval(testCase)
+</span><span class="ln">verifyError(testCase, @() insertMissingRows([<span class="n">0</span> <span class="n">1.5</span> <span class="n">3</span>], <span class="n">1</span>:<span class="n">3</span>, <span class="n">1</span>), <span class="s">&quot;insertMissingRows:notRegular&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testRepeatedTime(testCase)
+</span><span class="ln">verifyError(testCase, @() insertMissingRows([<span class="n">0</span> <span class="n">1</span> <span class="n">1</span> <span class="n">2</span>], <span class="n">1</span>:<span class="n">4</span>, <span class="n">1</span>), <span class="s">&quot;insertMissingRows:timeOrder&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 埋め方のくらべ ----</span>
+</span><span class="ln"><span class="k">function</span> testCompareOnStraightLine(testCase)
+</span><span class="ln"><span class="c">% まっすぐ増える値なら、直線で埋めるとぴったり。直前の値で埋めると、1 つ目は 1、2 つ目は 2 ずれる</span>
+</span><span class="ln">C = compareFillMethods(<span class="n">0</span>:<span class="n">20</span>, <span class="n">0</span>:<span class="n">20</span>, <span class="n">2</span>, [<span class="s">&quot;linear&quot;</span> <span class="s">&quot;previous&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, C.rmse, [<span class="n">0</span>; sqrt((<span class="n">1</span> + <span class="n">4</span>)/<span class="n">2</span>)], AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln">verifyEqual(testCase, C.gap, [<span class="n">3</span>; <span class="n">3</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testRoomData(testCase)
+</span><span class="ln">T = readtable(fullfile(testCase.TestData.root, <span class="s">&quot;room.csv&quot;</span>));
+</span><span class="ln">x = standardizeMissing(T.temp, -<span class="n">999</span>);
+</span><span class="ln">[t, x, n] = insertMissingRows(T.time, x, <span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, [numel(t) n nnz(isnan(x))], [<span class="n">181</span> <span class="n">4</span> <span class="n">23</span>])
+</span><span class="ln">G = gapReport(t, x);
+</span><span class="ln">verifyEqual(testCase, G.nMissing&#x27;, [<span class="n">2</span> <span class="n">1</span> <span class="n">4</span> <span class="n">3</span> <span class="n">13</span>])
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="15_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>動画と同じ計算の短いスクリプトです。無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> 11.3 で動かして確かめました。MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_15_octave</code> を現在のフォルダーにして、<code>missing_check</code> と打つ。</li><li><code>missing_steps</code> と <code>end_values</code> は、先に <code>pkg load statistics</code> と打ってから動かします（Octave では、<code>rmmissing</code> と <code>fillmissing</code> が statistics パッケージの関数のため。MATLAB では要りません）。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/missing_check.m" download><code>missing_check.m</code></a></td><td>動画の最後の形。欠けを数えて、欠けを飛ばした平均を表示し、直線で埋めた線を描きます。<strong>まずこれを実行</strong>します</td></tr><tr><td><a href="octave/missing_steps.m" download><code>missing_steps.m</code></a></td><td>動画の章の順に、NaN を見つける・取り除く・埋める（rmmissing・fillmissing を使う）</td></tr><tr><td><a href="octave/end_values.m" download><code>end_values.m</code></a></td><td>最初の測定が欠けているときの、interp1 と fillmissing の端の扱いの違い</td></tr><tr><td><a href="octave/missing_code.m" download><code>missing_code.m</code></a></td><td>測定器の欠損コード（−999）を NaN にする</td></tr></tbody></table>
 <p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=466" target="_blank" rel="noopener">▶ 動画の 7:46〜「スクリプトにまとめる」</a></p>
 <p>0〜10 分に 1 分おきに測った部屋の温度で、2・5・6 分が測れなかった（NaN）例です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">missing_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="missing_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/missing_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 1分おきに測った温度の欠けを調べて、直線で埋める（説明用の例。測れなかった所は NaN）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">missing_check.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/missing_check.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 1分おきに測った温度の欠けを調べて、直線で埋める（説明用の例。測れなかった所は NaN）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」</span>
 </span><span class="ln">t = <span class="n">0</span>:<span class="n">10</span>;                       <span class="c">% 時間 [分]</span>
 </span><span class="ln">x = [<span class="n">20.1</span> <span class="n">20.5</span> NaN <span class="n">21.4</span> <span class="n">21.8</span> NaN NaN <span class="n">23.0</span> <span class="n">23.5</span> <span class="n">23.9</span> <span class="n">24.2</span>];
@@ -46,12 +455,11 @@
 </span><span class="ln">legend(<span class="s">&#x27;直線で埋めた線&#x27;</span>, <span class="s">&#x27;測れた点&#x27;</span>)
 </span></code></pre></div>
 <p>動かすと、次のように表示され、直線で埋めた線（破線）と測れた点のグラフが出ます。元の <code>x</code> は残し、埋めた結果は <code>xi</code> に入れています。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">欠けは 3 回（3  6  7 番目）
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">欠けは 3 回（3  6  7 番目）
 </span><span class="ln">測れた 8 回の平均 22.3 度
 </span></code></pre></div>
-<h2 id="s3">動画の各章と同じにするには（<code>missing_steps.m</code>）</h2>
-<p>動画で1行ずつ打ったコードを、章の順に1つにしました。上から順に答えが表示されます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">missing_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="missing_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/missing_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 測れなかった所（NaN）を見つけ、取り除き、埋める（説明用の例）</span>
+<p>動画で1行ずつ打ったコードを、章の順に1つにしました。上から順に答えが表示されます（1行ずつの説明は、下の「動画の各章と同じにするには」）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">missing_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/missing_steps.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 測れなかった所（NaN）を見つけ、取り除き、埋める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」</span>
 </span><span class="ln"><span class="c">% GNU Octave では、先に pkg load statistics を実行する（rmmissing と fillmissing のため）</span>
 </span><span class="ln">t = <span class="n">0</span>:<span class="n">10</span>;                       <span class="c">% 時間 [分]</span>
@@ -79,19 +487,8 @@
 </span><span class="ln">fillmissing(x, <span class="s">&#x27;linear&#x27;</span>)        <span class="c">% R2016b 以降</span>
 </span><span class="ln">fillmissing(x, <span class="s">&#x27;previous&#x27;</span>)      <span class="c">% 直前に測れた値で埋める</span>
 </span></code></pre></div>
-<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=58" target="_blank" rel="noopener">▶ 動画の 0:58〜「NaNってなに？」</a></p>
-<p>4〜7行目：測れなかった所に <code>NaN</code>（Not a Number）を入れます。<code>plot</code> は NaN の所を描かずに飛ばすので、欠けがひと目でわかります。</p>
-<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=110" target="_blank" rel="noopener">▶ 動画の 1:50〜「NaNがあると平均が困る」</a></p>
-<p>9〜10行目：<code>mean(x)</code> は NaN も含めて計算するので、答えも <code>NaN</code> です。<code>mean(x, &#x27;omitnan&#x27;)</code> で NaN を省くと 22.3 です。何個を省いたかも記録します。</p>
-<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=151" target="_blank" rel="noopener">▶ 動画の 2:31〜「NaNを見つける」</a></p>
-<p>12〜15行目：<code>isnan(x)</code> は NaN の場所に 1、それ以外に 0 を返します。<code>sum(bad)</code> は 3、<code>find(bad)</code> は 3、6、7 番目（2・5・6 分）です。NaN は自分自身とも等しくならないので、<code>x == NaN</code> は全部 0 になり、見つかりません。</p>
-<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=206" target="_blank" rel="noopener">▶ 動画の 3:26〜「NaNを取り除く」</a></p>
-<p>17〜23行目：<code>~</code> で印を反対にして（<code>ok = ~bad</code>）、同じ印で温度と時刻を取り出します（残りは 8 個）。値だけ取り除くと、時刻とずれてしまいます。残った点を線で結ぶと欠けた所までつながって見えるので、点だけで描きます。</p>
-<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=280" target="_blank" rel="noopener">▶ 動画の 4:40〜「NaNを埋める」</a></p>
-<p>25〜27行目：<code>interp1(t2, x2, t)</code> は、測れた点を直線で結んで間の値を求めます（線形内挿）。2 分は 20.95、5 分・6 分は 22.2 と 22.6 です。<code>fillmissing(x, &#x27;linear&#x27;)</code> も同じ答え、<code>fillmissing(x, &#x27;previous&#x27;)</code> は直前に測れた値（20.5、21.8、21.8）で埋めます。</p>
-<h3>端が欠けているとき（<code>end_values.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=353" target="_blank" rel="noopener">▶ 動画の 5:53〜「端が欠けているとき」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">end_values.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="end_values.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/end_values.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 最初の測定が欠けているときの、端の扱いの違い（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">end_values.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/end_values.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% 最初の測定が欠けているときの、端の扱いの違い（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」</span>
 </span><span class="ln"><span class="c">% GNU Octave では、先に pkg load statistics を実行する（fillmissing のため）</span>
 </span><span class="ln">t = <span class="n">0</span>:<span class="n">10</span>;                       <span class="c">% 時間 [分]</span>
@@ -105,13 +502,8 @@
 </span><span class="ln">a(<span class="n">1</span>)
 </span><span class="ln">b(<span class="n">1</span>)
 </span></code></pre></div>
-<p>答えは順に NaN（GNU Octave では NA と表示）、20.05、NaN です。<code>interp1</code> は測れた時刻の外を NaN のまま残し、<code>fillmissing</code> は何も指定しないと、端の外にも直線を延ばして埋めます。端を NaN のまま残すなら <code>&#x27;EndValues&#x27;, &#x27;none&#x27;</code> を付けます。</p>
-<h3>埋めるときの注意</h3>
-<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=385" target="_blank" rel="noopener">▶ 動画の 6:25〜「埋めるときの注意」</a></p>
-<p>埋めた値は、前後の測定から見積もった推定の値です。長く欠けると、その間に上がって下がったかもしれない変化は、直線ではわかりません。どこを、どの方法で埋めたかを記録し、元のデータは残してください。</p>
-<h3>測定器の欠損コードを NaN にする（<code>missing_code.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=420" target="_blank" rel="noopener">▶ 動画の 7:00〜「測定器の欠損コードをNaNにする」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">missing_code.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="missing_code.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=15/missing_code.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 測定器の欠損コード（-999）を NaN にする（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">missing_code.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/missing_code.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% 測定器の欠損コード（-999）を NaN にする（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 15本目「測ったデータの欠け（NaN）の扱い」</span>
 </span><span class="ln">zRaw = int16([<span class="n">20</span> -<span class="n">999</span> <span class="n">22</span>]);     <span class="c">% 読み込んだ元のデータ（整数の型の例）</span>
 </span><span class="ln hl">z = double(zRaw);               <span class="c">% NaN を入れられる形（double）にする</span>
@@ -121,20 +513,37 @@
 </span><span class="ln">zBad = zRaw;
 </span><span class="ln">zBad(zBad == -<span class="n">999</span>) = NaN
 </span></code></pre></div>
-<p>測れなかった所に −999 のような決まった数を入れる測定器があります。そのまま平均すると、とんでもない値になります。実際のデータでは、測定器の説明書で欠損コードを確かめてください。整数の型（この例では <code>int16</code>）のままだと NaN を入れられず、0 になります（最後の2行）。<code>double</code> にしてから NaN を入れます。</p>
-<h2 id="s4">GNU Octave で試すとき</h2>
-<ul><li><code>isnan</code>・<code>mean</code> の <code>&#x27;omitnan&#x27;</code>・<code>interp1</code> と <code>missing_check.m</code>・<code>missing_code.m</code> は、GNU Octave 11.3 でそのまま動きました。</li><li><code>rmmissing</code> と <code>fillmissing</code> は statistics パッケージの関数です。入っていれば、先に <code>pkg load statistics</code> を実行すると、<code>missing_steps.m</code> と <code>end_values.m</code> も動きました。</li><li><code>interp1</code> の範囲の外は、Octave では <code>NA</code> と表示されます（MATLAB では <code>NaN</code>）。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">Octave のコマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">pkg load statistics
-</span><span class="ln">missing_steps
-</span></code></pre></div>
-<h2 id="s5">ポイント</h2>
+<h3>MATLAB との違い</h3>
+<ul><li><code>isnan</code>・<code>mean</code> の <code>&#x27;omitnan&#x27;</code>・<code>interp1</code> と <code>missing_check.m</code>・<code>missing_code.m</code> は、GNU Octave 11.3 でそのまま動きました。</li><li><code>rmmissing</code> と <code>fillmissing</code> は、Octave では statistics パッケージの関数です。</li><li><code>interp1</code> の範囲の外は、Octave では <code>NA</code> と表示されます（MATLAB では <code>NaN</code>）。</li><li>画面なし（コマンドだけ）で動かして確かめたときは、図の日本語の文字が描かれませんでした。出ないときは、軸の名前を英字にしてください。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<p>行の番号は、「無料で試したい人」の方の <code>missing_steps.m</code> のものです。</p>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=58" target="_blank" rel="noopener">▶ 動画の 0:58〜「NaNってなに？」</a></p>
+<p>4〜7行目：測れなかった所に <code>NaN</code>（Not a Number）を入れます。<code>plot</code> は NaN の所を描かずに飛ばすので、欠けがひと目でわかります。</p>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=110" target="_blank" rel="noopener">▶ 動画の 1:50〜「NaNがあると平均が困る」</a></p>
+<p>9〜10行目：<code>mean(x)</code> は NaN も含めて計算するので、答えも <code>NaN</code> です。<code>mean(x, &#x27;omitnan&#x27;)</code> で NaN を省くと 22.3 です。何個を省いたかも記録します。</p>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=151" target="_blank" rel="noopener">▶ 動画の 2:31〜「NaNを見つける」</a></p>
+<p>12〜15行目：<code>isnan(x)</code> は NaN の場所に 1、それ以外に 0 を返します。<code>sum(bad)</code> は 3、<code>find(bad)</code> は 3、6、7 番目（2・5・6 分）です。NaN は自分自身とも等しくならないので、<code>x == NaN</code> は全部 0 になり、見つかりません。</p>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=206" target="_blank" rel="noopener">▶ 動画の 3:26〜「NaNを取り除く」</a></p>
+<p>17〜23行目：<code>~</code> で印を反対にして（<code>ok = ~bad</code>）、同じ印で温度と時刻を取り出します（残りは 8 個）。値だけ取り除くと、時刻とずれてしまいます。残った点を線で結ぶと欠けた所までつながって見えるので、点だけで描きます。</p>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=280" target="_blank" rel="noopener">▶ 動画の 4:40〜「NaNを埋める」</a></p>
+<p>25〜27行目：<code>interp1(t2, x2, t)</code> は、測れた点を直線で結んで間の値を求めます（線形内挿）。2 分は 20.95、5 分・6 分は 22.2 と 22.6 です。<code>fillmissing(x, &#x27;linear&#x27;)</code> も同じ答え、<code>fillmissing(x, &#x27;previous&#x27;)</code> は直前に測れた値（20.5、21.8、21.8）で埋めます。</p>
+<h3>端が欠けているとき</h3>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=353" target="_blank" rel="noopener">▶ 動画の 5:53〜「端が欠けているとき」</a></p>
+<p><code>end_values</code> の答えは、順に NaN（GNU Octave では NA と表示）、20.05、NaN です。<code>interp1</code> は測れた時刻の外を NaN のまま残し、<code>fillmissing</code> は何も指定しないと、端の外にも直線を延ばして埋めます。端を NaN のまま残すなら <code>&#x27;EndValues&#x27;, &#x27;none&#x27;</code> を付けます。</p>
+<h3>埋めるときの注意</h3>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=385" target="_blank" rel="noopener">▶ 動画の 6:25〜「埋めるときの注意」</a></p>
+<p>埋めた値は、前後の測定から見積もった推定の値です。長く欠けると、その間に上がって下がったかもしれない変化は、直線ではわかりません。どこを、どの方法で埋めたかを記録し、元のデータは残してください。</p>
+<h3>測定器の欠損コードを NaN にする</h3>
+<p class="time"><a href="https://youtu.be/25jvuC3pEl0?t=420" target="_blank" rel="noopener">▶ 動画の 7:00〜「測定器の欠損コードをNaNにする」</a></p>
+<p>測れなかった所に −999 のような決まった数を入れる測定器があります。そのまま平均すると、とんでもない値になります。実際のデータでは、測定器の説明書で欠損コードを確かめてください。整数の型（この例では <code>int16</code>）のままだと NaN を入れられず、0 になります。<code>double</code> にしてから NaN を入れます。</p>
+<h2 id="s3">ポイント</h2>
 <ul><li>NaN が1つでもあると <code>mean(x)</code> は NaN です。<code>mean(x, &#x27;omitnan&#x27;)</code> で NaN を省いて平均します。全部が NaN なら、omitnan でも答えは NaN です。</li><li>NaN は自分自身とも等しくならないので、<code>x == NaN</code> では見つかりません。<code>isnan</code> を使います。</li><li><code>rmmissing</code> は、並びでは欠けた要素、行列や表では欠けた値を含む行を消します。時刻もいっしょに取り除くなら、同じ印（<code>ok</code>）を両方に使います。</li><li>測った時刻の間隔がそろっていないときは、<code>fillmissing(x, &#x27;linear&#x27;, &#x27;SamplePoints&#x27;, t)</code> のように実際の時刻を渡します（<code>t</code> は <code>x</code> と同じ数で、小さい順・重複なし）。</li><li>埋めるかどうかは、欠けた長さと、何を調べたいかで決めます。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../14/index.html">14本目「論文・発表に使えるグラフ」</a>：前回</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：find、論理インデックス</li><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：NaN、mean の &#x27;omitnan&#x27;</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました（rmmissing・fillmissing は statistics パッケージ）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/double.isnan.html" target="_blank" rel="noopener">isnan（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/rmmissing.html" target="_blank" rel="noopener">rmmissing（MATLAB ドキュメント。R2016b から）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fillmissing.html" target="_blank" rel="noopener">fillmissing（MATLAB ドキュメント。R2016b から、EndValues の既定は外挿）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.interp1.html" target="_blank" rel="noopener">interp1（MATLAB ドキュメント。既定は線形内挿）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mean.html" target="_blank" rel="noopener">mean（MATLAB ドキュメント。&#x27;omitnan&#x27;）</a></li></ul></main>
+<h2 id="s5">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/double.isnan.html" target="_blank" rel="noopener">isnan（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/rmmissing.html" target="_blank" rel="noopener">rmmissing（MATLAB ドキュメント。R2016b から）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fillmissing.html" target="_blank" rel="noopener">fillmissing（MATLAB ドキュメント。R2016b から、EndValues の既定は外挿）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.interp1.html" target="_blank" rel="noopener">interp1（MATLAB ドキュメント。既定は線形内挿）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/standardizemissing.html" target="_blank" rel="noopener">standardizeMissing（MATLAB ドキュメント。欠損コードを NaN にそろえる）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mean.html" target="_blank" rel="noopener">mean（MATLAB ドキュメント。&#x27;omitnan&#x27;）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

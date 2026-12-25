@@ -15,18 +15,507 @@
 <h1>ばねの振動を ode45 で解く</h1>
 <div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
 <p class="lead">ばね・おもり・ダンパー（m = 1 kg、k = 100 N/m、c = 2 N·s/m）の揺れを、2階の微分方程式として <code>ode45</code> で解く回のコードです。手で解いた答えとの答え合わせ、ダンパーの強さ（臨界減衰）、外から揺らしたときの共振も試します。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/093yd5G5GvQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="25_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">質量・ばね定数などの値は、説明のために選んだものです。結果の数値は GNU Octave 11.3 で確かめました（ずれの大きさなどは、MATLAB では少し違う値になることがあります）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>spring_ode.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_25</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>spring_ode</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="spring_ode.m" download><code>spring_ode.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。位置と速度のグラフが上下に出ます。</td></tr><tr><td><a href="spring_check.m" download><code>spring_check.m</code></a></td><td>ダンパーなし（c = 0）で、手で解いた答え 0.1cos(10t) と比べる版</td></tr><tr><td><a href="spring_damping.m" download><code>spring_damping.m</code></a></td><td>ダンパーの強さ c を 2・20・60 に変えてくらべる版</td></tr><tr><td><a href="resonance.m" download><code>resonance.m</code></a></td><td>外から揺らして、揺らす速さと振れ幅の関係（共振）を調べる版</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（運動方程式から計算します）。</p>
-<h2 id="s2">動画の最後の形（<code>spring_ode.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/093yd5G5GvQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">質量・ばね定数などの値は、説明のために選んだものです。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">ポイント</a></li><li><a href="#s3">この回で使う内容をくわしく説明した回</a></li><li><a href="#s4">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="25_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>揺れを測ったデータから減衰比（揺れの止まりやすさ）を求め、共振の曲線まで計算する版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト10個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>手で揺らして止まるまでを測ったデータ（CSV）から、<strong>減衰比と固有の速さ</strong>を求める。中心が 0 からずれたデータでも使える</li><li>質量がわかっていれば、ばね定数とダンパーの係数に直す</li><li>ダンパーの強さを変えて、止まるまでの時間をくらべる</li><li>揺らす速さごとの振れ幅と、動きの遅れ（位相）を計算し、手で解いた式とくらべる</li><li>図（PDF・PNG）と、発表のスライドに貼れる動く絵（GIF）を作る</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_25_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、<code>data/free_decay.csv</code> と同じ形（1列目が時刻 [s]、2列目が位置）の CSV を入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>動く絵がいらないときは、<code>cfg.makeAnimation = false</code> にすると早く終わる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/estimateDamping.m" download><code>estimateDamping.m</code></a></td><td>揺れのデータから、減衰比と固有の速さを求める関数</td></tr><tr><td><a href="matlab/simulateSpring.m" download><code>simulateSpring.m</code></a></td><td>ばね・おもり・ダンパーの動きを <code>ode45</code> で計算する関数</td></tr><tr><td><a href="matlab/harmonicResponse.m" download><code>harmonicResponse.m</code></a></td><td>揺らす速さごとの、振れ幅と遅れを求める関数</td></tr><tr><td><a href="matlab/springConstants.m" download><code>springConstants.m</code></a></td><td>固有の速さ・減衰比・臨界減衰などを計算する関数</td></tr><tr><td><a href="matlab/plotSpringStudy.m" download><code>plotSpringStudy.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/saveSpringAnimation.m" download><code>saveSpringAnimation.m</code></a></td><td>動く絵（GIF）を作る関数</td></tr><tr><td><a href="matlab/tests/testSpring.m" download><code>tests/testSpring.m</code></a></td><td>自動テスト（10個）</td></tr><tr><td><a href="matlab/data/free_decay.csv" download><code>data/free_decay.csv</code></a></td><td>揺れを測ったデータのかわり（説明用に作ったもの。中心が 3 mm ずれている）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% ばねの揺れ：測ったデータから減衰比を求め、共振の曲線を計算する（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 質量・ばね・ダンパーから、固有の速さ・減衰比・臨界減衰を計算する</span>
+</span><span class="ln"><span class="c">%   2. 自由に揺らしたデータ（CSV）から、減衰比と固有の速さを逆に求める</span>
+</span><span class="ln"><span class="c">%   3. ダンパーの強さを変えて、止まるまでの時間をくらべる</span>
+</span><span class="ln"><span class="c">%   4. 外から揺らす速さを変えて、振れ幅と遅れを計算し、手で解いた式とくらべる</span>
+</span><span class="ln"><span class="c">%   5. 表（CSV）・図（PDF・PNG）・動く絵（GIF）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の装置で使うときは、下の「設定」と data の CSV を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">p.m = <span class="n">1</span>;                          <span class="c">% おもりの質量 [kg]</span>
+</span><span class="ln hl">p.k = <span class="n">100</span>;                        <span class="c">% ばね定数 [N/m]</span>
+</span><span class="ln hl">p.c = <span class="n">2</span>;                          <span class="c">% ダンパーの係数 [N·s/m]</span>
+</span><span class="ln hl">cfg.dataFile   = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;free_decay.csv&quot;</span>);   <span class="c">% 列は time_s [s] と position_mm [mm]</span>
+</span><span class="ln hl">cfg.start      = <span class="n">0.1</span>;             <span class="c">% はじめに引っぱる長さ [m]</span>
+</span><span class="ln hl">cfg.dampers    = [<span class="n">2</span> <span class="n">20</span> <span class="n">60</span>];       <span class="c">% くらべるダンパーの係数 [N·s/m]</span>
+</span><span class="ln hl">cfg.stopWithin = <span class="n">1e-3</span>;            <span class="c">% これより小さくなったら「止まった」とみなす [m]</span>
+</span><span class="ln hl">cfg.force      = <span class="n">1</span>;               <span class="c">% 外から揺らす力の大きさ [N]</span>
+</span><span class="ln hl">cfg.omega      = <span class="n">2</span>:<span class="n">0.5</span>:<span class="n">20</span>;        <span class="c">% 揺らす速さ [rad/s]</span>
+</span><span class="ln hl">cfg.makeAnimation = true;         <span class="c">% 動く絵を作るか（数十秒かかることがある）</span>
+</span><span class="ln hl">cfg.resultFolder  = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 揺れの特ちょう</span>
+</span><span class="ln">q = springConstants(p);
+</span><span class="ln">fprintf(<span class="s">&quot;固有の速さ %.3f rad/s（%.3f Hz）、減衰比 %.3f、臨界減衰の c = %.1f\n&quot;</span>, ...
+</span><span class="ln">    q.omega0, q.f0, q.zeta, q.cCritical)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 測ったデータから求める</span>
+</span><span class="ln">D = readtable(cfg.dataFile);
+</span><span class="ln">est = estimateDamping(D.time_s, D.position_mm);
+</span><span class="ln">fprintf(<span class="s">&quot;データから：固有の速さ %.3f rad/s、減衰比 %.4f（山と谷 %d 個を使用）\n&quot;</span>, ...
+</span><span class="ln">    est.omega0, est.zeta, numel(est.size) + <span class="n">1</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;質量が %.2f kg なら：ばね定数 %.1f N/m、ダンパーの係数 %.2f N·s/m\n&quot;</span>, ...
+</span><span class="ln">    p.m, p.m*est.omega0^<span class="n">2</span>, <span class="n">2</span>*est.decayRate*p.m)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. ダンパーの強さをくらべる</span>
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.001</span>:<span class="n">5</span>)&#x27;;
+</span><span class="ln">stopTime = nan(numel(cfg.dampers), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> i = numel(cfg.dampers):-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    trial = p;
+</span><span class="ln">    trial.c = cfg.dampers(i);
+</span><span class="ln">    runs(i).name = <span class="s">&quot;c = &quot;</span> + trial.c;
+</span><span class="ln">    runs(i).data = simulateSpring(trial, t, cfg.start, <span class="n">0</span>);
+</span><span class="ln">    last = find(abs(runs(i).data.position) &gt;= cfg.stopWithin, <span class="n">1</span>, <span class="s">&quot;last&quot;</span>);
+</span><span class="ln">    <span class="k">if</span> last &lt; numel(t)
+</span><span class="ln">        stopTime(i) = t(last + <span class="n">1</span>);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">stops = table(cfg.dampers&#x27;, cfg.dampers&#x27;/q.cCritical, stopTime, VariableNames=[<span class="s">&quot;c&quot;</span> <span class="s">&quot;zeta&quot;</span> <span class="s">&quot;stopTime_s&quot;</span>]);
+</span><span class="ln">disp(stops)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 外から揺らす</span>
+</span><span class="ln">R = harmonicResponse(p, cfg.force, cfg.omega);
+</span><span class="ln">[biggest, i] = max(R.amplitude);
+</span><span class="ln">fprintf(<span class="s">&quot;振れ幅の最大 %.2f mm（%.1f rad/s）。ゆっくり押したとき（F0/k）の %.1f 倍\n&quot;</span>, ...
+</span><span class="ln">    biggest*<span class="n">1e3</span>, R.omega(i), biggest/(cfg.force/p.k))
+</span><span class="ln">fprintf(<span class="s">&quot;手で解いた式とのずれは、最大で %.1e m\n&quot;</span>, max(abs(R.amplitude - R.amplitudeExact)))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 残す</span>
+</span><span class="ln">writetable(stops, fullfile(cfg.resultFolder, <span class="s">&quot;dampers.csv&quot;</span>))
+</span><span class="ln">writetable(R, fullfile(cfg.resultFolder, <span class="s">&quot;response.csv&quot;</span>))
+</span><span class="ln">fig = plotSpringStudy(D, est, runs, R);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;spring.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;spring.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln"><span class="k">if</span> cfg.makeAnimation
+</span><span class="ln">    saveSpringAnimation(fullfile(cfg.resultFolder, <span class="s">&quot;spring.gif&quot;</span>), simulateSpring(p, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">3</span>, cfg.start, <span class="n">0</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&quot;%s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">main の表示</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">固有の速さ 10.000 rad/s（1.592 Hz）、減衰比 0.100、臨界減衰の c = 20.0
+</span><span class="ln">データから：固有の速さ 10.002 rad/s、減衰比 0.0991（山と谷 8 個を使用）
+</span><span class="ln">質量が 1.00 kg なら：ばね定数 100.0 N/m、ダンパーの係数 1.98 N·s/m
+</span><span class="ln"> 
+</span><span class="ln">  c    zeta    stopTime_s
+</span><span class="ln">  2     0.1       4.481
+</span><span class="ln"> 20       1       0.664
+</span><span class="ln"> 60       3       2.702
+</span><span class="ln"> 
+</span><span class="ln">振れ幅の最大 50.00 mm（10.0 rad/s）。ゆっくり押したとき（F0/k）の 5.0 倍
+</span><span class="ln">手で解いた式とのずれは、最大で 1.2e-08 m
+</span></code></pre></div>
+<ul><li>2・3行目が、データ（CSV）から求めた値です。このデータは、減衰比 0.1・固有の速さ 10 rad/s・中心のずれ 3 mm と決めて、ばらつき（標準偏差 0.6 mm）を足して作ったので、求めた値がほぼ合っていることを確かめられます。</li><li><code>stopTime_s</code> は、揺れが 1 mm より小さくなって、もう戻らない時刻 [s] です。臨界減衰（c = 20）がいちばん早く止まります。動画の 0.67 秒・2.71 秒は 0.01 秒ごとに調べた値で、こちらは 0.001 秒ごとなので、少し細かい数になります。</li><li>力からの遅れ（図の右下）は、ゆっくり揺らすとほぼ 0 度、固有の速さで 90 度、速く揺らすと 180 度に近づきます。実験で固有の速さを探すときの手がかりになります。</li><li>ダンパーがない（c = 0）と、揺らしはじめの揺れがいつまでも消えず、振れ幅が決まりません。そのときは、計算せずにエラーで知らせます。</li></ul>
+<h3>減衰比の求め方（対数減衰率）</h3>
+<p>揺れの大きさは exp(−σt) の形で小さくなるので、対数をとると、時刻に対してまっすぐな線になります。その傾きが −σ です。<code>estimateDamping</code> は、山と谷を交互に見つけて、となりどうしの<strong>高さの差</strong>の対数に直線を当てはめます。差を使うので、センサーの 0 点がずれていても、答えに影響しません。小さくなった揺れはばらつきに埋もれるので、初めの 5% より小さい所は使いません。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">estimateDamping.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/estimateDamping.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/matlab/estimateDamping.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> r = estimateDamping(t, x, options)
+</span><span class="ln"><span class="c">%ESTIMATEDAMPING 自由に揺れて止まっていくデータから、減衰比と固有の速さを求める</span>
+</span><span class="ln"><span class="c">%   r = estimateDamping(t, x) の t は時刻 [s]、x は位置（単位は何でもよい）。</span>
+</span><span class="ln"><span class="c">%   r は構造体：</span>
+</span><span class="ln"><span class="c">%     zeta    減衰比          omega0  ダンパーがないときの速さ [rad/s]</span>
+</span><span class="ln"><span class="c">%     omegaD  実際の速さ      decayRate  小さくなる速さ [1/s]</span>
+</span><span class="ln"><span class="c">%     tPeak, size  使った「山と谷」の間の時刻と、その間の高さの差の半分</span>
+</span><span class="ln"><span class="c">%     model   当てはめた式（r.model(t) で位置を計算できる。中心のずれも含む）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   山と谷を交互に見つけて、となりどうしの高さの差の対数に直線を引く（対数減衰率の考え方）。</span>
+</span><span class="ln"><span class="c">%   差を使うので、中心が 0 からずれていても（センサーの 0 点のずれ）、そのまま使える。</span>
+</span><span class="ln"><span class="c">%   MinSize より小さい揺れは使わない（初めの揺れとの比。はじめは 0.05）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    options.MinSize (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(options.MinSize, <span class="n">1</span>)} = <span class="n">0.05</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(t) ~= numel(x) || any(diff(t) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;estimateDamping:badData&quot;</span>, <span class="s">&quot;t と x を同じ数にして、時刻の小さい順に並べます。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 山と谷を見つける（ばらつきの小さなギザギザは、けわしさで除く） ----</span>
+</span><span class="ln">limit = options.MinSize*(max(x) - min(x));
+</span><span class="ln">isTop = islocalmax(x, MinProminence=limit);
+</span><span class="ln">isBottom = islocalmin(x, MinProminence=limit);
+</span><span class="ln">k = find(isTop | isBottom);
+</span><span class="ln"><span class="k">if</span> numel(k) &lt; <span class="n">4</span>
+</span><span class="ln">    error(<span class="s">&quot;estimateDamping:tooFewPeaks&quot;</span>, <span class="s">&quot;山と谷が %d 個しかありません。揺れが 2 往復より長く続くデータが必要です。&quot;</span>, numel(k))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> any(isTop(k(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>)) == isTop(k(<span class="n">2</span>:<span class="k">end</span>)))
+</span><span class="ln">    error(<span class="s">&quot;estimateDamping:notAlternating&quot;</span>, <span class="s">&quot;山と谷が交互に並んでいません。ばらつきを減らすか、MinSize を大きくします。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 1 つ 1 つの山・谷のまわりに放物線を当てはめて、頂点を細かく読む ----</span>
+</span><span class="ln">half = mean(diff(t(k)));                  <span class="c">% 半往復の時間</span>
+</span><span class="ln">tTop = zeros(size(k));
+</span><span class="ln">xTop = zeros(size(k));
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(k)
+</span><span class="ln">    near = abs(t - t(k(i))) &lt;= half/<span class="n">6</span>;
+</span><span class="ln">    <span class="k">if</span> nnz(near) &lt; <span class="n">4</span>
+</span><span class="ln">        error(<span class="s">&quot;estimateDamping:tooCoarse&quot;</span>, <span class="s">&quot;点が粗すぎます。1 往復に 40 点くらいは測ってください。&quot;</span>)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    c = polyfit(t(near) - t(k(i)), x(near), <span class="n">2</span>);
+</span><span class="ln">    shift = -c(<span class="n">2</span>)/(<span class="n">2</span>*c(<span class="n">1</span>));
+</span><span class="ln">    tTop(i) = t(k(i)) + shift;
+</span><span class="ln">    xTop(i) = polyval(c, shift);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 高さの差の対数に直線を引く ----</span>
+</span><span class="ln">r.tPeak = (tTop(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>) + tTop(<span class="n">2</span>:<span class="k">end</span>))/<span class="n">2</span>;
+</span><span class="ln">r.size  = abs(diff(xTop))/<span class="n">2</span>;
+</span><span class="ln">decay = polyfit(r.tPeak, log(r.size), <span class="n">1</span>);
+</span><span class="ln">period = polyfit((<span class="n">1</span>:numel(k))&#x27;, tTop, <span class="n">1</span>); <span class="c">% 傾きが半往復の時間</span>
+</span><span class="ln">r.decayRate = -decay(<span class="n">1</span>);
+</span><span class="ln">r.omegaD    = pi/period(<span class="n">1</span>);
+</span><span class="ln">r.omega0    = hypot(r.omegaD, r.decayRate);
+</span><span class="ln">r.zeta      = r.decayRate/r.omega0;
+</span><span class="ln"><span class="k">if</span> r.zeta &lt;= <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;estimateDamping:notDecaying&quot;</span>, <span class="s">&quot;揺れが小さくなっていません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 求めた速さで、振れ幅・始まりの位置・中心を最小二乗で決める ----</span>
+</span><span class="ln">basis = @(s) [exp(-r.decayRate*s).*cos(r.omegaD*s), exp(-r.decayRate*s).*sin(r.omegaD*s), ones(size(s))];
+</span><span class="ln">coef = basis(t) \ x;
+</span><span class="ln">r.model = @(s) reshape(basis(s(:))*coef, size(s));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">simulateSpring.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/simulateSpring.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/matlab/simulateSpring.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> S = simulateSpring(p, t, x0, v0, options)
+</span><span class="ln"><span class="c">%SIMULATESPRING ばね・おもり・ダンパーの動きを ode45 で計算する</span>
+</span><span class="ln"><span class="c">%   S = simulateSpring(p, t, x0, v0) は、時刻 t [s] での位置と速度を表で返す。</span>
+</span><span class="ln"><span class="c">%   S = simulateSpring(..., Force=@(t) cos(9*t)) で、外から力 [N] を加える。</span>
+</span><span class="ln"><span class="c">%   m x&#x27;&#x27; + c x&#x27; + k x = Force(t) を、位置と速度の 2 本の式に分けて解く。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   許すずれは、はじめから小さめ（RelTol = 1e-8）にしてある。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite, mustBeLongEnough}
+</span><span class="ln">    x0 (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    v0 (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    options.Force (<span class="n">1</span>,<span class="n">1</span>) function_handle = @(t) <span class="n">0</span>
+</span><span class="ln">    options.RelTol (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">1e-8</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">springConstants(p);                       <span class="c">% 値がおかしければ、ここで止まる</span>
+</span><span class="ln">force = options.Force;
+</span><span class="ln">f = @(t, y) [y(<span class="n">2</span>); (force(t) - p.k*y(<span class="n">1</span>) - p.c*y(<span class="n">2</span>))/p.m];
+</span><span class="ln">[~, Y] = ode45(f, t, [x0; v0], odeset(RelTol=options.RelTol, AbsTol=<span class="n">1e-10</span>));
+</span><span class="ln"><span class="k">if</span> size(Y, <span class="n">1</span>) &lt; numel(t)
+</span><span class="ln">    error(<span class="s">&quot;simulateSpring:stopped&quot;</span>, <span class="s">&quot;計算が途中で止まりました。値と力の式を見直してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">S = table(t, Y(:, <span class="n">1</span>), Y(:, <span class="n">2</span>), VariableNames=[<span class="s">&quot;time&quot;</span> <span class="s">&quot;position&quot;</span> <span class="s">&quot;velocity&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeLongEnough(t)
+</span><span class="ln"><span class="k">if</span> numel(t) &lt; <span class="n">3</span> || any(diff(t) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;simulateSpring:badTime&quot;</span>, <span class="s">&quot;時刻は 3 つ以上、小さい順に並べます（例：0:0.01:5）。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">harmonicResponse.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/harmonicResponse.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/matlab/harmonicResponse.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> R = harmonicResponse(p, F0, omega)
+</span><span class="ln"><span class="c">%HARMONICRESPONSE F0*cos(omega*t) の力で揺らし続けたときの、振れ幅と遅れを求める</span>
+</span><span class="ln"><span class="c">%   R = harmonicResponse(p, F0, omega) は、揺らす速さ omega [rad/s] ごとに 1 行の表を返す。</span>
+</span><span class="ln"><span class="c">%     amplitude       ode45 で計算した振れ幅 [m]</span>
+</span><span class="ln"><span class="c">%     amplitudeExact  手で解いた式の振れ幅 [m]</span>
+</span><span class="ln"><span class="c">%     lag             ode45 で計算した遅れ [度]（力の山から、位置の山まで）</span>
+</span><span class="ln"><span class="c">%     lagExact        手で解いた式の遅れ [度]</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   揺らしはじめの、すぐに消える揺れがまざらないように、100 万分の 1 まで消えるのを</span>
+</span><span class="ln"><span class="c">%   待ってから、5 往復ぶんの位置に cos と sin を当てはめて振れ幅を読む。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    F0 (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    omega (:,<span class="n">1</span>) double {mustBePositive, mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">q = springConstants(p);
+</span><span class="ln"><span class="k">if</span> p.c == <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;harmonicResponse:noDamping&quot;</span>, <span class="s">&quot;ダンパーがないと、はじめの揺れがずっと消えません。c を 0 より大きくします。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">wait = log(<span class="n">1e6</span>)/q.decayRate;
+</span><span class="ln"> 
+</span><span class="ln">n = numel(omega);
+</span><span class="ln">amplitude = zeros(n, <span class="n">1</span>);
+</span><span class="ln">lag = zeros(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:n
+</span><span class="ln">    w = omega(i);
+</span><span class="ln">    t = wait + linspace(<span class="n">0</span>, <span class="n">5</span>*<span class="n">2</span>*pi/w, <span class="n">201</span>)&#x27;;
+</span><span class="ln">    S = simulateSpring(p, [<span class="n">0</span>; t], <span class="n">0</span>, <span class="n">0</span>, Force=@(t) F0*cos(w*t));
+</span><span class="ln">    ab = [cos(w*t) sin(w*t)] \ S.position(<span class="n">2</span>:<span class="k">end</span>);   <span class="c">% 13本目の最小二乗</span>
+</span><span class="ln">    amplitude(i) = norm(ab);
+</span><span class="ln">    lag(i) = atan2d(ab(<span class="n">2</span>), ab(<span class="n">1</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">amplitudeExact = abs(F0)./hypot(p.k - p.m*omega.^<span class="n">2</span>, p.c*omega);
+</span><span class="ln">lagExact = atan2d(p.c*omega, p.k - p.m*omega.^<span class="n">2</span>);
+</span><span class="ln">R = table(omega, amplitude, amplitudeExact, lag, lagExact);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">springConstants.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/springConstants.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/matlab/springConstants.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> q = springConstants(p)
+</span><span class="ln"><span class="c">%SPRINGCONSTANTS ばね・おもり・ダンパーの、揺れの特ちょうを表す数を求める</span>
+</span><span class="ln"><span class="c">%   p は構造体：p.m 質量 [kg]、p.k ばね定数 [N/m]、p.c ダンパーの係数 [N·s/m]</span>
+</span><span class="ln"><span class="c">%   q は構造体：</span>
+</span><span class="ln"><span class="c">%     omega0     ダンパーがないときに揺れる速さ √(k/m) [rad/s]</span>
+</span><span class="ln"><span class="c">%     f0         その周波数 [Hz]</span>
+</span><span class="ln"><span class="c">%     cCritical  揺れるか揺れないかの境目（臨界減衰）の c、2√(mk)</span>
+</span><span class="ln"><span class="c">%     zeta       減衰比 c/cCritical（1 より小さいと、揺れながら止まる）</span>
+</span><span class="ln"><span class="c">%     omegaD     ダンパーがあるときに実際に揺れる速さ [rad/s]（揺れないときは NaN）</span>
+</span><span class="ln"><span class="c">%     decayRate  揺れの大きさが減る速さ [1/s]。exp(-decayRate*t) の形で小さくなる</span>
+</span><span class="ln"><span class="c">%     omegaPeak  外から揺らしたとき、振れ幅がいちばん大きくなる速さ [rad/s]（山がないときは NaN）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> ~all(isfield(p, [<span class="s">&quot;m&quot;</span> <span class="s">&quot;k&quot;</span> <span class="s">&quot;c&quot;</span>])) || p.m &lt;= <span class="n">0</span> || p.k &lt;= <span class="n">0</span> || p.c &lt; <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;springConstants:badParameter&quot;</span>, <span class="s">&quot;p.m と p.k は 0 より大きい数、p.c は 0 以上の数にします。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">q.omega0    = sqrt(p.k/p.m);
+</span><span class="ln">q.f0        = q.omega0/(<span class="n">2</span>*pi);
+</span><span class="ln">q.cCritical = <span class="n">2</span>*sqrt(p.m*p.k);
+</span><span class="ln">q.zeta      = p.c/q.cCritical;
+</span><span class="ln"><span class="k">if</span> q.zeta &lt; <span class="n">1</span>
+</span><span class="ln">    q.omegaD    = q.omega0*sqrt(<span class="n">1</span> - q.zeta^<span class="n">2</span>);
+</span><span class="ln">    q.decayRate = q.zeta*q.omega0;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    q.omegaD    = NaN;
+</span><span class="ln">    q.decayRate = q.omega0*(q.zeta - sqrt(q.zeta^<span class="n">2</span> - <span class="n">1</span>));   <span class="c">% 2 つある速さのうち、おそい方</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> q.zeta &lt; <span class="n">1</span>/sqrt(<span class="n">2</span>)
+</span><span class="ln">    q.omegaPeak = q.omega0*sqrt(<span class="n">1</span> - <span class="n">2</span>*q.zeta^<span class="n">2</span>);
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    q.omegaPeak = NaN;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotSpringStudy.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotSpringStudy.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/matlab/plotSpringStudy.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotSpringStudy(D, est, runs, R)
+</span><span class="ln"><span class="c">%PLOTSPRINGSTUDY 測った揺れ・ダンパーの比べ・揺らす速さと振れ幅・遅れの 4 枚を描く</span>
+</span><span class="ln"><span class="c">%   D 測ったデータ（time_s・position_mm）、est estimateDamping の戻り値、</span>
+</span><span class="ln"><span class="c">%   runs 名前（name）と計算（data）をもつ構造体の配列、R harmonicResponse の戻り値</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    D table
+</span><span class="ln">    est (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    runs struct {mustBeNonempty}
+</span><span class="ln">    R table
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">18</span> <span class="n">13</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">2</span>, <span class="n">2</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">ax = gobjects(<span class="n">4</span>, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    ax(k) = nexttile(layout);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">plot(ax(<span class="n">1</span>), D.time_s, D.position_mm, <span class="s">&quot;.&quot;</span>, Color=[<span class="n">0.6</span> <span class="n">0.6</span> <span class="n">0.6</span>])
+</span><span class="ln">s = linspace(D.time_s(<span class="n">1</span>), D.time_s(<span class="k">end</span>), <span class="n">1000</span>);
+</span><span class="ln">plot(ax(<span class="n">1</span>), s, est.model(s), <span class="s">&quot;-&quot;</span>, LineWidth=<span class="n">1.2</span>)
+</span><span class="ln">xlabel(ax(<span class="n">1</span>), <span class="s">&quot;時刻 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">1</span>), <span class="s">&quot;位置 [mm]&quot;</span>)
+</span><span class="ln">legend(ax(<span class="n">1</span>), [<span class="s">&quot;測った値&quot;</span> <span class="s">&quot;当てはめた式&quot;</span>], Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">styles = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;-.&quot;</span> <span class="s">&quot;:&quot;</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(runs)
+</span><span class="ln">    S = runs(k).data;
+</span><span class="ln">    plot(ax(<span class="n">2</span>), S.time, S.position*<span class="n">1e3</span>, styles(mod(k-<span class="n">1</span>, <span class="n">4</span>) + <span class="n">1</span>), LineWidth=<span class="n">1.4</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">xlabel(ax(<span class="n">2</span>), <span class="s">&quot;時刻 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">2</span>), <span class="s">&quot;位置 [mm]&quot;</span>)
+</span><span class="ln">legend(ax(<span class="n">2</span>), [runs.name], Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">plot(ax(<span class="n">3</span>), R.omega, R.amplitudeExact*<span class="n">1e3</span>, <span class="s">&quot;-&quot;</span>, R.omega, R.amplitude*<span class="n">1e3</span>, <span class="s">&quot;o&quot;</span>, LineWidth=<span class="n">1.2</span>)
+</span><span class="ln">xlabel(ax(<span class="n">3</span>), <span class="s">&quot;揺らす速さ [rad/s]&quot;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">3</span>), <span class="s">&quot;振れ幅 [mm]&quot;</span>)
+</span><span class="ln">legend(ax(<span class="n">3</span>), [<span class="s">&quot;手で解いた式&quot;</span> <span class="s">&quot;ode45&quot;</span>], Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">plot(ax(<span class="n">4</span>), R.omega, R.lagExact, <span class="s">&quot;-&quot;</span>, R.omega, R.lag, <span class="s">&quot;o&quot;</span>, LineWidth=<span class="n">1.2</span>)
+</span><span class="ln">yline(ax(<span class="n">4</span>), <span class="n">90</span>, <span class="s">&quot;:&quot;</span>)
+</span><span class="ln">xlabel(ax(<span class="n">4</span>), <span class="s">&quot;揺らす速さ [rad/s]&quot;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">4</span>), <span class="s">&quot;力からの遅れ [度]&quot;</span>)
+</span><span class="ln">ylim(ax(<span class="n">4</span>), [<span class="n">0</span> <span class="n">180</span>])
+</span><span class="ln">yticks(ax(<span class="n">4</span>), <span class="n">0</span>:<span class="n">45</span>:<span class="n">180</span>)
+</span><span class="ln"> 
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">saveSpringAnimation.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/saveSpringAnimation.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/matlab/saveSpringAnimation.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> saveSpringAnimation(file, S, options)
+</span><span class="ln"><span class="c">%SAVESPRINGANIMATION 計算した動きを、動く絵（GIF）にして保存する</span>
+</span><span class="ln"><span class="c">%   S は simulateSpring の戻り値。発表のスライドに貼ると、本物の速さで動く。</span>
+</span><span class="ln"><span class="c">%   FramesPerSecond（はじめは 20）を大きくすると、なめらかになり、ファイルも大きくなる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string {mustBeNonzeroLengthText}
+</span><span class="ln">    S table
+</span><span class="ln">    options.FramesPerSecond (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThanOrEqual(options.FramesPerSecond, <span class="n">50</span>)} = <span class="n">20</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">times = S.time(<span class="n">1</span>):<span class="n">1</span>/options.FramesPerSecond:S.time(<span class="k">end</span>);
+</span><span class="ln">x = interp1(S.time, S.position, times);
+</span><span class="ln">reach = max(abs(S.position));
+</span><span class="ln">left = -<span class="n">2.5</span>*reach;                        <span class="c">% 壁の場所</span>
+</span><span class="ln">wide = <span class="n">0.6</span>*reach;                         <span class="c">% おもりの幅の半分</span>
+</span><span class="ln">zigzag = [<span class="n">0</span> <span class="n">0</span> repmat([<span class="n">1</span> -<span class="n">1</span>], <span class="n">1</span>, <span class="n">5</span>) <span class="n">0</span> <span class="n">0</span>];  <span class="c">% ばねのギザギザ</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;pixels&quot;</span>, Position=[<span class="n">100</span> <span class="n">100</span> <span class="n">480</span> <span class="n">160</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">ax = axes(fig, Position=[<span class="n">0.03</span> <span class="n">0.08</span> <span class="n">0.94</span> <span class="n">0.78</span>]);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">plot(ax, [left left], [-<span class="n">1</span> <span class="n">1</span>], <span class="s">&quot;k-&quot;</span>, LineWidth=<span class="n">4</span>)
+</span><span class="ln">plot(ax, [<span class="n">0</span> <span class="n">0</span>], [-<span class="n">1.1</span> -<span class="n">0.8</span>], <span class="s">&quot;k:&quot;</span>, LineWidth=<span class="n">1</span>)               <span class="c">% つり合いの位置</span>
+</span><span class="ln">spring = plot(ax, nan, nan, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.2</span> <span class="n">0.45</span> <span class="n">0.7</span>], LineWidth=<span class="n">1.5</span>);
+</span><span class="ln">mass = rectangle(ax, Position=[<span class="n">0</span> -<span class="n">0.6</span> <span class="n">2</span>*wide <span class="n">1.2</span>], FaceColor=[<span class="n">0.95</span> <span class="n">0.75</span> <span class="n">0.4</span>], LineWidth=<span class="n">1.2</span>);
+</span><span class="ln">axis(ax, [left - <span class="n">0.1</span>*reach, reach + <span class="n">2.2</span>*wide, -<span class="n">1.2</span> <span class="n">1.2</span>])
+</span><span class="ln">axis(ax, <span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(times)
+</span><span class="ln">    spring.XData = linspace(left, x(k) - wide, numel(zigzag));
+</span><span class="ln">    spring.YData = <span class="n">0.35</span>*zigzag;
+</span><span class="ln">    mass.Position(<span class="n">1</span>) = x(k) - wide;
+</span><span class="ln">    title(ax, sprintf(<span class="s">&quot;%.2f 秒　位置 %+.0f mm&quot;</span>, times(k), x(k)*<span class="n">1e3</span>), FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">    shot = getframe(fig);
+</span><span class="ln">    <span class="k">if</span> k == <span class="n">1</span>
+</span><span class="ln">        [picture, map] = rgb2ind(shot.cdata, <span class="n">32</span>);
+</span><span class="ln">        imwrite(picture, map, file, <span class="s">&quot;gif&quot;</span>, LoopCount=Inf, DelayTime=<span class="n">1</span>/options.FramesPerSecond)
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        picture = rgb2ind(shot.cdata, map);
+</span><span class="ln">        imwrite(picture, map, file, <span class="s">&quot;gif&quot;</span>, WriteMode=<span class="s">&quot;append&quot;</span>, DelayTime=<span class="n">1</span>/options.FramesPerSecond)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">close(fig)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>手で解いた答えがある揺れ（ダンパーなし・あり・臨界減衰・共振）、答えを決めて作ったデータ、形のおかしいデータで、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testSpring.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/tests/testSpring.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/matlab/tests/testSpring.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> tests = testSpring
+</span><span class="ln"><span class="c">%TESTSPRING 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.root = root;
+</span><span class="ln">testCase.TestData.p = struct(<span class="s">&quot;m&quot;</span>, <span class="n">1</span>, <span class="s">&quot;k&quot;</span>, <span class="n">100</span>, <span class="s">&quot;c&quot;</span>, <span class="n">2</span>);          <span class="c">% 動画の値</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 揺れの特ちょう ----</span>
+</span><span class="ln"><span class="k">function</span> testConstants(testCase)
+</span><span class="ln">q = springConstants(testCase.TestData.p);
+</span><span class="ln">verifyEqual(testCase, [q.omega0 q.cCritical q.zeta], [<span class="n">10</span> <span class="n">20</span> <span class="n">0.1</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, q.omegaD, <span class="n">10</span>*sqrt(<span class="n">0.99</span>), AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">q = springConstants(struct(<span class="s">&quot;m&quot;</span>, <span class="n">1</span>, <span class="s">&quot;k&quot;</span>, <span class="n">100</span>, <span class="s">&quot;c&quot;</span>, <span class="n">60</span>));          <span class="c">% 揺れない場合</span>
+</span><span class="ln">verifyTrue(testCase, isnan(q.omegaD) &amp;&amp; isnan(q.omegaPeak))
+</span><span class="ln">verifyError(testCase, @() springConstants(struct(<span class="s">&quot;m&quot;</span>, <span class="n">0</span>, <span class="s">&quot;k&quot;</span>, <span class="n">1</span>, <span class="s">&quot;c&quot;</span>, <span class="n">1</span>)), <span class="s">&quot;springConstants:badParameter&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 手で解いた式とくらべる ----</span>
+</span><span class="ln"><span class="k">function</span> testNoDamping(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.01</span>:<span class="n">5</span>)&#x27;;
+</span><span class="ln">S = simulateSpring(struct(<span class="s">&quot;m&quot;</span>, <span class="n">1</span>, <span class="s">&quot;k&quot;</span>, <span class="n">100</span>, <span class="s">&quot;c&quot;</span>, <span class="n">0</span>), t, <span class="n">0.1</span>, <span class="n">0</span>);
+</span><span class="ln">verifyEqual(testCase, S.position, <span class="n">0.1</span>*cos(<span class="n">10</span>*t), AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, S.velocity, -sin(<span class="n">10</span>*t), AbsTol=<span class="n">1e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testWithDamping(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.01</span>:<span class="n">5</span>)&#x27;;
+</span><span class="ln">S = simulateSpring(testCase.TestData.p, t, <span class="n">0.1</span>, <span class="n">0</span>);
+</span><span class="ln">wd = sqrt(<span class="n">99</span>);                                                   <span class="c">% 減る速さは 1 [1/s]</span>
+</span><span class="ln">verifyEqual(testCase, S.position, <span class="n">0.1</span>*exp(-t).*(cos(wd*t) + sin(wd*t)/wd), AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testCriticalDamping(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.01</span>:<span class="n">2</span>)&#x27;;
+</span><span class="ln">S = simulateSpring(struct(<span class="s">&quot;m&quot;</span>, <span class="n">1</span>, <span class="s">&quot;k&quot;</span>, <span class="n">100</span>, <span class="s">&quot;c&quot;</span>, <span class="n">20</span>), t, <span class="n">0.1</span>, <span class="n">0</span>);
+</span><span class="ln">verifyEqual(testCase, S.position, <span class="n">0.1</span>*(<span class="n">1</span> + <span class="n">10</span>*t).*exp(-<span class="n">10</span>*t), AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">last = find(abs(S.position) &gt;= <span class="n">1e-3</span>, <span class="n">1</span>, <span class="s">&quot;last&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, t(last + <span class="n">1</span>), <span class="n">0.67</span>, AbsTol=<span class="n">1e-9</span>)            <span class="c">% 動画の「1 mm より小さくなる時刻」</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 外から揺らす ----</span>
+</span><span class="ln"><span class="k">function</span> testResonance(testCase)
+</span><span class="ln">R = harmonicResponse(testCase.TestData.p, <span class="n">1</span>, [<span class="n">2</span> <span class="n">10</span> <span class="n">20</span>]);
+</span><span class="ln">verifyEqual(testCase, R.amplitude, R.amplitudeExact, AbsTol=<span class="n">1e-7</span>)
+</span><span class="ln">verifyEqual(testCase, R.amplitude(<span class="n">2</span>), <span class="n">0.05</span>, AbsTol=<span class="n">1e-6</span>)         <span class="c">% F0/(c*w) = 1/(2*10)</span>
+</span><span class="ln">verifyEqual(testCase, R.lag, R.lagExact, AbsTol=<span class="n">1e-2</span>)
+</span><span class="ln">verifyEqual(testCase, R.lag(<span class="n">2</span>), <span class="n">90</span>, AbsTol=<span class="n">1e-2</span>)                 <span class="c">% 固有の速さでは、ちょうど 4 分の 1 周おくれる</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testResonanceNeedsDamping(testCase)
+</span><span class="ln">verifyError(testCase, @() harmonicResponse(struct(<span class="s">&quot;m&quot;</span>, <span class="n">1</span>, <span class="s">&quot;k&quot;</span>, <span class="n">100</span>, <span class="s">&quot;c&quot;</span>, <span class="n">0</span>), <span class="n">1</span>, <span class="n">10</span>), <span class="s">&quot;harmonicResponse:noDamping&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- データから減衰比を求める ----</span>
+</span><span class="ln"><span class="k">function</span> testDampingFromCleanData(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.005</span>:<span class="n">3</span>)&#x27;;
+</span><span class="ln">S = simulateSpring(testCase.TestData.p, t, <span class="n">0.1</span>, <span class="n">0</span>);
+</span><span class="ln">r = estimateDamping(t, S.position + <span class="n">0.02</span>);                       <span class="c">% 中心が 2 cm ずれている</span>
+</span><span class="ln">verifyEqual(testCase, r.zeta, <span class="n">0.1</span>, AbsTol=<span class="n">1e-3</span>)
+</span><span class="ln">verifyEqual(testCase, r.omega0, <span class="n">10</span>, AbsTol=<span class="n">2e-2</span>)
+</span><span class="ln">verifyEqual(testCase, r.model(t), S.position + <span class="n">0.02</span>, AbsTol=<span class="n">1e-3</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testDampingFromMeasuredFile(testCase)
+</span><span class="ln">D = readtable(fullfile(testCase.TestData.root, <span class="s">&quot;data&quot;</span>, <span class="s">&quot;free_decay.csv&quot;</span>));
+</span><span class="ln">r = estimateDamping(D.time_s, D.position_mm);                    <span class="c">% 本当の値は 0.1 と 10</span>
+</span><span class="ln">verifyEqual(testCase, r.zeta, <span class="n">0.1</span>, AbsTol=<span class="n">5e-3</span>)
+</span><span class="ln">verifyEqual(testCase, r.omega0, <span class="n">10</span>, AbsTol=<span class="n">0.05</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadData(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.01</span>:<span class="n">3</span>)&#x27;;
+</span><span class="ln">verifyError(testCase, @() estimateDamping(t, exp(-t)), <span class="s">&quot;estimateDamping:tooFewPeaks&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() estimateDamping(flip(t), cos(t)), <span class="s">&quot;estimateDamping:badData&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() estimateDamping(t, exp(<span class="n">0.5</span>*t).*cos(<span class="n">20</span>*t)), <span class="s">&quot;estimateDamping:notDecaying&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() simulateSpring(testCase.TestData.p, [<span class="n">0</span> <span class="n">5</span>], <span class="n">0.1</span>, <span class="n">0</span>), <span class="s">&quot;simulateSpring:badTime&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動く絵 ----</span>
+</span><span class="ln"><span class="k">function</span> testAnimationFile(testCase)
+</span><span class="ln">f = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+</span><span class="ln">file = fullfile(f.Folder, <span class="s">&quot;spring.gif&quot;</span>);
+</span><span class="ln">saveSpringAnimation(file, simulateSpring(testCase.TestData.p, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">0.5</span>, <span class="n">0.1</span>, <span class="n">0</span>), FramesPerSecond=<span class="n">10</span>)
+</span><span class="ln">verifyEqual(testCase, numel(imfinfo(file)), <span class="n">6</span>)                   <span class="c">% 0〜0.5 秒を 0.1 秒ごと</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（MATLAB R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="25_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_25_octave</code> を現在のフォルダーにして、<code>spring_ode</code> と打つ。読み込むデータはありません（運動方程式から計算します）。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/spring_ode.m" download><code>spring_ode.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。位置と速度のグラフが上下に出ます。</td></tr><tr><td><a href="octave/spring_check.m" download><code>spring_check.m</code></a></td><td>ダンパーなし（c = 0）で、手で解いた答え 0.1cos(10t) と比べる版</td></tr><tr><td><a href="octave/spring_damping.m" download><code>spring_damping.m</code></a></td><td>ダンパーの強さ c を 2・20・60 に変えてくらべる版</td></tr><tr><td><a href="octave/resonance.m" download><code>resonance.m</code></a></td><td>外から揺らして、揺らす速さと振れ幅の関係（共振）を調べる版</td></tr></tbody></table>
+<h3>動画の最後の形（<code>spring_ode.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=178" target="_blank" rel="noopener">▶ 動画の 2:58〜「ode45で解く」</a></p>
 <p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=518" target="_blank" rel="noopener">▶ 動画の 8:38〜「スクリプトにまとめる」</a></p>
 <p>数を決めて、無名関数を作って、<code>ode45</code> で解いて、位置と速度のグラフを描きます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">spring_ode.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="spring_ode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/spring_ode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ばねの揺れを ode45 で解く（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_ode.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/spring_ode.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% ばねの揺れを ode45 で解く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」</span>
 </span><span class="ln">m = <span class="n">1</span>;      <span class="c">% おもりの質量 [kg]</span>
 </span><span class="ln">k = <span class="n">100</span>;    <span class="c">% ばね定数 [N/m]</span>
@@ -44,11 +533,10 @@
 </span></code></pre></div>
 <p>動かしたあと、コマンドウィンドウで <code>Y(1, :)</code> と打つと、最初の行（時刻 0）の <code>0.1000 0</code> が出て、初期値と同じになっています。位置のグラフは揺れながら小さくなり、グラフを読むと、最初に一番下まで行くのは約 0.32 秒後（約 −7.3 cm）です。</p>
 <p><code>c</code> を変えたいときは、5行目の数を書きかえて、先頭から実行します（<code>f</code> も作り直されます）。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
 <h3>答え合わせ（<code>spring_check.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=291" target="_blank" rel="noopener">▶ 動画の 4:51〜「答え合わせ」</a></p>
 <p>ダンパーなし（<code>c = 0</code>）の答えは x = 0.1 cos(10t) です。時間の範囲に <code>0:0.01:5</code> を渡すと、計算の刻みは自動のままで、0.01 秒ごとの答えが返ります。黄色の行（<code>c = 0</code> と、時間の範囲 <code>0:0.01:5</code>）が、<code>spring_ode.m</code> から変えた大事な所です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">spring_check.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="spring_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/spring_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% ダンパーなしの答え 0.1cos(10t) と比べて、ode45 の答えを確かめる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_check.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/spring_check.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% ダンパーなしの答え 0.1cos(10t) と比べて、ode45 の答えを確かめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」</span>
 </span><span class="ln">m = <span class="n">1</span>;      <span class="c">% おもりの質量 [kg]</span>
 </span><span class="ln">k = <span class="n">100</span>;    <span class="c">% ばね定数 [N/m]</span>
@@ -65,11 +553,11 @@
 </span><span class="ln">[t, Y] = ode45(f, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">5</span>, [<span class="n">0.1</span>; <span class="n">0</span>], opt);
 </span><span class="ln">max(abs(Y(:, <span class="n">1</span>) - <span class="n">0.1</span>*cos(<span class="n">10</span>*t)))
 </span></code></pre></div>
-<p>ずれの一番大きい所は <code>6.2618e-04</code>（約 0.6 mm）、<code>RelTol</code> を 1e-6 にすると <code>1.4018e-06</code> まで小さくなります（GNU Octave 11.3 での例。MATLAB では少し違う値になることがあります）。1往復の時間は 2π√(m/k) ≒ 0.63 秒です。</p>
+<p>ずれの一番大きい所は <code>6.2618e-04</code>（約 0.6 mm）、<code>RelTol</code> を 1e-6 にすると <code>1.4018e-06</code> まで小さくなります（GNU Octave 11.3 での例）。1往復の時間は 2π√(m/k) ≒ 0.63 秒です。</p>
 <h3>ダンパーの強さを変える（<code>spring_damping.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=397" target="_blank" rel="noopener">▶ 動画の 6:37〜「ダンパーの強さを変える」</a></p>
 <p><code>c</code> を変えるたびに <code>f</code> を作り直して解き、3本の線を重ねます。最後の行は、臨界減衰の <code>c</code>（2√(mk) = 20）です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">spring_damping.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="spring_damping.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/spring_damping.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% ダンパーの強さ c を 2・20・60 に変えてくらべる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_damping.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/spring_damping.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% ダンパーの強さ c を 2・20・60 に変えてくらべる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」</span>
 </span><span class="ln">m = <span class="n">1</span>;      <span class="c">% おもりの質量 [kg]</span>
 </span><span class="ln">k = <span class="n">100</span>;    <span class="c">% ばね定数 [N/m]</span>
@@ -87,7 +575,7 @@
 </span><span class="ln"><span class="n">2</span> * sqrt(m*k)   <span class="c">% 臨界減衰の c（揺れるか揺れないかの境目）</span>
 </span></code></pre></div>
 <p>c = 2 は 3 秒たってもまだ揺れていて、c = 20 は揺れずにすばやく 0 に近づき、c = 60 は揺れずにゆっくり戻ります。動画の「1 mm より小さくなるまでの時間」は、<code>spring_damping.m</code> を動かしたあとに次のコードで求められます（c = 20 で 0.6700、<code>c = 60;</code> にすると 2.7100）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">1 mm より小さくなる時刻</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">c = <span class="n">20</span>;
+<div class="codebox"><div class="code-head"><div class="code-title">1 mm より小さくなる時刻</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">c = <span class="n">20</span>;
 </span><span class="ln">f = @(t, y) [y(<span class="n">2</span>); (-k*y(<span class="n">1</span>) - c*y(<span class="n">2</span>)) / m];
 </span><span class="ln">[t, Y] = ode45(f, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">3</span>, [<span class="n">0.1</span>; <span class="n">0</span>]);
 </span><span class="ln">j = find(abs(Y(:, <span class="n">1</span>)) &gt;= <span class="n">1e-3</span>, <span class="n">1</span>, <span class="s">&#x27;last&#x27;</span>);   <span class="c">% 最後に 1 mm 以上だった所</span>
@@ -96,7 +584,7 @@
 <h3>外から揺らす（<code>resonance.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/093yd5G5GvQ?t=444" target="_blank" rel="noopener">▶ 動画の 7:24〜「外から揺らす」</a></p>
 <p>揺らす速さ <code>w</code> を 2 から 20 rad/s まで 0.5 ずつ変え、そのたびに <code>f</code> を作り直して解きます。揺れが落ち着いた 20 秒より後で一番大きく動いた幅を、振れ幅として記録します。<code>ode45</code> を 37 回動かすので、少し時間がかかります（GNU Octave で約 10 秒）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">resonance.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="resonance.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=25/resonance.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 外から揺らして、揺らす速さと振れ幅の関係（共振）を調べる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">resonance.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/resonance.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 外から揺らして、揺らす速さと振れ幅の関係（共振）を調べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 25本目「ばねの振動を ode45 で解く」</span>
 </span><span class="ln">m = <span class="n">1</span>;  k = <span class="n">100</span>;
 </span><span class="ln">F0 = <span class="n">1</span>;  c = <span class="n">2</span>;
@@ -113,13 +601,15 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;振れ幅 [m]&#x27;</span>)
 </span></code></pre></div>
 <p>w = 10 rad/s で振れ幅が最大の約 0.05 m（0.04998）になり、1 N でゆっくり押したときの 0.01 m（F0/k）の約5倍です。w = 2 では約 0.0104 m、w = 20 では約 0.0033 m です。</p>
-<h2 id="s4">ポイント</h2>
+<h3>MATLAB との違い</h3>
+<p>同じファイルが MATLAB でも動きます。<code>ode45</code> の刻みの決め方が違うので、ずれの大きさは少し違う数になります（<code>spring_check.m</code> の2つの数は、MATLAB R2026b では <code>5.0895e-04</code> と <code>1.4442e-06</code> でした）。</p>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">ポイント</h2>
 <ul><li>運動方程式は m a = −k x − c v（x：つり合いの位置からの位置、v：速度、a：加速度）。加速度は位置を時間で2回微分したものなので、2階の微分方程式です。</li><li><code>ode45</code> は y&#x27; = f(t, y) の形（1階）の式を解きます。位置の変わり方 = 速度、速度の変わり方 = (−k x − c v) ÷ m の2本に分け、y = [位置; 速度] と縦に並べます。初期値も <code>[0.1; 0]</code> と縦に並べます。</li><li>戻り値の <code>Y</code> は、1行が <code>t</code> の同じ行の時刻、1列目が位置、2列目が速度です。</li><li>時間の範囲に <code>0:0.01:5</code> を渡すと、計算の刻みは <code>ode45</code> が自動で選び、指定した時刻の答えを返します。</li><li>ダンパーなし（c = 0）の答えは x = 0.1 cos(10t)、1往復の時間は 2π√(m/k) ≒ 0.63 秒です。<code>odeset</code> の <code>RelTol</code>（相対許容誤差。既定値は 1e-3）を小さくすると、各ステップの誤差の基準が厳しくなり、ふつうは答えのずれが小さくなります（値が 0 に近いときは <code>AbsTol</code> も効きます）。計算に時間がかかることもあります。</li><li>無名関数は、作ったときの <code>c</code> や <code>w</code> の値を覚えています。値を変えたら <code>f</code> を作り直します。</li><li>c = 2√(mk)（今回は 20）が、揺れながら戻るか揺れずに戻るかの境目（臨界減衰）です。</li><li>ダンパーがないときに自分で揺れる角周波数（非減衰固有角振動数）は √(k/m)（今回は 10 rad/s）。その近くで揺らすと振れ幅が大きくなります（共振）。今回 0.5 rad/s 刻みで調べた範囲では、w = 10 rad/s で振れ幅が最大の約 0.05 m になりました。</li></ul>
-<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s3">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../24/index.html">24本目「fprintf と sprintf」</a>：前回</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：ode45、無名関数は作ったときの値を覚える、2つの値を縦に並べる</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for</li></ul>
-<h2 id="s6">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でもそのまま動きました（ずれの大きさなどの数は Octave での例です）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s7">出典・参考</h2>
+<h2 id="s4">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/ref/ode45.html" target="_blank" rel="noopener">ode45（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/odeset.html" target="_blank" rel="noopener">odeset（MATLAB ドキュメント。RelTol の既定値 1e-3）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

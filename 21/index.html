@@ -15,17 +15,372 @@
 <h1>2次元のデータをグラフに</h1>
 <div class="tags"><span class="tag tC">論文・発表のグラフ</span></div>
 <p class="lead">横 1 m・縦 0.6 m の板の温度（場所ごとに値がある2次元のデータ）を、meshgrid で作った格子で計算し、surf の立体のグラフと contour の等高線で描きます。一番熱い場所と、50 ℃以上の格子点の割合も求めます。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/xqGS-_cRGUQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="21_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">板の温度は、説明のために作った式です。結果の数値は GNU Octave 11.3 で確かめました。グラフの色や目盛りは、MATLAB と Octave で見た目が違います。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>plate_temp.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_21</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>plate_temp</code> と打てば、そのまま動きます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="plate_temp.m" download><code>plate_temp.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。一番熱い場所と 50 ℃以上の割合を表示して、左に立体、右に等高線を描きます。</td></tr><tr><td><a href="plate_steps.m" download><code>plate_steps.m</code></a></td><td>動画と同じ順番で、小さい格子 → 板の格子 → 温度 → surf → contour → 一番熱い場所 → 割合、を1つずつ確かめる</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（温度は式から計算します）。</p>
-<h2 id="s2">動画の最後の形（<code>plate_temp.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/xqGS-_cRGUQ" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">板の温度は、説明のために作った式です。グラフの色や目盛りは、MATLAB と Octave で見た目が違います。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="21_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画では、温度を式で計算しました。実験では、<strong>ばらばらの場所で測った値</strong>しかないことがほとんどです。この版は、測った点から格子の温度を求めて、同じように等高線・一番熱い場所・50 ℃以上の面積を出します。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト11個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>ばらばらの場所で測った値から、格子の値を求める（測った点に囲まれていない所は、値を作らず空ける）</li><li><strong>測った点を1つずつ隠して、まわりの点だけから当ててみる</strong>ことで、求めた面がどれくらい信用できるかを確かめる</li><li>しきい値以上の<strong>面積</strong>を求める（格子点の数ではなく、三角形に分けて計算する）</li><li>好きな線の上の断面を取り出す</li><li>等高線・測った点・断面を1枚の図にして、PDF と PNG に保存する</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_21_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、「横の位置・縦の位置・値」が1行に1点の CSV を入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/gridScattered.m" download><code>gridScattered.m</code></a></td><td>ばらばらの点から、格子の値を求める関数</td></tr><tr><td><a href="matlab/leaveOneOut.m" download><code>leaveOneOut.m</code></a></td><td>測った点を1つずつ隠して、当てた値とのずれを調べる関数</td></tr><tr><td><a href="matlab/areaAbove.m" download><code>areaAbove.m</code></a></td><td>しきい値以上の面積を求める関数</td></tr><tr><td><a href="matlab/sliceField.m" download><code>sliceField.m</code></a></td><td>線の上の断面を取り出す関数</td></tr><tr><td><a href="matlab/plotField.m" download><code>plotField.m</code></a></td><td>まとめの図を描く関数</td></tr><tr><td><a href="matlab/tests/testField.m" download><code>tests/testField.m</code></a></td><td>自動テスト（11個）</td></tr><tr><td><a href="matlab/plate_points.csv" download><code>plate_points.csv</code></a></td><td><code>main</code> が読むデータ。板の 70 か所で測った温度（動画の式にばらつきを足した説明用の例）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% ばらばらの場所で測った温度から、面・最大の場所・熱い範囲の面積・断面を求める（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 動画では、格子の上の温度を式で計算した。実験では、測れた場所がばらばらのことが多い。</span>
+</span><span class="ln"><span class="c">%   1. 測った点（x・y・温度）から、格子の上の温度を見積もる</span>
+</span><span class="ln"><span class="c">%   2. 1 点ずつ隠して見積もり、その面がどれくらい信用できるかを確かめる</span>
+</span><span class="ln"><span class="c">%   3. 最大の場所と、しきい値より熱い範囲の面積を求める</span>
+</span><span class="ln"><span class="c">%   4. 好きな 2 点を結ぶ線にそった断面を取り出す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定（説明用の例：横 1 m・縦 0.6 m の板を、70 か所で測った）</span>
+</span><span class="ln hl">cfg.file      = <span class="s">&quot;plate_points.csv&quot;</span>;     <span class="c">% x [m]・y [m]・値 の列をもつ CSV</span>
+</span><span class="ln hl">cfg.xName     = <span class="s">&quot;x&quot;</span>;
+</span><span class="ln hl">cfg.yName     = <span class="s">&quot;y&quot;</span>;
+</span><span class="ln hl">cfg.valueName = <span class="s">&quot;temp&quot;</span>;
+</span><span class="ln hl">cfg.xGrid     = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">1</span>;               <span class="c">% 面を計算する格子 [m]</span>
+</span><span class="ln hl">cfg.yGrid     = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">0.6</span>;
+</span><span class="ln hl">cfg.method    = <span class="s">&quot;natural&quot;</span>;              <span class="c">% つなぎ方：&quot;natural&quot;（なめらか）か &quot;linear&quot;（三角形の平面）</span>
+</span><span class="ln hl">cfg.threshold = <span class="n">50</span>;                     <span class="c">% この温度以上の範囲の面積を求める [℃]</span>
+</span><span class="ln hl">cfg.lineFrom  = [<span class="n">0</span> <span class="n">0.3</span>];                <span class="c">% 断面の線の始まりと終わり [m]</span>
+</span><span class="ln hl">cfg.lineTo    = [<span class="n">1</span> <span class="n">0.3</span>];
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 読んで、格子の上の値を見積もる</span>
+</span><span class="ln">D = rmmissing(readtable(cfg.file));
+</span><span class="ln">x = D.(cfg.xName);
+</span><span class="ln">y = D.(cfg.yName);
+</span><span class="ln">v = D.(cfg.valueName);
+</span><span class="ln">[X, Y, V] = gridScattered(x, y, v, cfg.xGrid, cfg.yGrid, Method=cfg.method);
+</span><span class="ln">fprintf(<span class="s">&quot;%d か所の測定から、%d × %d の格子の値を見積もりました（測った点の外側で NaN なのは %d 点）。\n&quot;</span>, ...
+</span><span class="ln">    numel(v), height(V), width(V), nnz(isnan(V)))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 1 点ずつ隠して、まわりの点だけから見積もってみる</span>
+</span><span class="ln">e = leaveOneOut(x, y, v, Method=cfg.method);
+</span><span class="ln">[worst, at] = max(abs(e));
+</span><span class="ln">fprintf(<span class="s">&quot;隠した点とのずれ：半分の点で %.2f ℃ 以下、最大は (%.2f, %.2f) の %.1f ℃（%d 点で確かめた）\n&quot;</span>, ...
+</span><span class="ln">    median(abs(e), <span class="s">&quot;omitnan&quot;</span>), x(at), y(at), worst, nnz(~isnan(e)))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 最大の場所と、熱い範囲の面積</span>
+</span><span class="ln">[Vmax, i] = max(V(:));
+</span><span class="ln">[measuredMax, j] = max(v);
+</span><span class="ln">A = areaAbove(X, Y, V, cfg.threshold);
+</span><span class="ln">fprintf(<span class="s">&quot;面の最大：%.1f ℃（x = %.2f、y = %.2f）　測った点の最大：%.1f ℃（x = %.2f、y = %.2f）\n&quot;</span>, ...
+</span><span class="ln">    Vmax, X(i), Y(i), measuredMax, x(j), y(j))
+</span><span class="ln">fprintf(<span class="s">&quot;%g ℃ 以上の面積：%.4f m^2（値のわかる範囲 %.3f m^2 の %.1f %%）\n&quot;</span>, ...
+</span><span class="ln">    cfg.threshold, A.area, A.known, <span class="n">100</span>*A.fraction)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 断面</span>
+</span><span class="ln">[distance, along] = sliceField(X, Y, V, cfg.lineFrom, cfg.lineTo);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図と表を残す</span>
+</span><span class="ln">fig = plotField(X, Y, V, [x y], cfg.threshold, distance, along, [cfg.lineFrom; cfg.lineTo]);
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;plate.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;plate.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">writetable(table(distance, along, VariableNames=[<span class="s">&quot;distance_m&quot;</span> <span class="s">&quot;temp_degC&quot;</span>]), ...
+</span><span class="ln">    fullfile(cfg.resultFolder, <span class="s">&quot;slice.csv&quot;</span>))
+</span><span class="ln">writetable(table(x, y, v, e, VariableNames=[<span class="s">&quot;x_m&quot;</span> <span class="s">&quot;y_m&quot;</span> <span class="s">&quot;temp_degC&quot;</span> <span class="s">&quot;leaveOneOutError&quot;</span>]), ...
+</span><span class="ln">    fullfile(cfg.resultFolder, <span class="s">&quot;points_checked.csv&quot;</span>))
+</span><span class="ln">fprintf(<span class="s">&quot;図と表を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">70 か所の測定から、61 × 101 の格子の値を見積もりました（測った点の外側で NaN なのは 0 点）。
+</span><span class="ln">隠した点とのずれ：半分の点で 1.19 ℃ 以下、最大は (0.41, 0.32) の 13.7 ℃（66 点で確かめた）
+</span><span class="ln">面の最大：78.7 ℃（x = 0.41、y = 0.32）　測った点の最大：78.7 ℃（x = 0.41、y = 0.32）
+</span><span class="ln">50 ℃ 以上の面積：0.0403 m^2（値のわかる範囲 0.600 m^2 の 6.7 %）
+</span><span class="ln">図と表を results に保存しました。
+</span></code></pre></div>
+<ul><li>このデータは、動画の式（最大は x = 0.4、y = 0.3 の 80 ℃）に、ばらつきを足して作りました。ばらばらの点から求めた最大は 78.7 ℃ で、<strong>測った点のいちばん熱い所</strong>です。測っていない所にもっと熱い点があっても、この方法ではわかりません。</li><li>「隠した点とのずれ」の最大 13.7 ℃ は、いちばん熱い点を隠したときです。山のてっぺんのまわりは、点が少ないと当てにくいことがわかります。てっぺんの値を知りたいときは、その近くを細かく測ります。</li><li>70 点のうち確かめたのが 66 点なのは、4つの角の点を隠すと、残りの点で囲めなくなるからです。</li><li>50 ℃以上の面積は、式から計算すると 0.0436 m²（7.3 %）です。測った点からは 0.0403 m²（6.7 %）になりました。動画の約 7.1 % は、面積ではなく、格子点の数の割合です。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">gridScattered.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/gridScattered.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/matlab/gridScattered.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> [X, Y, V] = gridScattered(x, y, v, xGrid, yGrid, options)
+</span><span class="ln"><span class="c">%GRIDSCATTERED ばらばらの点で測った値から、格子の上の値を見積もる</span>
+</span><span class="ln"><span class="c">%   [X, Y, V] = gridScattered(x, y, v, xGrid, yGrid) は、meshgrid と同じ形の行列を返す</span>
+</span><span class="ln"><span class="c">%   （行が y、列が x）。そのまま surf や contour に渡せる。</span>
+</span><span class="ln"><span class="c">%   Method は &quot;natural&quot;（なめらか。既定）か &quot;linear&quot;（3 点ずつの三角形の平面でつなぐ）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   測った点を囲む範囲の外は、見積もる手がかりがないので NaN にする。</span>
+</span><span class="ln"><span class="c">%   同じ場所の測定が 2 回以上あるときは、平均して 1 点にする（警告を出す）。</span>
+</span><span class="ln"><span class="c">%   x と y は同じ単位にする（点どうしの近さを使って計算するため）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    v (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    xGrid (<span class="n">1</span>,:) double {mustBeFinite}
+</span><span class="ln">    yGrid (<span class="n">1</span>,:) double {mustBeFinite}
+</span><span class="ln">    options.Method (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Method, [<span class="s">&quot;natural&quot;</span> <span class="s">&quot;linear&quot;</span>])} = <span class="s">&quot;natural&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(x) ~= numel(y) || numel(x) ~= numel(v)
+</span><span class="ln">    error(<span class="s">&quot;gridScattered:sizeMismatch&quot;</span>, <span class="s">&quot;x・y・値の数をそろえてください（%d・%d・%d）。&quot;</span>, ...
+</span><span class="ln">        numel(x), numel(y), numel(v))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[P, ~, k] = unique([x y], <span class="s">&quot;rows&quot;</span>);
+</span><span class="ln"><span class="k">if</span> height(P) &lt; numel(v)
+</span><span class="ln">    warning(<span class="s">&quot;gridScattered:repeatedPoint&quot;</span>, <span class="s">&quot;同じ場所の測定を平均しました（%d 点 → %d 点）。&quot;</span>, ...
+</span><span class="ln">        numel(v), height(P))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">v = accumarray(k, v, [], @mean);
+</span><span class="ln"><span class="k">if</span> rank(P - mean(P, <span class="n">1</span>)) &lt; <span class="n">2</span>
+</span><span class="ln">    error(<span class="s">&quot;gridScattered:onOneLine&quot;</span>, <span class="s">&quot;点が 1 本の直線の上に並んでいるので、面を作れません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">F = scatteredInterpolant(P(:, <span class="n">1</span>), P(:, <span class="n">2</span>), v, options.Method, <span class="s">&quot;none&quot;</span>);
+</span><span class="ln">[X, Y] = meshgrid(xGrid, yGrid);
+</span><span class="ln">V = F(X, Y);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">leaveOneOut.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/leaveOneOut.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/matlab/leaveOneOut.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> e = leaveOneOut(x, y, v, options)
+</span><span class="ln"><span class="c">%LEAVEONEOUT 1 点ずつ隠し、残りの点から見積もった値と、測った値の差を調べる</span>
+</span><span class="ln"><span class="c">%   e(k) = 見積もり - 測った値。面の「当たりぐあい」の目安になる。</span>
+</span><span class="ln"><span class="c">%   いちばん外側の点は、隠すと囲む範囲の外に出るので NaN になる。</span>
+</span><span class="ln"><span class="c">%   隠した分だけ点がまばらになるので、本当のずれより大きめに出やすい。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    v (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    options.Method (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Method, [<span class="s">&quot;natural&quot;</span> <span class="s">&quot;linear&quot;</span>])} = <span class="s">&quot;natural&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(v) &lt; <span class="n">5</span>
+</span><span class="ln">    error(<span class="s">&quot;leaveOneOut:tooFewPoints&quot;</span>, <span class="s">&quot;5 点以上の測定が必要です（%d 点）。&quot;</span>, numel(v))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">e = nan(size(v));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(v)
+</span><span class="ln">    keep = true(size(v));
+</span><span class="ln">    keep(k) = false;
+</span><span class="ln">    F = scatteredInterpolant(x(keep), y(keep), v(keep), options.Method, <span class="s">&quot;none&quot;</span>);
+</span><span class="ln">    e(k) = F(x(k), y(k)) - v(k);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">areaAbove.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/areaAbove.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/matlab/areaAbove.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> A = areaAbove(X, Y, V, level)
+</span><span class="ln"><span class="c">%AREAABOVE 値が level 以上の範囲の面積を求める</span>
+</span><span class="ln"><span class="c">%   格子の点を数えるかわりに、四角います目を 2 つの三角形に分け、三角形の中は値がまっすぐ</span>
+</span><span class="ln"><span class="c">%   変わるとして、level 以上の部分の面積を足す。境目がます目の途中を通っても数えられる。</span>
+</span><span class="ln"><span class="c">%   A.area      level 以上の面積（X と Y が m なら m^2）</span>
+</span><span class="ln"><span class="c">%   A.known     値のわかる（NaN でない）範囲の面積</span>
+</span><span class="ln"><span class="c">%   A.fraction  その割合（area / known）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    X (:,:) double
+</span><span class="ln">    Y (:,:) double
+</span><span class="ln">    V (:,:) double
+</span><span class="ln">    level (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isequal(size(X), size(Y), size(V))
+</span><span class="ln">    error(<span class="s">&quot;areaAbove:sizeMismatch&quot;</span>, <span class="s">&quot;X・Y・V は同じ大きさの行列にしてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">part = @(M) deal(M(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>, <span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>), M(<span class="n">2</span>:<span class="k">end</span>, <span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>), M(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>, <span class="n">2</span>:<span class="k">end</span>), M(<span class="n">2</span>:<span class="k">end</span>, <span class="n">2</span>:<span class="k">end</span>));
+</span><span class="ln">[v1, v2, v3, v4] = part(V);                      <span class="c">% ます目の 4 つの角の値</span>
+</span><span class="ln">half = abs(diff(X(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>, :), <span class="n">1</span>, <span class="n">2</span>).*diff(Y(:, <span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>), <span class="n">1</span>, <span class="n">1</span>))/<span class="n">2</span>;    <span class="c">% 三角形 1 つの面積</span>
+</span><span class="ln">corners = [v1(:) v2(:) v3(:); v4(:) v2(:) v3(:)];
+</span><span class="ln">triangle = [half(:); half(:)];
+</span><span class="ln"> 
+</span><span class="ln">ok = ~any(isnan(corners), <span class="n">2</span>);
+</span><span class="ln">c = sort(corners(ok, :), <span class="n">2</span>);                     <span class="c">% 小さい順に lo・mid・hi</span>
+</span><span class="ln">triangle = triangle(ok);
+</span><span class="ln">lo = c(:, <span class="n">1</span>);
+</span><span class="ln">mid = c(:, <span class="n">2</span>);
+</span><span class="ln">hi = c(:, <span class="n">3</span>);
+</span><span class="ln">share = zeros(size(lo));                         <span class="c">% 三角形の中で level 以上の割合</span>
+</span><span class="ln">share(lo &gt;= level) = <span class="n">1</span>;
+</span><span class="ln">one = level &gt; mid &amp; level &lt; hi;                  <span class="c">% 角が 1 つだけ level より上</span>
+</span><span class="ln">share(one) = (hi(one) - level).^<span class="n">2.</span>/((hi(one) - lo(one)).*(hi(one) - mid(one)));
+</span><span class="ln">two = level &gt; lo &amp; level &lt;= mid;                 <span class="c">% 角が 2 つ level 以上</span>
+</span><span class="ln">share(two) = <span class="n">1</span> - (level - lo(two)).^<span class="n">2.</span>/((mid(two) - lo(two)).*(hi(two) - lo(two)));
+</span><span class="ln"> 
+</span><span class="ln">A.area = sum(share.*triangle);
+</span><span class="ln">A.known = sum(triangle);
+</span><span class="ln">A.fraction = A.area/A.known;
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">sliceField.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/sliceField.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/matlab/sliceField.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> [distance, along] = sliceField(X, Y, V, from, to, n)
+</span><span class="ln"><span class="c">%SLICEFIELD 2 点を結ぶ線にそった値（断面）を取り出す</span>
+</span><span class="ln"><span class="c">%   [distance, along] = sliceField(X, Y, V, [x1 y1], [x2 y2], n) は、線を n 個の点に分け、</span>
+</span><span class="ln"><span class="c">%   始まりからの距離 distance と、そこでの値 along を返す。格子の外と、値のない所は NaN。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    X (:,:) double
+</span><span class="ln">    Y (:,:) double
+</span><span class="ln">    V (:,:) double
+</span><span class="ln">    from (<span class="n">1</span>,<span class="n">2</span>) double {mustBeFinite}
+</span><span class="ln">    to (<span class="n">1</span>,<span class="n">2</span>) double {mustBeFinite}
+</span><span class="ln">    n (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeGreaterThan(n, <span class="n">1</span>)} = <span class="n">201</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> isequal(from, to)
+</span><span class="ln">    error(<span class="s">&quot;sliceField:samePoint&quot;</span>, <span class="s">&quot;始まりと終わりに、ちがう点を入れてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">xs = linspace(from(<span class="n">1</span>), to(<span class="n">1</span>), n)&#x27;;
+</span><span class="ln">ys = linspace(from(<span class="n">2</span>), to(<span class="n">2</span>), n)&#x27;;
+</span><span class="ln">distance = hypot(xs - from(<span class="n">1</span>), ys - from(<span class="n">2</span>));
+</span><span class="ln">along = interp2(X, Y, V, xs, ys, <span class="s">&quot;linear&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotField.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotField.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/matlab/plotField.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotField(X, Y, V, points, threshold, distance, along, ends)
+</span><span class="ln"><span class="c">%PLOTFIELD 等高線の図（測った点・しきい値の線・断面の線つき）と、断面のグラフを描く</span>
+</span><span class="ln"><span class="c">%   points は測った場所（x と y の 2 列）、distance と along は断面の線の始まりからの距離と値、</span>
+</span><span class="ln"><span class="c">%   ends は断面の線の両はし（1 行目が始まり、2 行目が終わり）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    X (:,:) double
+</span><span class="ln">    Y (:,:) double
+</span><span class="ln">    V (:,:) double
+</span><span class="ln">    points (:,<span class="n">2</span>) double
+</span><span class="ln">    threshold (<span class="n">1</span>,<span class="n">1</span>) double
+</span><span class="ln">    distance (:,<span class="n">1</span>) double
+</span><span class="ln">    along (:,<span class="n">1</span>) double
+</span><span class="ln">    ends (<span class="n">2</span>,<span class="n">2</span>) double
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">15</span> <span class="n">16</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">3</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout, [<span class="n">2</span> <span class="n">1</span>]);
+</span><span class="ln">contourf(ax, X, Y, V, <span class="n">20</span>, LineStyle=<span class="s">&quot;none&quot;</span>, HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">contour(ax, X, Y, V, [threshold threshold], Color=<span class="s">&quot;k&quot;</span>, LineWidth=<span class="n">1.8</span>, DisplayName=threshold + <span class="s">&quot; ℃ の線&quot;</span>)
+</span><span class="ln">plot(ax, points(:, <span class="n">1</span>), points(:, <span class="n">2</span>), <span class="s">&quot;k.&quot;</span>, MarkerSize=<span class="n">9</span>, DisplayName=<span class="s">&quot;測った場所&quot;</span>)
+</span><span class="ln">plot(ax, ends(:, <span class="n">1</span>), ends(:, <span class="n">2</span>), <span class="s">&quot;--&quot;</span>, Color=[<span class="n">1</span> <span class="n">0.45</span> <span class="n">0.2</span>], LineWidth=<span class="n">1.5</span>, DisplayName=<span class="s">&quot;断面の線&quot;</span>)
+</span><span class="ln">[~, i] = max(V(:));
+</span><span class="ln">plot(ax, X(i), Y(i), <span class="s">&quot;p&quot;</span>, MarkerSize=<span class="n">13</span>, MarkerFaceColor=<span class="s">&quot;r&quot;</span>, MarkerEdgeColor=<span class="s">&quot;w&quot;</span>, DisplayName=<span class="s">&quot;最大の場所&quot;</span>)
+</span><span class="ln">axis(ax, <span class="s">&quot;equal&quot;</span>, <span class="s">&quot;tight&quot;</span>)
+</span><span class="ln">cb = colorbar(ax);
+</span><span class="ln">cb.Label.String = <span class="s">&quot;温度 [℃]&quot;</span>;
+</span><span class="ln">xlabel(ax, <span class="s">&quot;x [m]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;y [m]&quot;</span>)
+</span><span class="ln">legend(ax, Location=<span class="s">&quot;northoutside&quot;</span>, Orientation=<span class="s">&quot;horizontal&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">plot(ax, distance, along, LineWidth=<span class="n">1.5</span>)
+</span><span class="ln">yline(ax, threshold, <span class="s">&quot;--&quot;</span>, threshold + <span class="s">&quot; ℃&quot;</span>)
+</span><span class="ln">xlabel(ax, <span class="s">&quot;線の始まりからの距離 [m]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;温度 [℃]&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数（80 ℃・7.1 %）、円や坂の答えのわかる面積、まっすぐな面なら測った点から元の面が戻るか、囲まれていない所が空くかなどを確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testField.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/tests/testField.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/matlab/tests/testField.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> tests = testField
+</span><span class="ln"><span class="c">%TESTFIELD 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.root = root;
+</span><span class="ln">[X, Y] = meshgrid(<span class="n">0</span>:<span class="n">0.01</span>:<span class="n">1</span>, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">0.6</span>);                       <span class="c">% 動画の板と式</span>
+</span><span class="ln">testCase.TestData.X = X;
+</span><span class="ln">testCase.TestData.Y = Y;
+</span><span class="ln">testCase.TestData.V = <span class="n">20</span> + <span class="n">60</span>*exp(-((X - <span class="n">0.4</span>).^<span class="n">2</span> + (Y - <span class="n">0.3</span>).^<span class="n">2</span>)/<span class="n">0.02</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoNumbers(testCase)
+</span><span class="ln">V = testCase.TestData.V;
+</span><span class="ln">verifyEqual(testCase, nnz(V &gt;= <span class="n">50</span>), <span class="n">437</span>)
+</span><span class="ln">[top, i] = max(V(:));
+</span><span class="ln">verifyEqual(testCase, [top testCase.TestData.X(i) testCase.TestData.Y(i)], [<span class="n">80</span> <span class="n">0.4</span> <span class="n">0.3</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testAreaOfCircle(testCase)
+</span><span class="ln"><span class="c">% この式で 50 ℃以上になるのは円の中。面積は pi*0.02*log(2) と手で計算できる</span>
+</span><span class="ln">A = areaAbove(testCase.TestData.X, testCase.TestData.Y, testCase.TestData.V, <span class="n">50</span>);
+</span><span class="ln">verifyEqual(testCase, A.area, pi*<span class="n">0.02</span>*log(<span class="n">2</span>), RelTol=<span class="n">0.005</span>)
+</span><span class="ln">verifyEqual(testCase, A.known, <span class="n">0.6</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 平らな面なら、答えがぴったりわかる ----</span>
+</span><span class="ln"><span class="k">function</span> testAreaOfRamp(testCase)
+</span><span class="ln">[X, Y] = meshgrid(<span class="n">0</span>:<span class="n">0.25</span>:<span class="n">1</span>);
+</span><span class="ln">A = areaAbove(X, Y, X, <span class="n">0.3</span>);
+</span><span class="ln">verifyEqual(testCase, A.area, <span class="n">0.7</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testAreaSkipsNaN(testCase)
+</span><span class="ln">[X, Y] = meshgrid(<span class="n">0</span>:<span class="n">2</span>);
+</span><span class="ln">V = ones(<span class="n">3</span>);
+</span><span class="ln">V(<span class="n">1</span>, <span class="n">1</span>) = NaN;                                 <span class="c">% 角が NaN の三角形だけ、わからない範囲になる</span>
+</span><span class="ln">A = areaAbove(X, Y, V, <span class="n">0</span>);
+</span><span class="ln">verifyEqual(testCase, [A.known A.fraction], [<span class="n">3.5</span> <span class="n">1</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testGridRecoversPlane(testCase)
+</span><span class="ln">P = [<span class="n">0</span> <span class="n">0</span>; <span class="n">1</span> <span class="n">0</span>; <span class="n">0</span> <span class="n">1</span>; <span class="n">1</span> <span class="n">1</span>; <span class="n">0.3</span> <span class="n">0.6</span>; <span class="n">0.7</span> <span class="n">0.2</span>];
+</span><span class="ln"><span class="k">for</span> m = [<span class="s">&quot;natural&quot;</span> <span class="s">&quot;linear&quot;</span>]
+</span><span class="ln">    [X, Y, V] = gridScattered(P(:, <span class="n">1</span>), P(:, <span class="n">2</span>), <span class="n">1</span> + <span class="n">2</span>*P(:, <span class="n">1</span>) + <span class="n">3</span>*P(:, <span class="n">2</span>), <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">1</span>, <span class="n">0</span>:<span class="n">0.5</span>:<span class="n">1</span>, Method=m);
+</span><span class="ln">    verifyEqual(testCase, V, <span class="n">1</span> + <span class="n">2</span>*X + <span class="n">3</span>*Y, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testOutsideIsNaN(testCase)
+</span><span class="ln">[~, ~, V] = gridScattered([<span class="n">0</span>; <span class="n">1</span>; <span class="n">0</span>], [<span class="n">0</span>; <span class="n">0</span>; <span class="n">1</span>], [<span class="n">1</span>; <span class="n">2</span>; <span class="n">3</span>], [<span class="n">0.2</span> <span class="n">0.9</span>], [<span class="n">0.2</span> <span class="n">0.9</span>]);
+</span><span class="ln">verifyEqual(testCase, isnan(V), [false false; false true] | [false true; true true])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSliceOfPlane(testCase)
+</span><span class="ln">[X, Y] = meshgrid(<span class="n">0</span>:<span class="n">0.1</span>:<span class="n">4</span>, <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">3</span>);
+</span><span class="ln">[d, v] = sliceField(X, Y, X + Y, [<span class="n">0</span> <span class="n">0</span>], [<span class="n">4</span> <span class="n">3</span>], <span class="n">11</span>);
+</span><span class="ln">verifyEqual(testCase, d(<span class="k">end</span>), <span class="n">5</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, v, d*<span class="n">7</span>/<span class="n">5</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testLeaveOneOutOnPlane(testCase)
+</span><span class="ln">[X, Y] = meshgrid(<span class="n">0</span>:<span class="n">3</span>);
+</span><span class="ln">e = leaveOneOut(X(:), Y(:), <span class="n">2</span>*X(:) - Y(:));
+</span><span class="ln">inside = X(:) &gt; <span class="n">0</span> &amp; X(:) &lt; <span class="n">3</span> &amp; Y(:) &gt; <span class="n">0</span> &amp; Y(:) &lt; <span class="n">3</span>;
+</span><span class="ln">verifyEqual(testCase, e(inside), zeros(<span class="n">4</span>, <span class="n">1</span>), AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 気をつける入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testRepeatedPoint(testCase)
+</span><span class="ln">[~, ~, V] = verifyWarning(testCase, ...
+</span><span class="ln">    @() gridScattered([<span class="n">0</span>; <span class="n">1</span>; <span class="n">0</span>; <span class="n">0</span>], [<span class="n">0</span>; <span class="n">0</span>; <span class="n">1</span>; <span class="n">1</span>], [<span class="n">0</span>; <span class="n">0</span>; <span class="n">2</span>; <span class="n">4</span>], <span class="n">0</span>, <span class="n">1</span>), <span class="s">&quot;gridScattered:repeatedPoint&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, V, <span class="n">3</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testPointsOnOneLine(testCase)
+</span><span class="ln">verifyError(testCase, @() gridScattered([<span class="n">0</span>; <span class="n">1</span>; <span class="n">2</span>], [<span class="n">0</span>; <span class="n">1</span>; <span class="n">2</span>], [<span class="n">1</span>; <span class="n">2</span>; <span class="n">3</span>], <span class="n">0</span>:<span class="n">2</span>, <span class="n">0</span>:<span class="n">2</span>), <span class="s">&quot;gridScattered:onOneLine&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testMeasuredPlate(testCase)
+</span><span class="ln"><span class="c">% 測った点だけから作った面でも、熱い範囲の面積は、式の答えの 15 % 以内</span>
+</span><span class="ln">D = readtable(fullfile(testCase.TestData.root, <span class="s">&quot;plate_points.csv&quot;</span>));
+</span><span class="ln">[X, Y, V] = gridScattered(D.x, D.y, D.temp, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">1</span>, <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">0.6</span>);
+</span><span class="ln">A = areaAbove(X, Y, V, <span class="n">50</span>);
+</span><span class="ln">verifyEqual(testCase, A.area, pi*<span class="n">0.02</span>*log(<span class="n">2</span>), RelTol=<span class="n">0.15</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="21_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>動画と同じ計算の短いスクリプトです。無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> 11.3 で動かして確かめました。MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_21_octave</code> を現在のフォルダーにして、<code>plate_temp</code> と打つ。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/plate_temp.m" download><code>plate_temp.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。一番熱い場所と 50 ℃以上の割合を表示して、左に立体、右に等高線を描きます。</td></tr><tr><td><a href="octave/plate_steps.m" download><code>plate_steps.m</code></a></td><td>動画と同じ順番で、小さい格子 → 板の格子 → 温度 → surf → contour → 一番熱い場所 → 割合、を1つずつ確かめる</td></tr></tbody></table>
 <p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=498" target="_blank" rel="noopener">▶ 動画の 8:18〜「スクリプトにまとめる」</a></p>
-<p>現在のフォルダーに <code>plate_temp.m</code> の名前で保存して、コマンドウィンドウで <code>plate_temp</code> と打つと動きます。<code>subplot(1, 2, …)</code> で、1つのウィンドウの左右に2つのグラフを並べます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">plate_temp.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="plate_temp.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/plate_temp.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 板の温度の分布を計算して描く（説明用の式）</span>
+<p><code>subplot(1, 2, …)</code> で、1つのウィンドウの左右に2つのグラフを並べます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">plate_temp.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/plate_temp.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 板の温度の分布を計算して描く（説明用の式）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」</span>
 </span><span class="ln">x = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">1</span>;          <span class="c">% 横の位置 [m]</span>
 </span><span class="ln">y = <span class="n">0</span>:<span class="n">0.01</span>:<span class="n">0.6</span>;        <span class="c">% 縦の位置 [m]</span>
@@ -51,15 +406,8 @@
 </span><span class="ln">colorbar
 </span></code></pre></div>
 <p>コマンドウィンドウに <code>max 80.0 C at x = 0.40, y = 0.30</code> と <code>50 C or more: 7.1 %</code> が出ます。<code>fprintf</code> の中の <code>%%</code> は、<code>%</code> の字そのものを出す書き方です。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
 <p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが <code>plate_steps.m</code> です。セミコロン（<code>;</code>）のない行は、結果がコマンドウィンドウに出ます。</p>
-<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=88" target="_blank" rel="noopener">▶ 動画の 1:28〜「meshgridで格子を作る」</a></p>
-<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=158" target="_blank" rel="noopener">▶ 動画の 2:38〜「温度を計算する」</a></p>
-<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=263" target="_blank" rel="noopener">▶ 動画の 4:23〜「surfで立体のグラフ」</a></p>
-<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=302" target="_blank" rel="noopener">▶ 動画の 5:02〜「contourで等高線」</a></p>
-<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=359" target="_blank" rel="noopener">▶ 動画の 5:59〜「一番熱い場所を探す」</a></p>
-<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=430" target="_blank" rel="noopener">▶ 動画の 7:10〜「条件に合う点の割合」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">plate_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="plate_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=21/plate_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 板の温度の分布を、格子を作るところから1つずつ確かめる（説明用の式）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">plate_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/plate_steps.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 板の温度の分布を、格子を作るところから1つずつ確かめる（説明用の式）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 21本目「2次元のデータをグラフに」</span>
 </span><span class="ln"><span class="c">% 動画の 1:28〜7:49 と同じ順番。セミコロン（;）のない行は、結果がコマンドウィンドウに出る</span>
 </span><span class="ln"><span class="c">% まず小さい格子で、meshgrid の X と Y を見る（行が縦の位置 y、列が横の位置 x）</span>
@@ -91,23 +439,31 @@
 </span><span class="ln"><span class="c">% 50 ℃以上の格子点の割合</span>
 </span><span class="ln">sum(T(:) &gt;= <span class="n">50</span>) / numel(T)
 </span></code></pre></div>
+<h3>MATLAB との違い</h3>
+<p>この回のコードは、GNU Octave 11.3 でもそのまま動きました。図の色、目盛り、日本語の軸ラベルの表示は、環境によって変わることがあります。</p>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<p>動画と同じ順番で並べたのが、「無料で試したい人」の方の <code>plate_steps.m</code> です（MATLAB でも動きます）。</p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=88" target="_blank" rel="noopener">▶ 動画の 1:28〜「meshgridで格子を作る」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=158" target="_blank" rel="noopener">▶ 動画の 2:38〜「温度を計算する」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=263" target="_blank" rel="noopener">▶ 動画の 4:23〜「surfで立体のグラフ」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=302" target="_blank" rel="noopener">▶ 動画の 5:02〜「contourで等高線」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=359" target="_blank" rel="noopener">▶ 動画の 5:59〜「一番熱い場所を探す」</a></p>
+<p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=430" target="_blank" rel="noopener">▶ 動画の 7:10〜「条件に合う点の割合」</a></p>
 <ul><li>小さい格子の <code>X</code> は各行が <code>x</code>（0、0.1、0.2、0.3）、<code>Y</code> は各列が <code>y</code>（0、0.1、0.2）の 3×4 の行列です。</li><li>板の格子は <code>size(X)</code> が 61 行 × 101 列で、6161 点です。</li><li><code>[Tmax, i] = max(T(:))</code> は、<code>Tmax</code> = 80、<code>i</code> = 2471。<code>X(i)</code> = 0.4、<code>Y(i)</code> = 0.3 で、<code>T(31, 41)</code> も 80 です。</li><li>50 ℃以上の格子点の割合は 0.0709（6161 点中 437 点、約 7.1%）です。</li></ul>
 <h3>点を付け忘れると（つまずきやすいところ）</h3>
 <p class="time"><a href="https://youtu.be/xqGS-_cRGUQ?t=469" target="_blank" rel="noopener">▶ 動画の 7:49〜「つまずきやすいところ」</a></p>
 <p><code>.^2</code> の点を外すと、行列の累乗になって、この例ではエラーになります。<code>plate_steps.m</code> を実行したあとで、次の行を試すと確かめられます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">エラーを確かめる例</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">T = <span class="n">20</span> + <span class="n">60</span> * exp(-((X - <span class="n">0.4</span>)^<span class="n">2</span> ...
+<div class="codebox"><div class="code-head"><div class="code-title">エラーを確かめる例</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button></div></div><pre><code id="code11"><span class="ln">T = <span class="n">20</span> + <span class="n">60</span> * exp(-((X - <span class="n">0.4</span>)^<span class="n">2</span> ...
 </span><span class="ln">    + (Y - <span class="n">0.3</span>)^<span class="n">2</span>) / <span class="n">0.02</span>);   <span class="c">% 点がない → エラー</span>
 </span></code></pre></div>
-<h2 id="s4">MATLAB と GNU Octave の違い</h2>
-<p>GNU Octave 11.3 でも、この回のコードとスクリプトはそのまま動きました（2026年11月に確認）。図の色、目盛り、日本語の軸ラベルの表示は、環境によって変わることがあります。</p>
-<h2 id="s5">ポイント</h2>
-<ul><li><code>[X, Y] = meshgrid(x, y)</code> の <code>X</code> は各行が <code>x</code>、<code>Y</code> は各列が <code>y</code> の行列です。行の数は <code>y</code> の点の数、列の数は <code>x</code> の点の数です（小さい格子では <code>X(2, 3)</code> = 0.2、<code>Y(2, 3)</code> = 0.1）。行が縦の位置（y）、列が横の位置（x）に対応します。値は <code>T(行の番号, 列の番号)</code> で指定します（<code>T(31, 41)</code> は y = 0.3、x = 0.4 の点）。</li><li>1 m を 1 cm ごとに分けると、間隔は 100 個、両はしを含めた点は 101 個です。この例の格子は 61 × 101 = 6161 点です。</li><li><code>.^2</code> は行列の各要素を2乗します。点を外すと行列の累乗になり、この例ではエラーです。<code>60 * …</code> や <code>… / 0.02</code> のように相手が数1つのときは、点がなくても動きます。</li><li><code>surf(X, Y, T)</code> は、板の上の位置を <code>X</code> と <code>Y</code>、曲面の高さと色を温度 <code>T</code> で表します。<code>colorbar</code> で色に対応する温度の目盛りが付きます（スクリプトでは等高線の図にも付けています）。</li><li><code>contour(X, Y, T, 30:10:70)</code> は、30 から 70 まで 10 ごとの等高線を描きます。点と点の間は、まわりの値から線の位置を見積もります。50 ℃だけ描くときは <code>contour(X, Y, T, [50 50])</code> と書きます（50 だけを渡すと、線の本数の指定になります）。<code>axis equal</code> で横と縦の縮尺をそろえます。</li><li><code>T(:)</code> は、左の列から順に、各列を上から下へ読んで縦1列に並べます。<code>[Tmax, i] = max(T(:))</code> の <code>i</code> を使って、<code>X(i)</code>・<code>Y(i)</code> で場所がわかります（<code>i</code> は列ごとに上から数えた通し番号。前の 40 列に 61 点ずつあり、41 列目の 31 行目なので 61 × 40 + 31 = 2471。x = 0.4 m、y = 0.3 m、80 ℃の点）。</li><li><code>sum(T(:) &gt;= 50) / numel(T)</code> は、50 ℃以上の「格子点の割合」です。この格子では 6161 点中 437 点（約 7.1%）。板の面積を求めるには、各点が代表する範囲などを考える必要があります。</li><li>測ったデータは、x と y の各組み合わせで測った温度を、行が y、列が x になるように <code>T</code> に並べれば使えます。測った位置が変わったら <code>x</code> と <code>y</code> も作り直します。点がばらばらの位置にあるときは、別の描き方が必要です。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s3">ポイント</h2>
+<ul><li><code>[X, Y] = meshgrid(x, y)</code> の <code>X</code> は各行が <code>x</code>、<code>Y</code> は各列が <code>y</code> の行列です。行の数は <code>y</code> の点の数、列の数は <code>x</code> の点の数です（小さい格子では <code>X(2, 3)</code> = 0.2、<code>Y(2, 3)</code> = 0.1）。行が縦の位置（y）、列が横の位置（x）に対応します。値は <code>T(行の番号, 列の番号)</code> で指定します（<code>T(31, 41)</code> は y = 0.3、x = 0.4 の点）。</li><li>1 m を 1 cm ごとに分けると、間隔は 100 個、両はしを含めた点は 101 個です。この例の格子は 61 × 101 = 6161 点です。</li><li><code>.^2</code> は行列の各要素を2乗します。点を外すと行列の累乗になり、この例ではエラーです。<code>60 * …</code> や <code>… / 0.02</code> のように相手が数1つのときは、点がなくても動きます。</li><li><code>surf(X, Y, T)</code> は、板の上の位置を <code>X</code> と <code>Y</code>、曲面の高さと色を温度 <code>T</code> で表します。<code>colorbar</code> で色に対応する温度の目盛りが付きます（スクリプトでは等高線の図にも付けています）。</li><li><code>contour(X, Y, T, 30:10:70)</code> は、30 から 70 まで 10 ごとの等高線を描きます。点と点の間は、まわりの値から線の位置を見積もります。50 ℃だけ描くときは <code>contour(X, Y, T, [50 50])</code> と書きます（50 だけを渡すと、線の本数の指定になります）。<code>axis equal</code> で横と縦の縮尺をそろえます。</li><li><code>T(:)</code> は、左の列から順に、各列を上から下へ読んで縦1列に並べます。<code>[Tmax, i] = max(T(:))</code> の <code>i</code> を使って、<code>X(i)</code>・<code>Y(i)</code> で場所がわかります（<code>i</code> は列ごとに上から数えた通し番号。前の 40 列に 61 点ずつあり、41 列目の 31 行目なので 61 × 40 + 31 = 2471。x = 0.4 m、y = 0.3 m、80 ℃の点）。</li><li><code>sum(T(:) &gt;= 50) / numel(T)</code> は、50 ℃以上の「格子点の割合」です。この格子では 6161 点中 437 点（約 7.1%）。板の面積を求めるには、各点が代表する範囲などを考える必要があります。</li><li>測ったデータは、x と y の各組み合わせで測った温度を、行が y、列が x になるように <code>T</code> に並べれば使えます。測った位置が変わったら <code>x</code> と <code>y</code> も作り直します。点がばらばらの位置にあるときは、先に格子の値を求めます（「MATLAB を持っている人」の方の版がします）。</li></ul>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../20/index.html">20本目「関数ファイルを作る」</a>：前回</li><li><a href="../14/index.html">14本目「論文・発表に使えるグラフ」</a>：<code>subplot</code>、軸の名前</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：条件の式、<code>sum</code> で数える</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/meshgrid.html" target="_blank" rel="noopener">meshgrid（MATLAB ドキュメント。X と Y の形、numel(y) 行 numel(x) 列）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/surf.html" target="_blank" rel="noopener">surf（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/contour.html" target="_blank" rel="noopener">contour（MATLAB ドキュメント）</a></li></ul></main>
+<h2 id="s5">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/meshgrid.html" target="_blank" rel="noopener">meshgrid（MATLAB ドキュメント。X と Y の形、numel(y) 行 numel(x) 列）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/surf.html" target="_blank" rel="noopener">surf（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/contour.html" target="_blank" rel="noopener">contour（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/scatteredinterpolant.html" target="_blank" rel="noopener">scatteredInterpolant（MATLAB ドキュメント。ばらばらの点から間の値を求める）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

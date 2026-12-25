@@ -46,6 +46,6 @@ YouTube の「ずんだもんmatlab研究室」の動画で使った MATLAB の�
 | 39 | [分圧とRC回路](39/) |
 | 40 | [小数の計算のずれ](40/) |
 
-- コードは GNU Octave でも動くことを確かめています。
+- 回ごとに、`matlab/`（MATLAB を持っている人向けの本格版）と `octave/`（GNU Octave で動く短い版）に分けています。
 - コードは MIT ライセンスです（LICENSE.txt）。
 - MATLAB および Simulink は The MathWorks, Inc. の登録商標です。このリポジトリは個人が制作したもので、MathWorks の公式のものではありません。

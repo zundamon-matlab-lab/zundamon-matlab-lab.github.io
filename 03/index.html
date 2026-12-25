@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3本目 繰り返しと条件分岐（for・if・関数）｜ずんだもんmatlab研究室 コード置き場</title>
-<meta name="description" content="3本目「繰り返しと条件分岐（for・if・関数）」で使った MATLAB のコード。同じことを繰り返す for、条件によってやることを変える if、自分で関数を作る function の回です。1 から ">
+<meta name="description" content="3本目「繰り返しと条件分岐（for・if・関数）」で使った MATLAB のコード。同じことを繰り返す for、条件によってやることを変える if、自分で関数を作る function の回です。MATLA">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -14,18 +14,493 @@
 <p class="badge">MATLAB入門 3本目</p>
 <h1>繰り返しと条件分岐（for・if・関数）</h1>
 <div class="tags"><span class="tag tA">プログラムの書き方</span></div>
-<p class="lead">同じことを繰り返す <code>for</code>、条件によってやることを変える <code>if</code>、自分で関数を作る <code>function</code> の回です。1 から 100 までの合計、テストの点数の合格・不合格、3 の倍数だけを表示する例、合否を答えとして返す関数を作ります。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/Dw0a0Rasfn4" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="03_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">結果は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>judge.m</code> と <code>check3.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">比べる記号</a></li><li><a href="#s5">MATLAB と Octave の違い</a></li><li><a href="#s6">ポイント</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_03</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（最後の <code>.m</code> は付けない）を打つと動きます。動画のエディターに出した7つのファイルを、そのまま置いています（1・2行目のコメントだけ足しました）。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="count5.m" download><code>count5.m</code></a></td><td>for で 1 から 5 まで順番に表示する</td></tr><tr><td><a href="zunda.m" download><code>zunda.m</code></a></td><td>1 から 100 までの合計を for で求める</td></tr><tr><td><a href="score_check.m" download><code>score_check.m</code></a></td><td>点数が 60 点以上なら合格と表示する（if と else）</td></tr><tr><td><a href="grade.m" download><code>grade.m</code></a></td><td>点数で3段階に分ける（elseif）</td></tr><tr><td><a href="multiple3.m" download><code>multiple3.m</code></a></td><td>1 から 10 のうち、3 の倍数だけを表示する（for の中に if）</td></tr><tr><td><a href="judge.m" download><code>judge.m</code></a></td><td>点数を渡すと、合格か不合格かを返す<strong>関数ファイル</strong></td></tr><tr><td><a href="check3.m" download><code>check3.m</code></a></td><td>3人分の点数を、関数 <code>judge</code> でまとめて判定する。<strong>動画の最後の形</strong></td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません。</p>
-<h2 id="s2">動画の最後の形（<code>judge.m</code> と <code>check3.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=357" target="_blank" rel="noopener">▶ 動画の 5:57〜「関数を作る」</a></p>
-<p><code>judge.m</code> は関数のファイルです。<strong>ファイルの名前と関数の名前をそろえて</strong>（<code>judge.m</code> と <code>judge</code>）、現在のフォルダーに保存します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">judge.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="judge.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/judge.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 点数を渡すと、合格か不合格かを返す関数（説明用の例）</span>
+<p class="lead">同じことを繰り返す <code>for</code>、条件によってやることを変える <code>if</code>、自分で関数を作る <code>function</code> の回です。MATLAB を持っている人向けには、同じ考え方で、測定値の表を上限・下限とくらべて合格・不合格を判定し、理由まで出す道具を用意しました。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/Dw0a0Rasfn4" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">点数や測定値は、説明のために作った例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章</a></li><li><a href="#s3">比べる記号</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="03_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の「点数を渡すと合格か不合格かを返す関数」を、測定値の検査に使える形に広げた版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+<h3>できること</h3>
+<ul><li>項目ごとの<strong>上限・下限を CSV に書いておき</strong>、試料の表をまとめて判定する（上限だけ・下限だけの項目、測っていない値にも対応）</li><li>不合格の理由を「直径 10.06 mm は、上限 10.05 mm より大きい」のような文で残す</li><li>項目ごと・試料ごとの合格率と、その 95% 信頼区間を出す（個数が少ないと、合格率はどれくらいあやふやかがわかる）</li><li>点数を、好きな数の段階に分ける（動画の3段階を、境目の並びで書いた形）</li><li>くり返し読んだ値が落ち着いたら、そこで終わる（<code>while</code> と <code>break</code> の例）</li><li><code>for</code> と <code>if</code> で1つずつ判定した答えと、まとめて比べた答えが同じになるかを、自動テストで確かめる</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_03_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、<code>data</code> の2つの CSV を書きかえる。<code>limits.csv</code> の <code>item</code> は、<code>measurements.csv</code> の列の名前と同じにする。</li><li>上限か下限のどちらかがない項目は、そのマスを空にしておく。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/judgeValue.m" download><code>judgeValue.m</code></a></td><td>数1個を、上限・下限とくらべて判定する関数（動画の <code>judge.m</code> を広げたもの）</td></tr><tr><td><a href="matlab/judgeTable.m" download><code>judgeTable.m</code></a></td><td>表をまとめて判定し、理由の文を付ける関数</td></tr><tr><td><a href="matlab/summarizeJudge.m" download><code>summarizeJudge.m</code></a></td><td>項目ごと・試料ごとの合格率と信頼区間を出す関数</td></tr><tr><td><a href="matlab/gradeScore.m" download><code>gradeScore.m</code></a></td><td>点数を段階に分ける関数</td></tr><tr><td><a href="matlab/findSettled.m" download><code>findSettled.m</code></a></td><td>値が落ち着いた回を探す関数</td></tr><tr><td><a href="matlab/plotJudge.m" download><code>plotJudge.m</code></a></td><td>測定値と上限・下限の図を描く関数</td></tr><tr><td><a href="matlab/tests/testJudge.m" download><code>tests/testJudge.m</code></a></td><td>自動テスト（9個）</td></tr><tr><td><a href="matlab/data/measurements.csv" download><code>data/measurements.csv</code></a></td><td>8個の試料の、直径・抵抗・質量</td></tr><tr><td><a href="matlab/data/limits.csv" download><code>data/limits.csv</code></a></td><td>項目ごとの上限・下限と単位</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 測定値の合格・不合格を、理由つきでまとめて判定する（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 測定の表と、項目ごとの下限・上限の表を読む</span>
+</span><span class="ln"><span class="c">%   2. 全部の値を判定し、不合格の理由を文にする（for と if で 1 つずつ・まとめて、の 2 通り）</span>
+</span><span class="ln"><span class="c">%   3. 項目ごと・試料ごとの合格率と、その 95% 信頼区間を出す</span>
+</span><span class="ln"><span class="c">%   4. 点数を段階に分ける、値が落ち着いたら読むのをやめる、という条件分岐の例</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、data の 2 つの CSV と、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">measurementFile = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;measurements.csv&quot;</span>);   <span class="c">% 1 行が 1 試料</span>
+</span><span class="ln hl">limitFile       = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;limits.csv&quot;</span>);         <span class="c">% 1 行が 1 項目（空の所は、上限・下限なし）</span>
+</span><span class="ln hl">borders    = [<span class="n">60</span> <span class="n">80</span>];                                     <span class="c">% 点数の境目（動画と同じ）</span>
+</span><span class="ln hl">levelNames = [<span class="s">&quot;不合格&quot;</span> <span class="s">&quot;合格&quot;</span> <span class="s">&quot;よくできました&quot;</span>];
+</span><span class="ln hl">scores     = [<span class="n">85</span> <span class="n">40</span> <span class="n">72</span>];                                  <span class="c">% 動画の 3 人の点数</span>
+</span><span class="ln hl">readings   = [<span class="n">21.0</span> <span class="n">23.1</span> <span class="n">24.2</span> <span class="n">24.7</span> <span class="n">24.9</span> <span class="n">25.0</span> <span class="n">25.0</span> <span class="n">24.9</span>];   <span class="c">% くり返し読んだ温度 [℃]</span>
+</span><span class="ln hl">settleRange = <span class="n">0.2</span>;                                        <span class="c">% この幅 [℃] に</span>
+</span><span class="ln hl">settleCount = <span class="n">3</span>;                                          <span class="c">% 続けて 3 回入ったら、落ち着いたとみなす</span>
+</span><span class="ln hl">resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 読む</span>
+</span><span class="ln">T = readtable(measurementFile, TextType=<span class="s">&quot;string&quot;</span>, Encoding=<span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln">limits = readtable(limitFile, TextType=<span class="s">&quot;string&quot;</span>, Encoding=<span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln">fprintf(<span class="s">&quot;%d 試料、%d 項目を読みました。\n&quot;</span>, height(T), height(limits))
+</span><span class="ln">disp(limits)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 判定する</span>
+</span><span class="ln">J = judgeTable(T, limits);                                <span class="c">% まとめて比べる</span>
+</span><span class="ln">sameAnswer = isequaln(J, judgeTable(T, limits, Method=<span class="s">&quot;loop&quot;</span>));   <span class="c">% for と if で 1 つずつ</span>
+</span><span class="ln"><span class="k">if</span> ~sameAnswer
+</span><span class="ln">    error(<span class="s">&quot;main:differentAnswer&quot;</span>, <span class="s">&quot;2 通りの書き方で、答えが違います。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">disp(<span class="s">&quot;合格でないもの：&quot;</span>)
+</span><span class="ln">disp(J(J.code ~= <span class="s">&quot;ok&quot;</span>, [<span class="s">&quot;sample&quot;</span> <span class="s">&quot;item&quot;</span> <span class="s">&quot;value&quot;</span> <span class="s">&quot;code&quot;</span> <span class="s">&quot;reason&quot;</span>]))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 合格率</span>
+</span><span class="ln">byItem   = summarizeJudge(J, <span class="s">&quot;item&quot;</span>);
+</span><span class="ln">bySample = summarizeJudge(J, <span class="s">&quot;sample&quot;</span>);
+</span><span class="ln">bySample.allPassed = bySample.passed == height(limits);   <span class="c">% 全部の項目を測って、全部合格</span>
+</span><span class="ln">disp(byItem)
+</span><span class="ln">fprintf(<span class="s">&quot;全部の項目に合格した試料：%d／%d（%s）\n&quot;</span>, nnz(bySample.allPassed), height(bySample), ...
+</span><span class="ln">    join(bySample.sample(bySample.allPassed), <span class="s">&quot;・&quot;</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 条件分岐の例：段階に分ける・早く終わる</span>
+</span><span class="ln">disp(table(scores.&#x27;, gradeScore(scores, borders, levelNames).&#x27;, VariableNames=[<span class="s">&quot;score&quot;</span> <span class="s">&quot;grade&quot;</span>]))
+</span><span class="ln">[index, value] = findSettled(readings, settleRange, settleCount);
+</span><span class="ln"><span class="k">if</span> isnan(index)
+</span><span class="ln">    disp(<span class="s">&quot;最後まで落ち着きませんでした。読む回数を増やしてください。&quot;</span>)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    fprintf(<span class="s">&quot;%d 回目で落ち着きました（最後の %d 回の平均 %.2f ℃）。\n&quot;</span>, index, settleCount, value)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(resultFolder)
+</span><span class="ln">    mkdir(resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(J, fullfile(resultFolder, <span class="s">&quot;judge.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(byItem, fullfile(resultFolder, <span class="s">&quot;pass_rate_by_item.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(bySample, fullfile(resultFolder, <span class="s">&quot;pass_rate_by_sample.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">fig = plotJudge(J, limits);
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;judge.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;judge.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, resultFolder)
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">data/limits.csv</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="matlab/data/limits.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/data/limits.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln">item,label,lower,upper,unit
+</span><span class="ln">diameter,直径,9.95,10.05,mm
+</span><span class="ln">resistance,抵抗,98,102,Ω
+</span><span class="ln">mass,質量,,25.0,g
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">data/measurements.csv</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/data/measurements.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/data/measurements.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln">sample,diameter,resistance,mass
+</span><span class="ln">S01,10.01,100.2,24.1
+</span><span class="ln">S02,9.97,99.1,24.6
+</span><span class="ln">S03,10.06,100.8,24.3
+</span><span class="ln">S04,10.00,97.6,24.9
+</span><span class="ln">S05,9.95,101.4,25.0
+</span><span class="ln">S06,10.02,,24.4
+</span><span class="ln">S07,9.99,100.0,25.3
+</span><span class="ln">S08,10.03,99.7,24.0
+</span></code></pre></div>
+<h3>結果</h3>
+<p><code>main</code> を動かすと、合格でないものが、理由といっしょに一覧になります（MATLAB R2026b で動かした結果）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（合格でないもの）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">    sample        item        value      code                        reason
+</span><span class="ln">    ______    ____________    _____    _________    ________________________________________
+</span><span class="ln"> 
+</span><span class="ln">    &quot;S03&quot;     &quot;diameter&quot;      10.06    &quot;high&quot;       &quot;直径 10.06 mm は、上限 10.05 mm より大きい&quot;
+</span><span class="ln">    &quot;S04&quot;     &quot;resistance&quot;     97.6    &quot;low&quot;        &quot;抵抗 97.6 Ω は、下限 98 Ω より小さい&quot;
+</span><span class="ln">    &quot;S06&quot;     &quot;resistance&quot;      NaN    &quot;missing&quot;    &quot;抵抗を測っていない&quot;
+</span><span class="ln">    &quot;S07&quot;     &quot;mass&quot;           25.3    &quot;high&quot;       &quot;質量 25.3 g は、上限 25 g より大きい&quot;
+</span></code></pre></div>
+<p>測っていない S06 の抵抗は、合格でも不合格でもなく「missing」になります。下限ちょうど・上限ちょうどの値（S05 の直径 9.95 mm と質量 25.0 g）は合格です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（項目ごとの合格率）</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">        item        measured    passed    missing    passRate     low95     high95
+</span><span class="ln">    ____________    ________    ______    _______    ________    _______    _______
+</span><span class="ln"> 
+</span><span class="ln">    &quot;diameter&quot;         8          7          0         0.875     0.52911    0.97758
+</span><span class="ln">    &quot;resistance&quot;       7          6          1       0.85714     0.48687    0.97432
+</span><span class="ln">    &quot;mass&quot;             8          7          0         0.875     0.52911    0.97758
+</span><span class="ln"> 
+</span><span class="ln">全部の項目に合格した試料：4／8（S01・S02・S05・S08）
+</span></code></pre></div>
+<p>直径は 8 個中 7 個が合格なので合格率は 87.5% ですが、95% 信頼区間（ウィルソンの方法）は約 53〜98% です。8 個だけでは、合格率はこれくらいの幅でしかわかりません。</p>
+<p><code>results</code> フォルダーには、判定の一覧・合格率の表（CSV）と、測定値と上限・下限の図（<code>judge.pdf</code>・<code>judge.png</code>）が残ります。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">judgeValue.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/judgeValue.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/judgeValue.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> code = judgeValue(value, lower, upper)
+</span><span class="ln"><span class="c">%JUDGEVALUE 数 1 個を、下限・上限とくらべて判定する</span>
+</span><span class="ln"><span class="c">%   code は &quot;ok&quot;（下限以上・上限以下）、&quot;low&quot;（下限より小さい）、</span>
+</span><span class="ln"><span class="c">%   &quot;high&quot;（上限より大きい）、&quot;missing&quot;（測っていない）のどれか。</span>
+</span><span class="ln"><span class="c">%   片方だけのときは、下限に -Inf、上限に Inf を渡す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   if に並び（ベクトル）を渡すと「全部が当てはまるときだけ」実行されてしまうので、</span>
+</span><span class="ln"><span class="c">%   数は 1 個だけ受け取る。並びは judgeTable を使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    value (<span class="n">1</span>,<span class="n">1</span>) double
+</span><span class="ln">    lower (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonNan}
+</span><span class="ln">    upper (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonNan}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> isnan(value)                 <span class="c">% NaN はどの数とくらべても false になるので、最初に調べる</span>
+</span><span class="ln">    code = <span class="s">&quot;missing&quot;</span>;
+</span><span class="ln"><span class="k">elseif</span> value &lt; lower
+</span><span class="ln">    code = <span class="s">&quot;low&quot;</span>;
+</span><span class="ln"><span class="k">elseif</span> value &gt; upper
+</span><span class="ln">    code = <span class="s">&quot;high&quot;</span>;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    code = <span class="s">&quot;ok&quot;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">judgeTable.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/judgeTable.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/judgeTable.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> J = judgeTable(T, limits, options)
+</span><span class="ln"><span class="c">%JUDGETABLE 測定の表を、項目ごとの下限・上限で判定して、理由つきの表にする</span>
+</span><span class="ln"><span class="c">%   J = judgeTable(T, limits)</span>
+</span><span class="ln"><span class="c">%     T       1 行が 1 試料。sample の列と、項目の列（数）をもつ表</span>
+</span><span class="ln"><span class="c">%     limits  1 行が 1 項目。item・label・lower・upper・unit の列をもつ表</span>
+</span><span class="ln"><span class="c">%             （上限・下限がない所は空にしておく）</span>
+</span><span class="ln"><span class="c">%   J は 1 行が 1 測定。sample・item・value・lower・upper・code・reason の列をもつ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   Method=&quot;loop&quot; は for と if で 1 つずつ、&quot;vector&quot;（既定）はまとめて比べる。</span>
+</span><span class="ln"><span class="c">%   答えは同じで、テストで確かめている。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    T table
+</span><span class="ln">    limits table
+</span><span class="ln">    options.Method (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Method, [<span class="s">&quot;loop&quot;</span> <span class="s">&quot;vector&quot;</span>])} = <span class="s">&quot;vector&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">requireColumns(limits, [<span class="s">&quot;item&quot;</span> <span class="s">&quot;label&quot;</span> <span class="s">&quot;lower&quot;</span> <span class="s">&quot;upper&quot;</span> <span class="s">&quot;unit&quot;</span>], <span class="s">&quot;上限・下限の表&quot;</span>)
+</span><span class="ln">requireColumns(T, [<span class="s">&quot;sample&quot;</span>; limits.item], <span class="s">&quot;測定の表&quot;</span>)
+</span><span class="ln">lower = limits.lower;   lower(isnan(lower)) = -Inf;
+</span><span class="ln">upper = limits.upper;   upper(isnan(upper)) = Inf;
+</span><span class="ln"><span class="k">if</span> any(lower &gt; upper)
+</span><span class="ln">    error(<span class="s">&quot;judgeTable:badLimits&quot;</span>, <span class="s">&quot;「%s」の下限が上限より大きいです。&quot;</span>, limits.item(find(lower &gt; upper, <span class="n">1</span>)))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">nSample = height(T);
+</span><span class="ln">nItem = height(limits);
+</span><span class="ln">V = zeros(nSample, nItem);                  <span class="c">% 行：試料、列：項目</span>
+</span><span class="ln"><span class="k">for</span> j = <span class="n">1</span>:nItem
+</span><span class="ln">    column = T.(limits.item(j));
+</span><span class="ln">    <span class="k">if</span> ~isnumeric(column)
+</span><span class="ln">        error(<span class="s">&quot;judgeTable:notNumber&quot;</span>, <span class="s">&quot;「%s」の列に、数でないものが入っています。&quot;</span>, limits.item(j))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    V(:, j) = column;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> options.Method == <span class="s">&quot;loop&quot;</span>
+</span><span class="ln">    code = strings(nSample, nItem);
+</span><span class="ln">    <span class="k">for</span> i = <span class="n">1</span>:nSample
+</span><span class="ln">        <span class="k">for</span> j = <span class="n">1</span>:nItem
+</span><span class="ln">            code(i, j) = judgeValue(V(i, j), lower(j), upper(j));
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    code = repmat(<span class="s">&quot;ok&quot;</span>, nSample, nItem);
+</span><span class="ln">    code(V &lt; lower.&#x27;) = <span class="s">&quot;low&quot;</span>;              <span class="c">% 横 1 列に直した下限と、列ごとに比べる</span>
+</span><span class="ln">    code(V &gt; upper.&#x27;) = <span class="s">&quot;high&quot;</span>;
+</span><span class="ln">    code(isnan(V)) = <span class="s">&quot;missing&quot;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 試料 1 の全項目、試料 2 の全項目、… の順に、縦 1 列へ並べる</span>
+</span><span class="ln">[j, i] = ndgrid(<span class="n">1</span>:nItem, <span class="n">1</span>:nSample);
+</span><span class="ln">i = i(:);
+</span><span class="ln">j = j(:);
+</span><span class="ln">at = sub2ind([nSample nItem], i, j);
+</span><span class="ln">J = table(string(T.sample(i)), limits.item(j), V(at), lower(j), upper(j), code(at), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;sample&quot;</span> <span class="s">&quot;item&quot;</span> <span class="s">&quot;value&quot;</span> <span class="s">&quot;lower&quot;</span> <span class="s">&quot;upper&quot;</span> <span class="s">&quot;code&quot;</span>]);
+</span><span class="ln">J.reason = strings(height(J), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:height(J)
+</span><span class="ln">    J.reason(k) = describe(J(k, :), limits.label(j(k)), limits.unit(j(k)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> text = describe(row, label, unit)
+</span><span class="ln"><span class="c">% 判定の記号を、読んでわかる文に直す（switch：1 つの値を、いくつかの候補とくらべる）</span>
+</span><span class="ln"><span class="k">switch</span> row.code
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;ok&quot;</span>
+</span><span class="ln">        text = <span class="s">&quot;&quot;</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;low&quot;</span>
+</span><span class="ln">        text = label + <span class="s">&quot; &quot;</span> + row.value + <span class="s">&quot; &quot;</span> + unit + <span class="s">&quot; は、下限 &quot;</span> + row.lower + <span class="s">&quot; &quot;</span> + unit + <span class="s">&quot; より小さい&quot;</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;high&quot;</span>
+</span><span class="ln">        text = label + <span class="s">&quot; &quot;</span> + row.value + <span class="s">&quot; &quot;</span> + unit + <span class="s">&quot; は、上限 &quot;</span> + row.upper + <span class="s">&quot; &quot;</span> + unit + <span class="s">&quot; より大きい&quot;</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;missing&quot;</span>
+</span><span class="ln">        text = label + <span class="s">&quot;を測っていない&quot;</span>;
+</span><span class="ln">    <span class="k">otherwise</span>
+</span><span class="ln">        error(<span class="s">&quot;judgeTable:unknownCode&quot;</span>, <span class="s">&quot;知らない判定です：%s&quot;</span>, row.code)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> requireColumns(T, names, what)
+</span><span class="ln">lost = setdiff(names, string(T.Properties.VariableNames), <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln"><span class="k">if</span> ~isempty(lost)
+</span><span class="ln">    error(<span class="s">&quot;judgeTable:missingColumn&quot;</span>, <span class="s">&quot;%sに列がありません：%s&quot;</span>, what, join(lost, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">summarizeJudge.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/summarizeJudge.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/summarizeJudge.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> R = summarizeJudge(J, by)
+</span><span class="ln"><span class="c">%SUMMARIZEJUDGE judgeTable の結果を、項目ごと（&quot;item&quot;）か試料ごと（&quot;sample&quot;）に数える</span>
+</span><span class="ln"><span class="c">%   measured 測った数、passed 合格の数、missing 測っていない数、passRate 合格率</span>
+</span><span class="ln"><span class="c">%   low95・high95 は、合格率の 95% 信頼区間（ウィルソンの方法）。</span>
+</span><span class="ln"><span class="c">%   8 個中 7 個が合格でも、本当の合格率は 0.88 とは限らない。数が少ないほど、この幅が広くなる。</span>
+</span><span class="ln"><span class="c">%   測っていないものは、合格率の計算に入れない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    J table
+</span><span class="ln">    by (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(by, [<span class="s">&quot;item&quot;</span> <span class="s">&quot;sample&quot;</span>])}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">names = unique(J.(by), <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln">n = numel(names);
+</span><span class="ln">measured = zeros(n, <span class="n">1</span>);
+</span><span class="ln">passed   = zeros(n, <span class="n">1</span>);
+</span><span class="ln">missing_ = zeros(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    code = J.code(J.(by) == names(k));
+</span><span class="ln">    missing_(k) = nnz(code == <span class="s">&quot;missing&quot;</span>);
+</span><span class="ln">    measured(k) = numel(code) - missing_(k);
+</span><span class="ln">    passed(k)   = nnz(code == <span class="s">&quot;ok&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">z = sqrt(<span class="n">2</span>)*erfinv(<span class="n">0.95</span>);                   <span class="c">% 正規分布の 95% の幅（およそ 1.96）</span>
+</span><span class="ln">p = passed./measured;                       <span class="c">% 1 つも測っていないときは NaN</span>
+</span><span class="ln">center = (p + z^<span class="n">2.</span>/(<span class="n">2</span>*measured))./(<span class="n">1</span> + z^<span class="n">2.</span>/measured);
+</span><span class="ln">half = z./(<span class="n">1</span> + z^<span class="n">2.</span>/measured).*sqrt(p.*(<span class="n">1</span> - p)./measured + z^<span class="n">2.</span>/(<span class="n">4</span>*measured.^<span class="n">2</span>));
+</span><span class="ln">R = table(names, measured, passed, missing_, p, max(center - half, <span class="n">0</span>), min(center + half, <span class="n">1</span>), ...
+</span><span class="ln">    VariableNames=[by <span class="s">&quot;measured&quot;</span> <span class="s">&quot;passed&quot;</span> <span class="s">&quot;missing&quot;</span> <span class="s">&quot;passRate&quot;</span> <span class="s">&quot;low95&quot;</span> <span class="s">&quot;high95&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">gradeScore.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/gradeScore.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/gradeScore.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> name = gradeScore(score, borders, names)
+</span><span class="ln"><span class="c">%GRADESCORE 点数を、いくつかの段階に分ける（段階の数は好きに決められる）</span>
+</span><span class="ln"><span class="c">%   name = gradeScore([85 40 72], [60 80], [&quot;不合格&quot; &quot;合格&quot; &quot;よくできました&quot;])</span>
+</span><span class="ln"><span class="c">%   borders は小さい順の境目。境目ちょうどの点は、上の段階に入る。</span>
+</span><span class="ln"><span class="c">%   names は境目より 1 つ多い。測っていない点（NaN）は &quot;なし&quot; になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    score double
+</span><span class="ln">    borders (<span class="n">1</span>,:) double {mustBeNonempty, mustBeFinite}
+</span><span class="ln">    names (<span class="n">1</span>,:) string
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> any(diff(borders) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;gradeScore:badBorders&quot;</span>, <span class="s">&quot;境目は、小さい順に書いてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(names) ~= numel(borders) + <span class="n">1</span>
+</span><span class="ln">    error(<span class="s">&quot;gradeScore:nameCount&quot;</span>, <span class="s">&quot;境目が %d 個なら、名前は %d 個です。&quot;</span>, numel(borders), numel(borders) + <span class="n">1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">name = repmat(<span class="s">&quot;なし&quot;</span>, size(score));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(score)
+</span><span class="ln">    <span class="k">if</span> isnan(score(k))
+</span><span class="ln">        <span class="k">continue</span>                            <span class="c">% この点は飛ばして、次の k へ</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    level = <span class="n">1</span>;
+</span><span class="ln">    <span class="k">for</span> border = borders
+</span><span class="ln">        <span class="k">if</span> score(k) &lt; border
+</span><span class="ln">            <span class="k">break</span>                           <span class="c">% これより上の境目は、調べなくてよい</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        level = level + <span class="n">1</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    name(k) = names(level);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">findSettled.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/findSettled.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/findSettled.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> [index, value] = findSettled(readings, tolerance, count)
+</span><span class="ln"><span class="c">%FINDSETTLED くり返し読んだ値が落ち着いたのは何回目かを探す</span>
+</span><span class="ln"><span class="c">%   続けて count 回の値の「最大 − 最小」が tolerance 以下になったら、そこで終わる。</span>
+</span><span class="ln"><span class="c">%   index は落ち着いた回の番号、value はその count 回の平均。</span>
+</span><span class="ln"><span class="c">%   最後まで落ち着かなければ、どちらも NaN。</span>
+</span><span class="ln"><span class="c">%   はかりや温度計の値が安定してから記録する、という判断を数で決めるのに使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    readings (:,<span class="n">1</span>) double
+</span><span class="ln">    tolerance (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative}
+</span><span class="ln">    count (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeGreaterThanOrEqual(count, <span class="n">2</span>)}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">index = NaN;
+</span><span class="ln">value = NaN;
+</span><span class="ln">k = count;
+</span><span class="ln"><span class="k">while</span> k &lt;= numel(readings)                  <span class="c">% 何回で終わるか前もってわからないので while</span>
+</span><span class="ln">    window = readings(k-count+<span class="n">1</span>:k);
+</span><span class="ln">    <span class="k">if</span> ~any(isnan(window)) &amp;&amp; max(window) - min(window) &lt;= tolerance
+</span><span class="ln">        index = k;
+</span><span class="ln">        value = mean(window);
+</span><span class="ln">        <span class="k">break</span>                               <span class="c">% 見つかったら、残りは読まない</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    k = k + <span class="n">1</span>;                              <span class="c">% これを忘れると終わらない</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotJudge.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="matlab/plotJudge.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/plotJudge.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="k">function</span> fig = plotJudge(J, limits)
+</span><span class="ln"><span class="c">%PLOTJUDGE 項目ごとに、測った値と上限・下限の線を描く（合格と不合格を色と形で分ける）</span>
+</span><span class="ln"><span class="c">%   J は judgeTable の結果、limits は上限・下限の表。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    J table {mustBeNonempty}
+</span><span class="ln">    limits table {mustBeNonempty}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = height(limits);
+</span><span class="ln">samples = unique(J.sample, <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">16</span> <span class="n">4.5</span>*n], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, n, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    part = J(J.item == limits.item(k), :);
+</span><span class="ln">    x = (<span class="n">1</span>:height(part)).&#x27;;
+</span><span class="ln">    ok = part.code == <span class="s">&quot;ok&quot;</span>;
+</span><span class="ln">    bad = ismember(part.code, [<span class="s">&quot;low&quot;</span> <span class="s">&quot;high&quot;</span>]);
+</span><span class="ln">    ax = nexttile(layout);
+</span><span class="ln">    hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    plot(ax, x(ok), part.value(ok), <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0</span> <span class="n">0.45</span> <span class="n">0.74</span>], MarkerFaceColor=[<span class="n">0</span> <span class="n">0.45</span> <span class="n">0.74</span>])
+</span><span class="ln">    plot(ax, x(bad), part.value(bad), <span class="s">&quot;x&quot;</span>, Color=[<span class="n">0.85</span> <span class="n">0.33</span> <span class="n">0.1</span>], LineWidth=<span class="n">2</span>, MarkerSize=<span class="n">9</span>)
+</span><span class="ln">    <span class="k">for</span> border = [part.lower(<span class="n">1</span>) part.upper(<span class="n">1</span>)]
+</span><span class="ln">        <span class="k">if</span> isfinite(border)
+</span><span class="ln">            yline(ax, border, <span class="s">&quot;--&quot;</span>, Color=[<span class="n">0.4</span> <span class="n">0.4</span> <span class="n">0.4</span>])
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    <span class="k">for</span> lost = x(part.code == <span class="s">&quot;missing&quot;</span>).&#x27;
+</span><span class="ln">        xline(ax, lost, <span class="s">&quot;:&quot;</span>, <span class="s">&quot;なし&quot;</span>, LabelVerticalAlignment=<span class="s">&quot;middle&quot;</span>, LabelOrientation=<span class="s">&quot;horizontal&quot;</span>)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    range = [part.value; part.lower(<span class="n">1</span>); part.upper(<span class="n">1</span>)];
+</span><span class="ln">    range = range(isfinite(range));
+</span><span class="ln">    margin = max(<span class="n">0.1</span>*(max(range) - min(range)), eps(max(abs(range))));
+</span><span class="ln">    ylim(ax, [min(range)-margin max(range)+margin])
+</span><span class="ln">    xlim(ax, [<span class="n">0.5</span> height(part)+<span class="n">0.5</span>])
+</span><span class="ln">    xticks(ax, x)
+</span><span class="ln">    ylabel(ax, limits.label(k) + <span class="s">&quot; [&quot;</span> + limits.unit(k) + <span class="s">&quot;]&quot;</span>)
+</span><span class="ln">    grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    <span class="k">if</span> k == n
+</span><span class="ln">        xticklabels(ax, samples)
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        xticklabels(ax, [])
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">title(layout, <span class="s">&quot;●：合格、×：不合格、破線：上限・下限&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>, FontSize=<span class="n">10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の答え、境目ちょうどの値、2通りの書き方の答えが同じになること、まちがった表などを確かめます（<code>runtests(&quot;tests&quot;)</code>）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testJudge.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="matlab/tests/testJudge.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/matlab/tests/testJudge.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code12"><span class="ln"><span class="k">function</span> tests = testJudge
+</span><span class="ln"><span class="c">%TESTJUDGE 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">read = @(name) readtable(fullfile(root, <span class="s">&quot;data&quot;</span>, name), TextType=<span class="s">&quot;string&quot;</span>, Encoding=<span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln">testCase.TestData.T = read(<span class="s">&quot;measurements.csv&quot;</span>);
+</span><span class="ln">testCase.TestData.limits = read(<span class="s">&quot;limits.csv&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の答え ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoJudge(testCase)
+</span><span class="ln">code = arrayfun(@(s) judgeValue(s, <span class="n">60</span>, Inf), [<span class="n">85</span> <span class="n">40</span> <span class="n">72</span>]);
+</span><span class="ln">verifyEqual(testCase, code, [<span class="s">&quot;ok&quot;</span> <span class="s">&quot;low&quot;</span> <span class="s">&quot;ok&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoGrade(testCase)
+</span><span class="ln">names = [<span class="s">&quot;不合格&quot;</span> <span class="s">&quot;合格&quot;</span> <span class="s">&quot;よくできました&quot;</span>];
+</span><span class="ln">verifyEqual(testCase, gradeScore([<span class="n">85</span> <span class="n">75</span> <span class="n">50</span>], [<span class="n">60</span> <span class="n">80</span>], names), [<span class="s">&quot;よくできました&quot;</span> <span class="s">&quot;合格&quot;</span> <span class="s">&quot;不合格&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoLoops(testCase)
+</span><span class="ln">s = <span class="n">0</span>;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">100</span>
+</span><span class="ln">    s = s + k;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, s, <span class="n">5050</span>)
+</span><span class="ln">verifyEqual(testCase, find(mod(<span class="n">1</span>:<span class="n">10</span>, <span class="n">3</span>) == <span class="n">0</span>), [<span class="n">3</span> <span class="n">6</span> <span class="n">9</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 境目 ----</span>
+</span><span class="ln"><span class="k">function</span> testBorderBelongsToPass(testCase)
+</span><span class="ln">verifyEqual(testCase, judgeValue(<span class="n">60</span>, <span class="n">60</span>, <span class="n">80</span>), <span class="s">&quot;ok&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, judgeValue(<span class="n">80</span>, <span class="n">60</span>, <span class="n">80</span>), <span class="s">&quot;ok&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, judgeValue(<span class="n">80.001</span>, <span class="n">60</span>, <span class="n">80</span>), <span class="s">&quot;high&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, judgeValue(NaN, <span class="n">60</span>, <span class="n">80</span>), <span class="s">&quot;missing&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, gradeScore([<span class="n">59.9</span> <span class="n">60</span> <span class="n">80</span> NaN], [<span class="n">60</span> <span class="n">80</span>], [<span class="s">&quot;C&quot;</span> <span class="s">&quot;B&quot;</span> <span class="s">&quot;A&quot;</span>]), [<span class="s">&quot;C&quot;</span> <span class="s">&quot;B&quot;</span> <span class="s">&quot;A&quot;</span> <span class="s">&quot;なし&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 表の判定 ----</span>
+</span><span class="ln"><span class="k">function</span> testLoopAndVectorAgree(testCase)
+</span><span class="ln">limits = testCase.TestData.limits;
+</span><span class="ln">rng(<span class="n">1</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">T = table(<span class="s">&quot;s&quot;</span> + (<span class="n">1</span>:<span class="n">200</span>).&#x27;, <span class="n">10</span> + <span class="n">0.05</span>*randn(<span class="n">200</span>, <span class="n">1</span>), <span class="n">100</span> + <span class="n">2</span>*randn(<span class="n">200</span>, <span class="n">1</span>), <span class="n">24.5</span> + <span class="n">0.5</span>*randn(<span class="n">200</span>, <span class="n">1</span>), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;sample&quot;</span> <span class="s">&quot;diameter&quot;</span> <span class="s">&quot;resistance&quot;</span> <span class="s">&quot;mass&quot;</span>]);
+</span><span class="ln">T.mass(<span class="n">3</span>:<span class="n">7</span>:<span class="k">end</span>) = NaN;
+</span><span class="ln">T.diameter(<span class="n">5</span>) = <span class="n">10.05</span>;                       <span class="c">% ちょうど上限</span>
+</span><span class="ln">verifyEqual(testCase, judgeTable(T, limits, Method=<span class="s">&quot;loop&quot;</span>), judgeTable(T, limits, Method=<span class="s">&quot;vector&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testExampleData(testCase)
+</span><span class="ln">J = judgeTable(testCase.TestData.T, testCase.TestData.limits);
+</span><span class="ln">bad = J(J.code ~= <span class="s">&quot;ok&quot;</span>, :);
+</span><span class="ln">verifyEqual(testCase, bad.sample, [<span class="s">&quot;S03&quot;</span>; <span class="s">&quot;S04&quot;</span>; <span class="s">&quot;S06&quot;</span>; <span class="s">&quot;S07&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, bad.code, [<span class="s">&quot;high&quot;</span>; <span class="s">&quot;low&quot;</span>; <span class="s">&quot;missing&quot;</span>; <span class="s">&quot;high&quot;</span>])
+</span><span class="ln">verifySubstring(testCase, bad.reason(<span class="n">1</span>), <span class="s">&quot;上限 10.05 mm より大きい&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testPassRate(testCase)
+</span><span class="ln">code = [repmat(<span class="s">&quot;ok&quot;</span>, <span class="n">8</span>, <span class="n">1</span>); <span class="s">&quot;low&quot;</span>; <span class="s">&quot;high&quot;</span>; <span class="s">&quot;missing&quot;</span>];
+</span><span class="ln">J = table(repmat(<span class="s">&quot;a&quot;</span>, <span class="n">11</span>, <span class="n">1</span>), code, VariableNames=[<span class="s">&quot;item&quot;</span> <span class="s">&quot;code&quot;</span>]);
+</span><span class="ln">R = summarizeJudge(J, <span class="s">&quot;item&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, [R.measured R.passed R.missing R.passRate], [<span class="n">10</span> <span class="n">8</span> <span class="n">1</span> <span class="n">0.8</span>])
+</span><span class="ln">verifyEqual(testCase, [R.low95 R.high95], [<span class="n">0.4902</span> <span class="n">0.9433</span>], AbsTol=<span class="n">1e-4</span>)   <span class="c">% 10 個中 8 個の区間（Python で別に計算）</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 早く終わる条件 ----</span>
+</span><span class="ln"><span class="k">function</span> testSettled(testCase)
+</span><span class="ln">[index, value] = findSettled([<span class="n">1</span> <span class="n">5</span> <span class="n">9</span> <span class="n">10</span> <span class="n">10</span> <span class="n">10</span> <span class="n">99</span>], <span class="n">0</span>, <span class="n">3</span>);
+</span><span class="ln">verifyEqual(testCase, [index value], [<span class="n">6</span> <span class="n">10</span>])
+</span><span class="ln">index = findSettled([<span class="n">1</span> <span class="n">2</span> NaN <span class="n">2</span> <span class="n">2</span>], <span class="n">0</span>, <span class="n">2</span>);
+</span><span class="ln">verifyEqual(testCase, index, <span class="n">5</span>)
+</span><span class="ln">index = findSettled(<span class="n">1</span>:<span class="n">10</span>, <span class="n">0.5</span>, <span class="n">2</span>);
+</span><span class="ln">verifyTrue(testCase, isnan(index))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testBadInput(testCase)
+</span><span class="ln">T = testCase.TestData.T;
+</span><span class="ln">limits = testCase.TestData.limits;
+</span><span class="ln">verifyError(testCase, @() judgeTable(removevars(T, <span class="s">&quot;mass&quot;</span>), limits), <span class="s">&quot;judgeTable:missingColumn&quot;</span>)
+</span><span class="ln">wrong = limits;
+</span><span class="ln">wrong.lower(<span class="n">1</span>) = <span class="n">11</span>;
+</span><span class="ln">verifyError(testCase, @() judgeTable(T, wrong), <span class="s">&quot;judgeTable:badLimits&quot;</span>)
+</span><span class="ln">T.mass = string(T.mass);
+</span><span class="ln">verifyError(testCase, @() judgeTable(T, limits), <span class="s">&quot;judgeTable:notNumber&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() gradeScore(<span class="n">50</span>, [<span class="n">80</span> <span class="n">60</span>], [<span class="s">&quot;a&quot;</span> <span class="s">&quot;b&quot;</span> <span class="s">&quot;c&quot;</span>]), <span class="s">&quot;gradeScore:badBorders&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() gradeScore(<span class="n">50</span>, [<span class="n">60</span> <span class="n">80</span>], [<span class="s">&quot;a&quot;</span> <span class="s">&quot;b&quot;</span>]), <span class="s">&quot;gradeScore:nameCount&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>MATLAB R2026b で、<code>main</code> と自動テスト 9 個が、全部通ることを確かめました。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="03_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。動画のエディターに出した7つのファイルを、そのまま置いています（1・2行目のコメントだけ足しました）。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_03_octave</code> を現在のフォルダーにして、ファイルの名前（最後の <code>.m</code> は付けない）を打つ。</li><li>動画の最後の形は <code>check3</code> です。読み込むデータのファイルはありません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/count5.m" download><code>count5.m</code></a></td><td>for で 1 から 5 まで順番に表示する</td></tr><tr><td><a href="octave/zunda.m" download><code>zunda.m</code></a></td><td>1 から 100 までの合計を for で求める</td></tr><tr><td><a href="octave/score_check.m" download><code>score_check.m</code></a></td><td>点数が 60 点以上なら合格と表示する（if と else）</td></tr><tr><td><a href="octave/grade.m" download><code>grade.m</code></a></td><td>点数で3段階に分ける（elseif）</td></tr><tr><td><a href="octave/multiple3.m" download><code>multiple3.m</code></a></td><td>1 から 10 のうち、3 の倍数だけを表示する（for の中に if）</td></tr><tr><td><a href="octave/judge.m" download><code>judge.m</code></a></td><td>点数を渡すと、合格か不合格かを返す<strong>関数ファイル</strong></td></tr><tr><td><a href="octave/check3.m" download><code>check3.m</code></a></td><td>3人分の点数を、関数 <code>judge</code> でまとめて判定する。<strong>動画の最後の形</strong></td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">judge.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/judge.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% 点数を渡すと、合格か不合格かを返す関数（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
 </span><span class="ln hl"><span class="k">function</span> result = judge(score)
 </span><span class="ln">    <span class="k">if</span> score &gt;= <span class="n">60</span>
@@ -35,32 +510,21 @@
 </span><span class="ln">    <span class="k">end</span>
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<ul><li><code>function result = judge(score)</code>：<code>judge</code> が名前、<code>score</code> が材料（入力）、<code>result</code> が返す答え（出力）です。</li><li><code>result</code> に入れたものが、答えとして返ります。</li></ul>
-<p>コマンドウィンドウで <code>judge(75)</code> と打つと「合格」、<code>judge(30)</code> と打つと「不合格」が返ります。<code>r = judge(75);</code> のように、返ってきた答えを変数に入れることもできます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">judge(<span class="n">75</span>)
-</span><span class="ln">judge(<span class="n">30</span>)
-</span><span class="ln">r = judge(<span class="n">75</span>);
-</span></code></pre></div>
-<p><code>check3.m</code> は、3人分の点数を <code>judge</code> で順番に判定します。<code>scores(k)</code> は <code>scores</code> の k 番目です（番号は 1 から）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">check3.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="check3.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/check3.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 3人分の点数を、関数 judge でまとめて判定する（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">check3.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/check3.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 3人分の点数を、関数 judge でまとめて判定する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
 </span><span class="ln">scores = [<span class="n">85</span> <span class="n">40</span> <span class="n">72</span>];
 </span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">3</span>
 </span><span class="ln">    disp(judge(scores(k)))
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<p>実行すると「合格」「不合格」「合格」と表示されます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>for で繰り返す（<code>count5.m</code>・<code>zunda.m</code>）</h3>
-<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=39" target="_blank" rel="noopener">▶ 動画の 0:39〜「forで繰り返す」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">count5.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="count5.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/count5.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% for で 1 から 5 まで順番に表示する（説明用の例）</span>
+<p><code>check3</code> を実行すると「合格」「不合格」「合格」と表示されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">count5.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/count5.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% for で 1 から 5 まで順番に表示する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
 </span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">5</span>
 </span><span class="ln">    disp(k)
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<p><code>for k = 1:5</code> で、<code>k</code> に 1, 2, 3, 4, 5 を順番に入れて、<code>end</code> までの中身を実行します。<code>1:5</code> のように刻みを書かないと、1 ずつ増えます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">zunda.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="zunda.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/zunda.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 1 から 100 までの合計を for で求める（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">zunda.m</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button><a class="btn" href="octave/zunda.m" download>ダウンロード</a></div></div><pre><code id="code16"><span class="ln"><span class="c">% 1 から 100 までの合計を for で求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
 </span><span class="ln">s = <span class="n">0</span>;
 </span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">100</span>
@@ -68,10 +532,7 @@
 </span><span class="ln"><span class="k">end</span>
 </span><span class="ln">s
 </span></code></pre></div>
-<ul><li>for の前で一度だけ、合計の箱 <code>s</code> に 0 を入れておきます。</li><li><code>s = s + k</code> の <code>=</code> は「等しい」ではなく「右を計算して、左の箱に入れる」。今の <code>s</code> に <code>k</code> を足して、また <code>s</code> に入れ直します。</li><li>実行すると <code>s = 5050</code>。答えを出すだけなら <code>sum(1:100)</code> の1行でも 5050 になります。</li></ul>
-<h3>if で場合分け（<code>score_check.m</code>・<code>grade.m</code>）</h3>
-<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=205" target="_blank" rel="noopener">▶ 動画の 3:25〜「ifで場合分け」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">score_check.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="score_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/score_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 点数が 60 点以上なら合格と表示する（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">score_check.m</div><div class="code-btns"><button class="btn copy" data-target="code17" type="button">コピー</button><a class="btn" href="octave/score_check.m" download>ダウンロード</a></div></div><pre><code id="code17"><span class="ln"><span class="c">% 点数が 60 点以上なら合格と表示する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
 </span><span class="ln">score = <span class="n">75</span>;
 </span><span class="ln"><span class="k">if</span> score &gt;= <span class="n">60</span>
@@ -80,10 +541,7 @@
 </span><span class="ln">    disp(<span class="s">&#x27;不合格&#x27;</span>)
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<p>表示する文字は、半角のシングルクォート <code>&#x27;</code> で囲みます。3行目を次のように変えると「不合格」になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">3行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button></div></div><pre><code id="code7"><span class="ln">score = <span class="n">50</span>;
-</span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">grade.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="grade.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/grade.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% 点数で3段階に分ける（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">grade.m</div><div class="code-btns"><button class="btn copy" data-target="code18" type="button">コピー</button><a class="btn" href="octave/grade.m" download>ダウンロード</a></div></div><pre><code id="code18"><span class="ln"><span class="c">% 点数で3段階に分ける（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
 </span><span class="ln">score = <span class="n">85</span>;
 </span><span class="ln"><span class="k">if</span> score &gt;= <span class="n">80</span>
@@ -94,10 +552,7 @@
 </span><span class="ln">    disp(<span class="s">&#x27;不合格&#x27;</span>)
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<p>上から順番に調べて、最初に合った所だけを実行します。85 点は「80 点以上」に合うので、その下は調べません。<strong>条件を書く順番</strong>が大事です。</p>
-<h3>for と if を組み合わせる（<code>multiple3.m</code>）</h3>
-<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=310" target="_blank" rel="noopener">▶ 動画の 5:10〜「forとifを組み合わせる」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">multiple3.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="multiple3.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=03/multiple3.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 1 から 10 のうち、3 の倍数だけを表示する（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">multiple3.m</div><div class="code-btns"><button class="btn copy" data-target="code19" type="button">コピー</button><a class="btn" href="octave/multiple3.m" download>ダウンロード</a></div></div><pre><code id="code19"><span class="ln"><span class="c">% 1 から 10 のうち、3 の倍数だけを表示する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 3本目「繰り返しと条件分岐」</span>
 </span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">10</span>
 </span><span class="ln">    <span class="k">if</span> mod(k, <span class="n">3</span>) == <span class="n">0</span>
@@ -105,24 +560,47 @@
 </span><span class="ln">    <span class="k">end</span>
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<p><code>mod(k, 3)</code> は k を 3 で割った余りです。余りが 0 なら 3 で割り切れます。内側の <code>end</code> が if の終わり、外側の <code>end</code> が for の終わりです。実行すると 3、6、9 が表示されます。</p>
-<h2 id="s4">比べる記号</h2>
-<ul><li><code>&gt;</code> より大きい　<code>&lt;</code> より小さい　<code>&gt;=</code> 以上　<code>&lt;=</code> 以下　<code>==</code> 等しい　<code>~=</code> 等しくない</li><li><code>=</code> 1つは「箱に入れる」、<code>==</code> 2つは「等しいか比べる」です。</li></ul>
-<h2 id="s5">MATLAB と Octave の違い</h2>
+<h3>MATLAB との違い</h3>
 <ul><li>等しいかを比べるつもりで <code>if score = 60</code> と書くと、MATLAB ではエラーになります。GNU Octave 11.3 では警告が出るだけで動いてしまいますが、これは比べているのではなく、<code>score</code> に 60 を入れています。等しいかを比べるときは <code>==</code> を使います。</li><li><code>judge(75)</code> の答えは、MATLAB では <code>ans = &#x27;合格&#x27;</code>（動画の画面）、Octave では <code>ans = 合格</code> と表示されます。中身は同じ文字です。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">正しい書き方（等しいかを比べる）</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">score = <span class="n">60</span>;
+<p>MATLAB も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間までブラウザーで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章</h2>
+<p>ここで名前を出すファイル（<code>count5.m</code> など）は、上の「無料で試したい人」の方に入っています。MATLAB でもそのまま動きます。</p>
+<h3>for で繰り返す（<code>count5.m</code>・<code>zunda.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=39" target="_blank" rel="noopener">▶ 動画の 0:39〜「forで繰り返す」</a></p>
+<p><code>for k = 1:5</code> で、<code>k</code> に 1, 2, 3, 4, 5 を順番に入れて、<code>end</code> までの中身を実行します。<code>1:5</code> のように刻みを書かないと、1 ずつ増えます。</p>
+<ul><li>合計を求めるときは、for の前で一度だけ、合計の箱 <code>s</code> に 0 を入れておきます。</li><li><code>s = s + k</code> の <code>=</code> は「等しい」ではなく「右を計算して、左の箱に入れる」。今の <code>s</code> に <code>k</code> を足して、また <code>s</code> に入れ直します。</li><li><code>zunda.m</code> を実行すると <code>s = 5050</code>。答えを出すだけなら <code>sum(1:100)</code> の1行でも 5050 になります。</li></ul>
+<h3>if で場合分け（<code>score_check.m</code>・<code>grade.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=205" target="_blank" rel="noopener">▶ 動画の 3:25〜「ifで場合分け」</a></p>
+<p>表示する文字は、半角のシングルクォート <code>&#x27;</code> で囲みます。<code>score_check.m</code> の3行目を次のように変えると「不合格」になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">3行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code20" type="button">コピー</button></div></div><pre><code id="code20"><span class="ln">score = <span class="n">50</span>;
+</span></code></pre></div>
+<p><code>grade.m</code> の <code>elseif</code> は、上から順番に調べて、最初に合った所だけを実行します。85 点は「80 点以上」に合うので、その下は調べません。<strong>条件を書く順番</strong>が大事です。</p>
+<h3>for と if を組み合わせる（<code>multiple3.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=310" target="_blank" rel="noopener">▶ 動画の 5:10〜「forとifを組み合わせる」</a></p>
+<p><code>mod(k, 3)</code> は k を 3 で割った余りです。余りが 0 なら 3 で割り切れます。内側の <code>end</code> が if の終わり、外側の <code>end</code> が for の終わりです。実行すると 3、6、9 が表示されます。</p>
+<h3>関数を作る（<code>judge.m</code>・<code>check3.m</code>）</h3>
+<p class="time"><a href="https://youtu.be/Dw0a0Rasfn4?t=357" target="_blank" rel="noopener">▶ 動画の 5:57〜「関数を作る」</a></p>
+<p><code>judge.m</code> は関数のファイルです。<strong>ファイルの名前と関数の名前をそろえて</strong>（<code>judge.m</code> と <code>judge</code>）、現在のフォルダーに保存します。</p>
+<ul><li><code>function result = judge(score)</code>：<code>judge</code> が名前、<code>score</code> が材料（入力）、<code>result</code> が返す答え（出力）です。</li><li><code>result</code> に入れたものが、答えとして返ります。</li><li><code>check3.m</code> は、3人分の点数を <code>judge</code> で順番に判定します。<code>scores(k)</code> は <code>scores</code> の k 番目です（番号は 1 から）。</li></ul>
+<p>コマンドウィンドウで <code>judge(75)</code> と打つと「合格」、<code>judge(30)</code> と打つと「不合格」が返ります。<code>r = judge(75);</code> のように、返ってきた答えを変数に入れることもできます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code21" type="button">コピー</button></div></div><pre><code id="code21"><span class="ln">judge(<span class="n">75</span>)
+</span><span class="ln">judge(<span class="n">30</span>)
+</span><span class="ln">r = judge(<span class="n">75</span>);
+</span></code></pre></div>
+<h2 id="s3">比べる記号</h2>
+<ul><li><code>&gt;</code> より大きい　<code>&lt;</code> より小さい　<code>&gt;=</code> 以上　<code>&lt;=</code> 以下　<code>==</code> 等しい　<code>~=</code> 等しくない</li><li><code>=</code> 1つは「箱に入れる」、<code>==</code> 2つは「等しいか比べる」です。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">正しい書き方（等しいかを比べる）</div><div class="code-btns"><button class="btn copy" data-target="code22" type="button">コピー</button></div></div><pre><code id="code22"><span class="ln">score = <span class="n">60</span>;
 </span><span class="ln"><span class="k">if</span> score == <span class="n">60</span>
 </span><span class="ln">    disp(<span class="s">&#x27;60点ちょうど&#x27;</span>)
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<h2 id="s6">ポイント</h2>
-<ul><li><code>for</code>：繰り返す（<code>end</code> で閉じる）。中の行は右にずらすと見やすくなります。</li><li><code>if</code>：条件で変える（等しいかは <code>==</code>）。<code>elseif</code> は上から順に調べ、最初に合った所だけを実行します。</li><li><code>function</code>：関数を作る（ファイルの名前と関数の名前をそろえる）。</li><li><code>end</code> を1つ忘れるとエラーになります。<code>for</code>・<code>if</code> の数と <code>end</code> の数を数えましょう。</li></ul>
-<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
-<ul><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：前回。コマンドウィンドウ、変数、スクリプトの保存と実行</li></ul>
-<h2 id="s8">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s9">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/for.html" target="_blank" rel="noopener">for</a>・<a href="https://www.mathworks.com/help/matlab/ref/if.html" target="_blank" rel="noopener">if, elseif, else</a>・<a href="https://www.mathworks.com/help/matlab/ref/disp.html" target="_blank" rel="noopener">disp</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.mod.html" target="_blank" rel="noopener">mod</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.sum.html" target="_blank" rel="noopener">sum</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.colon.html" target="_blank" rel="noopener">colon</a>・<a href="https://www.mathworks.com/help/matlab/ref/function.html" target="_blank" rel="noopener">function</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/create-functions-in-files.html" target="_blank" rel="noopener">Create Functions in Files（MATLAB ドキュメント。ファイル名と関数名をそろえること）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/array-comparison-with-relational-operators.html" target="_blank" rel="noopener">Array Comparison with Relational Operators（MATLAB ドキュメント。比べる記号）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.ne.html" target="_blank" rel="noopener">ne（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<h2 id="s4">ポイント</h2>
+<ul><li><code>for</code>：繰り返す（<code>end</code> で閉じる）。中の行は右にずらすと見やすくなります。</li><li><code>if</code>：条件で変える（等しいかは <code>==</code>）。<code>elseif</code> は上から順に調べ、最初に合った所だけを実行します。</li><li><code>function</code>：関数を作る（ファイルの名前と関数の名前をそろえる）。</li><li><code>end</code> を1つ忘れるとエラーになります。<code>for</code>・<code>if</code> の数と <code>end</code> の数を数えましょう。</li><li><code>if</code> に数の並び（ベクトル）を渡すと、<strong>全部が当てはまるときだけ</strong>実行されます。1つずつ調べたいときは、<code>for</code> で取り出してから比べます。</li></ul>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：前回。コマンドウィンドウ、変数、スクリプトの保存と実行</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：条件をまとめて比べて、合うものだけを取り出す（論理インデックス）</li></ul>
+<h2 id="s6">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/for.html" target="_blank" rel="noopener">for</a>・<a href="https://www.mathworks.com/help/matlab/ref/if.html" target="_blank" rel="noopener">if, elseif, else</a>・<a href="https://www.mathworks.com/help/matlab/ref/while.html" target="_blank" rel="noopener">while</a>・<a href="https://www.mathworks.com/help/matlab/ref/switch.html" target="_blank" rel="noopener">switch</a>・<a href="https://www.mathworks.com/help/matlab/ref/break.html" target="_blank" rel="noopener">break</a>・<a href="https://www.mathworks.com/help/matlab/ref/disp.html" target="_blank" rel="noopener">disp</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.mod.html" target="_blank" rel="noopener">mod</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.sum.html" target="_blank" rel="noopener">sum</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.colon.html" target="_blank" rel="noopener">colon</a>・<a href="https://www.mathworks.com/help/matlab/ref/function.html" target="_blank" rel="noopener">function</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/create-functions-in-files.html" target="_blank" rel="noopener">Create Functions in Files（MATLAB ドキュメント。ファイル名と関数名をそろえること）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/array-comparison-with-relational-operators.html" target="_blank" rel="noopener">Array Comparison with Relational Operators（MATLAB ドキュメント。比べる記号）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.ne.html" target="_blank" rel="noopener">ne（MATLAB ドキュメント）</a></li><li><a href="https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm" target="_blank" rel="noopener">Confidence intervals（NIST/SEMATECH e-Handbook 7.2.4.1。割合の信頼区間、ウィルソンの方法）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

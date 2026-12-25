@@ -15,17 +15,422 @@
 <h1>while で収束するまで繰り返す</h1>
 <div class="tags"><span class="tag tA">プログラムの書き方</span><span class="tag tG">方程式・動きの予測</span></div>
 <p class="lead"><code>while</code> で、答えが落ち着く（収束する）まで計算を繰り返す回のコードです。方程式を解くニュートン法を自分で書き、ダイオード回路の式にも使います。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/Gjyf5vnm2Kc" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="26_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">回路の値とダイオードの式は、説明のために選んだ・簡単にしたものです。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>newton_diode.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_26</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>newton_diode</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="newton_diode.m" download><code>newton_diode.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。ダイオード回路の電圧をニュートン法で求めます。</td></tr><tr><td><a href="while_halve.m" download><code>while_halve.m</code></a></td><td><code>while</code> の書き方（1000 を 2 で割り続けて、1 より小さくなるまでの回数）</td></tr><tr><td><a href="newton_sqrt2.m" download><code>newton_sqrt2.m</code></a></td><td>x² − 2 = 0 をニュートン法で解く（手で1回ずつ → <code>while</code> で収束するまで）</td></tr><tr><td><a href="newton_fail.m" download><code>newton_fail.m</code></a></td><td>始める値によってうまくいかない例（傾きが 0、<code>atan</code> で遠ざかる）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません。</p>
-<h2 id="s2">動画の最後の形（<code>newton_diode.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/Gjyf5vnm2Kc" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">回路の値とダイオードの式は、説明のために選んだ・簡単にしたものです。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">ポイント</a></li><li><a href="#s3">この回で使う内容をくわしく説明した回</a></li><li><a href="#s4">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="26_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>ニュートン法を、式がいくつでも・始める値が悪くても使える1つの関数にした版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト9個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li><strong>式と未知数がいくつあっても</strong>使える（傾きのかわりに、傾きの表＝ヤコビ行列を使って <code>J\F</code> で進む）</li><li>傾きの式を書かなくてもよい（差分で計算する）。書けば、そのとおりに使う</li><li>行きすぎたら、一歩を半分、また半分と縮めて、0 からのずれが必ず小さくなるように進む。0 V から始めても収束する</li><li>収束しなかったときは、<strong>理由を言葉で返す</strong>（傾きが 0、上限の回数、どう縮めても進めない、など）</li><li>1回ごとの記録（値・ずれ・動かした量）を表に残す</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_26_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の式を解くときは、下のように関数だけで使える。回路の値を変えるときは、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">未知数が2つの式を解く</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button></div></div><pre><code id="code1"><span class="ln">f = @(x) [x(<span class="n">1</span>)^<span class="n">2</span> + x(<span class="n">2</span>)^<span class="n">2</span> - <span class="n">4</span>      <span class="c">% 0 にしたい式を、縦に並べる</span>
+</span><span class="ln">          x(<span class="n">1</span>)*x(<span class="n">2</span>) - <span class="n">1</span>];
+</span><span class="ln">[x, report] = newtonSolve(f, [<span class="n">2</span>; <span class="n">0.3</span>])   <span class="c">% x は 1.9319 と 0.5176</span>
+</span></code></pre></div>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/newtonSolve.m" download><code>newtonSolve.m</code></a></td><td>ニュートン法で f(x) = 0 を解く関数</td></tr><tr><td><a href="matlab/numericalJacobian.m" download><code>numericalJacobian.m</code></a></td><td>傾きの表を、差分で計算する関数</td></tr><tr><td><a href="matlab/plotNewton.m" download><code>plotNewton.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testNewton.m" download><code>tests/testNewton.m</code></a></td><td>自動テスト（9個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">%% ニュートン法を、式がいくつでも・始める値が悪くても使える形にする（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 動画の例（x^2 - 2、atan、ダイオードの回路）を解き、うまくいかないときは理由を表に残す</span>
+</span><span class="ln"><span class="c">%   2. 未知数が 2 つの回路（ダイオード 2 つ）を解く</span>
+</span><span class="ln"><span class="c">%   3. 始める値を変えて、「ふつうのニュートン法」と「行きすぎを直す版」の回数をくらべる</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の式を解くときは、[x, report] = newtonSolve(f, 始める値) だけで使える。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">Is = <span class="n">1e-12</span>;                       <span class="c">% 逆方向飽和電流 [A]（モデルの値）</span>
+</span><span class="ln hl">Vt = <span class="n">0.02585</span>;                     <span class="c">% 熱電圧 [V]</span>
+</span><span class="ln hl">R  = <span class="n">1000</span>;                        <span class="c">% 抵抗 [Ω]</span>
+</span><span class="ln hl">Vs = <span class="n">5</span>;                           <span class="c">% 電源の電圧 [V]</span>
+</span><span class="ln hl">starts = (<span class="n">0</span>:<span class="n">0.025</span>:<span class="n">1</span>)&#x27;;            <span class="c">% 3 で試す、始める値 [V]</span>
+</span><span class="ln hl">limit  = <span class="n">50</span>;                      <span class="c">% 上限の回数</span>
+</span><span class="ln hl">resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 解く式（0 にしたい形で書く）</span>
+</span><span class="ln">square  = @(x) x^<span class="n">2</span> - <span class="n">2</span>;
+</span><span class="ln">noRoot  = @(x) x^<span class="n">2</span> + <span class="n">1</span>;
+</span><span class="ln">circuit = @(V) (Vs - V)/R - Is*expm1(V/Vt);           <span class="c">% 抵抗の電流 − ダイオードの電流</span>
+</span><span class="ln">slope   = @(V) -<span class="n">1</span>/R - Is/Vt*exp(V/Vt);                <span class="c">% その傾き（省いてもよい）</span>
+</span><span class="ln"><span class="c">% 2 段の回路：電源 -[R]- v(1) -[100 Ω]- v(2)。v(1) と v(2) に、ダイオードが 1 つずつ</span>
+</span><span class="ln">ladder  = @(v) [(Vs - v(<span class="n">1</span>))/R - (v(<span class="n">1</span>) - v(<span class="n">2</span>))/<span class="n">100</span> - Is*expm1(v(<span class="n">1</span>)/Vt)
+</span><span class="ln">                (v(<span class="n">1</span>) - v(<span class="n">2</span>))/<span class="n">100</span> - <span class="n">100</span>*Is*expm1(v(<span class="n">2</span>)/Vt)];
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1・2. いろいろな場合を解いて、表にまとめる</span>
+</span><span class="ln">cases = {
+</span><span class="ln">    <span class="s">&quot;x^2-2（1 から）&quot;</span>,               square,  <span class="n">1</span>,      {}
+</span><span class="ln">    <span class="s">&quot;x^2-2（0 から）&quot;</span>,               square,  <span class="n">0</span>,      {}
+</span><span class="ln">    <span class="s">&quot;x^2+1（答えなし）&quot;</span>,             noRoot,  <span class="n">0.7</span>,    {}
+</span><span class="ln">    <span class="s">&quot;atan（2 から、ふつう）&quot;</span>,        @atan,   <span class="n">2</span>,      {<span class="s">&quot;Damping&quot;</span>, false}
+</span><span class="ln">    <span class="s">&quot;atan（2 から、直す）&quot;</span>,          @atan,   <span class="n">2</span>,      {}
+</span><span class="ln">    <span class="s">&quot;ダイオード（0.6 V から、ふつう）&quot;</span>, circuit, <span class="n">0.6</span>, {<span class="s">&quot;Jacobian&quot;</span>, slope, <span class="s">&quot;Damping&quot;</span>, false}
+</span><span class="ln">    <span class="s">&quot;ダイオード（0 V から、ふつう）&quot;</span>,   circuit, <span class="n">0</span>,   {<span class="s">&quot;Jacobian&quot;</span>, slope, <span class="s">&quot;Damping&quot;</span>, false}
+</span><span class="ln">    <span class="s">&quot;ダイオード（0 V から、直す）&quot;</span>,     circuit, <span class="n">0</span>,   {<span class="s">&quot;Jacobian&quot;</span>, slope}
+</span><span class="ln">    <span class="s">&quot;ダイオード 2 つ（0 V から）&quot;</span>,      ladder,  [<span class="n">0</span>; <span class="n">0</span>], {}
+</span><span class="ln">    };
+</span><span class="ln">n = size(cases, <span class="n">1</span>);
+</span><span class="ln">name = string(cases(:, <span class="n">1</span>));
+</span><span class="ln">answer = strings(n, <span class="n">1</span>);
+</span><span class="ln">iterations = zeros(n, <span class="n">1</span>);
+</span><span class="ln">reason = strings(n, <span class="n">1</span>);
+</span><span class="ln">largestF = zeros(n, <span class="n">1</span>);
+</span><span class="ln">reports = cell(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    [x, reports{k}] = newtonSolve(cases{k, <span class="n">2</span>}, cases{k, <span class="n">3</span>}, cases{k, <span class="n">4</span>}{:}, MaxIterations=limit);
+</span><span class="ln">    <span class="k">if</span> reports{k}.converged
+</span><span class="ln">        answer(k) = join(compose(<span class="s">&quot;%.6f&quot;</span>, x), <span class="s">&quot;, &quot;</span>);
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        answer(k) = <span class="s">&quot;なし&quot;</span>;                            <span class="c">% 途中の値を、答えにしない</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    iterations(k) = reports{k}.iterations;
+</span><span class="ln">    reason(k) = reports{k}.reason;
+</span><span class="ln">    largestF(k) = norm(reports{k}.residual, Inf);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">summary = table(name, answer, iterations, reason, largestF);
+</span><span class="ln">disp(summary)
+</span><span class="ln">disp(reports{<span class="n">8</span>}.history)                              <span class="c">% 0 V から、行きすぎを直しながら進んだ記録</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 始める値を変えて、回数をくらべる</span>
+</span><span class="ln">counts = nan(numel(starts), <span class="n">2</span>);
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(starts)
+</span><span class="ln">    <span class="k">for</span> j = <span class="n">1</span>:<span class="n">2</span>
+</span><span class="ln">        [~, r] = newtonSolve(circuit, starts(i), Jacobian=slope, Damping=(j == <span class="n">2</span>), MaxIterations=limit);
+</span><span class="ln">        <span class="k">if</span> r.converged
+</span><span class="ln">            counts(i, j) = r.iterations;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&quot;%d 通りの始める値のうち、収束したのは、ふつう %d 通り、行きすぎを直す版 %d 通り\n&quot;</span>, ...
+</span><span class="ln">    numel(starts), nnz(~isnan(counts(:, <span class="n">1</span>))), nnz(~isnan(counts(:, <span class="n">2</span>))))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(resultFolder)
+</span><span class="ln">    mkdir(resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(summary, fullfile(resultFolder, <span class="s">&quot;summary.csv&quot;</span>))
+</span><span class="ln">writetable(table(starts, counts(:, <span class="n">1</span>), counts(:, <span class="n">2</span>), VariableNames=[<span class="s">&quot;start_V&quot;</span> <span class="s">&quot;plain&quot;</span> <span class="s">&quot;damped&quot;</span>]), ...
+</span><span class="ln">    fullfile(resultFolder, <span class="s">&quot;starts.csv&quot;</span>))
+</span><span class="ln">picked = [<span class="n">6</span> <span class="n">7</span> <span class="n">8</span>];
+</span><span class="ln">fig = plotNewton(cellfun(@(r) r.history, reports(picked)&#x27;, UniformOutput=false), ...
+</span><span class="ln">    [<span class="s">&quot;0.6 V から&quot;</span> <span class="s">&quot;0 V から&quot;</span> <span class="s">&quot;0 V から（直す）&quot;</span>], starts, counts, limit);
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;newton.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;newton.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;%s に保存しました。\n&quot;</span>, resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">表 summary（表示は簡略化しています）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">name                          answer               iterations  reason         largestF
+</span><span class="ln">x^2-2（1 から）                1.414214                  5     converged      4.4e-16
+</span><span class="ln">x^2-2（0 から）                なし                      0     singular       2
+</span><span class="ln">x^2+1（答えなし）              なし                      9     stuck          1
+</span><span class="ln">atan（2 から、ふつう）          なし                      6     singular       1.57
+</span><span class="ln">atan（2 から、直す）            0.000000                  6     converged      2.7e-28
+</span><span class="ln">ダイオード（0.6 V、ふつう）     0.574147                  6     converged      8.7e-19
+</span><span class="ln">ダイオード（0 V、ふつう）       なし                     50     maxIterations  5.3e+50
+</span><span class="ln">ダイオード（0 V、直す）         0.574147                  9     converged      1.6e-17
+</span><span class="ln">ダイオード 2 つ（0 V）          0.564464, 0.425212        9     converged      9.1e-18
+</span><span class="ln"> 
+</span><span class="ln">41 通りの始める値のうち、収束したのは、ふつう 22 通り、行きすぎを直す版 41 通り
+</span></code></pre></div>
+<ul><li><code>reason</code> は、終わった理由です。<code>converged</code> は収束、<code>singular</code> は傾きが 0（に近い）で進めない、<code>stuck</code> は半分にし続けても良くならない、<code>maxIterations</code> は上限の回数に届いた、という意味です。収束しなかったときの途中の値は、答えの欄に書きません。</li><li><code>largestF</code> は、最後の x を式に入れたときの |f| です。0 に近いかを、答えといっしょに確かめられます。</li><li>ダイオードの回路を 0 V から始めると、ふつうのニュートン法は 1 回目に 5 V へ飛び、50 回では終わりません（動画と同じ）。行きすぎを直すと、9 回で答えに着きます。</li><li>0〜1 V の 41 通りの始める値で試すと、行きすぎを直す版は全部で収束しました。</li><li>2 つのダイオードの答え（0.564464 V と 0.425212 V）は、SciPy で解いた値とも合います。</li></ul>
+<h3>行きすぎの直し方</h3>
+<p>ニュートン法は、接線が 0 になる所まで一気に進みます。始める値が答えから遠いと、進みすぎて、かえって遠ざかることがあります（動画の <code>atan</code> の例）。そこで、進んだ先の |f| が今より小さくなっていなければ、進む量を半分にして、もう一度確かめます。ただし、x² + 1 のように答えがない式では、谷の底で進めなくなります。そのときは、<code>stuck</code> という理由を返します。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">newtonSolve.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/newtonSolve.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/matlab/newtonSolve.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> [x, report] = newtonSolve(f, x0, options)
+</span><span class="ln"><span class="c">%NEWTONSOLVE ニュートン法で f(x) = 0 を解く。式と未知数は、いくつでもよい</span>
+</span><span class="ln"><span class="c">%   x = newtonSolve(f, x0) は、始める値 x0 から探した答えを返す。</span>
+</span><span class="ln"><span class="c">%     未知数が 1 つ：f は 1 つの数を受け取り、1 つの数を返す</span>
+</span><span class="ln"><span class="c">%     未知数が n 個：f は n 行 1 列を受け取り、n 行 1 列（式 n 本の値）を返す</span>
+</span><span class="ln"><span class="c">%   収束しなかったときは、警告を出して、最後の値を返す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   [x, report] = newtonSolve(...) は、警告のかわりに、くわしい結果を構造体で返す。</span>
+</span><span class="ln"><span class="c">%     converged   収束したか（true / false）</span>
+</span><span class="ln"><span class="c">%     reason      &quot;converged&quot;・&quot;maxIterations&quot;（上限の回数）・&quot;singular&quot;（傾きが 0 など）・</span>
+</span><span class="ln"><span class="c">%                 &quot;stuck&quot;（どう縮めても 0 に近づかない）・&quot;notFinite&quot;（値が NaN か Inf）</span>
+</span><span class="ln"><span class="c">%     message     その説明</span>
+</span><span class="ln"><span class="c">%     iterations  くり返した回数</span>
+</span><span class="ln"><span class="c">%     residual    f(x)（0 に近いはず）</span>
+</span><span class="ln"><span class="c">%     history     1 回ごとの記録（値・|f|・動かした量・縮めた割合）の表</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   名前で変えられる設定：</span>
+</span><span class="ln"><span class="c">%     Jacobian       傾きの式。省くと、差分で計算する（numericalJacobian）</span>
+</span><span class="ln"><span class="c">%     StepTolerance  動かす量がこれ以下になったら収束とみなす（はじめは 1e-10）</span>
+</span><span class="ln"><span class="c">%     MaxIterations  上限の回数（はじめは 50）</span>
+</span><span class="ln"><span class="c">%     Damping        行きすぎを直すか（はじめは true）。|f| が小さくならない一歩は、</span>
+</span><span class="ln"><span class="c">%                    半分、また半分と縮めてから進む。false なら動画と同じ、ふつうのニュートン法</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    f (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    x0 (:,<span class="n">1</span>) double {mustBeNonempty, mustBeFinite}
+</span><span class="ln">    options.Jacobian function_handle {mustBeScalarOrEmpty} = function_handle.empty
+</span><span class="ln">    options.StepTolerance (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">1e-10</span>
+</span><span class="ln">    options.MaxIterations (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeInteger} = <span class="n">50</span>
+</span><span class="ln">    options.Damping (<span class="n">1</span>,<span class="n">1</span>) logical = true
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">x = x0;
+</span><span class="ln">F = f(x);
+</span><span class="ln"><span class="k">if</span> ~isequal(size(F), size(x))
+</span><span class="ln">    error(<span class="s">&quot;newtonSolve:sizeMismatch&quot;</span>, <span class="s">&quot;未知数は %d 個ですが、f は %d 行 %d 列を返しました。同じ数の縦の並びにします。&quot;</span>, ...
+</span><span class="ln">        numel(x), size(F, <span class="n">1</span>), size(F, <span class="n">2</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isUsable(F)
+</span><span class="ln">    error(<span class="s">&quot;newtonSolve:badStart&quot;</span>, <span class="s">&quot;始める値での f が、NaN・Inf・複素数のどれかです。始める値を変えてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">rows = zeros(options.MaxIterations + <span class="n">1</span>, numel(x) + <span class="n">4</span>);  <span class="c">% 回数・x・|f|・動かした量・縮めた割合</span>
+</span><span class="ln">rows(<span class="n">1</span>, :) = [<span class="n">0</span> x&#x27; norm(F) NaN NaN];
+</span><span class="ln">n = <span class="n">0</span>;
+</span><span class="ln">reason = <span class="s">&quot;&quot;</span>;
+</span><span class="ln"><span class="k">while</span> reason == <span class="s">&quot;&quot;</span> &amp;&amp; n &lt; options.MaxIterations
+</span><span class="ln">    <span class="k">if</span> isempty(options.Jacobian)
+</span><span class="ln">        J = numericalJacobian(f, x);
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        J = options.Jacobian(x);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    <span class="k">if</span> ~isUsable(J) || rcond(J) &lt; eps
+</span><span class="ln">        reason = <span class="s">&quot;singular&quot;</span>;
+</span><span class="ln">        <span class="k">break</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    step = -J\F;                                      <span class="c">% 接線が 0 になる所まで動く量</span>
+</span><span class="ln">    ratio = <span class="n">1</span>;
+</span><span class="ln">    <span class="k">if</span> norm(step, Inf) &lt;= options.StepTolerance*max(<span class="n">1</span>, norm(x, Inf))
+</span><span class="ln">        reason = <span class="s">&quot;converged&quot;</span>;
+</span><span class="ln">    <span class="k">elseif</span> options.Damping
+</span><span class="ln">        <span class="k">while</span> ~isUsable(f(x + ratio*step)) || norm(f(x + ratio*step)) &gt; (<span class="n">1</span> - <span class="n">1e-4</span>*ratio)*norm(F)
+</span><span class="ln">            ratio = ratio/<span class="n">2</span>;
+</span><span class="ln">            <span class="k">if</span> ratio &lt; <span class="n">2</span>^-<span class="n">30</span>
+</span><span class="ln">                reason = <span class="s">&quot;stuck&quot;</span>;
+</span><span class="ln">                <span class="k">break</span>
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">elseif</span> ~isUsable(f(x + step))
+</span><span class="ln">        reason = <span class="s">&quot;notFinite&quot;</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    <span class="k">if</span> reason == <span class="s">&quot;stuck&quot;</span> || reason == <span class="s">&quot;notFinite&quot;</span>
+</span><span class="ln">        <span class="k">break</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    x = x + ratio*step;
+</span><span class="ln">    F = f(x);
+</span><span class="ln">    n = n + <span class="n">1</span>;
+</span><span class="ln">    rows(n + <span class="n">1</span>, :) = [n x&#x27; norm(F) norm(ratio*step, Inf) ratio];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> reason == <span class="s">&quot;&quot;</span>
+</span><span class="ln">    reason = <span class="s">&quot;maxIterations&quot;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">report.converged  = reason == <span class="s">&quot;converged&quot;</span>;
+</span><span class="ln">report.reason     = reason;
+</span><span class="ln">report.message    = explain(reason, options.MaxIterations);
+</span><span class="ln">report.iterations = n;
+</span><span class="ln">report.residual   = F;
+</span><span class="ln">report.history    = table(rows(<span class="n">1</span>:n+<span class="n">1</span>, <span class="n">1</span>), rows(<span class="n">1</span>:n+<span class="n">1</span>, <span class="n">2</span>:<span class="k">end</span>-<span class="n">3</span>), rows(<span class="n">1</span>:n+<span class="n">1</span>, <span class="k">end</span>-<span class="n">2</span>), rows(<span class="n">1</span>:n+<span class="n">1</span>, <span class="k">end</span>-<span class="n">1</span>), ...
+</span><span class="ln">    rows(<span class="n">1</span>:n+<span class="n">1</span>, <span class="k">end</span>), VariableNames=[<span class="s">&quot;iteration&quot;</span> <span class="s">&quot;x&quot;</span> <span class="s">&quot;normF&quot;</span> <span class="s">&quot;step&quot;</span> <span class="s">&quot;ratio&quot;</span>]);
+</span><span class="ln"><span class="k">if</span> ~report.converged &amp;&amp; nargout &lt; <span class="n">2</span>
+</span><span class="ln">    warning(<span class="s">&quot;newtonSolve:notConverged&quot;</span>, <span class="s">&quot;収束していません：%s&quot;</span>, report.message)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> tf = isUsable(v)
+</span><span class="ln">tf = isreal(v) &amp;&amp; all(isfinite(v), <span class="s">&quot;all&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> text = explain(reason, limit)
+</span><span class="ln"><span class="k">switch</span> reason
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;converged&quot;</span>
+</span><span class="ln">        text = <span class="s">&quot;収束しました。&quot;</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;maxIterations&quot;</span>
+</span><span class="ln">        text = <span class="s">&quot;上限の &quot;</span> + limit + <span class="s">&quot; 回で止めました。始める値を変えるか、上限を増やします。&quot;</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;singular&quot;</span>
+</span><span class="ln">        text = <span class="s">&quot;傾きが 0（または、ほぼ 0）で、次に進めません。始める値を変えます。&quot;</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;stuck&quot;</span>
+</span><span class="ln">        text = <span class="s">&quot;どう縮めても 0 に近づきません。答えがないか、谷の底に入っています。&quot;</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;notFinite&quot;</span>
+</span><span class="ln">        text = <span class="s">&quot;次の値で、f が NaN・Inf・複素数のどれかになりました。Damping を true にするか、始める値を変えます。&quot;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">numericalJacobian.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/numericalJacobian.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/matlab/numericalJacobian.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> J = numericalJacobian(f, x)
+</span><span class="ln"><span class="c">%NUMERICALJACOBIAN f の傾きを、少しずらした値との差で求める（中心差分）</span>
+</span><span class="ln"><span class="c">%   J(i, j) は、「j 番目の未知数を少し動かしたとき、i 番目の式の値がどれだけ変わるか」。</span>
+</span><span class="ln"><span class="c">%   未知数が 1 つなら、ふつうの微分と同じ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   ずらす量が大きすぎると曲がりの影響が出て、小さすぎると引き算で桁が落ちる。</span>
+</span><span class="ln"><span class="c">%   中心差分では、x の大きさの eps^(1/3) 倍（約 6e-6 倍）くらいがちょうどよい。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    f (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeNonempty, mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">for</span> j = numel(x):-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    h = nthroot(eps, <span class="n">3</span>)*max(abs(x(j)), <span class="n">1</span>);
+</span><span class="ln">    d = zeros(size(x));
+</span><span class="ln">    d(j) = h;
+</span><span class="ln">    J(:, j) = (f(x + d) - f(x - d))/(<span class="n">2</span>*h);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotNewton.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/plotNewton.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/matlab/plotNewton.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> fig = plotNewton(histories, names, starts, counts, limit)
+</span><span class="ln"><span class="c">%PLOTNEWTON 0 に近づくようす（左）と、始める値ごとの回数（右）を描く</span>
+</span><span class="ln"><span class="c">%   histories は report.history を並べたセル配列、names はその名前。</span>
+</span><span class="ln"><span class="c">%   counts は、始める値 starts ごとの回数（1 列目：ふつう、2 列目：行きすぎを直す）。</span>
+</span><span class="ln"><span class="c">%   収束しなかった所は NaN にしておくと、線が切れる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    histories (<span class="n">1</span>,:) cell
+</span><span class="ln">    names (<span class="n">1</span>,:) string
+</span><span class="ln">    starts (:,<span class="n">1</span>) double
+</span><span class="ln">    counts (:,<span class="n">2</span>) double
+</span><span class="ln">    limit (<span class="n">1</span>,<span class="n">1</span>) double
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">18</span> <span class="n">8</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">1</span>, <span class="n">2</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">marks = [<span class="s">&quot;o-&quot;</span> <span class="s">&quot;s--&quot;</span> <span class="s">&quot;^-.&quot;</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(histories)
+</span><span class="ln">    H = histories{k};
+</span><span class="ln">    semilogy(ax, H.iteration, max(H.normF, <span class="n">1e-20</span>), marks(mod(k-<span class="n">1</span>, <span class="n">3</span>) + <span class="n">1</span>), MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.3</span>)
+</span><span class="ln">    hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold(ax, <span class="s">&quot;off&quot;</span>)
+</span><span class="ln">xlabel(ax, <span class="s">&quot;くり返した回数&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;|f(x)|（0 からのずれ）&quot;</span>)
+</span><span class="ln">legend(ax, names, Location=<span class="s">&quot;northeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">plot(ax, starts, counts(:, <span class="n">1</span>), <span class="s">&quot;s--&quot;</span>, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, MarkerSize=<span class="n">9</span>, LineWidth=<span class="n">1.3</span>)
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">plot(ax, starts, counts(:, <span class="n">2</span>), <span class="s">&quot;o-&quot;</span>, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, MarkerSize=<span class="n">5</span>, LineWidth=<span class="n">1.3</span>)
+</span><span class="ln">hold(ax, <span class="s">&quot;off&quot;</span>)
+</span><span class="ln">yline(ax, limit, <span class="s">&quot;:&quot;</span>, <span class="s">&quot;上限 &quot;</span> + limit + <span class="s">&quot; 回&quot;</span>, HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">ylim(ax, [<span class="n">0</span> <span class="n">1.35</span>*limit])
+</span><span class="ln">xlabel(ax, <span class="s">&quot;始める値 [V]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;収束までの回数&quot;</span>)
+</span><span class="ln">legend(ax, [<span class="s">&quot;ふつうのニュートン法&quot;</span> <span class="s">&quot;行きすぎを直す&quot;</span>], Location=<span class="s">&quot;north&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画と同じ回数で止まるか、手で解ける式の答えと合うか、うまくいかない例で正しい理由を返すかを確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testNewton.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/tests/testNewton.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/matlab/tests/testNewton.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> tests = testNewton
+</span><span class="ln"><span class="c">%TESTNEWTON 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.f  = @(V) (<span class="n">5</span> - V)/<span class="n">1000</span> - <span class="n">1e-12</span>*expm1(V/<span class="n">0.02585</span>);      <span class="c">% 動画の回路</span>
+</span><span class="ln">testCase.TestData.df = @(V) -<span class="n">1</span>/<span class="n">1000</span> - <span class="n">1e-12</span>/<span class="n">0.02585</span>*exp(V/<span class="n">0.02585</span>);
+</span><span class="ln">testCase.TestData.V  = <span class="n">0.5741473391899135</span>;       <span class="c">% ランベルトの W 関数で解いた値（SciPy）</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testSquareRootOfTwo(testCase)
+</span><span class="ln">[x, r] = newtonSolve(@(x) x^<span class="n">2</span> - <span class="n">2</span>, <span class="n">1</span>, Jacobian=@(x) <span class="n">2</span>*x, Damping=false);
+</span><span class="ln">verifyEqual(testCase, x, sqrt(<span class="n">2</span>), AbsTol=<span class="n">1e-14</span>)
+</span><span class="ln">verifyEqual(testCase, r.iterations, <span class="n">5</span>)
+</span><span class="ln">verifyEqual(testCase, r.history.x(<span class="n">2</span>:<span class="n">4</span>), [<span class="n">1.5</span>; <span class="n">1.4167</span>; <span class="n">1.4142</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testDiodeFromVideo(testCase)
+</span><span class="ln">d = testCase.TestData;
+</span><span class="ln">[x, r] = newtonSolve(d.f, <span class="n">0.6</span>, Jacobian=d.df, Damping=false);
+</span><span class="ln">verifyEqual(testCase, x, d.V, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, r.iterations, <span class="n">6</span>)
+</span><span class="ln">[x, r] = newtonSolve(d.f, <span class="n">0</span>, Jacobian=d.df, Damping=false);
+</span><span class="ln">verifyEqual(testCase, r.reason, <span class="s">&quot;maxIterations&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, x, <span class="n">3.7333</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">[x, r] = newtonSolve(d.f, <span class="n">0</span>, Jacobian=d.df, Damping=false, MaxIterations=<span class="n">200</span>);
+</span><span class="ln">verifyEqual(testCase, r.iterations, <span class="n">177</span>)
+</span><span class="ln">verifyEqual(testCase, x, d.V, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 行きすぎを直す ----</span>
+</span><span class="ln"><span class="k">function</span> testDampingHelps(testCase)
+</span><span class="ln">d = testCase.TestData;
+</span><span class="ln">[x, r] = newtonSolve(d.f, <span class="n">0</span>, Jacobian=d.df);
+</span><span class="ln">verifyEqual(testCase, x, d.V, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyLessThan(testCase, r.iterations, <span class="n">20</span>)
+</span><span class="ln">verifyLessThan(testCase, max(diff(r.history.normF(<span class="n">1</span>:<span class="k">end</span>-<span class="n">2</span>))), <span class="n">0</span>)        <span class="c">% |f| が毎回小さくなる</span>
+</span><span class="ln">[x, r] = newtonSolve(@atan, <span class="n">2</span>);
+</span><span class="ln">verifyTrue(testCase, r.converged)
+</span><span class="ln">verifyEqual(testCase, x, <span class="n">0</span>, AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 未知数が 2 つ ----</span>
+</span><span class="ln"><span class="k">function</span> testCircleAndHyperbola(testCase)
+</span><span class="ln">f = @(x) [x(<span class="n">1</span>)^<span class="n">2</span> + x(<span class="n">2</span>)^<span class="n">2</span> - <span class="n">4</span>; x(<span class="n">1</span>)*x(<span class="n">2</span>) - <span class="n">1</span>];
+</span><span class="ln">x = newtonSolve(f, [<span class="n">2</span>; <span class="n">0.3</span>]);
+</span><span class="ln">verifyEqual(testCase, x, [sqrt(<span class="n">6</span>) + sqrt(<span class="n">2</span>); sqrt(<span class="n">6</span>) - sqrt(<span class="n">2</span>)]/<span class="n">2</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTwoDiodes(testCase)
+</span><span class="ln">f = @(v) [(<span class="n">5</span> - v(<span class="n">1</span>))/<span class="n">1000</span> - (v(<span class="n">1</span>) - v(<span class="n">2</span>))/<span class="n">100</span> - <span class="n">1e-12</span>*expm1(v(<span class="n">1</span>)/<span class="n">0.02585</span>)
+</span><span class="ln">          (v(<span class="n">1</span>) - v(<span class="n">2</span>))/<span class="n">100</span> - <span class="n">1e-10</span>*expm1(v(<span class="n">2</span>)/<span class="n">0.02585</span>)];
+</span><span class="ln">x = newtonSolve(f, [<span class="n">0</span>; <span class="n">0</span>]);
+</span><span class="ln">verifyEqual(testCase, x, [<span class="n">0.56446361</span>; <span class="n">0.42521202</span>], AbsTol=<span class="n">1e-8</span>)         <span class="c">% SciPy の root で解いた値</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testLinearNeedsTwoSteps(testCase)
+</span><span class="ln">A = [<span class="n">2</span> <span class="n">1</span> -<span class="n">1</span>; -<span class="n">3</span> -<span class="n">1</span> <span class="n">2</span>; -<span class="n">2</span> <span class="n">1</span> <span class="n">2</span>];                                          <span class="c">% 13 本目の 3 本の式</span>
+</span><span class="ln">b = [<span class="n">8</span>; -<span class="n">11</span>; -<span class="n">3</span>];
+</span><span class="ln">[x, r] = newtonSolve(@(x) A*x - b, zeros(<span class="n">3</span>, <span class="n">1</span>), Jacobian=@(x) A);
+</span><span class="ln">verifyEqual(testCase, x, [<span class="n">2</span>; <span class="n">3</span>; -<span class="n">1</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, r.iterations, <span class="n">2</span>)                                  <span class="c">% 1 回で着き、2 回目で動かないと確かめる</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNumericalJacobian(testCase)
+</span><span class="ln">J = numericalJacobian(@(x) [x(<span class="n">1</span>)^<span class="n">2</span>*x(<span class="n">2</span>); sin(x(<span class="n">1</span>)) + exp(x(<span class="n">2</span>))], [<span class="n">1</span>; <span class="n">2</span>]);
+</span><span class="ln">verifyEqual(testCase, J, [<span class="n">4</span> <span class="n">1</span>; cos(<span class="n">1</span>) exp(<span class="n">2</span>)], AbsTol=<span class="n">1e-8</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- うまくいかないときの理由 ----</span>
+</span><span class="ln"><span class="k">function</span> testReasons(testCase)
+</span><span class="ln">[~, r] = newtonSolve(@(x) x^<span class="n">2</span> - <span class="n">2</span>, <span class="n">0</span>, Jacobian=@(x) <span class="n">2</span>*x);
+</span><span class="ln">verifyEqual(testCase, r.reason, <span class="s">&quot;singular&quot;</span>)
+</span><span class="ln">[~, r] = newtonSolve(@(x) x^<span class="n">2</span> + <span class="n">1</span>, <span class="n">0.7</span>);
+</span><span class="ln">verifyFalse(testCase, r.converged)
+</span><span class="ln">[~, r] = newtonSolve(@(x) sqrt(x) + x - <span class="n">0.01</span>, <span class="n">4</span>, Jacobian=@(x) <span class="n">0.5</span>/sqrt(x) + <span class="n">1</span>, Damping=false);
+</span><span class="ln">verifyEqual(testCase, r.reason, <span class="s">&quot;notFinite&quot;</span>)                            <span class="c">% マイナスへ飛んで、複素数になる</span>
+</span><span class="ln">verifyWarning(testCase, @() newtonSolve(@(x) x^<span class="n">2</span> + <span class="n">1</span>, <span class="n">0.7</span>), <span class="s">&quot;newtonSolve:notConverged&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadInputs(testCase)
+</span><span class="ln">verifyError(testCase, @() newtonSolve(@(x) [x; x], <span class="n">1</span>), <span class="s">&quot;newtonSolve:sizeMismatch&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() newtonSolve(@(x) log(x), <span class="n">0</span>), <span class="s">&quot;newtonSolve:badStart&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（MATLAB R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="26_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_26_octave</code> を現在のフォルダーにして、<code>newton_diode</code> と打つ。読み込むデータはありません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/newton_diode.m" download><code>newton_diode.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。ダイオード回路の電圧をニュートン法で求めます。</td></tr><tr><td><a href="octave/while_halve.m" download><code>while_halve.m</code></a></td><td><code>while</code> の書き方（1000 を 2 で割り続けて、1 より小さくなるまでの回数）</td></tr><tr><td><a href="octave/newton_sqrt2.m" download><code>newton_sqrt2.m</code></a></td><td>x² − 2 = 0 をニュートン法で解く（手で1回ずつ → <code>while</code> で収束するまで）</td></tr><tr><td><a href="octave/newton_fail.m" download><code>newton_fail.m</code></a></td><td>始める値によってうまくいかない例（傾きが 0、<code>atan</code> で遠ざかる）</td></tr></tbody></table>
+<h3>動画の最後の形（<code>newton_diode.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=499" target="_blank" rel="noopener">▶ 動画の 8:19〜「スクリプトにまとめる」</a></p>
 <p>式と傾き、始める値、許すずれ、上限の回数を決めて、<code>while</code> で繰り返します。最後に、<code>if</code> で収束したかを確かめて、<code>fprintf</code> で表示します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">newton_diode.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="newton_diode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/newton_diode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ダイオード回路の電圧をニュートン法で（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">newton_diode.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="octave/newton_diode.m" download>ダウンロード</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% ダイオード回路の電圧をニュートン法で（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」</span>
 </span><span class="ln">Is = <span class="n">1e-12</span>;  Vt = <span class="n">0.02585</span>;  R = <span class="n">1000</span>;  Vs = <span class="n">5</span>;
 </span><span class="ln">h = @(V) (Vs - V) / R - Is * (exp(V / Vt) - <span class="n">1</span>);
@@ -49,14 +454,13 @@
 <h3>0 V から始める</h3>
 <p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「ダイオードの回路で」</a></p>
 <p>6行目を <code>V = 0;</code> にすると、1回目でほぼ 5 V まで飛び、そこから1回に約 0.026 V ずつしか下がらないので、<code>50 回で収束しなかった</code> と出ます（そのあと <code>V</code> と打つと 3.7333）。さらに8行目を <code>nmax = 200;</code> にすると、177 回目で止まって 0.5741 V になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">6行目と8行目を書きかえる</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">V = <span class="n">0</span>;         <span class="c">% 始める値 [V]</span>
+<div class="codebox"><div class="code-head"><div class="code-title">6行目と8行目を書きかえる</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">V = <span class="n">0</span>;         <span class="c">% 始める値 [V]</span>
 </span><span class="ln">nmax = <span class="n">200</span>;    <span class="c">% 上限の回数</span>
 </span></code></pre></div>
 <p>上限で止まった値を、そのまま答えにしてはいけません。最後に収束したかを確かめるのは、このためです。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
 <h3>while の書き方（<code>while_halve.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=65" target="_blank" rel="noopener">▶ 動画の 1:05〜「whileの書き方」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">while_halve.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="while_halve.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/while_halve.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 1000 を 2 で割り続けて、1 より小さくなるまでの回数を数える（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">while_halve.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/while_halve.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 1000 を 2 で割り続けて、1 より小さくなるまでの回数を数える（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」</span>
 </span><span class="ln">x = <span class="n">1000</span>;      <span class="c">% 今の値</span>
 </span><span class="ln">n = <span class="n">0</span>;         <span class="c">% 割った回数</span>
@@ -72,7 +476,7 @@
 <p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=246" target="_blank" rel="noopener">▶ 動画の 4:06〜「whileで収束するまで」</a></p>
 <p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=334" target="_blank" rel="noopener">▶ 動画の 5:34〜「止まらないときのために」</a></p>
 <p>手で1回ずつ進めると <code>1.5000</code>、<code>1.4167</code>、<code>1.4142</code>。<code>while</code> では 5 回で止まり、<code>format long</code> で見ると <code>1.414213562373095</code>、<code>sqrt(2) - x</code> は 0 です。黄色の行の <code>&amp;&amp; n &lt; 50</code> は、動画の「止まらないときのために」で足した、50 回で必ず止める条件です（その前の章では <code>while abs(dx) &gt; 1e-10</code> だけでした）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">newton_sqrt2.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="newton_sqrt2.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/newton_sqrt2.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% x^2 - 2 = 0 をニュートン法で解いて、ルート2 を求める（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">newton_sqrt2.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/newton_sqrt2.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% x^2 - 2 = 0 をニュートン法で解いて、ルート2 を求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」</span>
 </span><span class="ln">f = @(x) x.^<span class="n">2</span> - <span class="n">2</span>;    <span class="c">% 0 にしたい式</span>
 </span><span class="ln">df = @(x) <span class="n">2</span>*x;        <span class="c">% 傾き（f の微分）</span>
@@ -98,7 +502,7 @@
 </span></code></pre></div>
 <h3>うまくいかない例（<code>newton_fail.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/Gjyf5vnm2Kc?t=387" target="_blank" rel="noopener">▶ 動画の 6:27〜「うまくいかない例」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">newton_fail.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="newton_fail.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=26/newton_fail.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% ニュートン法が、始める値によってうまくいかない例（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">newton_fail.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/newton_fail.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% ニュートン法が、始める値によってうまくいかない例（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 26本目「while で収束するまで繰り返す」</span>
 </span><span class="ln"><span class="c">% x^2 - 2 を x = 0 から始めると、傾きが 0 で、0 で割ってしまう</span>
 </span><span class="ln">f = @(x) x.^<span class="n">2</span> - <span class="n">2</span>;
@@ -119,14 +523,16 @@
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
 <p>x² − 2 を <code>x = 0</code> から始めると、傾きが 0 なので <code>dx = -Inf</code>（マイナス無限大）です。<code>atan(x)</code> は 1 から始めると <code>-0.5708</code>、<code>0.1169</code>、<code>-0.0011</code> と 0 に近づき、2 から始めると <code>-3.5357</code>、<code>13.9510</code>、<code>-279.3441</code> と遠ざかります。</p>
-<h2 id="s4">ポイント</h2>
+<h3>MATLAB との違い</h3>
+<p>同じファイルが MATLAB でも動きます。表示される数も、この回の例では同じでした。</p>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">ポイント</h2>
 <ul><li><code>while</code> は、条件が成り立つ間、<code>end</code> までを繰り返します。条件は繰り返す前に毎回確かめるので、最初から成り立たなければ1回も実行しません。何回かかるか先にわからないときに便利です。</li><li>ニュートン法は、今の値でグラフに接線を引き、接線が横軸と交わる所を次の値にします。式は 次の x = 今の x − f(x) ÷ f の傾き（微分）。x² − 2 なら傾きは 2x です。傾きが 0 でない答えのすぐ近くでは、合っている桁の数がおよそ倍ずつ増えます。</li><li>動かす量 <code>dx</code> の大きさ（<code>abs</code> は絶対値）が十分小さくなったら「収束した」として止めます。最初の条件を確かめる前に <code>dx</code> に値が要るので、1 を入れておきます（入れないとエラーになります）。許すずれ（1e-10）は目的に合わせて決めます。</li><li>条件がずっと成り立つと無限ループになります。止まらなくなったら、コマンドウィンドウで Ctrl＋C を押すと止められます。上限の回数（<code>&amp;&amp; n &lt; 50</code>）を決めておくと安心です。<code>&amp;&amp;</code> は「かつ」で、1つずつの条件をつなぎます（左が成り立たなければ、右は調べません）。</li><li>上限で止まったときは、収束していないかもしれません。最後に、<code>dx</code> が十分小さくなったか、値が有限か（<code>NaN</code> や <code>Inf</code> でないか）、元の式に入れて 0 に近いかを確かめます。</li><li>始める値によっては失敗します（x² − 2 を <code>x = 0</code> から始めると傾き 0 で割ってしまう、<code>atan(x)</code> を 2 から始めると遠ざかる）。グラフを描いて、答えの近くから始めます。</li><li><code>fzero</code> は符号が変わる区間を使うなどの工夫がされているので、ふだんは <code>fzero</code> を使い、自分で書くのは仕組みを知るためと考えてください。</li></ul>
-<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s3">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../25/index.html">25本目「ばねの振動を ode45 で解く」</a>：前回</li><li><a href="../19/index.html">19本目「方程式を fzero で解く」</a>：fzero、ダイオード回路の式</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：比べる式、&amp;</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for、if</li></ul>
-<h2 id="s6">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でもそのまま動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s7">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/while.html" target="_blank" rel="noopener">while（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fzero.html" target="_blank" rel="noopener">fzero（MATLAB ドキュメント）</a></li></ul></main>
+<h2 id="s4">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/while.html" target="_blank" rel="noopener">while（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fzero.html" target="_blank" rel="noopener">fzero（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/rcond.html" target="_blank" rel="noopener">rcond（MATLAB ドキュメント。0 に近いと、ほとんど解けない行列）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

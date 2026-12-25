@@ -15,16 +15,533 @@
 <h1>熱の伝わり方を差分法で</h1>
 <div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
 <p class="lead">最初 20 ℃の長さ 10 cm の棒の左の端を 100 ℃、右の端を 20 ℃に保ったとき、棒の温度が時間とともにどう変わるかを、熱伝導方程式と差分法（陽解法）で計算する回です。答え合わせ、時間の刻みと安定条件、右の端を断熱にする方法、行列で解く陰解法まで入っています。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/nWVP_JgsBXM" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="38_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">棒の長さ・熱拡散率 α（1e-4 m²/s）・温度は、説明用の例です。実際の材料で計算するときは、熱伝導率・密度・比熱をデータ集で調べてください（α = 熱伝導率 ÷（密度 × 比熱））。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>heat_rod.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_38</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>heat_rod</code> と打てば動きます。ツールボックスは使いません。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="heat_rod.m" download><code>heat_rod.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。両端を 100 ℃・20 ℃に保ち、1 秒ごとの温度をためて、線のグラフと色の図を描きます。</td></tr><tr><td><a href="heat_explicit.m" download><code>heat_explicit.m</code></a></td><td>最初に書いた形（120 秒後の温度だけを描く）</td></tr><tr><td><a href="heat_check.m" download><code>heat_check.m</code></a></td><td>手で解いた式（フーリエ級数）とくらべて答え合わせ（先に <code>heat_rod.m</code> を呼びます）</td></tr><tr><td><a href="heat_unstable.m" download><code>heat_unstable.m</code></a></td><td>時間の刻み dt を大きくしすぎると、計算が壊れる</td></tr><tr><td><a href="heat_refine.m" download><code>heat_refine.m</code></a></td><td>点の数を 11・21・41 にして、答えとのずれをくらべる</td></tr><tr><td><a href="heat_insulated.m" download><code>heat_insulated.m</code></a></td><td>右の端を断熱にする（熱が出ていかない）</td></tr><tr><td><a href="heat_implicit.m" download><code>heat_implicit.m</code></a></td><td>陰解法（<code>A\T</code> で次の時刻の温度を求める）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません。</p>
-<h2 id="s2">動画の最後の形（<code>heat_rod.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/nWVP_JgsBXM" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">棒の長さ・熱拡散率 α（1e-4 m²/s）・温度は、説明用の例です。実際の材料で計算するときは、熱伝導率・密度・比熱をデータ集で調べてください（α = 熱伝導率 ÷（密度 × 比熱））。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">MATLAB の関数 pdepe</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="38_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>端の条件と計算の方法を選べる1つの関数にまとめて、手で解いた式と MATLAB の <code>pdepe</code> の両方で答え合わせをする版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト11個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>両端の条件を、温度を保つ・断熱・<strong>まわりの空気や水へ熱が逃げる</strong>、から選べる。はじめの温度は、場所の式でもよい</li><li>計算の方法を、陽解法・陰解法・2つの中間（クランク・ニコルソン法）から選べる</li><li>計算が壊れる刻みは、始める前に止めて、使える刻みを知らせる。ありえない温度が出たときも警告する</li><li>手で解いた式と <code>pdepe</code> の答えとくらべる</li><li>点の数と時間の刻みを変えて、ずれがどう小さくなるかを表と図にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_38_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の問題で使うときは、<code>main.m</code> の「設定」（黄色の行）を書きかえる。長さはメートル、時間は秒にそろえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/solveHeat.m" download><code>solveHeat.m</code></a></td><td>棒の温度の変わり方を、差分法で計算する関数</td></tr><tr><td><a href="matlab/exactHeat.m" download><code>exactHeat.m</code></a></td><td>手で解いた式（フーリエ級数）で計算する関数</td></tr><tr><td><a href="matlab/solveHeatPdepe.m" download><code>solveHeatPdepe.m</code></a></td><td>同じ問題を <code>pdepe</code> で解く関数</td></tr><tr><td><a href="matlab/plotHeat.m" download><code>plotHeat.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testHeat.m" download><code>tests/testHeat.m</code></a></td><td>自動テスト（11個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 棒の熱の伝わり方を、いろいろな端の条件と方法で計算する（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 両端の温度を保った棒を計算し、手で解いた式・pdepe とくらべる</span>
+</span><span class="ln"><span class="c">%   2. 右の端を断熱にしたとき、まわりへ熱が逃げるときも計算する</span>
+</span><span class="ln"><span class="c">%   3. 点の数・時間の刻みを変えて、ずれがどう小さくなるかを調べる</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の問題で使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">p.length  = <span class="n">0.1</span>;                                    <span class="c">% 棒の長さ [m]</span>
+</span><span class="ln hl">p.alpha   = <span class="n">1e-4</span>;                                   <span class="c">% 熱拡散率 [m^2/s]（熱伝導率 ÷（密度 × 比熱））</span>
+</span><span class="ln hl">p.initial = <span class="n">20</span>;                                     <span class="c">% はじめの温度 [℃]</span>
+</span><span class="ln hl">p.left    = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;temperature&quot;</span>, <span class="s">&quot;value&quot;</span>, <span class="n">100</span>);
+</span><span class="ln hl">p.right   = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;temperature&quot;</span>, <span class="s">&quot;value&quot;</span>, <span class="n">20</span>);
+</span><span class="ln hl">insulated  = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;insulated&quot;</span>);
+</span><span class="ln hl">convection = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;convection&quot;</span>, <span class="s">&quot;hOverK&quot;</span>, <span class="n">20</span>, <span class="s">&quot;ambient&quot;</span>, <span class="n">20</span>);   <span class="c">% 熱伝達率 ÷ 熱伝導率 [1/m]</span>
+</span><span class="ln"> 
+</span><span class="ln hl">cfg.nodes     = <span class="n">21</span>;                                 <span class="c">% 点の数</span>
+</span><span class="ln hl">cfg.timeStep  = <span class="n">0.1</span>;                                <span class="c">% 時間の刻み [s]</span>
+</span><span class="ln hl">cfg.times     = [<span class="n">10</span> <span class="n">30</span> <span class="n">60</span> <span class="n">120</span>];                     <span class="c">% 図と表に出す時刻 [s]</span>
+</span><span class="ln hl">cfg.nodeList  = [<span class="n">11</span> <span class="n">21</span> <span class="n">41</span> <span class="n">81</span>];                      <span class="c">% 点の数を変えるとき</span>
+</span><span class="ln hl">cfg.stepList  = [<span class="n">5</span> <span class="n">2</span> <span class="n">1</span> <span class="n">0.5</span> <span class="n">0.2</span> <span class="n">0.1</span> <span class="n">0.05</span>];           <span class="c">% 時間の刻みを変えるとき [s]</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 両端の温度を保つ</span>
+</span><span class="ln">R = solveHeat(p, max(cfg.times), Nodes=cfg.nodes, TimeStep=cfg.timeStep, Method=<span class="s">&quot;explicit&quot;</span>, SaveEvery=<span class="n">1</span>);
+</span><span class="ln">[~, columns] = min(abs(R.t&#x27; - cfg.times), [], <span class="n">1</span>);   <span class="c">% 記録した時刻のうち、いちばん近い所</span>
+</span><span class="ln">cfg.times = R.t(columns);
+</span><span class="ln">exact = exactHeat(p, R.x, cfg.times);
+</span><span class="ln">byPdepe = solveHeatPdepe(p, linspace(<span class="n">0</span>, p.length, <span class="n">201</span>), [<span class="n">0</span> cfg.times]);
+</span><span class="ln">middle = (cfg.nodes + <span class="n">1</span>)/<span class="n">2</span>;
+</span><span class="ln">center = table(cfg.times&#x27;, R.T(middle, columns)&#x27;, exact(middle, :)&#x27;, byPdepe(<span class="n">101</span>, <span class="n">2</span>:<span class="k">end</span>)&#x27;, ...
+</span><span class="ln">    max(abs(R.T(:, columns) - exact))&#x27;, VariableNames=[<span class="s">&quot;time_s&quot;</span> <span class="s">&quot;explicit&quot;</span> <span class="s">&quot;byHand&quot;</span> <span class="s">&quot;pdepe&quot;</span> <span class="s">&quot;maxError&quot;</span>]);
+</span><span class="ln">fprintf(<span class="s">&quot;真ん中の温度 [℃]（r = %.2f）\n&quot;</span>, R.r)
+</span><span class="ln">disp(center)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 右の端の条件を変える</span>
+</span><span class="ln">q = p;
+</span><span class="ln">q.right = insulated;
+</span><span class="ln">Q = solveHeat(q, <span class="n">600</span>, Nodes=cfg.nodes, TimeStep=cfg.timeStep, Method=<span class="s">&quot;explicit&quot;</span>);
+</span><span class="ln">atEnd = Q.T(<span class="k">end</span>, :);
+</span><span class="ln">fprintf(<span class="s">&quot;断熱：右の端が 60 ℃になるのは %.1f 秒後、90 ℃になるのは %.1f 秒後\n&quot;</span>, ...
+</span><span class="ln">    Q.t(find(atEnd &gt;= <span class="n">60</span>, <span class="n">1</span>)), Q.t(find(atEnd &gt;= <span class="n">90</span>, <span class="n">1</span>)))
+</span><span class="ln">q.right = convection;
+</span><span class="ln">Q = solveHeat(q, <span class="n">600</span>, Nodes=cfg.nodes, TimeStep=<span class="n">1</span>, Method=<span class="s">&quot;crank-nicolson&quot;</span>);
+</span><span class="ln">reference = solveHeatPdepe(q, linspace(<span class="n">0</span>, p.length, <span class="n">201</span>), [<span class="n">0</span> <span class="n">60</span> <span class="n">600</span>]);
+</span><span class="ln">fprintf(<span class="s">&quot;まわりへ逃げる：右の端は 60 秒後 %.2f ℃（pdepe %.2f ℃）、600 秒後 %.2f ℃（pdepe %.2f ℃）\n\n&quot;</span>, ...
+</span><span class="ln">    Q.T(<span class="k">end</span>, Q.t == <span class="n">60</span>), reference(<span class="k">end</span>, <span class="n">2</span>), Q.T(<span class="k">end</span>, <span class="k">end</span>), reference(<span class="k">end</span>, <span class="n">3</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 細かさとずれ（10 秒後の、いちばん大きいずれ）</span>
+</span><span class="ln"><span class="k">for</span> k = numel(cfg.nodeList):-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    n = cfg.nodeList(k);
+</span><span class="ln">    dx = p.length/(n - <span class="n">1</span>);
+</span><span class="ln">    S = solveHeat(p, <span class="n">10</span>, Nodes=n, TimeStep=<span class="n">0.4</span>*dx^<span class="n">2</span>/p.alpha, SaveEvery=<span class="n">10</span>, Method=<span class="s">&quot;explicit&quot;</span>);   <span class="c">% r = 0.4 にそろえる</span>
+</span><span class="ln">    nodeError(k, <span class="n">1</span>) = max(abs(S.T(:, <span class="k">end</span>) - exactHeat(p, S.x, <span class="n">10</span>)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">byNodes = table(cfg.nodeList&#x27;, nodeError, VariableNames=[<span class="s">&quot;nodes&quot;</span> <span class="s">&quot;maxError&quot;</span>]);
+</span><span class="ln">disp(byNodes)
+</span><span class="ln"> 
+</span><span class="ln">quiet = warning(<span class="s">&quot;off&quot;</span>, <span class="s">&quot;solveHeat:overshoot&quot;</span>);      <span class="c">% わざと悪い始め方もするので、警告を止めておく</span>
+</span><span class="ln">fine = <span class="n">201</span>;
+</span><span class="ln">stepError = zeros(numel(cfg.stepList), <span class="n">3</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(cfg.stepList)
+</span><span class="ln">    common = {<span class="s">&quot;Nodes&quot;</span>, fine, <span class="s">&quot;TimeStep&quot;</span>, cfg.stepList(k), <span class="s">&quot;SaveEvery&quot;</span>, <span class="n">10</span>};
+</span><span class="ln">    S1 = solveHeat(p, <span class="n">10</span>, common{:}, Method=<span class="s">&quot;implicit&quot;</span>);
+</span><span class="ln">    S2 = solveHeat(p, <span class="n">10</span>, common{:}, Method=<span class="s">&quot;crank-nicolson&quot;</span>);
+</span><span class="ln">    S3 = solveHeat(p, <span class="n">10</span>, common{:}, Method=<span class="s">&quot;crank-nicolson&quot;</span>, SoftStart=false);
+</span><span class="ln">    last = [S1.T(:, <span class="k">end</span>) S2.T(:, <span class="k">end</span>) S3.T(:, <span class="k">end</span>)];
+</span><span class="ln">    stepError(k, :) = max(abs(last - exactHeat(p, S1.x, <span class="n">10</span>)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">warning(quiet)
+</span><span class="ln">study = array2table([cfg.stepList&#x27; stepError], VariableNames=[<span class="s">&quot;timeStep&quot;</span> <span class="s">&quot;implicit&quot;</span> <span class="s">&quot;crankNicolson&quot;</span> <span class="s">&quot;noSoftStart&quot;</span>]);
+</span><span class="ln">disp(study)
+</span><span class="ln">longest = (p.length/(fine - <span class="n">1</span>))^<span class="n">2</span>/(<span class="n">2</span>*p.alpha);
+</span><span class="ln">fprintf(<span class="s">&quot;点が %d 個のとき、陽解法で使える刻みは %.5f 秒まで\n&quot;</span>, fine, longest)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writematrix([NaN R.t; R.x R.T], fullfile(cfg.resultFolder, <span class="s">&quot;temperature.csv&quot;</span>))   <span class="c">% 1 行目が時刻、1 列目が場所</span>
+</span><span class="ln">writetable(center, fullfile(cfg.resultFolder, <span class="s">&quot;center.csv&quot;</span>))
+</span><span class="ln">writetable(byNodes, fullfile(cfg.resultFolder, <span class="s">&quot;error_by_nodes.csv&quot;</span>))
+</span><span class="ln">writetable(study, fullfile(cfg.resultFolder, <span class="s">&quot;error_by_timestep.csv&quot;</span>))
+</span><span class="ln">fig = plotHeat(R, exact, cfg.times, study, longest);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;heat.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;heat.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;%s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">真ん中の温度 [℃]（点 21 個、r = 0.4）と、右の端の条件を変えたとき</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">time_s  explicit   byHand    pdepe    maxError
+</span><span class="ln">   10    41.113    41.021   41.021   0.10395
+</span><span class="ln">   30    57.391    57.363   57.363   0.027864
+</span><span class="ln">   60    59.866    59.863   59.863   0.0025945
+</span><span class="ln">  120    60        60       60       1.3051e-05
+</span><span class="ln"> 
+</span><span class="ln">断熱：右の端が 60 ℃になるのは 37.9 秒後、90 ℃になるのは 94.0 秒後
+</span><span class="ln">まわりへ逃げる：右の端は 60 秒後 44.80 ℃（pdepe 44.80 ℃）、600 秒後 46.67 ℃（pdepe 46.67 ℃）
+</span></code></pre></div>
+<ul><li><code>explicit</code> が差分法、<code>byHand</code> が手で解いた式、<code>pdepe</code> が MATLAB の関数の答えです。<code>maxError</code> は、差分法と手で解いた式の、棒全体でいちばん大きいずれです。</li><li>まわりへ熱が逃げるとき（熱伝達率 ÷ 熱伝導率 = 20 /m、まわりが 20 ℃）の落ち着く温度は、手で計算すると 46.67 ℃で、計算と合います。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">細かさとずれ（10 秒後。下の表は点 201 個）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">点の数  いちばん大きいずれ [℃]
+</span><span class="ln">  11       0.41358
+</span><span class="ln">  21       0.10395
+</span><span class="ln">  41       0.026072
+</span><span class="ln">  81       0.0065195
+</span><span class="ln"> 
+</span><span class="ln">刻み [s]   陰解法     中間の方法    中間（始め方の工夫なし）
+</span><span class="ln">   5       5.4686     2.8151        74.385
+</span><span class="ln">   2       2.2605     0.33313       66.684
+</span><span class="ln">   1       1.1349     0.081931      55.207
+</span><span class="ln">  0.5      0.56747    0.020457      37.019
+</span><span class="ln">  0.2      0.22686    0.0033212      9.2391
+</span><span class="ln">  0.1      0.11344    0.00088734     0.45052
+</span><span class="ln">  0.05     0.056753   0.00029734     8.8461e-05
+</span></code></pre></div>
+<ul><li>点を2倍にすると、ずれは約 4 分の 1 になります（r = 0.4 にそろえたとき。動画と同じ）。</li><li>陰解法は、刻みを半分にすると、ずれも約半分です。中間の方法（クランク・ニコルソン法）は、刻みを半分にすると約 4 分の 1 になるので、同じ正確さなら刻みを大きくできます。</li><li>ただし、中間の方法は、はじめに端だけ急に 100 ℃になるような問題では、大きい刻みで始めると温度がぎざぎざに揺れて残ります（右はしの列）。そこで、最初の2回だけ、半分の刻みの陰解法を2回ずつ使って始めます（<code>SoftStart</code>）。</li><li>同じ点 201 個で陽解法を使うには、刻みを 0.00125 秒以下にしなければなりません。それより大きいと、<code>solveHeat</code> は計算を始める前に止まります。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">solveHeat.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/solveHeat.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/matlab/solveHeat.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> R = solveHeat(p, endTime, options)
+</span><span class="ln"><span class="c">%SOLVEHEAT 棒の温度の変わり方を、差分法で計算する</span>
+</span><span class="ln"><span class="c">%   R = solveHeat(p, endTime) は、0 秒から endTime 秒までを計算する。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   p は構造体：</span>
+</span><span class="ln"><span class="c">%     length   棒の長さ [m]          alpha   熱拡散率 [m^2/s]</span>
+</span><span class="ln"><span class="c">%     initial  はじめの温度 [℃]。数か、場所 x [m] の式（@(x) ...）</span>
+</span><span class="ln"><span class="c">%     left, right  端の条件。次のどれか</span>
+</span><span class="ln"><span class="c">%        struct(&quot;type&quot;, &quot;temperature&quot;, &quot;value&quot;, 100)              温度を保つ</span>
+</span><span class="ln"><span class="c">%        struct(&quot;type&quot;, &quot;insulated&quot;)                              断熱（熱が出入りしない）</span>
+</span><span class="ln"><span class="c">%        struct(&quot;type&quot;, &quot;convection&quot;, &quot;hOverK&quot;, 20, &quot;ambient&quot;, 25)</span>
+</span><span class="ln"><span class="c">%            まわりの空気や水に熱が逃げる。hOverK は 熱伝達率÷熱伝導率 [1/m]</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   R は構造体：x 場所 [m]、t 時刻 [s]、T 温度（行が場所、列が時刻）、</span>
+</span><span class="ln"><span class="c">%              r = alpha*dt/dx^2、overshoot ありえない温度になった大きさ [℃]</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   名前で変えられる設定：</span>
+</span><span class="ln"><span class="c">%     Nodes      点の数（はじめは 21）      TimeStep  時間の刻み [s]（はじめは 0.1）</span>
+</span><span class="ln"><span class="c">%     SaveEvery  何秒ごとに残すか（はじめは TimeStep と同じ）</span>
+</span><span class="ln"><span class="c">%     Method     &quot;explicit&quot; 陽解法、&quot;implicit&quot; 陰解法（はじめの設定）、</span>
+</span><span class="ln"><span class="c">%                &quot;crank-nicolson&quot; 2 つの中間（時間の刻みに対して、ずれが小さくなりやすい）</span>
+</span><span class="ln"><span class="c">%     SoftStart  &quot;crank-nicolson&quot; の最初の 2 回だけ、半分の刻みの陰解法にするか</span>
+</span><span class="ln"><span class="c">%                （はじめは true。急な温度の差から始まるときの、ギザギザを防ぐ）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    endTime (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite}
+</span><span class="ln">    options.Nodes (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeGreaterThanOrEqual(options.Nodes, <span class="n">3</span>)} = <span class="n">21</span>
+</span><span class="ln">    options.TimeStep (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">0.1</span>
+</span><span class="ln">    options.SaveEvery (<span class="n">1</span>,<span class="n">1</span>) double = NaN
+</span><span class="ln">    options.Method (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Method, [<span class="s">&quot;explicit&quot;</span> <span class="s">&quot;implicit&quot;</span> <span class="s">&quot;crank-nicolson&quot;</span>])} = <span class="s">&quot;implicit&quot;</span>
+</span><span class="ln">    options.SoftStart (<span class="n">1</span>,<span class="n">1</span>) logical = true
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n  = options.Nodes;
+</span><span class="ln">dt = options.TimeStep;
+</span><span class="ln"><span class="k">if</span> isnan(options.SaveEvery)
+</span><span class="ln">    options.SaveEvery = dt;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">nSteps = wholeNumber(endTime/dt, <span class="s">&quot;endTime&quot;</span>);
+</span><span class="ln">skip   = wholeNumber(options.SaveEvery/dt, <span class="s">&quot;SaveEvery&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">x  = linspace(<span class="n">0</span>, p.length, n)&#x27;;
+</span><span class="ln">dx = x(<span class="n">2</span>) - x(<span class="n">1</span>);
+</span><span class="ln">R.r = p.alpha*dt/dx^<span class="n">2</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 式を「温度の変わる速さ = M*T + g」の形にする（M は 3 本の対角だけのスパース行列） ----</span>
+</span><span class="ln">e = ones(n, <span class="n">1</span>);
+</span><span class="ln">M = spdiags([e -<span class="n">2</span>*e e], -<span class="n">1</span>:<span class="n">1</span>, n, n);
+</span><span class="ln">g = zeros(n, <span class="n">1</span>);
+</span><span class="ln">[M, g] = setEnd(M, g, <span class="n">1</span>, <span class="n">2</span>, p.left, dx);
+</span><span class="ln">[M, g] = setEnd(M, g, n, n - <span class="n">1</span>, p.right, dx);
+</span><span class="ln">M = p.alpha/dx^<span class="n">2</span>*M;
+</span><span class="ln">g = p.alpha/dx^<span class="n">2</span>*g;
+</span><span class="ln"> 
+</span><span class="ln">T = startTemperature(p, x);
+</span><span class="ln">limits = [T; boundaryValue(p.left); boundaryValue(p.right)];   <span class="c">% 温度は、この最小と最大の間のはず</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 時間を進める行列：A*(次の温度) = B*(今の温度) + dt*g ----</span>
+</span><span class="ln">theta = find(options.Method == [<span class="s">&quot;explicit&quot;</span> <span class="s">&quot;crank-nicolson&quot;</span> <span class="s">&quot;implicit&quot;</span>])/<span class="n">2</span> - <span class="n">0.5</span>;   <span class="c">% 0・0.5・1</span>
+</span><span class="ln">longest = <span class="n">1</span>/full(max(-diag(M)));                               <span class="c">% 陽解法で使える、いちばん長い刻み</span>
+</span><span class="ln"><span class="k">if</span> theta == <span class="n">0</span> &amp;&amp; dt &gt; longest*(<span class="n">1</span> + <span class="n">1e-12</span>)
+</span><span class="ln">    error(<span class="s">&quot;solveHeat:unstable&quot;</span>, <span class="s">&quot;陽解法では、刻みを %.4g 秒以下にします（今は %.4g 秒、r = %.2f）。&quot;</span>, longest, dt, R.r)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">B = speye(n) + (<span class="n">1</span> - theta)*dt*M;
+</span><span class="ln">A = decomposition(speye(n) - theta*dt*M);                      <span class="c">% 何度も使うので、先に分解しておく</span>
+</span><span class="ln"> 
+</span><span class="ln">R.x = x;
+</span><span class="ln">R.t = (<span class="n">0</span>:skip:nSteps)*dt;
+</span><span class="ln">R.T = zeros(n, numel(R.t));
+</span><span class="ln">R.T(:, <span class="n">1</span>) = T;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:nSteps
+</span><span class="ln">    <span class="k">if</span> theta == <span class="n">0</span>
+</span><span class="ln">        T = B*T + dt*g;
+</span><span class="ln">    <span class="k">elseif</span> theta == <span class="n">0.5</span> &amp;&amp; options.SoftStart &amp;&amp; k &lt;= <span class="n">2</span>
+</span><span class="ln">        T = A\(A\(T + dt/<span class="n">2</span>*g) + dt/<span class="n">2</span>*g);                       <span class="c">% 半分の刻みの陰解法を 2 回</span>
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        T = A\(B*T + dt*g);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    limits = [min([limits; T]); max([limits; T])];
+</span><span class="ln">    <span class="k">if</span> mod(k, skip) == <span class="n">0</span>
+</span><span class="ln">        R.T(:, k/skip + <span class="n">1</span>) = T;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">first = [startTemperature(p, x); boundaryValue(p.left); boundaryValue(p.right)];
+</span><span class="ln">R.overshoot = max([limits(<span class="n">2</span>) - max(first), min(first) - limits(<span class="n">1</span>), <span class="n">0</span>]);
+</span><span class="ln"><span class="k">if</span> R.overshoot &gt; <span class="n">1e-6</span>*max(<span class="n">1</span>, max(first) - min(first))
+</span><span class="ln">    warning(<span class="s">&quot;solveHeat:overshoot&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;はじめの温度と端の温度の範囲を、%.3g ℃はみ出しました。時間の刻みを小さくしてください。&quot;</span>, R.overshoot)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> [M, g] = setEnd(M, g, k, inner, side, dx)
+</span><span class="ln"><span class="c">% 端の点 k の式を書く。inner はその内どなり</span>
+</span><span class="ln">M(k, :) = <span class="n">0</span>;
+</span><span class="ln"><span class="k">switch</span> side.type
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;temperature&quot;</span>                                         <span class="c">% ずっと同じ温度（変わる速さ 0）</span>
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;insulated&quot;</span>                                           <span class="c">% 外側の見えない点 = 内どなり</span>
+</span><span class="ln">        M(k, [k inner]) = [-<span class="n">2</span> <span class="n">2</span>];
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;convection&quot;</span>                                          <span class="c">% 逃げる熱 = hOverK*(温度 - まわり)</span>
+</span><span class="ln">        M(k, [k inner]) = [-<span class="n">2</span> - <span class="n">2</span>*dx*side.hOverK, <span class="n">2</span>];
+</span><span class="ln">        g(k) = <span class="n">2</span>*dx*side.hOverK*side.ambient;
+</span><span class="ln">    <span class="k">otherwise</span>
+</span><span class="ln">        error(<span class="s">&quot;solveHeat:badEnd&quot;</span>, <span class="s">&quot;端の条件 %s は使えません。&quot;</span>, side.type)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> T = startTemperature(p, x)
+</span><span class="ln"><span class="k">if</span> isa(p.initial, <span class="s">&quot;function_handle&quot;</span>)
+</span><span class="ln">    T = p.initial(x).*ones(size(x));
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    T = p.initial*ones(size(x));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> p.left.type == <span class="s">&quot;temperature&quot;</span>,  T(<span class="n">1</span>)   = p.left.value;  <span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> p.right.type == <span class="s">&quot;temperature&quot;</span>, T(<span class="k">end</span>) = p.right.value; <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> v = boundaryValue(side)
+</span><span class="ln">v = zeros(<span class="n">0</span>, <span class="n">1</span>);
+</span><span class="ln"><span class="k">if</span> side.type == <span class="s">&quot;convection&quot;</span>, v = side.ambient; <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> n = wholeNumber(ratio, name)
+</span><span class="ln">n = round(ratio);
+</span><span class="ln"><span class="k">if</span> n &lt; <span class="n">1</span> || abs(ratio - n) &gt; <span class="n">1e-6</span>*n
+</span><span class="ln">    error(<span class="s">&quot;solveHeat:timeStep&quot;</span>, <span class="s">&quot;%s は、TimeStep でちょうど割り切れる値にします。&quot;</span>, name)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">exactHeat.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/exactHeat.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/matlab/exactHeat.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> T = exactHeat(p, x, t)
+</span><span class="ln"><span class="c">%EXACTHEAT 手で解いた式（フーリエ級数）で、棒の温度を計算する</span>
+</span><span class="ln"><span class="c">%   T = exactHeat(p, x, t) は、行が場所 x [m]、列が時刻 t [s] の温度を返す。</span>
+</span><span class="ln"><span class="c">%   使えるのは、はじめの温度がどこも同じで、左の端の温度を保ち、右の端が</span>
+</span><span class="ln"><span class="c">%   「温度を保つ」か「断熱」のとき。差分法の答え合わせに使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    t (<span class="n">1</span>,:) double {mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> isa(p.initial, <span class="s">&quot;function_handle&quot;</span>) || p.left.type ~= <span class="s">&quot;temperature&quot;</span> ...
+</span><span class="ln">        || ~ismember(p.right.type, [<span class="s">&quot;temperature&quot;</span> <span class="s">&quot;insulated&quot;</span>])
+</span><span class="ln">    error(<span class="s">&quot;exactHeat:notSupported&quot;</span>, <span class="s">&quot;この条件の、手で解いた式は用意していません。solveHeatPdepe とくらべてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = <span class="n">1</span>:<span class="n">1000</span>;                               <span class="c">% 足す項の数</span>
+</span><span class="ln">hot = p.left.value;
+</span><span class="ln"><span class="k">if</span> p.right.type == <span class="s">&quot;temperature&quot;</span>
+</span><span class="ln">    w = n*pi/p.length;
+</span><span class="ln">    steady = hot + (p.right.value - hot)*x/p.length;               <span class="c">% 最後に落ち着く温度（まっすぐな線）</span>
+</span><span class="ln">    c = <span class="n">2.</span>/(n*pi).*((p.initial - hot) - (-<span class="n">1</span>).^n*(p.initial - p.right.value));
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    w = (n - <span class="n">0.5</span>)*pi/p.length;
+</span><span class="ln">    steady = hot*ones(size(x));                                    <span class="c">% 最後は全体が左の端の温度</span>
+</span><span class="ln">    c = <span class="n">2</span>*(p.initial - hot)./((n - <span class="n">0.5</span>)*pi);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T = steady + sin(x*w)*(c&#x27;.*exp(-p.alpha*w&#x27;.^<span class="n">2</span>*t));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">solveHeatPdepe.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/solveHeatPdepe.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/matlab/solveHeatPdepe.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> T = solveHeatPdepe(p, x, t)
+</span><span class="ln"><span class="c">%SOLVEHEATPDEPE 同じ問題を、MATLAB の関数 pdepe で解く</span>
+</span><span class="ln"><span class="c">%   T = solveHeatPdepe(p, x, t) は、行が場所 x [m]、列が時刻 t [s] の温度を返す。</span>
+</span><span class="ln"><span class="c">%   x と t は、どちらも 3 つ以上を小さい順に並べる。p の書き方は solveHeat と同じ。</span>
+</span><span class="ln"><span class="c">%   手で解いた式がない条件（まわりへ熱が逃げるなど）の、答え合わせに使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    x (<span class="n">1</span>,:) double {mustBeFinite}
+</span><span class="ln">    t (<span class="n">1</span>,:) double {mustBeNonnegative}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% pdepe の形：c*(時間での変化) = (場所での変化を、もう一度場所で微分したもの) + s</span>
+</span><span class="ln">equation = @(~, ~, ~, slope) deal(<span class="n">1</span>/p.alpha, slope, <span class="n">0</span>);
+</span><span class="ln"><span class="k">if</span> isa(p.initial, <span class="s">&quot;function_handle&quot;</span>)
+</span><span class="ln">    start = p.initial;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    start = @(~) p.initial;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">options = odeset(RelTol=<span class="n">1e-6</span>, AbsTol=<span class="n">1e-6</span>);
+</span><span class="ln">T = pdepe(<span class="n">0</span>, equation, start, @ends, x, t, options)&#x27;;
+</span><span class="ln"> 
+</span><span class="ln">    <span class="k">function</span> [pl, ql, pr, qr] = ends(~, uLeft, ~, uRight, ~)       <span class="c">% 端の条件は p + q*(温度の傾き) = 0</span>
+</span><span class="ln">        [pl, ql] = one(p.left, uLeft, -<span class="n">1</span>);
+</span><span class="ln">        [pr, qr] = one(p.right, uRight, <span class="n">1</span>);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> [a, b] = one(side, u, direction)
+</span><span class="ln"><span class="k">switch</span> side.type
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;temperature&quot;</span>
+</span><span class="ln">        a = u - side.value;
+</span><span class="ln">        b = <span class="n">0</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;insulated&quot;</span>
+</span><span class="ln">        a = <span class="n">0</span>;
+</span><span class="ln">        b = <span class="n">1</span>;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;convection&quot;</span>
+</span><span class="ln">        a = direction*side.hOverK*(u - side.ambient);
+</span><span class="ln">        b = <span class="n">1</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotHeat.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotHeat.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/matlab/plotHeat.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotHeat(R, exact, times, study, longest)
+</span><span class="ln"><span class="c">%PLOTHEAT 温度の分布（左）・色の図（中）・時間の刻みとずれ（右）を描く</span>
+</span><span class="ln"><span class="c">%   R は solveHeat の戻り値、exact は times [s] での手で解いた温度（列が時刻）。</span>
+</span><span class="ln"><span class="c">%   study は timeStep・implicit・crankNicolson・noSoftStart の列をもつ表（main.m が作る）。</span>
+</span><span class="ln"><span class="c">%   longest は、陽解法で使えるいちばん長い刻み [s]。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    R (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    exact double
+</span><span class="ln">    times (<span class="n">1</span>,:) double
+</span><span class="ln">    study table
+</span><span class="ln">    longest (<span class="n">1</span>,<span class="n">1</span>) double
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">24</span> <span class="n">9</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">1</span>, <span class="n">3</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">cm = R.x*<span class="n">100</span>;
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">colors = lines(numel(times));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(times)
+</span><span class="ln">    [~, j] = min(abs(R.t - times(k)));
+</span><span class="ln">    plot(ax, cm, exact(:, k), <span class="s">&quot;-&quot;</span>, Color=colors(k, :), LineWidth=<span class="n">1.2</span>, DisplayName=times(k) + <span class="s">&quot; 秒&quot;</span>)
+</span><span class="ln">    plot(ax, cm, R.T(:, j), <span class="s">&quot;o&quot;</span>, Color=colors(k, :), MarkerSize=<span class="n">4</span>, HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold(ax, <span class="s">&quot;off&quot;</span>)
+</span><span class="ln">xlabel(ax, <span class="s">&quot;場所 [cm]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;温度 [℃]&quot;</span>)
+</span><span class="ln">title(ax, <span class="s">&quot;点：差分法、線：手で解いた式&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">legend(ax, Location=<span class="s">&quot;southoutside&quot;</span>, NumColumns=<span class="n">2</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">imagesc(ax, cm, R.t, R.T&#x27;)
+</span><span class="ln">axis(ax, <span class="s">&quot;xy&quot;</span>)
+</span><span class="ln">bar_ = colorbar(ax);
+</span><span class="ln">bar_.Label.String = <span class="s">&quot;温度 [℃]&quot;</span>;
+</span><span class="ln">xlabel(ax, <span class="s">&quot;場所 [cm]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">loglog(ax, study.timeStep, study.implicit, <span class="s">&quot;o-&quot;</span>, study.timeStep, study.crankNicolson, <span class="s">&quot;s-&quot;</span>, ...
+</span><span class="ln">    study.timeStep, study.noSoftStart, <span class="s">&quot;x--&quot;</span>, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.3</span>)
+</span><span class="ln">xline(ax, longest, <span class="s">&quot;:&quot;</span>, <span class="s">&quot;陽解法の上限&quot;</span>, LabelHorizontalAlignment=<span class="s">&quot;right&quot;</span>, HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">xlim(ax, [longest/<span class="n">2</span>, <span class="n">2</span>*max(study.timeStep)])
+</span><span class="ln">xlabel(ax, <span class="s">&quot;時間の刻み [s]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;いちばん大きいずれ [℃]&quot;</span>)
+</span><span class="ln">legend(ax, [<span class="s">&quot;陰解法&quot;</span> <span class="s">&quot;中間の方法&quot;</span> <span class="s">&quot;中間（始め方の工夫なし）&quot;</span>], Location=<span class="s">&quot;southoutside&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数、手で解いた式、<code>pdepe</code> のほかに、「両端を断熱にしたら、棒の中の熱の量は変わらない」のような、必ず成り立つはずの決まりでも確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testHeat.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/tests/testHeat.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/matlab/tests/testHeat.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> tests = testHeat
+</span><span class="ln"><span class="c">%TESTHEAT 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">hold100 = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;temperature&quot;</span>, <span class="s">&quot;value&quot;</span>, <span class="n">100</span>);
+</span><span class="ln">hold20  = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;temperature&quot;</span>, <span class="s">&quot;value&quot;</span>, <span class="n">20</span>);
+</span><span class="ln">testCase.TestData.p = struct(<span class="s">&quot;length&quot;</span>, <span class="n">0.1</span>, <span class="s">&quot;alpha&quot;</span>, <span class="n">1e-4</span>, <span class="s">&quot;initial&quot;</span>, <span class="n">20</span>, <span class="s">&quot;left&quot;</span>, hold100, <span class="s">&quot;right&quot;</span>, hold20);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoExplicit(testCase)
+</span><span class="ln">R = solveHeat(testCase.TestData.p, <span class="n">60</span>, Method=<span class="s">&quot;explicit&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, R.r, <span class="n">0.4</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, R.T(<span class="n">1</span>:<span class="n">4</span>, <span class="n">2</span>)&#x27;, [<span class="n">100</span> <span class="n">52</span> <span class="n">20</span> <span class="n">20</span>], AbsTol=<span class="n">1e-10</span>)        <span class="c">% 最初の 0.1 秒の手計算</span>
+</span><span class="ln">verifyEqual(testCase, R.T(<span class="n">11</span>, [<span class="n">101</span> <span class="n">301</span> <span class="n">601</span>]), [<span class="n">41.113</span> <span class="n">57.391</span> <span class="n">59.866</span>], AbsTol=<span class="n">5e-4</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoImplicit(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">R = solveHeat(p, <span class="n">10</span>, TimeStep=<span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, R.T(<span class="n">11</span>, <span class="k">end</span>), <span class="n">40.166</span>, AbsTol=<span class="n">5e-4</span>)
+</span><span class="ln">R = solveHeat(p, <span class="n">10</span>, TimeStep=<span class="n">10</span>);
+</span><span class="ln">verifyEqual(testCase, R.T(<span class="n">11</span>, <span class="k">end</span>), <span class="n">35.815</span>, AbsTol=<span class="n">5e-4</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoInsulated(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">p.right = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;insulated&quot;</span>);
+</span><span class="ln">R = solveHeat(p, <span class="n">100</span>, Method=<span class="s">&quot;explicit&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, R.T(<span class="k">end</span>, [<span class="n">101</span> <span class="n">301</span> <span class="n">601</span>]), [<span class="n">24.046</span> <span class="n">51.505</span> <span class="n">76.860</span>], AbsTol=<span class="n">5e-4</span>)
+</span><span class="ln">verifyEqual(testCase, R.t(find(R.T(<span class="k">end</span>, :) &gt;= <span class="n">60</span>, <span class="n">1</span>)), <span class="n">37.9</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 手で解いた式・pdepe とくらべる ----</span>
+</span><span class="ln"><span class="k">function</span> testMatchesExact(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">R = solveHeat(p, <span class="n">10</span>, Nodes=<span class="n">101</span>, TimeStep=<span class="n">0.05</span>, Method=<span class="s">&quot;crank-nicolson&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, R.T(:, <span class="k">end</span>), exactHeat(p, R.x, <span class="n">10</span>), AbsTol=<span class="n">0.01</span>)
+</span><span class="ln">p.right = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;insulated&quot;</span>);
+</span><span class="ln">R = solveHeat(p, <span class="n">60</span>, Nodes=<span class="n">101</span>, TimeStep=<span class="n">0.1</span>, Method=<span class="s">&quot;crank-nicolson&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, R.T(:, <span class="k">end</span>), exactHeat(p, R.x, <span class="n">60</span>), AbsTol=<span class="n">0.01</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testMatchesPdepe(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">p.right = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;convection&quot;</span>, <span class="s">&quot;hOverK&quot;</span>, <span class="n">20</span>, <span class="s">&quot;ambient&quot;</span>, <span class="n">20</span>);
+</span><span class="ln">R = solveHeat(p, <span class="n">60</span>, Nodes=<span class="n">101</span>, TimeStep=<span class="n">0.1</span>, Method=<span class="s">&quot;crank-nicolson&quot;</span>);
+</span><span class="ln">T = solveHeatPdepe(p, linspace(<span class="n">0</span>, <span class="n">0.1</span>, <span class="n">201</span>), [<span class="n">0</span> <span class="n">30</span> <span class="n">60</span>]);
+</span><span class="ln">verifyEqual(testCase, R.T(<span class="n">1</span>:<span class="n">10</span>:<span class="k">end</span>, <span class="k">end</span>), T(<span class="n">1</span>:<span class="n">20</span>:<span class="k">end</span>, <span class="n">3</span>), AbsTol=<span class="n">0.02</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSteadyConvection(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">p.right = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;convection&quot;</span>, <span class="s">&quot;hOverK&quot;</span>, <span class="n">20</span>, <span class="s">&quot;ambient&quot;</span>, <span class="n">20</span>);
+</span><span class="ln">R = solveHeat(p, <span class="n">5000</span>, TimeStep=<span class="n">10</span>);
+</span><span class="ln">verifyEqual(testCase, R.T(<span class="k">end</span>, <span class="k">end</span>), (<span class="n">100</span> + <span class="n">20</span>*<span class="n">0.1</span>*<span class="n">20</span>)/(<span class="n">1</span> + <span class="n">20</span>*<span class="n">0.1</span>), AbsTol=<span class="n">1e-6</span>)   <span class="c">% 46.67 ℃（手で解いた値）</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 決まりごと ----</span>
+</span><span class="ln"><span class="k">function</span> testInsulatedBarKeepsHeat(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">p.left = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;insulated&quot;</span>);
+</span><span class="ln">p.right = p.left;
+</span><span class="ln">p.initial = @(x) <span class="n">20</span> + <span class="n">80</span>*(x &lt; <span class="n">0.05</span>);
+</span><span class="ln"><span class="k">for</span> method = [<span class="s">&quot;explicit&quot;</span> <span class="s">&quot;implicit&quot;</span> <span class="s">&quot;crank-nicolson&quot;</span>]
+</span><span class="ln">    R = solveHeat(p, <span class="n">50</span>, Method=method);
+</span><span class="ln">    total = trapz(R.x, R.T);                                             <span class="c">% 棒の中の熱に比例する量</span>
+</span><span class="ln">    verifyEqual(testCase, total, total(<span class="n">1</span>)*ones(size(total)), RelTol=<span class="n">1e-10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testErrorOrder(testCase)
+</span><span class="ln">p = testCase.TestData.p;                                                 <span class="c">% なめらかな温度から始める</span>
+</span><span class="ln">p.left.value = <span class="n">0</span>;
+</span><span class="ln">p.right.value = <span class="n">0</span>;
+</span><span class="ln">p.initial = @(x) sin(pi*x/<span class="n">0.1</span>);
+</span><span class="ln">exact = exp(-<span class="n">1e-4</span>*(pi/<span class="n">0.1</span>)^<span class="n">2</span>*<span class="n">10</span>);
+</span><span class="ln">err = zeros(<span class="n">2</span>, <span class="n">2</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">2</span>
+</span><span class="ln">    dt = [<span class="n">2</span> <span class="n">1</span>];
+</span><span class="ln">    A = solveHeat(p, <span class="n">10</span>, Nodes=<span class="n">401</span>, TimeStep=dt(k));
+</span><span class="ln">    B = solveHeat(p, <span class="n">10</span>, Nodes=<span class="n">401</span>, TimeStep=dt(k), Method=<span class="s">&quot;crank-nicolson&quot;</span>, SoftStart=false);
+</span><span class="ln">    err(k, :) = abs([A.T(<span class="n">201</span>, <span class="k">end</span>) B.T(<span class="n">201</span>, <span class="k">end</span>)] - exact);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, err(<span class="n">1</span>, :)./err(<span class="n">2</span>, :), [<span class="n">2</span> <span class="n">4</span>], AbsTol=<span class="n">0.15</span>)          <span class="c">% 刻みを半分にすると、1/2 と 1/4</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testUnstableIsStopped(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">verifyError(testCase, @() solveHeat(p, <span class="n">3</span>, TimeStep=<span class="n">0.15</span>, Method=<span class="s">&quot;explicit&quot;</span>), <span class="s">&quot;solveHeat:unstable&quot;</span>)
+</span><span class="ln">R = solveHeat(p, <span class="n">30</span>, TimeStep=<span class="n">0.125</span>, Method=<span class="s">&quot;explicit&quot;</span>);                 <span class="c">% r = 0.5 ちょうどは大丈夫</span>
+</span><span class="ln">verifyEqual(testCase, max(R.T, [], <span class="s">&quot;all&quot;</span>), <span class="n">100</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testOvershootIsReported(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">f = @() solveHeat(p, <span class="n">10</span>, TimeStep=<span class="n">5</span>, Method=<span class="s">&quot;crank-nicolson&quot;</span>, SoftStart=false);
+</span><span class="ln">R = verifyWarning(testCase, f, <span class="s">&quot;solveHeat:overshoot&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, R.overshoot, <span class="n">36.8</span>, AbsTol=<span class="n">0.1</span>)                     <span class="c">% 136.8 ℃になってしまう</span>
+</span><span class="ln">R = solveHeat(p, <span class="n">10</span>, TimeStep=<span class="n">5</span>, Method=<span class="s">&quot;crank-nicolson&quot;</span>);
+</span><span class="ln">verifyLessThan(testCase, R.overshoot, <span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadInputs(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">verifyError(testCase, @() solveHeat(p, <span class="n">1</span>, TimeStep=<span class="n">0.3</span>), <span class="s">&quot;solveHeat:timeStep&quot;</span>)
+</span><span class="ln">p.right = struct(<span class="s">&quot;type&quot;</span>, <span class="s">&quot;leak&quot;</span>);
+</span><span class="ln">verifyError(testCase, @() solveHeat(p, <span class="n">1</span>), <span class="s">&quot;solveHeat:badEnd&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() exactHeat(p, <span class="n">0.05</span>, <span class="n">1</span>), <span class="s">&quot;exactHeat:notSupported&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（MATLAB R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="38_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_38_octave</code> を現在のフォルダーにして、<code>heat_rod</code> と打つ。パッケージも、読み込むデータもいりません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/heat_rod.m" download><code>heat_rod.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。両端を 100 ℃・20 ℃に保ち、1 秒ごとの温度をためて、線のグラフと色の図を描きます。</td></tr><tr><td><a href="octave/heat_explicit.m" download><code>heat_explicit.m</code></a></td><td>最初に書いた形（120 秒後の温度だけを描く）</td></tr><tr><td><a href="octave/heat_check.m" download><code>heat_check.m</code></a></td><td>手で解いた式（フーリエ級数）とくらべて答え合わせ（先に <code>heat_rod.m</code> を呼びます）</td></tr><tr><td><a href="octave/heat_unstable.m" download><code>heat_unstable.m</code></a></td><td>時間の刻み dt を大きくしすぎると、計算が壊れる</td></tr><tr><td><a href="octave/heat_refine.m" download><code>heat_refine.m</code></a></td><td>点の数を 11・21・41 にして、答えとのずれをくらべる</td></tr><tr><td><a href="octave/heat_insulated.m" download><code>heat_insulated.m</code></a></td><td>右の端を断熱にする（熱が出ていかない）</td></tr><tr><td><a href="octave/heat_implicit.m" download><code>heat_implicit.m</code></a></td><td>陰解法（<code>A\T</code> で次の時刻の温度を求める）</td></tr></tbody></table>
+<h3>動画の最後の形（<code>heat_rod.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=1081" target="_blank" rel="noopener">▶ 動画の 18:01〜「スクリプトにまとめる」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_rod.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="heat_rod.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_rod.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 棒の熱伝導（陽解法）：両端を 100 ℃・20 ℃に保ち、1 秒ごとの温度をためて描く（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_rod.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/heat_rod.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 棒の熱伝導（陽解法）：両端を 100 ℃・20 ℃に保ち、1 秒ごとの温度をためて描く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
 </span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;              <span class="c">% 長さ [m]、熱拡散率 [m^2/s]</span>
 </span><span class="ln">N = <span class="n">21</span>;  dt = <span class="n">0.1</span>;  tend = <span class="n">120</span>;  <span class="c">% 点の数、時間の刻み [s]、計算する時間 [s]</span>
@@ -49,13 +566,12 @@
 <p>このとおりに動かすと、真ん中（5 cm）の温度は 10 秒後に 41.1 ℃、30 秒後に 57.4 ℃、60 秒後に 59.9 ℃。120 秒後には、100 ℃と 20 ℃を結ぶまっすぐな線とほとんど重なります（定常状態）。</p>
 <p>棒の長さ・α・点の数・dt・計算する時間は、3・4 行目で変えられます。<code>r</code> が 0.5 を超えると、7 行目で止まるようにしてあります。</p>
 <p>真ん中が初めて 50 ℃以上になる時刻（16.5 秒）を出すには、次の 2 行を足します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_rod.m に足す</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">t50 = NaN;                                      <span class="c">% for の前に</span>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_rod.m に足す</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">t50 = NaN;                                      <span class="c">% for の前に</span>
 </span><span class="ln"><span class="k">if</span> isnan(t50) &amp;&amp; T(<span class="n">11</span>) &gt;= <span class="n">50</span>, t50 = k*dt; <span class="k">end</span>   <span class="c">% for の中（T を計算した後）に</span>
 </span></code></pre></div>
-<h2 id="s3">動画の各章と同じにするには</h2>
 <h3>MATLAB で解く（<code>heat_explicit.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=292" target="_blank" rel="noopener">▶ 動画の 4:52〜「MATLABで解く」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_explicit.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="heat_explicit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_explicit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 棒の熱伝導を差分法（陽解法）で計算する：左の端を 100 ℃、右の端を 20 ℃に保つ（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_explicit.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/heat_explicit.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 棒の熱伝導を差分法（陽解法）で計算する：左の端を 100 ℃、右の端を 20 ℃に保つ（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
 </span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;              <span class="c">% 棒の長さ [m]、熱拡散率 [m^2/s]</span>
 </span><span class="ln">N = <span class="n">21</span>;  dx = L/(N-<span class="n">1</span>);           <span class="c">% 点の数、点の間隔 [m]（0.5 cm）</span>
@@ -73,7 +589,7 @@
 <p><code>r = a*dt/dx^2</code> は 0.4 です。黄色の行を <code>for k = 1:1</code> にして1回だけ回すと、<code>T(1:4)&#x27;</code> は 100 52 20 20 で、手計算（20 ＋ 0.4 ×（100 ＋ 20 − 2 × 20）＝ 52）と同じになります。<code>T(2:end-1)</code> は両端を除いた点、<code>T(1:end-2)</code> が左どなり、<code>T(3:end)</code> が右どなりです（32本目の、まとめて計算する書き方）。</p>
 <h3>手で解いた式で答え合わせ（<code>heat_check.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=490" target="_blank" rel="noopener">▶ 動画の 8:10〜「手で解いた式で答え合わせ」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_check.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="heat_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 差分法の結果を、手で解いた式（フーリエ級数）とくらべて答え合わせする（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_check.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/heat_check.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% 差分法の結果を、手で解いた式（フーリエ級数）とくらべて答え合わせする（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
 </span><span class="ln"><span class="c">% T = 100 − 80x/L − Σ 160/(nπ) × sin(nπx/L) × exp(−α(nπ/L)² t)（x と L は m、t は s、n = 1, 2, 3, …）</span>
 </span><span class="ln">heat_rod                         <span class="c">% 先に heat_rod.m で 0〜120 秒を計算する（Thist・x・a・L ができる）</span>
@@ -88,7 +604,7 @@
 <p>手で解いた式は T = 100 − 80x/L − Σ 160/(nπ) × sin(nπx/L) × exp(−α(nπ/L)² t)（x と L はメートル、t は秒、n = 1, 2, 3, …）です。21 個の点のずれのいちばん大きい所は、10 秒後で 0.10 ℃、黄色の行を <code>t1 = 60;</code> にすると 0.003 ℃です。</p>
 <h3>時間の刻みと安定（<code>heat_unstable.m</code>・<code>heat_refine.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=539" target="_blank" rel="noopener">▶ 動画の 8:59〜「時間の刻みと安定」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_unstable.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="heat_unstable.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_unstable.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 時間の刻み dt を大きくしすぎると、陽解法の計算が壊れる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_unstable.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/heat_unstable.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% 時間の刻み dt を大きくしすぎると、陽解法の計算が壊れる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
 </span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;  N = <span class="n">21</span>;
 </span><span class="ln">dx = L/(N-<span class="n">1</span>);  x = (<span class="n">0</span>:dx:L)&#x27;;
@@ -116,7 +632,7 @@
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
 <p>dt を 0.15 秒にすると r = 0.6。2 番目の点は 68・58.4・77.6 ℃と上がったり下がったりし、3 秒後には 518 ℃と −407 ℃、6 秒後には約 20 万度になります。後半は r = 0.5（dt 0.125 秒）なら大丈夫で、r = 0.52（dt 0.13 秒）にしただけで、約 30 秒後に 100 万度を超えることを確かめます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_refine.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="heat_refine.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_refine.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 点の数を 11・21・41 にして、60 秒後の真ん中の温度を答えとくらべる（r は 0.4 にそろえる。説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_refine.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/heat_refine.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 点の数を 11・21・41 にして、60 秒後の真ん中の温度を答えとくらべる（r は 0.4 にそろえる。説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
 </span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;  t1 = <span class="n">60</span>;
 </span><span class="ln">n = <span class="n">1</span>:<span class="n">400</span>;                       <span class="c">% 級数の項の数</span>
@@ -135,7 +651,7 @@
 <p>r を 0.4 にそろえて点を 11・21・41 個にすると、60 秒後の真ん中の答えとのずれは 0.010・0.0026・0.0007 ℃で、dx を半分にするたびに約 4 分の 1 になります。そのかわり dt も 4 分の 1 になり、計算の量はおよそ 8 倍です。</p>
 <h3>右の端を断熱にする（<code>heat_insulated.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=707" target="_blank" rel="noopener">▶ 動画の 11:47〜「右の端を断熱にする」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_insulated.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="heat_insulated.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_insulated.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 右の端を断熱にする（熱が出ていかない）：左の端は 100 ℃に保つ（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_insulated.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/heat_insulated.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% 右の端を断熱にする（熱が出ていかない）：左の端は 100 ℃に保つ（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
 </span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;              <span class="c">% 長さ [m]、熱拡散率 [m^2/s]</span>
 </span><span class="ln">N = <span class="n">21</span>;  dt = <span class="n">0.1</span>;  tend = <span class="n">600</span>;  <span class="c">% 点の数、時間の刻み [s]、計算する時間 [s]</span>
@@ -163,11 +679,11 @@
 </span></code></pre></div>
 <p>右の端の外側に「見えない点」を考え、左どなりと同じ温度にした式が、黄色の 15 行目です。右の端の計算にも前の時刻の温度を使うので、12 行目で <code>Told</code> に残してから計算します。右の端は 10 秒後に 24.0 ℃、30 秒後に 51.5 ℃、60 秒後に 76.9 ℃。60 ℃になるのが 37.9 秒後、90 ℃が 94 秒後で、最後は棒全体が 100 ℃に近づきます。</p>
 <p><code>heat_rod.m</code> を断熱にするときは、<code>for</code> の中の <code>T(2:end-1) = …</code> の2行の後に、この1行を足します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_rod.m に足す</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">    T(<span class="k">end</span>) = Told(<span class="k">end</span>) + r*(<span class="n">2</span>*Told(<span class="k">end</span>-<span class="n">1</span>) - <span class="n">2</span>*Told(<span class="k">end</span>));
+<div class="codebox"><div class="code-head"><div class="code-title">heat_rod.m に足す</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button></div></div><pre><code id="code16"><span class="ln">    T(<span class="k">end</span>) = Told(<span class="k">end</span>) + r*(<span class="n">2</span>*Told(<span class="k">end</span>-<span class="n">1</span>) - <span class="n">2</span>*Told(<span class="k">end</span>));
 </span></code></pre></div>
 <h3>行列で解く陰解法（<code>heat_implicit.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=825" target="_blank" rel="noopener">▶ 動画の 13:45〜「行列で解く陰解法」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_implicit.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="heat_implicit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=38/heat_implicit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 陰解法：次の時刻の温度を、連立方程式 A\T で求める（両端を 100 ℃・20 ℃に保つ。説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">heat_implicit.m</div><div class="code-btns"><button class="btn copy" data-target="code17" type="button">コピー</button><a class="btn" href="octave/heat_implicit.m" download>ダウンロード</a></div></div><pre><code id="code17"><span class="ln"><span class="c">% 陰解法：次の時刻の温度を、連立方程式 A\T で求める（両端を 100 ℃・20 ℃に保つ。説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 38本目「熱の伝わり方を差分法で」</span>
 </span><span class="ln">L = <span class="n">0.1</span>;  a = <span class="n">1e-4</span>;  N = <span class="n">21</span>;
 </span><span class="ln">dx = L/(N-<span class="n">1</span>);  x = (<span class="n">0</span>:dx:L)&#x27;;
@@ -186,24 +702,24 @@
 </span></code></pre></div>
 <p>10 秒後の真ん中は、dt = 1 秒（r = 4）で 40.2 ℃、黄色の行を <code>dt = 10;</code>（r = 40）にすると 35.8 ℃です（答えは 41.0 ℃）。陽解法ならすぐ壊れる r でも壊れませんが、dt が大きいと正確さが落ちます。「安定」と「正確」は別のことです。</p>
 <p>点が多いときは、<code>spdiags</code> で3本の対角だけのスパース行列にすると、メモリと計算を節約できます（<code>A</code> の作り方だけが変わります）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">heat_implicit.m の A をスパース行列で作る</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">e = ones(N, <span class="n">1</span>);
+<div class="codebox"><div class="code-head"><div class="code-title">heat_implicit.m の A をスパース行列で作る</div><div class="code-btns"><button class="btn copy" data-target="code18" type="button">コピー</button></div></div><pre><code id="code18"><span class="ln">e = ones(N, <span class="n">1</span>);
 </span><span class="ln">A = spdiags([-r*e, (<span class="n">1</span> + <span class="n">2</span>*r)*e, -r*e], -<span class="n">1</span>:<span class="n">1</span>, N, N);
 </span><span class="ln">A(<span class="n">1</span>, :) = <span class="n">0</span>;  A(<span class="n">1</span>, <span class="n">1</span>) = <span class="n">1</span>;      <span class="c">% 端の温度を保つ行</span>
 </span><span class="ln">A(N, :) = <span class="n">0</span>;  A(N, N) = <span class="n">1</span>;
 </span></code></pre></div>
-<h3>MATLAB の関数 pdepe（MATLAB のみ）</h3>
+<h3>MATLAB との違い</h3>
+<ul><li>同じファイルが MATLAB でも動きます。結果の表示の形（<code>ans =</code> の桁など）は、少し違います。</li><li>動画の 16:07〜「MATLABの関数で解く」で紹介した <code>pdepe</code> は、GNU Octave 11.3 にはありません。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">MATLAB の関数 pdepe</h2>
 <p class="time"><a href="https://youtu.be/nWVP_JgsBXM?t=967" target="_blank" rel="noopener">▶ 動画の 16:07〜「MATLABの関数で解く」</a></p>
-<p><code>pdepe</code> は、時間と1つの場所についての偏微分方程式（熱伝導方程式など）を解く関数です。式・最初の温度・端の条件を関数で書き、場所の点と、結果を出す時刻を渡します。GNU Octave 11.3 にはないので、このページでは動かしていません。書き方は<a href="https://www.mathworks.com/help/matlab/ref/pdepe.html" target="_blank" rel="noopener">pdepe の公式ページ</a>を見てください。</p>
-<h2 id="s4">MATLAB と GNU Octave の違い</h2>
-<ul><li>このページのファイルは、ツールボックスもパッケージも使わないので、GNU Octave でもそのまま動きます。</li><li><code>pdepe</code> は GNU Octave にありません。</li><li>結果の表示の形（<code>ans =</code> の桁など）は、MATLAB と少し違います。</li></ul>
-<h2 id="s5">ポイント</h2>
-<ul><li>熱伝導方程式は「温度の変わる勢い ＝ α × 曲がり具合」。差分法では、両どなりとの差から少し先の温度を計算します。</li><li>この陽解法は、r = αΔt/Δx² を 1/2 以下にします（超えると計算が壊れる）。dt は dx² ÷（2α）以下（この例では 0.125 秒以下）。</li><li>r を同じにしたまま dx を半分にすると、dt は 4 分の 1、計算の量はおよそ 8 倍。どこまで細かくするかは、ほしい正確さと計算の時間で決めます。</li><li>答えのわかる問題で確かめ、刻みを細かくしても答えが変わらないかも確かめます。</li><li>陰解法は、この問題では dt を大きくしても壊れませんが、dt が大きいと正確さが落ちます。</li><li>単位はメートルと秒にそろえます（α を m²/s のまま dx を cm で入れると、r が 1 万分の 1 になる）。</li><li>1 点ずつ更新するときは、<code>Told = T;</code> で前の時刻の温度を残してから計算します。両端を同じ式で更新しようとしないこと。</li><li>毎回の計算でグラフを描くと、とても遅くなります。1 秒ごとなど、間引いてためてから描きます（<code>nsave</code>）。</li><li>端の条件（温度を決める・熱の流れを決める）と、棒の横から逃げる熱の扱いは、実験に合わせて決め、計算の結果を実験と比べて確かめます。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<p><code>pdepe</code> は、時間と1つの場所についての偏微分方程式（熱伝導方程式など）を解く、MATLAB の関数です。式・最初の温度・端の条件を関数で書き、場所の点と、結果を出す時刻を渡します。MATLAB 用の版の <code>solveHeatPdepe.m</code> が、この回の棒を <code>pdepe</code> で解く例です。</p>
+<h2 id="s3">ポイント</h2>
+<ul><li>熱伝導方程式は「温度の変わる勢い ＝ α × 曲がり具合」。差分法では、両どなりとの差から少し先の温度を計算します。</li><li>この陽解法は、r = αΔt/Δx² を 1/2 以下にします（超えると計算が壊れる）。dt は dx² ÷（2α）以下（この例では 0.125 秒以下）。</li><li>r を同じにしたまま dx を半分にすると、dt は 4 分の 1、計算の量はおよそ 8 倍。どこまで細かくするかは、ほしい正確さと計算の時間で決めます。</li><li>答えのわかる問題で確かめ、刻みを細かくしても答えが変わらないかも確かめます。</li><li>陰解法は、この問題では dt を大きくしても壊れませんが、dt が大きいと正確さが落ちます。</li><li>単位はメートルと秒にそろえます（α を m²/s のまま dx を cm で入れると、r が 1 万分の 1 になる）。</li><li>1 点ずつ更新するときは、<code>Told = T;</code> で前の時刻の温度を残してから計算します。両端を同じ式で更新しようとしないこと。</li><li>毎回の計算でグラフを描くと、とても遅くなります。1 秒ごとなど、間引いてためてから描きます。</li><li>端の条件（温度を決める・熱の流れを決める）と、棒の横から逃げる熱の扱いは、実験に合わせて決め、計算の結果を実験と比べて確かめます。</li></ul>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../37/index.html">37本目「伝達関数とボード線図」</a>：前回</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：微分方程式を ode45 で解く（オイラー法）</li><li><a href="../13/index.html">13本目「連立方程式を行列で解く」</a>：連立方程式を行列で解く（A\b）</li><li><a href="../21/index.html">21本目「2次元のデータをグラフに」</a>：2次元のデータの描き方</li><li><a href="../32/index.html">32本目「for を使わずにまとめて計算」</a>：for を使わずにまとめて計算</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/pdepe.html" target="_blank" rel="noopener">pdepe（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/spdiags.html" target="_blank" rel="noopener">spdiags（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/imagesc.html" target="_blank" rel="noopener">imagesc（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mldivide.html" target="_blank" rel="noopener">mldivide（\）（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online のバージョン（MathWorks）</a></li></ul></main>
+<h2 id="s5">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/pdepe.html" target="_blank" rel="noopener">pdepe（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/spdiags.html" target="_blank" rel="noopener">spdiags（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/imagesc.html" target="_blank" rel="noopener">imagesc（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mldivide.html" target="_blank" rel="noopener">mldivide（\）（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/decomposition.html" target="_blank" rel="noopener">decomposition（MATLAB ドキュメント。同じ行列で何度も解くとき）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

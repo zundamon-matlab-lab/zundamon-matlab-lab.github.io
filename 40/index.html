@@ -15,17 +15,444 @@
 <h1>小数の計算のずれ</h1>
 <div class="tags"><span class="tag tA">プログラムの書き方</span></div>
 <p class="lead">MATLAB で「0.1 + 0.2 == 0.3」が 0（等しくない）になるわけと、困らない書き方を確かめます。数の間隔 eps、許す幅で比べる方法、時刻の配列の探し方、桁落ち、足し算をくり返したときのずれ、整数の型と single、round まであります。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/y5Hp-0YUW_0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="40_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">結果の数値は GNU Octave 11.3 で確かめました。MATLAB とは、表示の形や、一部の関数の既定の値が違うことがあります（このページの「MATLAB と GNU Octave の違い」）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">この回のコード（<code>float_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_40</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>float_check</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="float_check.m" download><code>float_check.m</code></a></td><td>この回のコードの全部。<strong>これを実行</strong>します。章ごとに <code>%%</code> で区切ってあります。</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません。</p>
-<h2 id="s2">この回のコード（<code>float_check.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/y5Hp-0YUW_0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="40_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画で見た「困らない書き方」を、<strong>自分のプログラムにそのまま入れられる関数</strong>にした版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト10個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li><code>isClose</code>：小数どうしが「ほぼ同じ」かを、割合の幅と、決まった幅の両方で調べる（無限大・NaN も正しく扱う）</li><li><code>findTime</code>：時刻の並びから目当ての時刻を探す。見つからないとき・2つ以上あるときは、エラーで止まる</li><li><code>ulpDistance</code>：2つの数が、表せる数で何個ぶん離れているかを数える（丸めのずれか、計算のまちがいかがわかる）</li><li><code>compensatedSum</code>：足し算でこぼれた分を取っておき、ずれをほとんどなくす</li><li><code>stableQuadratic</code>：桁落ちしない形で、2次方程式を解く</li><li>桁落ちと足し算のずれが育つようすを、図（PDF・PNG）にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_40_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>使いたい関数のファイルを、自分のフォルダーに写せば、そのまま使えます（1つで動きます）。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。5つの関数を使った例</td></tr><tr><td><a href="matlab/isClose.m" download><code>isClose.m</code></a></td><td>許す幅つきで、小数どうしをくらべる関数</td></tr><tr><td><a href="matlab/findTime.m" download><code>findTime.m</code></a></td><td>時刻の並びから、目当ての時刻を探す関数</td></tr><tr><td><a href="matlab/ulpDistance.m" download><code>ulpDistance.m</code></a></td><td>表せる数で何個ぶん離れているかを数える関数</td></tr><tr><td><a href="matlab/compensatedSum.m" download><code>compensatedSum.m</code></a></td><td>こぼれた分を戻す合計</td></tr><tr><td><a href="matlab/stableQuadratic.m" download><code>stableQuadratic.m</code></a></td><td>2次方程式を、桁落ちしないように解く関数</td></tr><tr><td><a href="matlab/plotRounding.m" download><code>plotRounding.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testRounding.m" download><code>tests/testRounding.m</code></a></td><td>自動テスト（10個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 小数の計算のずれを、くらべ方・探し方・計算のしかたで防ぐ（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. == と、許す幅つきの isClose をくらべる。表せる数で何個ぶん離れているかも出す</span>
+</span><span class="ln"><span class="c">%   2. 時刻の並びから、目当ての時刻を確実に探す（findTime）</span>
+</span><span class="ln"><span class="c">%   3. 引き算でけたが消える「桁落ち」を見つけて、書きかえた式とくらべる</span>
+</span><span class="ln"><span class="c">%   4. 0.1 を 100 万回足したときのずれを、4 つの足し方でくらべる</span>
+</span><span class="ln"><span class="c">%   5. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         isClose・findTime・compensatedSum などは、自分のフォルダーに写してそのまま使える。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.relTol       = <span class="n">1e-9</span>;                     <span class="c">% 割合の幅</span>
+</span><span class="ln hl">cfg.repeat       = <span class="n">1e6</span>;                      <span class="c">% 0.1 を足す回数</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% == と isClose</span>
+</span><span class="ln">item = [<span class="s">&quot;0.1 + 0.2 と 0.3&quot;</span>; <span class="s">&quot;3 * 0.1 と 0.3&quot;</span>; <span class="s">&quot;sqrt(2)^2 と 2&quot;</span>; <span class="s">&quot;1e16 + 1 と 1e16&quot;</span>; <span class="s">&quot;0.3001 と 0.3&quot;</span>];
+</span><span class="ln">a = [<span class="n">0.1</span> + <span class="n">0.2</span>; <span class="n">3</span>*<span class="n">0.1</span>; sqrt(<span class="n">2</span>)^<span class="n">2</span>; <span class="n">1e16</span> + <span class="n">1</span>; <span class="n">0.3001</span>];
+</span><span class="ln">b = [<span class="n">0.3</span>; <span class="n">0.3</span>; <span class="n">2</span>; <span class="n">1e16</span>; <span class="n">0.3</span>];
+</span><span class="ln">equal = a == b;
+</span><span class="ln">near = isClose(a, b, RelTol=cfg.relTol);
+</span><span class="ln">steps = ulpDistance(a, b);
+</span><span class="ln">difference = a - b;
+</span><span class="ln">A = table(difference, steps, equal, near, RowNames=item);
+</span><span class="ln">fprintf(<span class="s">&quot;equal は ==、near は isClose、steps は表せる数で何個ぶん離れているか\n&quot;</span>)
+</span><span class="ln">disp(A)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 時刻の並びから探す</span>
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>;
+</span><span class="ln">fprintf(<span class="s">&quot;find(t == 0.3) は %d 個。findTime(t, [0.3 0.6 0.7]) は %s 番目\n\n&quot;</span>, ...
+</span><span class="ln">    nnz(t == <span class="n">0.3</span>), join(string(findTime(t, [<span class="n">0.3</span> <span class="n">0.6</span> <span class="n">0.7</span>])), <span class="s">&quot;・&quot;</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 桁落ち：1 - cos(x)</span>
+</span><span class="ln">x = <span class="n">10.</span>^(<span class="n">0</span>:-<span class="n">2</span>:-<span class="n">8</span>)&#x27;;
+</span><span class="ln">direct = <span class="n">1</span> - cos(x);
+</span><span class="ln">rewritten = <span class="n">2</span>*sin(x/<span class="n">2</span>).^<span class="n">2</span>;
+</span><span class="ln">relativeError = abs(direct - rewritten)./rewritten;
+</span><span class="ln">lostDigits = log10(<span class="n">1.</span>/rewritten);            <span class="c">% 1 と cos(x) の引き算で、上から何けた消えるか</span>
+</span><span class="ln">B = table(x, direct, rewritten, relativeError, lostDigits);
+</span><span class="ln">fprintf(<span class="s">&quot;1 - cos(x) と、書きかえた 2*sin(x/2)^2（double はおよそ 16 けた）\n&quot;</span>)
+</span><span class="ln">disp(B)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 桁落ち：2 次方程式 x^2 + 1e8 x + 1 = 0</span>
+</span><span class="ln">p = [<span class="n">1</span> <span class="n">1e8</span> <span class="n">1</span>];
+</span><span class="ln">formula = (-p(<span class="n">2</span>) + sqrt(p(<span class="n">2</span>)^<span class="n">2</span> - <span class="n">4</span>*p(<span class="n">1</span>)*p(<span class="n">3</span>)))/(<span class="n">2</span>*p(<span class="n">1</span>));
+</span><span class="ln">root = stableQuadratic(p(<span class="n">1</span>), p(<span class="n">2</span>), p(<span class="n">3</span>));
+</span><span class="ln">fprintf(<span class="s">&quot;0 に近い方の解：公式どおり %.6e、stableQuadratic %.6e\n\n&quot;</span>, formula, root(<span class="n">2</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 0.1 を何度も足す</span>
+</span><span class="ln">n = cfg.repeat;
+</span><span class="ln">values = repmat(<span class="n">0.1</span>, n, <span class="n">1</span>);
+</span><span class="ln">running = <span class="n">0</span>;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    running = running + values(k);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">total = [running; sum(values); compensatedSum(values); n*<span class="n">0.1</span>];
+</span><span class="ln">error1 = total - n/<span class="n">10</span>;
+</span><span class="ln">C = table(total, error1, RowNames=[<span class="s">&quot;for で足す&quot;</span>; <span class="s">&quot;sum&quot;</span>; <span class="s">&quot;compensatedSum&quot;</span>; <span class="s">&quot;かけ算 n*0.1&quot;</span>], ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;total&quot;</span> <span class="s">&quot;error&quot;</span>]);
+</span><span class="ln">fprintf(<span class="s">&quot;0.1 を %g 回足した答え（正しい答えは %g）\n&quot;</span>, n, n/<span class="n">10</span>)
+</span><span class="ln">disp(C)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 表と図を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(A, fullfile(cfg.resultFolder, <span class="s">&quot;compare.csv&quot;</span>), WriteRowNames=true, Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(B, fullfile(cfg.resultFolder, <span class="s">&quot;cancellation.csv&quot;</span>))
+</span><span class="ln">writetable(C, fullfile(cfg.resultFolder, <span class="s">&quot;sum.csv&quot;</span>), WriteRowNames=true, Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">xx = logspace(-<span class="n">9</span>, <span class="n">0</span>, <span class="n">400</span>)&#x27;;
+</span><span class="ln">cancelError = abs(<span class="n">1</span> - cos(xx) - <span class="n">2</span>*sin(xx/<span class="n">2</span>).^<span class="n">2</span>)./(<span class="n">2</span>*sin(xx/<span class="n">2</span>).^<span class="n">2</span>);
+</span><span class="ln">count = round(logspace(<span class="n">1</span>, log10(n), <span class="n">40</span>))&#x27;;
+</span><span class="ln">partial = cumsum(values);
+</span><span class="ln">sumError = zeros(numel(count), <span class="n">2</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(count)
+</span><span class="ln">    sumError(k, <span class="n">1</span>) = abs(partial(count(k)) - count(k)/<span class="n">10</span>);
+</span><span class="ln">    sumError(k, <span class="n">2</span>) = abs(compensatedSum(values(<span class="n">1</span>:count(k))) - count(k)/<span class="n">10</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fig = plotRounding(xx, cancelError, count, sumError);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;rounding.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;rounding.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">main を実行したときのコマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">equal は ==、near は isClose、steps は表せる数で何個ぶん離れているか
+</span><span class="ln">                        difference      steps       equal    near
+</span><span class="ln">                        __________    __________    _____    _____
+</span><span class="ln"> 
+</span><span class="ln">    0.1 + 0.2 と 0.3    5.5511e-17             1    false    true
+</span><span class="ln">    3 * 0.1 と 0.3      5.5511e-17             1    false    true
+</span><span class="ln">    sqrt(2)^2 と 2      4.4409e-16             1    false    true
+</span><span class="ln">    1e16 + 1 と 1e16             0             0    true     true
+</span><span class="ln">    0.3001 と 0.3           0.0001    1.8014e+12    false    false
+</span><span class="ln"> 
+</span><span class="ln">find(t == 0.3) は 0 個。findTime(t, [0.3 0.6 0.7]) は 4・7・8 番目
+</span><span class="ln"> 
+</span><span class="ln">1 - cos(x) と、書きかえた 2*sin(x/2)^2（double はおよそ 16 けた）
+</span><span class="ln">      x         direct      rewritten    relativeError    lostDigits
+</span><span class="ln">    ______    __________    _________    _____________    __________
+</span><span class="ln"> 
+</span><span class="ln">         1        0.4597     0.4597       1.2076e-16       0.33753
+</span><span class="ln">      0.01         5e-05      5e-05       2.8854e-13         4.301
+</span><span class="ln">    0.0001         5e-09      5e-09       5.2441e-09         8.301
+</span><span class="ln">     1e-06    5.0004e-13      5e-13       8.8901e-05        12.301
+</span><span class="ln">     1e-08             0      5e-17                1        16.301
+</span><span class="ln"> 
+</span><span class="ln">0 に近い方の解：公式どおり -7.450581e-09、stableQuadratic -1.000000e-08
+</span><span class="ln"> 
+</span><span class="ln">0.1 を 1e+06 回足した答え（正しい答えは 100000）
+</span><span class="ln">                      total       error
+</span><span class="ln">                      _____    ___________
+</span><span class="ln"> 
+</span><span class="ln">    for で足す         1e+05     1.3329e-06
+</span><span class="ln">    sum               1e+05    -1.4552e-09
+</span><span class="ln">    compensatedSum    1e+05              0
+</span><span class="ln">    かけ算 n*0.1       1e+05              0
+</span></code></pre></div>
+<ul><li><code>steps</code> が 1 なら、2つは、表せる数でとなりどうしです。丸めのずれと考えてよい差です。0.3001 と 0.3 は約1.8兆個も離れていて、本当に違う値だとわかります。</li><li><code>1e16 + 1</code> は <code>1e16</code> とまったく同じ数になりました（<code>steps</code> が 0）。大きな数では、となりの数との間が 1 より広くなり、1 を足しても変わりません。</li><li><code>1 - cos(x)</code> は、<code>x</code> が小さいほど、そのまま計算したときのずれ（<code>relativeError</code>）が大きくなります。<code>x = 1e-8</code> では答えが 0 になり、けたが全部消えました。<code>lostDigits</code> が 16 に近づいたら、式を書きかえる合図です。</li><li>2次方程式の 0 に近い方の解は、公式どおりだと約25%もずれました（正しくは約 −1e-8）。</li><li><code>compensatedSum</code> は、この例ではずれが 0 でした。回数によっては、答えがとなりの数になることはあります（図の右の、下の列から外れた点）。<code>sum</code> のずれが for より小さいのも、この例の結果です。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">isClose.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/isClose.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/matlab/isClose.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> tf = isClose(a, b, options)
+</span><span class="ln"><span class="c">%ISCLOSE 小数どうしが「ほぼ同じ」かを、許す幅つきで調べる</span>
+</span><span class="ln"><span class="c">%   tf = isClose(a, b) は、差が「大きい方の絶対値 × 1e-9」以下なら true。</span>
+</span><span class="ln"><span class="c">%   名前つきの指定：</span>
+</span><span class="ln"><span class="c">%     RelTol=1e-9   値の大きさに対する割合の幅</span>
+</span><span class="ln"><span class="c">%     AbsTol=0      値の大きさによらない幅（a や b と同じ単位）</span>
+</span><span class="ln"><span class="c">%   どちらかの幅に入っていれば true。並び（配列）どうしでも、1 つの数とでもくらべられる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   0 とくらべるときは AbsTol が要る。割合の幅は、0 の近くでは 0 になってしまうため。</span>
+</span><span class="ln"><span class="c">%   NaN は、NaN とくらべても false。無限大は、同じ符号の無限大とだけ true。</span>
+</span><span class="ln"><span class="c">%   single は 7 けたほどしかないので、RelTol=1e-6 のように広げる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    a {mustBeNumeric, mustBeReal}
+</span><span class="ln">    b {mustBeNumeric, mustBeReal}
+</span><span class="ln">    options.RelTol (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">1e-9</span>
+</span><span class="ln">    options.AbsTol (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">a = double(a);
+</span><span class="ln">b = double(b);
+</span><span class="ln">tf = abs(a - b) &lt;= max(options.AbsTol, options.RelTol*max(abs(a), abs(b)));
+</span><span class="ln">same = a == b;
+</span><span class="ln">infinite = isinf(a) | isinf(b);              <span class="c">% 無限大が入ると、上の引き算ではくらべられない</span>
+</span><span class="ln">tf(infinite) = same(infinite);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">findTime.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/findTime.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/matlab/findTime.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> index = findTime(t, target, tolerance)
+</span><span class="ln"><span class="c">%FINDTIME 時刻の並びから、目当ての時刻の番号を、許す幅つきで探す</span>
+</span><span class="ln"><span class="c">%   index = findTime(t, 0.3) は、t の中で 0.3 との差が 1e-9 以下の番号を返す。</span>
+</span><span class="ln"><span class="c">%   target は並びでもよい。find(t == 0.3) とちがい、</span>
+</span><span class="ln"><span class="c">%     見つからない … エラー findTime:notFound（いちばん近い時刻も表示）</span>
+</span><span class="ln"><span class="c">%     2 つ以上ある … エラー findTime:ambiguous（許す幅が広すぎる）</span>
+</span><span class="ln"><span class="c">%   で止まるので、空っぽのまま計算が進んでしまうことがない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeNonempty}
+</span><span class="ln">    target double {mustBeFinite}
+</span><span class="ln">    tolerance (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">1e-9</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">index = zeros(size(target));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(target)
+</span><span class="ln">    hit = find(abs(t - target(k)) &lt;= tolerance);
+</span><span class="ln">    <span class="k">if</span> isempty(hit)
+</span><span class="ln">        [~, nearest] = min(abs(t - target(k)));
+</span><span class="ln">        error(<span class="s">&quot;findTime:notFound&quot;</span>, <span class="s">&quot;時刻 %.10g が見つかりません。いちばん近いのは %.10g です。&quot;</span>, ...
+</span><span class="ln">            target(k), t(nearest))
+</span><span class="ln">    <span class="k">elseif</span> numel(hit) &gt; <span class="n">1</span>
+</span><span class="ln">        error(<span class="s">&quot;findTime:ambiguous&quot;</span>, <span class="s">&quot;時刻 %.10g の ±%g の中に %d 個あります。許す幅をせまくしてください。&quot;</span>, ...
+</span><span class="ln">            target(k), tolerance, numel(hit))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    index(k) = hit;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">ulpDistance.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/ulpDistance.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/matlab/ulpDistance.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> n = ulpDistance(a, b)
+</span><span class="ln"><span class="c">%ULPDISTANCE 2 つの小数の間が、表せる数で何個ぶん離れているか</span>
+</span><span class="ln"><span class="c">%   n = ulpDistance(0.1 + 0.2, 0.3) は 1（すぐとなりの数）。同じなら 0。</span>
+</span><span class="ln"><span class="c">%   a と b は、どちらも double か、どちらも single。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   「1e-16 ずれた」だけでは、大きなずれか小さなずれかわからない。何個ぶんかで見ると、</span>
+</span><span class="ln"><span class="c">%   数の大きさによらず、丸めのずれ（数個）か、計算のまちがい（何億個）かがわかる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   しくみ：小数のビットの並びを整数として読むと、となりの小数は、となりの整数になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    a {mustBeFloat, mustBeFinite, mustBeReal}
+</span><span class="ln">    b {mustBeFloat, mustBeFinite, mustBeReal}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> ~strcmp(class(a), class(b))
+</span><span class="ln">    error(<span class="s">&quot;ulpDistance:type&quot;</span>, <span class="s">&quot;double どうしか、single どうしでくらべてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">n = abs(double(toInteger(a) - toInteger(b)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> k = toInteger(x)
+</span><span class="ln"><span class="k">if</span> isa(x, <span class="s">&quot;double&quot;</span>)
+</span><span class="ln">    type = <span class="s">&quot;int64&quot;</span>;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    type = <span class="s">&quot;int32&quot;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">k = reshape(typecast(x(:), type), size(x));
+</span><span class="ln">negative = k &lt; <span class="n">0</span>;                            <span class="c">% マイナスの数は、0 から離れるほど小さくなるように直す</span>
+</span><span class="ln">k(negative) = intmin(type) - k(negative);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">compensatedSum.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/compensatedSum.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/matlab/compensatedSum.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> s = compensatedSum(x)
+</span><span class="ln"><span class="c">%COMPENSATEDSUM 足し算でこぼれた分を取っておき、最後に戻す合計</span>
+</span><span class="ln"><span class="c">%   s = compensatedSum(x) は、x の全部の合計を返す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   大きな数に小さな数を足すと、小さな数の下のけたが丸めで消える。</span>
+</span><span class="ln"><span class="c">%   消えた分は (大きい方 − 足した答え) + 小さい方 で計算できるので、</span>
+</span><span class="ln"><span class="c">%   それを別の変数 lost にためて、最後に足す（ノイマイヤーの方法）。</span>
+</span><span class="ln"><span class="c">%   ふつうの sum で十分なことが多い。けたの違う数をたくさん足すときに使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x double {mustBeReal, mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">s = <span class="n">0</span>;
+</span><span class="ln">lost = <span class="n">0</span>;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(x)
+</span><span class="ln">    t = s + x(k);
+</span><span class="ln">    <span class="k">if</span> abs(s) &gt;= abs(x(k))
+</span><span class="ln">        lost = lost + ((s - t) + x(k));
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        lost = lost + ((x(k) - t) + s);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    s = t;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">s = s + lost;
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">stableQuadratic.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/stableQuadratic.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/matlab/stableQuadratic.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> x = stableQuadratic(a, b, c)
+</span><span class="ln"><span class="c">%STABLEQUADRATIC 2 次方程式 a x^2 + b x + c = 0 を、桁落ちしないように解く</span>
+</span><span class="ln"><span class="c">%   x = stableQuadratic(a, b, c) は、2 つの実数の解を小さい順に返す（重なるときは同じ値が 2 つ）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   公式の (-b ± √(b²-4ac))/(2a) は、4ac が b² よりずっと小さいと、片方が</span>
+</span><span class="ln"><span class="c">%   「ほとんど同じ数どうしの引き算」になり、けたが消える。</span>
+</span><span class="ln"><span class="c">%   そこで、足し算になる方の解だけを公式で求め、もう片方は</span>
+</span><span class="ln"><span class="c">%   「2 つの解をかけると c/a」という関係から求める。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    a (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite, mustBeNonzero}
+</span><span class="ln">    b (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    c (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">d = b^<span class="n">2</span> - <span class="n">4</span>*a*c;
+</span><span class="ln"><span class="k">if</span> d &lt; <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;stableQuadratic:noRealRoot&quot;</span>, <span class="s">&quot;実数の解がありません（b^2 - 4ac = %g）。&quot;</span>, d)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> b &gt;= <span class="n">0</span>
+</span><span class="ln">    q = -(b + sqrt(d))/<span class="n">2</span>;                    <span class="c">% b と √ の符号をそろえるので、引き算にならない</span>
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    q = -(b - sqrt(d))/<span class="n">2</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> q == <span class="n">0</span>                                    <span class="c">% b も c も 0 のとき</span>
+</span><span class="ln">    x = [<span class="n">0</span> <span class="n">0</span>];
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    x = sort([q/a, c/q]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotRounding.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/plotRounding.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/matlab/plotRounding.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> fig = plotRounding(x, cancelError, n, sumError)
+</span><span class="ln"><span class="c">%PLOTROUNDING 桁落ち（左）と、足し算をくり返したときのずれ（右）を描く</span>
+</span><span class="ln"><span class="c">%   x, cancelError   1 - cos(x) を、そのまま計算したときの割合のずれ</span>
+</span><span class="ln"><span class="c">%   n, sumError      0.1 を足した回数と、ずれ（列ごとに計算のしかたが違う）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    cancelError (:,<span class="n">1</span>) double
+</span><span class="ln">    n (:,<span class="n">1</span>) double
+</span><span class="ln">    sumError (:,<span class="n">2</span>) double
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">blue = [<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>];
+</span><span class="ln">red = [<span class="n">0.80</span> <span class="n">0.30</span> <span class="n">0.10</span>];
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">17</span> <span class="n">8</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">1</span>, <span class="n">2</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">left = nexttile(layout);
+</span><span class="ln">loglog(left, x, max(cancelError, eps), <span class="s">&quot;.&quot;</span>, Color=red, MarkerSize=<span class="n">7</span>)
+</span><span class="ln">yline(left, <span class="n">1</span>, <span class="s">&quot;--&quot;</span>, <span class="s">&quot;全部のけたが消えた&quot;</span>, Color=[<span class="n">0.4</span> <span class="n">0.4</span> <span class="n">0.4</span>], LabelHorizontalAlignment=<span class="s">&quot;left&quot;</span>)
+</span><span class="ln">xlabel(left, <span class="s">&quot;x&quot;</span>)
+</span><span class="ln">ylabel(left, <span class="s">&quot;割合のずれ&quot;</span>)
+</span><span class="ln">title(left, <span class="s">&quot;1 - cos(x) をそのまま計算&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">right = nexttile(layout);
+</span><span class="ln">loglog(right, n, max(sumError(:, <span class="n">1</span>), <span class="n">1e-17</span>), <span class="s">&quot;-&quot;</span>, Color=red, LineWidth=<span class="n">1.3</span>, DisplayName=<span class="s">&quot;ただ足し続ける&quot;</span>)
+</span><span class="ln">hold(right, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">loglog(right, n, max(sumError(:, <span class="n">2</span>), <span class="n">1e-17</span>), <span class="s">&quot;o&quot;</span>, Color=blue, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, MarkerSize=<span class="n">4</span>, ...
+</span><span class="ln">    LineWidth=<span class="n">1.1</span>, DisplayName=<span class="s">&quot;compensatedSum&quot;</span>)
+</span><span class="ln">xlabel(right, <span class="s">&quot;0.1 を足した回数&quot;</span>)
+</span><span class="ln">ylabel(right, <span class="s">&quot;ずれ（0 は 1e-17 に描く）&quot;</span>)
+</span><span class="ln">title(right, <span class="s">&quot;足し算のくり返し&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">legend(right, Location=<span class="s">&quot;northwest&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">ylim(left, [<span class="n">1e-17</span> <span class="n">100</span>])
+</span><span class="ln">xlim(left, [min(x)/<span class="n">2</span> <span class="n">2</span>*max(x)])
+</span><span class="ln">left.XTick = <span class="n">10.</span>^(-<span class="n">15</span>:<span class="n">3</span>:<span class="n">15</span>);                  <span class="c">% 3 けたごとに目盛り</span>
+</span><span class="ln">ylim(right, [<span class="n">1e-18</span> <span class="n">1e-3</span>])
+</span><span class="ln">xlim(right, [min(n)/<span class="n">2</span> <span class="n">2</span>*max(n)])
+</span><span class="ln">right.XTick = <span class="n">10.</span>^(<span class="n">0</span>:<span class="n">9</span>);
+</span><span class="ln"><span class="k">for</span> ax = [left right]
+</span><span class="ln">    set(ax, FontSize=<span class="n">10</span>, XMinorGrid=<span class="s">&quot;off&quot;</span>, YMinorGrid=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">    grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>ほかの関数の答えとくらべるだけなら、本体の <code>ismembertol</code>（許す幅つきで、含まれているかを調べる）も使えます。幅を指定しないときの決まりがあるので、<code>&#x27;DataScale&#x27;, 1</code> を付けて、幅をはっきり書くのがおすすめです。</p>
+<h3>自動テスト</h3>
+<p>動画の数、答えが手でわかる例、0 の近く・無限大・NaN などの特別な値、わざとまちがえた入力で、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testRounding.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/tests/testRounding.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/matlab/tests/testRounding.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> tests = testRounding
+</span><span class="ln"><span class="c">%TESTROUNDING 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoNumbers(testCase)
+</span><span class="ln">verifyFalse(testCase, <span class="n">0.1</span> + <span class="n">0.2</span> == <span class="n">0.3</span>)
+</span><span class="ln">verifyEqual(testCase, (<span class="n">0.1</span> + <span class="n">0.2</span>) - <span class="n">0.3</span>, <span class="n">5.5511e-17</span>, AbsTol=<span class="n">5e-22</span>)
+</span><span class="ln">verifyEqual(testCase, (<span class="n">1e16</span> + <span class="n">1</span>) - <span class="n">1e16</span>, <span class="n">0</span>)
+</span><span class="ln">verifyEqual(testCase, [eps eps(<span class="n">1000</span>) eps(<span class="n">1e6</span>)], [<span class="n">2.2204e-16</span> <span class="n">1.1369e-13</span> <span class="n">1.1642e-10</span>], RelTol=<span class="n">1e-4</span>)
+</span><span class="ln">verifyEqual(testCase, <span class="n">1</span> - cos(<span class="n">1e-8</span>), <span class="n">0</span>)
+</span><span class="ln">s = <span class="n">0</span>;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">1e6</span>
+</span><span class="ln">    s = s + <span class="n">0.1</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, s, <span class="n">100000.0000013329</span>, AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- くらべる ----</span>
+</span><span class="ln"><span class="k">function</span> testIsClose(testCase)
+</span><span class="ln">verifyTrue(testCase, isClose(<span class="n">0.1</span> + <span class="n">0.2</span>, <span class="n">0.3</span>))
+</span><span class="ln">verifyEqual(testCase, isClose([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], [<span class="n">1</span> <span class="n">2.1</span> <span class="n">3</span> + <span class="n">1e-12</span>]), [true false true])
+</span><span class="ln">verifyTrue(testCase, isClose(<span class="n">1000</span>, <span class="n">1001</span>, RelTol=<span class="n">0.01</span>))
+</span><span class="ln">verifyFalse(testCase, isClose(<span class="n">1000</span>, <span class="n">1001</span>, RelTol=<span class="n">1e-4</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNearZeroNeedsAbsTol(testCase)
+</span><span class="ln">r = (<span class="n">0.1</span> + <span class="n">0.2</span>) - <span class="n">0.3</span>;                       <span class="c">% 本当は 0 のはずの答え</span>
+</span><span class="ln">verifyFalse(testCase, isClose(r, <span class="n">0</span>))
+</span><span class="ln">verifyTrue(testCase, isClose(r, <span class="n">0</span>, AbsTol=<span class="n">1e-12</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSpecialValues(testCase)
+</span><span class="ln">verifyEqual(testCase, isClose([Inf -Inf Inf NaN <span class="n">1</span>], [Inf Inf <span class="n">1</span> NaN Inf]), [true false false false false])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testUlpDistance(testCase)
+</span><span class="ln">verifyEqual(testCase, ulpDistance(<span class="n">0.1</span> + <span class="n">0.2</span>, <span class="n">0.3</span>), <span class="n">1</span>)
+</span><span class="ln">verifyEqual(testCase, ulpDistance([<span class="n">1</span> <span class="n">1</span> <span class="n">0</span>], [<span class="n">1</span> <span class="n">1</span> + <span class="n">3</span>*eps -<span class="n">0</span>]), [<span class="n">0</span> <span class="n">3</span> <span class="n">0</span>])
+</span><span class="ln">verifyEqual(testCase, ulpDistance(-<span class="n">1</span>, -<span class="n">1</span> - <span class="n">2</span>*eps), <span class="n">2</span>)
+</span><span class="ln">tiny = realmin*eps;                          <span class="c">% 0 のとなりの数</span>
+</span><span class="ln">verifyEqual(testCase, ulpDistance(-tiny, tiny), <span class="n">2</span>)
+</span><span class="ln">verifyEqual(testCase, ulpDistance(single(<span class="n">1</span>), single(<span class="n">1</span>) + eps(<span class="s">&quot;single&quot;</span>)), <span class="n">1</span>)
+</span><span class="ln">verifyError(testCase, @() ulpDistance(<span class="n">1</span>, single(<span class="n">1</span>)), <span class="s">&quot;ulpDistance:type&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 時刻 ----</span>
+</span><span class="ln"><span class="k">function</span> testFindTime(testCase)
+</span><span class="ln">t = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>;
+</span><span class="ln">verifyEmpty(testCase, find(t == <span class="n">0.3</span>))
+</span><span class="ln">verifyEqual(testCase, findTime(t, <span class="n">0.3</span>), <span class="n">4</span>)
+</span><span class="ln">verifyEqual(testCase, findTime(t, [<span class="n">0</span> <span class="n">0.3</span> <span class="n">1</span>]), [<span class="n">1</span> <span class="n">4</span> <span class="n">11</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testFindTimeErrors(testCase)
+</span><span class="ln">verifyError(testCase, @() findTime(<span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>, <span class="n">0.35</span>), <span class="s">&quot;findTime:notFound&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() findTime(<span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>, <span class="n">0.35</span>, <span class="n">0.06</span>), <span class="s">&quot;findTime:ambiguous&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 足し算 ----</span>
+</span><span class="ln"><span class="k">function</span> testCompensatedSum(testCase)
+</span><span class="ln">verifyEqual(testCase, compensatedSum(repmat(<span class="n">0.1</span>, <span class="n">1e6</span>, <span class="n">1</span>)), <span class="n">1e5</span>)
+</span><span class="ln">verifyEqual(testCase, compensatedSum([<span class="n">1</span> <span class="n">1e100</span> <span class="n">1</span> -<span class="n">1e100</span>]), <span class="n">2</span>)     <span class="c">% 順に足すだけだと 0 になる</span>
+</span><span class="ln">verifyEqual(testCase, compensatedSum([]), <span class="n">0</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 2 次方程式 ----</span>
+</span><span class="ln"><span class="k">function</span> testQuadratic(testCase)
+</span><span class="ln">verifyEqual(testCase, stableQuadratic(<span class="n">1</span>, -<span class="n">3</span>, <span class="n">2</span>), [<span class="n">1</span> <span class="n">2</span>])
+</span><span class="ln">verifyEqual(testCase, stableQuadratic(<span class="n">2</span>, <span class="n">0</span>, -<span class="n">8</span>), [-<span class="n">2</span> <span class="n">2</span>])
+</span><span class="ln">verifyEqual(testCase, stableQuadratic(<span class="n">1</span>, <span class="n">0</span>, <span class="n">0</span>), [<span class="n">0</span> <span class="n">0</span>])
+</span><span class="ln">x = stableQuadratic(<span class="n">1</span>, <span class="n">1e8</span>, <span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, x, [-<span class="n">1e8</span> -<span class="n">1e-8</span>], RelTol=<span class="n">1e-15</span>)
+</span><span class="ln">x = stableQuadratic(<span class="n">1</span>, -<span class="n">1e8</span>, <span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, x, [<span class="n">1e-8</span> <span class="n">1e8</span>], RelTol=<span class="n">1e-15</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testQuadraticErrors(testCase)
+</span><span class="ln">verifyError(testCase, @() stableQuadratic(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>), <span class="s">&quot;stableQuadratic:noRealRoot&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() stableQuadratic(<span class="n">0</span>, <span class="n">1</span>, <span class="n">1</span>), <span class="s">&quot;MATLAB:validators:mustBeNonzero&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコード（<code>float_check.m</code>）は「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="40_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_40_octave</code> を現在のフォルダーにして、<code>float_check</code> と打つ。</li><li><code>%%</code> で区切った所を、1つずつコマンドウィンドウに貼って試すこともできます。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/float_check.m" download><code>float_check.m</code></a></td><td>この回のコードの全部。<strong>これを実行</strong>します。章ごとに <code>%%</code> で区切ってあります。</td></tr></tbody></table>
 <p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=799" target="_blank" rel="noopener">▶ 動画の 13:19〜「スクリプトにまとめる」</a></p>
-<p>説明欄の <code>float_check.m</code> と同じ中身で、動画の各章のコードを順番に入れました。<strong>黄色の行</strong>が、動画の「スクリプトにまとめる」で見せた行です（<code>uint8</code> の行は、同じ計算を <code>y</code> で書いています）。MATLAB のエディターでは、<code>%%</code> で区切った所（セクション）ごとに、1つずつ実行することもできます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">float_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="float_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=40/float_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 小数の計算のずれを確かめる（説明用の例）</span>
+<p>説明欄の <code>float_check.m</code> と同じ中身で、動画の各章のコードを順番に入れました。<strong>黄色の行</strong>が、動画の「スクリプトにまとめる」で見せた行です（<code>uint8</code> の行は、同じ計算を <code>y</code> で書いています）。行の右のコメントが、GNU Octave 11.3 で動かした答えです。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">float_check.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/float_check.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 小数の計算のずれを確かめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 40本目「小数の計算のずれ」</span>
 </span><span class="ln"> 
 </span><span class="ln"><span class="c">%% 0.1 + 0.2 と 0.3</span>
@@ -73,14 +500,17 @@
 </span><span class="ln">[round(<span class="n">2.5</span>), round(-<span class="n">2.5</span>)]          <span class="c">% 3 と -3</span>
 </span><span class="ln">fprintf(<span class="s">&#x27;%.3f\n&#x27;</span>, <span class="n">0.1</span> + <span class="n">0.2</span>)       <span class="c">% 0.300</span>
 </span></code></pre></div>
-<p>行の右のコメントが、GNU Octave 11.3 で動かした答えです。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>動画の MATLAB のコードとの違い</h3>
+<ul><li><code>ismembertol</code> の<strong>既定の幅</strong>：MATLAB は、幅を指定しないと、倍精度では2つの入力全体の絶対値の最大に 1e-12 をかけた幅で比べます。GNU Octave 11.3 は、同じ形で係数が 1e-6 です。そこで <code>float_check.m</code> では幅をはっきり書きました（<code>&#x27;DataScale&#x27;, 1</code> で、1e-9 秒そのものを幅にします）。</li><li><code>round(x, 2)</code> のような、<strong>桁を決めて丸める書き方</strong>は、MATLAB では R2014b からありますが、GNU Octave 11.3 の <code>round</code> にはありません（Octave では「Invalid call to round」のエラーになります）。</li><li><strong>表示の形</strong>：空の配列（Octave は <code>[](1x0)</code>）、<code>class</code> の答え、<code>0.1 + 0.2 == 0.3</code> の答え（logical）などの表示の形は、MATLAB と違います。<code>single(16777217)</code> は、Octave では <code>1.6777e+07</code> と表示されるので、<code>fprintf(&#x27;%.0f\n&#x27;, …)</code> で書き出しました。</li><li><strong><code>linspace</code> で作った時刻</strong>：<code>x = linspace(0, 1, 11);</code> の4番目は、GNU Octave 11.3 では 0.30000000000000004 で <code>find(x == 0.3)</code> は空っぽ、MATLAB R2026b では 0.3 とまったく同じ数で、1個見つかりました。見つかるかどうかがソフトや作り方で変わるので、<code>==</code> では探さず、許す幅を付けて探します。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
 <h3>0.1 足す 0.2・なぜずれるのか</h3>
 <p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=69" target="_blank" rel="noopener">▶ 動画の 1:09〜「0.1足す0.2」</a></p>
 <p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=137" target="_blank" rel="noopener">▶ 動画の 2:17〜「なぜずれるのか」</a></p>
-<p><code>float_check.m</code> の 4〜7 行目です。差は 5.5511e-17 で、ほんの少しだけ 0.3 より大きくなります。コンピューターは数を2進数で持っていて、0.1 は2進数だと小数がずっと続くので、いちばん近い表せる数に丸めて持っています。</p>
+<p>短いスクリプト <code>float_check.m</code>（「無料で試したい人」の方）の 4〜7 行目です。差は 5.5511e-17 で、ほんの少しだけ 0.3 より大きくなります。コンピューターは数を2進数で持っていて、0.1 は2進数だと小数がずっと続くので、いちばん近い表せる数に丸めて持っています。</p>
 <p><code>format long</code> にしても、この例は 0.3 と表示されます。末尾まで見るには、<code>fprintf</code> で 17 桁を出します（7行目）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">format long でも末尾は見えない</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">format long
+<div class="codebox"><div class="code-head"><div class="code-title">format long でも末尾は見えない</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button></div></div><pre><code id="code11"><span class="ln">format long
 </span><span class="ln"><span class="n">0.1</span> + <span class="n">0.2</span>                          <span class="c">% 0.300000000000000</span>
 </span><span class="ln">format short
 </span></code></pre></div>
@@ -106,19 +536,11 @@
 <h3>丸め</h3>
 <p class="time"><a href="https://youtu.be/y5Hp-0YUW_0?t=701" target="_blank" rel="noopener">▶ 動画の 11:41〜「丸め」</a></p>
 <p>45〜47 行目です。<code>round</code> は、ちょうど真ん中のときは 0 から遠いほうに丸めます（2.5 は 3、−2.5 は −3）。表示の桁を変えても中の数は変わらないので、報告するときは <code>fprintf</code> や <code>sprintf</code> で桁を決めて書き出します。</p>
-<h2 id="s4">MATLAB と GNU Octave の違い</h2>
-<ul><li><code>ismembertol</code> の<strong>既定の幅</strong>：MATLAB は、幅を指定しないと、倍精度では2つの入力全体の絶対値の最大に 1e-12 をかけた幅で比べます。GNU Octave 11.3 は、同じ形で係数が 1e-6 です。そこで <code>float_check.m</code> では幅をはっきり書きました（<code>&#x27;DataScale&#x27;, 1</code> で、1e-9 秒そのものを幅にします）。</li><li><code>round(x, 2)</code> のような、<strong>桁を決めて丸める書き方</strong>は、MATLAB では R2014b からありますが、GNU Octave 11.3 の <code>round</code> にはありません（Octave では「Invalid call to round」のエラーになります）。</li><li><strong>表示の形</strong>：空の配列（Octave は <code>[](1x0)</code>）、<code>class</code> の答え、<code>0.1 + 0.2 == 0.3</code> の答え（logical）などの表示の形は、MATLAB と違います。<code>single(16777217)</code> は、Octave では <code>1.6777e+07</code> と表示されるので、<code>fprintf(&#x27;%.0f\n&#x27;, …)</code> で書き出しました。</li><li><code>format long</code> は、GNU Octave 11.3 で <code>0.300000000000000</code> と表示されました。MATLAB の <code>format long</code> も、倍精度の数を小数点以下 15 桁で表示します。</li></ul>
-<p><code>linspace</code> で作った 11 点でも、GNU Octave 11.3 では4番目が 0.30000000000000004 になり、<code>find(x == 0.3)</code> は空っぽでした。<code>linspace</code> の中の計算のしかたが MATLAB と同じとは限らないので、MATLAB でも同じになるかは確かめていません。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">linspace で作った時刻</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">x = linspace(<span class="n">0</span>, <span class="n">1</span>, <span class="n">11</span>);
-</span><span class="ln">find(x == <span class="n">0.3</span>)                     <span class="c">% GNU Octave 11.3 では空っぽ</span>
-</span></code></pre></div>
-<h2 id="s5">ポイント</h2>
+<h2 id="s3">ポイント</h2>
 <ul><li>計算した小数を、近い値として扱いたいときは、「==」ではなく、差の絶対値と許す幅で比べます。許す幅は、計算でどれくらいずれそうかと、どこまで同じとみなしてよいかで決めます。</li><li>予定どおり等間隔で、欠けたデータもない時刻は、何番目か（t = k*dt）で考えます。記録された時刻に揺れや欠けがあるときは、丸めると別の時刻が同じ番号になることもあるので、許す幅の中に何件入るかも確かめます。</li><li>近い数どうしの引き算は桁落ちに注意し、式を書きかえます（<code>1 - cos(x)</code> → <code>2*sin(x/2)^2</code>）。</li><li>足し算をくり返すと、丸めのずれがたまります。等間隔の時刻は <code>t = t + dt</code> と足し続けず、<code>t = k*dt</code> で求めます。</li><li>整数の型は <code>class</code> で確かめます。範囲を超えると上限・下限で止まり、割り算も丸められます。計算の前に <code>double</code> に変えます（ただし、大きな <code>uint64</code> の ID は、元の型のまま比べます）。</li><li><code>single</code> はだいたい 7 桁。2 の 24 乗（16777216）を超えると、全部の整数は持てません。</li><li><code>format</code> で表示の桁を変えても、中の数は変わりません。報告するときは <code>fprintf</code> や <code>sprintf</code> で桁を決めて書き出します。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../39/index.html">39本目「分圧とRC回路」</a>：前回</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：条件でデータを探す（== と論理インデックス）</li><li><a href="../24/index.html">24本目「fprintf と sprintf」</a>：fprintf と sprintf</li><li><a href="../33/index.html">33本目「mod と floor で時刻を分ける」</a>：mod と floor で時刻を分ける（floor と fix）</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページの <code>float_check.m</code> は GNU Octave 11.3 でもそのまま動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
+<h2 id="s5">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/floating-point-numbers.html" target="_blank" rel="noopener">浮動小数点数（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.eps.html" target="_blank" rel="noopener">eps（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/ismembertol.html" target="_blank" rel="noopener">ismembertol（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/integers.html" target="_blank" rel="noopener">整数（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.round.html" target="_blank" rel="noopener">round（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/display-format-for-numeric-values.html" target="_blank" rel="noopener">数値の表示形式（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/format.html" target="_blank" rel="noopener">format（MATLAB ドキュメント）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

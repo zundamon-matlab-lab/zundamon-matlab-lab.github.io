@@ -15,18 +15,438 @@
 <h1>測った値のばらつき</h1>
 <div class="tags"><span class="tag tD">ばらつきと誤差</span></div>
 <p class="lead">同じ 5 V の電源を20回測った電圧で、平均・標準偏差・分散・ヒストグラムを求め、乱数（randn・rng）で測定をまねて、正規分布の目安と標準誤差を調べます。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/YiHA8tU_iiY" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="17_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">20回の電圧は、説明のために作った例です（動画と同じ数）。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<p class="note">乱数（<code>randn</code>）を使う所は、同じ <code>rng(0)</code> でも MATLAB と GNU Octave で出る数が違います。動画とこのページの数は Octave の例なので、MATLAB で動かすと少し違う数になります。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>spread_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_17</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>spread_check</code> と打てば、そのまま動きます。GNU Octave で試すときは <code>spread_check_octave</code> を使います。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="spread_check.m" download><code>spread_check.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。平均・標準偏差・標準誤差を表示して、ヒストグラムを描きます。</td></tr><tr><td><a href="spread_check_octave.m" download><code>spread_check_octave.m</code></a></td><td><code>spread_check.m</code> の GNU Octave 用（ヒストグラムを <code>hist</code> で描く）</td></tr><tr><td><a href="spread_basic.m" download><code>spread_basic.m</code></a></td><td>動画の前半と同じ順番で、平均・範囲・標準偏差・分散・ヒストグラムを1つずつ求める</td></tr><tr><td><a href="spread_random.m" download><code>spread_random.m</code></a></td><td>動画の後半と同じ順番で、乱数で測定をまねて、68%・95% の目安と標準誤差を調べる。つまずきやすいところも</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（20回の電圧は、コードの中に書いてあります）。</p>
-<h2 id="s2">動画の最後の形（<code>spread_check.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/YiHA8tU_iiY" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">20回の電圧は、説明のために作った例です（動画と同じ数）。</p>
+<p class="note">乱数（<code>randn</code>）を使う所は、同じ <code>rng(0)</code> でも MATLAB と GNU Octave で出る数が違います。動画の数は Octave の例なので、MATLAB で動かすと少し違う数になります。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="17_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の内容を、研究のデータでそのまま使える形に広げた版です。平均と標準偏差だけでなく、<strong>その平均をどこまで信じてよいか</strong>と<strong>あと何回測ればよいか</strong>まで出します。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト11個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>平均の 95% 信頼区間を、t 分布とブートストラップ（測った値を選び直す方法）の2通りで求める</li><li>標準偏差そのものの信頼区間も出す（20回測っても、かなり広い）</li><li>目標の精度にするには何回測ればよいかを見積もる</li><li>飛び離れた値に印を付ける（消さずに、番号と離れ方を表にする）</li><li>「95% 信頼区間」が本当に 95% 当たるかを、乱数で 10 万組まねて確かめる</li><li>測った順のグラフ・ヒストグラム・正規確率プロットを1枚の図（PDF・PNG）にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_17_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV を <code>data</code> に入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/describeData.m" download><code>describeData.m</code></a></td><td>平均・ばらつきと、その信頼区間を1行の表にまとめる関数</td></tr><tr><td><a href="matlab/requiredCount.m" download><code>requiredCount.m</code></a></td><td>目標の精度に要る回数を見積もる関数</td></tr><tr><td><a href="matlab/findOutliers.m" download><code>findOutliers.m</code></a></td><td>飛び離れた値に印を付ける関数</td></tr><tr><td><a href="matlab/simulateCoverage.m" download><code>simulateCoverage.m</code></a></td><td>信頼区間が何%当たるかを、乱数で確かめる関数</td></tr><tr><td><a href="matlab/tCritical.m" download><code>tCritical.m</code></a></td><td>t 分布表の値を計算する関数</td></tr><tr><td><a href="matlab/plotSpread.m" download><code>plotSpread.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testSpread.m" download><code>tests/testSpread.m</code></a></td><td>自動テスト（11個）</td></tr><tr><td><a href="matlab/spread_check.m" download><code>spread_check.m</code></a></td><td>動画の最後の形と同じ、短いスクリプト</td></tr><tr><td><a href="matlab/spread_basic.m" download><code>spread_basic.m</code></a></td><td>動画の前半と同じ順番のスクリプト</td></tr><tr><td><a href="matlab/spread_random.m" download><code>spread_random.m</code></a></td><td>動画の後半（乱数）と同じ順番のスクリプト</td></tr><tr><td><a href="matlab/data/voltage.csv" download><code>data/voltage.csv</code></a></td><td>20回測った電圧（no：何回目か、voltage：電圧 [V]）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% くり返し測った値の平均・ばらつきと、その確からしさをまとめる（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% data/voltage.csv（5 V の電源を 20 回測った例）で、次のことをする。</span>
+</span><span class="ln"><span class="c">%   1. 平均・標準偏差・標準誤差と、平均の 95% 信頼区間を求める</span>
+</span><span class="ln"><span class="c">%   2. 飛び離れた値に印を付ける（消さない）</span>
+</span><span class="ln"><span class="c">%   3. 目標の精度にするには、あと何回測ればよいかを見積もる</span>
+</span><span class="ln"><span class="c">%   4. 「95% 信頼区間」が本当に 95% 当たるかを、乱数で確かめる</span>
+</span><span class="ln"><span class="c">%   5. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.file         = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;voltage.csv&quot;</span>);
+</span><span class="ln hl">cfg.column       = <span class="s">&quot;voltage&quot;</span>;                <span class="c">% 測った値の列の名前</span>
+</span><span class="ln hl">cfg.label        = <span class="s">&quot;電圧 [V]&quot;</span>;
+</span><span class="ln hl">cfg.unit         = <span class="s">&quot;V&quot;</span>;
+</span><span class="ln hl">cfg.step         = <span class="n">0.01</span>;                     <span class="c">% 測定器の読みの刻み（ヒストグラムの区間の幅）</span>
+</span><span class="ln hl">cfg.confidence   = <span class="n">0.95</span>;                     <span class="c">% 信頼区間の割合</span>
+</span><span class="ln hl">cfg.targets      = [<span class="n">0.01</span> <span class="n">0.005</span> <span class="n">0.002</span> <span class="n">0.001</span>]; <span class="c">% 平均の区間を ± いくつにしたいか</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 読む</span>
+</span><span class="ln">D = readtable(cfg.file);
+</span><span class="ln">x = D.(cfg.column);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 平均とばらつき</span>
+</span><span class="ln">S = describeData(x, Confidence=cfg.confidence);
+</span><span class="ln">percent = <span class="n">100</span>*cfg.confidence;
+</span><span class="ln">fprintf(<span class="s">&quot;回数           %d（欠け %d）\n&quot;</span>, S.n, S.nMissing)
+</span><span class="ln">fprintf(<span class="s">&quot;平均           %.4f %s\n&quot;</span>, S.mean, cfg.unit)
+</span><span class="ln">fprintf(<span class="s">&quot;標準偏差       %.4f %s（%g%% 信頼区間 %.4f〜%.4f）\n&quot;</span>, S.std, cfg.unit, percent, S.stdLow, S.stdHigh)
+</span><span class="ln">fprintf(<span class="s">&quot;標準誤差       %.4f %s\n&quot;</span>, S.se, cfg.unit)
+</span><span class="ln">fprintf(<span class="s">&quot;平均の区間     %.4f〜%.4f %s（t 分布、%g%%）\n&quot;</span>, S.meanLow, S.meanHigh, cfg.unit, percent)
+</span><span class="ln">fprintf(<span class="s">&quot;               %.4f〜%.4f %s（ブートストラップ）\n&quot;</span>, S.bootLow, S.bootHigh, cfg.unit)
+</span><span class="ln">fprintf(<span class="s">&quot;報告の例       (%.4f ± %.4f) %s（平均 ± %g%% 信頼区間の半分の幅、n = %d）\n&quot;</span>, ...
+</span><span class="ln">    S.mean, S.meanHigh - S.mean, cfg.unit, percent, S.n)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 飛び離れた値</span>
+</span><span class="ln">outliers = findOutliers(x);
+</span><span class="ln"><span class="k">if</span> isempty(outliers)
+</span><span class="ln">    fprintf(<span class="s">&quot;\n飛び離れた値：なし\n&quot;</span>)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    fprintf(<span class="s">&quot;\n飛び離れた値：%d 個。測定の記録を確かめてください。\n&quot;</span>, height(outliers))
+</span><span class="ln">    disp(outliers)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 何回測ればよいか</span>
+</span><span class="ln">halfWidth = cfg.targets(:);
+</span><span class="ln">R = table(halfWidth, requiredCount(S.std, halfWidth, cfg.confidence), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;halfWidth&quot;</span> <span class="s">&quot;count&quot;</span>]);
+</span><span class="ln">fprintf(<span class="s">&quot;\n平均の区間を ± halfWidth にするのに要る回数（標準偏差 %.4f のとき）\n&quot;</span>, S.std)
+</span><span class="ln">disp(R)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 区間の意味を確かめる</span>
+</span><span class="ln">C = simulateCoverage(S.n, <span class="n">100000</span>, cfg.confidence);
+</span><span class="ln">fprintf(<span class="s">&quot;%d 回の測定を 10 万組まねて、区間が本当の平均をふくんだ割合\n&quot;</span>, S.n)
+</span><span class="ln">disp(C)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 表と図を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(S, fullfile(cfg.resultFolder, <span class="s">&quot;summary.csv&quot;</span>))
+</span><span class="ln">writetable(R, fullfile(cfg.resultFolder, <span class="s">&quot;required_count.csv&quot;</span>))
+</span><span class="ln">fig = plotSpread(x, S, cfg.step, cfg.label);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;spread.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;spread.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">main を実行したときのコマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">回数           20（欠け 0）
+</span><span class="ln">平均           5.0020 V
+</span><span class="ln">標準偏差       0.0154 V（95% 信頼区間 0.0117〜0.0225）
+</span><span class="ln">標準誤差       0.0034 V
+</span><span class="ln">平均の区間     4.9948〜5.0092 V（t 分布、95%）
+</span><span class="ln">               4.9950〜5.0080 V（ブートストラップ）
+</span><span class="ln">報告の例       (5.0020 ± 0.0072) V（平均 ± 95% 信頼区間の半分の幅、n = 20）
+</span><span class="ln"> 
+</span><span class="ln">飛び離れた値：なし
+</span><span class="ln"> 
+</span><span class="ln">平均の区間を ± halfWidth にするのに要る回数（標準偏差 0.0154 のとき）
+</span><span class="ln">    halfWidth    count
+</span><span class="ln">    _________    _____
+</span><span class="ln"> 
+</span><span class="ln">       0.01        12 
+</span><span class="ln">      0.005        39 
+</span><span class="ln">      0.002       231 
+</span><span class="ln">      0.001       917 
+</span><span class="ln"> 
+</span><span class="ln">20 回の測定を 10 万組まねて、区間が本当の平均をふくんだ割合
+</span><span class="ln">              factor      hit  
+</span><span class="ln">              ______    _______
+</span><span class="ln"> 
+</span><span class="ln">    t         2.093     0.95071
+</span><span class="ln">    normal     1.96     0.93511
+</span><span class="ln">    one_se        1     0.66957
+</span></code></pre></div>
+<ul><li>標準偏差（0.0154 V）は<strong>1回ごとの値</strong>のばらつき、平均の区間（±0.0072 V）は<strong>平均</strong>の確からしさです。別のものなので、報告ではどちらかを書きます。</li><li>標準偏差の信頼区間は 0.0117〜0.0225 V で、20回でも2倍近い幅があります。少ない回数の標準偏差は、けっこうぶれます。</li><li>平均の区間を ±0.005 V にするには 39 回、±0.001 V にするには 917 回。精度を5倍にするには、回数がおよそ25倍要ります。</li><li>最後の表の <code>t</code> は t 分布の区間、<code>normal</code> は「± 1.96 × 標準誤差」、<code>one_se</code> は「± 標準誤差」で、本当の平均をふくんだ割合です。20回では、1.96 倍だと 95% に少し足りず、標準誤差だけの誤差棒は約67%しか当たりません。</li><li>測定器がいつも高めに出るような「ずれ」は、この計算では見つかりません。基準になるものを測って確かめます。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">describeData.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/describeData.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/describeData.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> S = describeData(x, options)
+</span><span class="ln"><span class="c">%DESCRIBEDATA くり返し測った値の平均・ばらつきと、その確からしさをまとめる</span>
+</span><span class="ln"><span class="c">%   S = describeData(x) は、次の列をもつ 1 行の表を返す。</span>
+</span><span class="ln"><span class="c">%     n, nMissing         使った個数と、欠けていた（NaN の）個数</span>
+</span><span class="ln"><span class="c">%     mean, median        平均、真ん中の値</span>
+</span><span class="ln"><span class="c">%     std                 標準偏差：1 回ごとの値のばらつき</span>
+</span><span class="ln"><span class="c">%     stdLow, stdHigh     標準偏差の信頼区間（回数が少ないと、とても広い）</span>
+</span><span class="ln"><span class="c">%     se                  標準誤差：平均のばらつき（std ÷ √n）</span>
+</span><span class="ln"><span class="c">%     meanLow, meanHigh   平均の信頼区間（t 分布）</span>
+</span><span class="ln"><span class="c">%     bootLow, bootHigh   平均の信頼区間（ブートストラップ）</span>
+</span><span class="ln"><span class="c">%     min, max            いちばん小さい値、大きい値</span>
+</span><span class="ln"><span class="c">%   名前つきの指定：Confidence=0.95、BootstrapSamples=10000、Seed=0</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   ブートストラップは、測った値の中から同じ数だけ「重なりを許して」選び直し、</span>
+</span><span class="ln"><span class="c">%   平均を何度も作って、その広がりを見る方法。正規分布を仮定しない。</span>
+</span><span class="ln"><span class="c">%   ただし回数が少ないと、t 分布の区間より少しせまく出る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x {mustBeNumeric, mustBeVector}
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(options.Confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln">    options.BootstrapSamples (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive} = <span class="n">10000</span>
+</span><span class="ln">    options.Seed (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">x = double(x(:));
+</span><span class="ln">used = ~isnan(x);
+</span><span class="ln">nMissing = nnz(~used);
+</span><span class="ln">x = x(used);
+</span><span class="ln">n = numel(x);
+</span><span class="ln"><span class="k">if</span> n &lt; <span class="n">3</span>
+</span><span class="ln">    error(<span class="s">&quot;describeData:tooFewValues&quot;</span>, <span class="s">&quot;使える値が %d 個しかありません（3 個以上必要です）。&quot;</span>, n)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">m = mean(x);
+</span><span class="ln">s = std(x);
+</span><span class="ln">se = s/sqrt(n);
+</span><span class="ln">half = tCritical(options.Confidence, n - <span class="n">1</span>)*se;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 標準偏差の信頼区間：(n-1)s^2/σ^2 がカイ二乗分布に従うことを使う</span>
+</span><span class="ln">tail = (<span class="n">1</span> - options.Confidence)/<span class="n">2</span>;
+</span><span class="ln">chi2 = <span class="n">2</span>*gammaincinv([<span class="n">1</span> - tail, tail], (n - <span class="n">1</span>)/<span class="n">2</span>);
+</span><span class="ln">stdRange = s*sqrt((n - <span class="n">1</span>)./chi2);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ブートストラップ：専用の乱数の列を使い、ほかの計算の乱数に影響しないようにする</span>
+</span><span class="ln">stream = RandStream(<span class="s">&quot;twister&quot;</span>, Seed=options.Seed);
+</span><span class="ln">pick = randi(stream, n, n, options.BootstrapSamples);
+</span><span class="ln">bootMean = sort(mean(x(pick), <span class="n">1</span>));
+</span><span class="ln">boot = interp1(linspace(<span class="n">0</span>, <span class="n">1</span>, options.BootstrapSamples), bootMean, [tail, <span class="n">1</span> - tail]);
+</span><span class="ln"> 
+</span><span class="ln">S = table(n, nMissing, m, median(x), s, stdRange(<span class="n">1</span>), stdRange(<span class="n">2</span>), se, ...
+</span><span class="ln">    m - half, m + half, boot(<span class="n">1</span>), boot(<span class="n">2</span>), min(x), max(x), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;n&quot;</span> <span class="s">&quot;nMissing&quot;</span> <span class="s">&quot;mean&quot;</span> <span class="s">&quot;median&quot;</span> <span class="s">&quot;std&quot;</span> <span class="s">&quot;stdLow&quot;</span> <span class="s">&quot;stdHigh&quot;</span> <span class="s">&quot;se&quot;</span> ...
+</span><span class="ln">                   <span class="s">&quot;meanLow&quot;</span> <span class="s">&quot;meanHigh&quot;</span> <span class="s">&quot;bootLow&quot;</span> <span class="s">&quot;bootHigh&quot;</span> <span class="s">&quot;min&quot;</span> <span class="s">&quot;max&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">requiredCount.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/requiredCount.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/requiredCount.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> n = requiredCount(s, halfWidth, confidence)
+</span><span class="ln"><span class="c">%REQUIREDCOUNT 平均の信頼区間を ± halfWidth 以下にするには、何回測ればよいか</span>
+</span><span class="ln"><span class="c">%   n = requiredCount(0.015, 0.005) は、標準偏差 0.015 の測定で、</span>
+</span><span class="ln"><span class="c">%   平均の 95% 信頼区間を ±0.005 以下にする回数の見積もり。halfWidth は並びでもよい。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   s は予備の測定（先に少しだけ測ったもの）の標準偏差。s そのものもぶれるので、</span>
+</span><span class="ln"><span class="c">%   答えは目安。測定器のずれ（いつも高めに出るなど）は、回数を増やしても減らない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    s (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite}
+</span><span class="ln">    halfWidth double {mustBePositive, mustBeFinite}
+</span><span class="ln">    confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">z = sqrt(<span class="n">2</span>)*erfinv(confidence);              <span class="c">% 回数がとても多いときの t の値（95% なら 1.96）</span>
+</span><span class="ln">n = max(<span class="n">2</span>, floor((z*s./halfWidth).^<span class="n">2</span>));      <span class="c">% 少なめの見積もりから始めて、足りるまで増やす</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(n)
+</span><span class="ln">    <span class="k">while</span> tCritical(confidence, n(k) - <span class="n">1</span>)*s/sqrt(n(k)) &gt; halfWidth(k)
+</span><span class="ln">        n(k) = n(k) + <span class="n">1</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">findOutliers.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/findOutliers.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/findOutliers.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> T = findOutliers(x, limit)
+</span><span class="ln"><span class="c">%FINDOUTLIERS 飛び離れた値に印を付ける（消さない）</span>
+</span><span class="ln"><span class="c">%   T = findOutliers(x) は、真ん中の値（中央値）からの離れ方が limit 倍（既定は 3）を</span>
+</span><span class="ln"><span class="c">%   こえた値を、表（index：何番目か、value：値、score：離れ方）で返す。なければ空の表。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   平均と標準偏差で探すと、飛び離れた値そのものが標準偏差を大きくして、見つけにくくなる。</span>
+</span><span class="ln"><span class="c">%   そこで、中央値と「中央値からの差の中央値」（MAD）を使う。1.4826 をかけるのは、</span>
+</span><span class="ln"><span class="c">%   正規分布のときに標準偏差と同じ大きさにするため。</span>
+</span><span class="ln"><span class="c">%   見つかっても、すぐに消さない。測定の記録を見て、理由がわかったものだけ外す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x {mustBeNumeric, mustBeVector}
+</span><span class="ln">    limit (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">3</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">x = double(x(:));
+</span><span class="ln">center = median(x, <span class="s">&quot;omitnan&quot;</span>);
+</span><span class="ln">spread = <span class="n">1.4826</span>*median(abs(x - center), <span class="s">&quot;omitnan&quot;</span>);
+</span><span class="ln"><span class="k">if</span> spread == <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;findOutliers:zeroSpread&quot;</span>, <span class="s">&quot;半分以上の値が同じなので、離れ方を計算できません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">score = (x - center)/spread;
+</span><span class="ln">index = find(abs(score) &gt; limit);
+</span><span class="ln">T = table(index, x(index), score(index), VariableNames=[<span class="s">&quot;index&quot;</span> <span class="s">&quot;value&quot;</span> <span class="s">&quot;score&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">simulateCoverage.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/simulateCoverage.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/simulateCoverage.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> C = simulateCoverage(n, sets, confidence, seed)
+</span><span class="ln"><span class="c">%SIMULATECOVERAGE 「95% 信頼区間」が本当に 95% 当たるかを、乱数で確かめる</span>
+</span><span class="ln"><span class="c">%   n 回の測定を sets 組まね、それぞれの組で区間を作って、本当の平均をふくんだ割合を数える。</span>
+</span><span class="ln"><span class="c">%   3 つの作り方を比べる。</span>
+</span><span class="ln"><span class="c">%     平均 ± t × 標準誤差     … t 分布（describeData の方法）</span>
+</span><span class="ln"><span class="c">%     平均 ± 1.96 × 標準誤差  … 回数が少ないことを無視した方法</span>
+</span><span class="ln"><span class="c">%     平均 ± 標準誤差         … 論文の誤差棒でよく見る形</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    n (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeGreaterThan(n, <span class="n">1</span>)}
+</span><span class="ln">    sets (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive} = <span class="n">100000</span>
+</span><span class="ln">    confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln">    seed (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">stream = RandStream(<span class="s">&quot;twister&quot;</span>, Seed=seed);
+</span><span class="ln">Y = randn(stream, n, sets);                  <span class="c">% 本当の平均は 0、標準偏差は 1</span>
+</span><span class="ln">ratio = abs(mean(Y))./(std(Y)/sqrt(n));      <span class="c">% 本当の平均とのずれは、標準誤差の何倍か</span>
+</span><span class="ln">factor = [tCritical(confidence, n - <span class="n">1</span>); sqrt(<span class="n">2</span>)*erfinv(confidence); <span class="n">1</span>];
+</span><span class="ln">hit = mean(ratio &lt;= factor, <span class="n">2</span>);              <span class="c">% 3 行：区間の幅を変えたときに当たった割合</span>
+</span><span class="ln">C = table(factor, hit, RowNames=[<span class="s">&quot;t&quot;</span> <span class="s">&quot;normal&quot;</span> <span class="s">&quot;one_se&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">tCritical.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/tCritical.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/tCritical.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> t = tCritical(confidence, df)
+</span><span class="ln"><span class="c">%TCRITICAL t 分布で、真ん中に confidence の割合が入る幅（両側）</span>
+</span><span class="ln"><span class="c">%   t = tCritical(0.95, 19) は 2.0930。教科書の「t 分布表」の数と同じ。</span>
+</span><span class="ln"><span class="c">%   平均の信頼区間は「平均 ± t × 標準誤差」、自由度 df は「回数 − 1」。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   Statistics and Machine Learning Toolbox があれば tinv((1 + confidence)/2, df) と同じ。</span>
+</span><span class="ln"><span class="c">%   ここでは基本の MATLAB にある betaincinv だけで求める。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(confidence, <span class="n">1</span>)}
+</span><span class="ln">    df double {mustBePositive, mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">b = betaincinv(confidence, <span class="n">1</span>/<span class="n">2</span>, df/<span class="n">2</span>);
+</span><span class="ln">t = sqrt(df.*b./(<span class="n">1</span> - b));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotSpread.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/plotSpread.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/plotSpread.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> fig = plotSpread(x, S, step, xText)
+</span><span class="ln"><span class="c">%PLOTSPREAD 測った順の点・ヒストグラム・正規分布との比べ方を 1 枚に描く</span>
+</span><span class="ln"><span class="c">%   上：測った順。だんだん上がる・下がるような流れがないかを見る</span>
+</span><span class="ln"><span class="c">%       （流れがあると、標準誤差や信頼区間はそのままでは使えない）</span>
+</span><span class="ln"><span class="c">%   左下：ヒストグラムと、同じ平均・標準偏差の正規分布</span>
+</span><span class="ln"><span class="c">%   右下：正規確率プロット。点が直線に近ければ、正規分布に近い</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    S (<span class="n">1</span>,:) table
+</span><span class="ln">    step (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    xText (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;測った値&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">x = x(~isnan(x));
+</span><span class="ln">n = numel(x);
+</span><span class="ln">limits = [min(x) max(x)] + max(<span class="n">0.1</span>*(max(x) - min(x)), step/<span class="n">2</span>)*[-<span class="n">1</span> <span class="n">1</span>];   <span class="c">% 端の点が枠にかからないように</span>
+</span><span class="ln">blue = [<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>];
+</span><span class="ln">red = [<span class="n">0.80</span> <span class="n">0.30</span> <span class="n">0.10</span>];
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">16</span> <span class="n">13</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">2</span>, <span class="n">2</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">ax1 = nexttile(layout, [<span class="n">1</span> <span class="n">2</span>]);
+</span><span class="ln">hold(ax1, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">band = [<span class="n">0.5</span> n+<span class="n">0.5</span> n+<span class="n">0.5</span> <span class="n">0.5</span>];
+</span><span class="ln">h(<span class="n">1</span>) = fill(ax1, band, S.mean + S.std*[-<span class="n">1</span> -<span class="n">1</span> <span class="n">1</span> <span class="n">1</span>], [<span class="n">0.90</span> <span class="n">0.94</span> <span class="n">0.99</span>], EdgeColor=<span class="s">&quot;none&quot;</span>, ...
+</span><span class="ln">    DisplayName=<span class="s">&quot;平均 ± 標準偏差&quot;</span>);
+</span><span class="ln">h(<span class="n">2</span>) = fill(ax1, band, [S.meanLow S.meanLow S.meanHigh S.meanHigh], [<span class="n">0.66</span> <span class="n">0.79</span> <span class="n">0.95</span>], ...
+</span><span class="ln">    EdgeColor=<span class="s">&quot;none&quot;</span>, DisplayName=<span class="s">&quot;平均の信頼区間&quot;</span>);
+</span><span class="ln">yline(ax1, S.mean, <span class="s">&quot;-&quot;</span>, Color=blue, LineWidth=<span class="n">1</span>)
+</span><span class="ln">h(<span class="n">3</span>) = plot(ax1, <span class="n">1</span>:n, x, <span class="s">&quot;o&quot;</span>, Color=red, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.3</span>, DisplayName=<span class="s">&quot;測った値&quot;</span>);
+</span><span class="ln">legend(ax1, h([<span class="n">3</span> <span class="n">1</span> <span class="n">2</span>]), Location=<span class="s">&quot;northoutside&quot;</span>, Orientation=<span class="s">&quot;horizontal&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">xlim(ax1, [<span class="n">0.5</span> n+<span class="n">0.5</span>])
+</span><span class="ln">ylim(ax1, limits)
+</span><span class="ln">xlabel(ax1, <span class="s">&quot;測った順&quot;</span>)
+</span><span class="ln">ylabel(ax1, xText)
+</span><span class="ln"> 
+</span><span class="ln">ax2 = nexttile(layout);
+</span><span class="ln">hold(ax2, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">edges = (min(x) - step/<span class="n">2</span>):step:(max(x) + step);
+</span><span class="ln">histogram(ax2, x, edges, FaceColor=[<span class="n">0.66</span> <span class="n">0.79</span> <span class="n">0.95</span>], EdgeColor=blue)
+</span><span class="ln">g = linspace(S.mean - <span class="n">3.5</span>*S.std, S.mean + <span class="n">3.5</span>*S.std, <span class="n">200</span>);
+</span><span class="ln">plot(ax2, g, n*step*exp(-((g - S.mean)/S.std).^<span class="n">2</span>/<span class="n">2</span>)/(S.std*sqrt(<span class="n">2</span>*pi)), <span class="s">&quot;-&quot;</span>, Color=red, LineWidth=<span class="n">1.3</span>)
+</span><span class="ln">xlabel(ax2, xText)
+</span><span class="ln">ylabel(ax2, <span class="s">&quot;回数&quot;</span>)
+</span><span class="ln">xlim(ax2, [min(g(<span class="n">1</span>), edges(<span class="n">1</span>)) max(g(<span class="k">end</span>), edges(<span class="k">end</span>))])
+</span><span class="ln"> 
+</span><span class="ln">ax3 = nexttile(layout);
+</span><span class="ln">hold(ax3, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">expected = sqrt(<span class="n">2</span>)*erfinv(<span class="n">2</span>*((<span class="n">1</span>:n)&#x27; - <span class="n">0.5</span>)/n - <span class="n">1</span>);   <span class="c">% 正規分布なら、このくらいの所に来るはずの値</span>
+</span><span class="ln">plot(ax3, expected, S.mean + S.std*expected, <span class="s">&quot;-&quot;</span>, Color=blue, LineWidth=<span class="n">1</span>)
+</span><span class="ln">plot(ax3, expected, sort(x), <span class="s">&quot;o&quot;</span>, Color=red, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.3</span>)
+</span><span class="ln">xlabel(ax3, <span class="s">&quot;正規分布なら来る所（σ の倍数）&quot;</span>)
+</span><span class="ln">ylabel(ax3, xText)
+</span><span class="ln">xlim(ax3, <span class="n">1.15</span>*expected(<span class="k">end</span>)*[-<span class="n">1</span> <span class="n">1</span>])
+</span><span class="ln">ylim(ax3, limits)
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">for</span> ax = [ax1 ax2 ax3]
+</span><span class="ln">    set(ax, FontSize=<span class="n">10</span>, Layer=<span class="s">&quot;top&quot;</span>, Box=<span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数、教科書の t 分布表と同じ値、別の計算（Python の SciPy）で求めた区間、わざと飛び離れた値を入れたデータで、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testSpread.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/tests/testSpread.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/tests/testSpread.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> tests = testSpread
+</span><span class="ln"><span class="c">%TESTSPREAD 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">D = readtable(fullfile(root, <span class="s">&quot;data&quot;</span>, <span class="s">&quot;voltage.csv&quot;</span>));
+</span><span class="ln">testCase.TestData.x = D.voltage;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoNumbers(testCase)
+</span><span class="ln">S = describeData(testCase.TestData.x);
+</span><span class="ln">verifyEqual(testCase, S.n, <span class="n">20</span>)
+</span><span class="ln">verifyEqual(testCase, S.mean, <span class="n">5.002</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, S.std, <span class="n">0.0154</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, S.se, <span class="n">0.0034</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, S.max - S.min, <span class="n">0.06</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 別の計算（Python の SciPy）で求めた値と比べる ----</span>
+</span><span class="ln"><span class="k">function</span> testTTable(testCase)
+</span><span class="ln">verifyEqual(testCase, tCritical(<span class="n">0.95</span>, [<span class="n">1</span> <span class="n">2</span> <span class="n">5</span> <span class="n">19</span> <span class="n">100</span>]), ...
+</span><span class="ln">    [<span class="n">12.706204736</span> <span class="n">4.302652730</span> <span class="n">2.570581836</span> <span class="n">2.093024054</span> <span class="n">1.983971519</span>], RelTol=<span class="n">1e-8</span>)
+</span><span class="ln">verifyEqual(testCase, tCritical(<span class="n">0.99</span>, <span class="n">10</span>), <span class="n">3.169272673</span>, RelTol=<span class="n">1e-8</span>)
+</span><span class="ln">verifyEqual(testCase, tCritical(<span class="n">0.95</span>, <span class="n">1e6</span>), <span class="n">1.959966357</span>, RelTol=<span class="n">1e-8</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testIntervals(testCase)
+</span><span class="ln">S = describeData(testCase.TestData.x);
+</span><span class="ln">verifyEqual(testCase, [S.meanLow S.meanHigh], [<span class="n">4.994781422248</span> <span class="n">5.009218577752</span>], AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln">verifyEqual(testCase, [S.stdLow S.stdHigh], [<span class="n">0.01172968</span> <span class="n">0.02252762</span>], AbsTol=<span class="n">1e-8</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testRequiredCount(testCase)
+</span><span class="ln">s = std(testCase.TestData.x);
+</span><span class="ln">verifyEqual(testCase, requiredCount(s, [<span class="n">0.01</span> <span class="n">0.005</span> <span class="n">0.003</span> <span class="n">0.002</span> <span class="n">0.001</span>]), [<span class="n">12</span> <span class="n">39</span> <span class="n">104</span> <span class="n">231</span> <span class="n">917</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 決まりごと ----</span>
+</span><span class="ln"><span class="k">function</span> testRequiredCountIsSmallest(testCase)
+</span><span class="ln"><span class="c">% その回数なら足り、1 回少ないと足りない</span>
+</span><span class="ln">n = requiredCount(<span class="n">1</span>, <span class="n">0.3</span>, <span class="n">0.9</span>);
+</span><span class="ln">width = @(k) tCritical(<span class="n">0.9</span>, k - <span class="n">1</span>)/sqrt(k);
+</span><span class="ln">verifyLessThanOrEqual(testCase, width(n), <span class="n">0.3</span>)
+</span><span class="ln">verifyGreaterThan(testCase, width(n - <span class="n">1</span>), <span class="n">0.3</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBootstrapIsRepeatable(testCase)
+</span><span class="ln">x = testCase.TestData.x;
+</span><span class="ln">a = describeData(x, Seed=<span class="n">1</span>);
+</span><span class="ln">rand(<span class="n">1</span>, <span class="n">5</span>);                                  <span class="c">% ほかで乱数を使っても、答えは変わらない</span>
+</span><span class="ln">b = describeData(x, Seed=<span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, a, b)
+</span><span class="ln">verifyEqual(testCase, [a.bootLow a.bootHigh], [<span class="n">4.9955</span> <span class="n">5.0085</span>], AbsTol=<span class="n">5e-4</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testCoverage(testCase)
+</span><span class="ln">C = simulateCoverage(<span class="n">20</span>, <span class="n">50000</span>);
+</span><span class="ln">verifyEqual(testCase, C.hit, [<span class="n">0.950</span>; <span class="n">0.935</span>; <span class="n">0.670</span>], AbsTol=<span class="n">0.008</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testRowOrColumn(testCase)
+</span><span class="ln">x = testCase.TestData.x;
+</span><span class="ln">verifyEqual(testCase, describeData(x&#x27;), describeData(x))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 欠け・飛び離れた値・まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testMissingValues(testCase)
+</span><span class="ln">S = describeData([<span class="n">5.01</span> <span class="n">4.99</span> NaN <span class="n">5.02</span>]);
+</span><span class="ln">verifyEqual(testCase, [S.n S.nMissing], [<span class="n">3</span> <span class="n">1</span>])
+</span><span class="ln">verifyEqual(testCase, S.std, <span class="n">0.0153</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testOutliers(testCase)
+</span><span class="ln">x = testCase.TestData.x;
+</span><span class="ln">verifyEmpty(testCase, findOutliers(x))
+</span><span class="ln">x(<span class="n">8</span>) = <span class="n">5.30</span>;
+</span><span class="ln">T = findOutliers(x);
+</span><span class="ln">verifyEqual(testCase, T.index, <span class="n">8</span>)
+</span><span class="ln">verifyEqual(testCase, find(isoutlier(x)), T.index)   <span class="c">% 基本の関数 isoutlier と同じ決まり</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testErrors(testCase)
+</span><span class="ln">verifyError(testCase, @() describeData([<span class="n">1</span> <span class="n">2</span> NaN]), <span class="s">&quot;describeData:tooFewValues&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() findOutliers([<span class="n">1</span> <span class="n">1</span> <span class="n">1</span> <span class="n">1</span> <span class="n">2</span>]), <span class="s">&quot;findOutliers:zeroSpread&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() requiredCount(<span class="n">0</span>, <span class="n">1</span>), <span class="s">&quot;MATLAB:validators:mustBePositive&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
 <p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=900" target="_blank" rel="noopener">▶ 動画の 15:00〜「スクリプトにまとめる」</a></p>
-<p>現在のフォルダーに <code>spread_check.m</code> の名前で保存して、コマンドウィンドウで <code>spread_check</code> と打つと動きます。長い行は、行の終わりに <code>...</code> を書くと、次の行に続けて書けます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">spread_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="spread_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/spread_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 測った値のばらつきを調べる（説明用の例）</span>
+<p>動画の画面と見くらべたいときは、<code>spread_check</code> と打って実行します。コマンドウィンドウに <code>m = 5.002, s = 0.015, se = 0.0034 (n = 20)</code> と出て、ヒストグラムが描かれます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spread_check.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/spread_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/spread_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 測った値のばらつきを調べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」</span>
 </span><span class="ln">x = [<span class="n">5.01</span> <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">4.98</span> ...   <span class="c">% 電圧 [V]</span>
 </span><span class="ln">     <span class="n">5.01</span> <span class="n">5.03</span> <span class="n">5.00</span> <span class="n">4.99</span> <span class="n">5.01</span> ...
@@ -43,14 +463,8 @@
 </span><span class="ln">xlabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
 </span><span class="ln">ylabel(<span class="s">&#x27;回数&#x27;</span>)
 </span></code></pre></div>
-<p>コマンドウィンドウに <code>m = 5.002, s = 0.015, se = 0.0034 (n = 20)</code> と出て、軸の名前つきのヒストグラムが描かれます。ヒストグラムの区切りは、x の一番小さい値と一番大きい値から作るので、x の中身を入れかえても、そのまま使えます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが、次の2つのファイルです。セミコロン（<code>;</code>）のない行は、結果がコマンドウィンドウに出ます。グラフは、1つずつ別のウィンドウ（<code>figure</code>）に描くようにしてあります。</p>
-<h3>平均・範囲・標準偏差・ヒストグラム（<code>spread_basic.m</code>）</h3>
-<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=67" target="_blank" rel="noopener">▶ 動画の 1:07〜「同じ電圧を20回測る」</a></p>
-<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=189" target="_blank" rel="noopener">▶ 動画の 3:09〜「標準偏差の考え方」</a></p>
-<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=384" target="_blank" rel="noopener">▶ 動画の 6:24〜「ヒストグラム」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">spread_basic.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="spread_basic.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/spread_basic.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 20回測った電圧の、平均・標準偏差・ヒストグラムを1つずつ求める（説明用の例）</span>
+<p><code>spread_basic.m</code> と <code>spread_random.m</code> は、動画でコマンドウィンドウに1行ずつ打っていった順に並べたものです。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spread_basic.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="matlab/spread_basic.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/spread_basic.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 20回測った電圧の、平均・標準偏差・ヒストグラムを1つずつ求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」</span>
 </span><span class="ln"><span class="c">% 動画の 1:07〜7:45 と同じ順番。セミコロン（;）のない行は、結果がコマンドウィンドウに出る</span>
 </span><span class="ln">x = [<span class="n">5.01</span> <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">4.98</span> ...   <span class="c">% 電圧 [V]（5 V の電源を20回測った例）</span>
@@ -78,13 +492,7 @@
 </span><span class="ln"><span class="c">% 平均の標準誤差（動画では 11:16 からの章で説明）</span>
 </span><span class="ln">se = s / sqrt(numel(x))
 </span></code></pre></div>
-<ul><li><code>m = mean(x)</code> は 5.0020、範囲 <code>max(x) - min(x)</code> は 0.0600 V です。</li><li>差の合計 <code>sum(d)</code> は本当は 0 ですが、小数の計算のごく小さなずれで <code>3.5527e-15</code>（3.5527 × 10 の −15 乗）のように出ます。</li><li>式どおりの計算も <code>std(x)</code> も 0.0154、分散 <code>var(x)</code> は 2.3789e-04 です。</li><li>平均 ± 標準偏差の中に入っているのは、20個のうち 13 個（65%）です。</li><li>ヒストグラムの区間ごとの数は、左から 1・2・3・5・5・3・1 個です。</li><li>最後の <code>se</code> は、平均の標準誤差（約 0.0034 V）です（動画では 11:16 からの章で説明）。</li></ul>
-<h3>乱数で測定をまねる・正規分布の目安・標準誤差（<code>spread_random.m</code>）</h3>
-<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=465" target="_blank" rel="noopener">▶ 動画の 7:45〜「乱数で測定をまねる」</a></p>
-<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=606" target="_blank" rel="noopener">▶ 動画の 10:06〜「正規分布の目安」</a></p>
-<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=676" target="_blank" rel="noopener">▶ 動画の 11:16〜「平均のばらつき（標準誤差）」</a></p>
-<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=850" target="_blank" rel="noopener">▶ 動画の 14:10〜「つまずきやすいところ」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">spread_random.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="spread_random.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/spread_random.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 乱数で測定をまねて、正規分布の目安と標準誤差を調べる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">spread_random.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="matlab/spread_random.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=17/matlab/spread_random.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% 乱数で測定をまねて、正規分布の目安と標準誤差を調べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」</span>
 </span><span class="ln"><span class="c">% 動画の 7:45〜15:00 と同じ順番。乱数の値は MATLAB と GNU Octave で違う（動画の数は Octave の例）</span>
 </span><span class="ln">rng(<span class="n">0</span>)                            <span class="c">% 同じ乱数をもう一度出したいとき</span>
@@ -123,26 +531,120 @@
 </span><span class="ln">std(z, <span class="s">&#x27;omitnan&#x27;</span>)                 <span class="c">% NaN を飛ばす</span>
 </span><span class="ln">std(z, <span class="s">&#x27;omitnan&#x27;</span>) / sqrt(sum(~isnan(z)))   <span class="c">% 標準誤差は、NaN を除いた個数で割る</span>
 </span></code></pre></div>
-<p>GNU Octave 11.3 で動かすと、次のような数になります（MATLAB では乱数の値が違うので、少し違う数になります）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="17_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_17_octave</code> を現在のフォルダーにして、<code>spread_check_octave</code> と打つ。</li><li>x の中身を自分の測定値に入れかえれば、そのまま使えます。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/spread_check_octave.m" download><code>spread_check_octave.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。平均・標準偏差・標準誤差を表示して、ヒストグラムを描きます</td></tr><tr><td><a href="octave/spread_basic_octave.m" download><code>spread_basic_octave.m</code></a></td><td>動画の前半と同じ順番で、平均・範囲・標準偏差・分散・ヒストグラムを1つずつ求める</td></tr><tr><td><a href="octave/spread_random_octave.m" download><code>spread_random_octave.m</code></a></td><td>動画の後半と同じ順番で、乱数で測定をまねて、68%・95% の目安と標準誤差を調べる。つまずきやすいところも</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">spread_check_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/spread_check_octave.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% 測った値のばらつきを調べる（説明用の例）GNU Octave 用</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」</span>
+</span><span class="ln">x = [<span class="n">5.01</span> <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">4.98</span> ...   <span class="c">% 電圧 [V]</span>
+</span><span class="ln">     <span class="n">5.01</span> <span class="n">5.03</span> <span class="n">5.00</span> <span class="n">4.99</span> <span class="n">5.01</span> ...
+</span><span class="ln">     <span class="n">5.00</span> <span class="n">5.02</span> <span class="n">4.97</span> <span class="n">5.01</span> <span class="n">5.00</span> ...
+</span><span class="ln">     <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">5.01</span> <span class="n">4.98</span>];
+</span><span class="ln">n = numel(x);        <span class="c">% 測った回数</span>
+</span><span class="ln">m = mean(x);         <span class="c">% 平均</span>
+</span><span class="ln">s = std(x);          <span class="c">% 標準偏差</span>
+</span><span class="ln">se = s / sqrt(n);    <span class="c">% 標準誤差</span>
+</span><span class="ln">fprintf(<span class="s">&#x27;m = %.3f, s = %.3f, se = %.4f (n = %d)\n&#x27;</span>, m, s, se, n);
+</span><span class="ln"><span class="c">% ヒストグラム（Octave には histogram がないので、hist に区間の真ん中を渡す）</span>
+</span><span class="ln">hist(x, min(x):<span class="n">0.01</span>:max(x))
+</span><span class="ln">xlabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;回数&#x27;</span>)
+</span></code></pre></div>
+<p>コマンドウィンドウに <code>m = 5.002, s = 0.015, se = 0.0034 (n = 20)</code> と出て、軸の名前つきのヒストグラムが描かれます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spread_basic_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/spread_basic_octave.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 20回測った電圧の、平均・標準偏差・ヒストグラムを1つずつ求める（説明用の例）GNU Octave 用</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」</span>
+</span><span class="ln"><span class="c">% 動画の 1:07〜7:45 と同じ順番。セミコロン（;）のない行は、結果がコマンドウィンドウに出る</span>
+</span><span class="ln">x = [<span class="n">5.01</span> <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">4.98</span> ...   <span class="c">% 電圧 [V]（5 V の電源を20回測った例）</span>
+</span><span class="ln">     <span class="n">5.01</span> <span class="n">5.03</span> <span class="n">5.00</span> <span class="n">4.99</span> <span class="n">5.01</span> ...
+</span><span class="ln">     <span class="n">5.00</span> <span class="n">5.02</span> <span class="n">4.97</span> <span class="n">5.01</span> <span class="n">5.00</span> ...
+</span><span class="ln">     <span class="n">4.99</span> <span class="n">5.02</span> <span class="n">5.00</span> <span class="n">5.01</span> <span class="n">4.98</span>];
+</span><span class="ln">numel(x)                  <span class="c">% 値の数</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(x, <span class="s">&#x27;o&#x27;</span>)              <span class="c">% 測った順に丸い点を打つ</span>
+</span><span class="ln"><span class="c">% 平均と範囲</span>
+</span><span class="ln">m = mean(x)
+</span><span class="ln">max(x) - min(x)
+</span><span class="ln"><span class="c">% 標準偏差</span>
+</span><span class="ln">d = x - m;                <span class="c">% それぞれの値と平均の差</span>
+</span><span class="ln">sum(d)                    <span class="c">% 本当は 0（小数の計算の、ごく小さなずれが出る）</span>
+</span><span class="ln">sqrt(sum(d.^<span class="n">2</span>) / (numel(x) - <span class="n">1</span>))   <span class="c">% 差を2乗して足し、19 で割ってルート</span>
+</span><span class="ln">s = std(x)                <span class="c">% std でも同じ値</span>
+</span><span class="ln">var(x)                    <span class="c">% 分散（標準偏差の2乗）</span>
+</span><span class="ln"><span class="c">% 平均 ± 標準偏差の中に入っている値の数</span>
+</span><span class="ln">sum(abs(x - m) &lt;= s)
+</span><span class="ln"><span class="c">% ヒストグラム（Octave には histogram がないので、hist に区間の真ん中を渡す）</span>
+</span><span class="ln">centers = <span class="n">4.97</span>:<span class="n">0.01</span>:<span class="n">5.03</span>;
+</span><span class="ln">figure
+</span><span class="ln">hist(x, centers)
+</span><span class="ln"><span class="c">% 平均の標準誤差（動画では 11:16 からの章で説明）</span>
+</span><span class="ln">se = s / sqrt(numel(x))
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">spread_random_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/spread_random_octave.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% 乱数で測定をまねて、正規分布の目安と標準誤差を調べる（説明用の例）GNU Octave 用</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 17本目「測った値のばらつき」</span>
+</span><span class="ln"><span class="c">% 動画の 7:45〜15:00 と同じ順番。乱数の値は MATLAB と GNU Octave で違う（動画の数は Octave の例）</span>
+</span><span class="ln">rng(<span class="n">0</span>)                            <span class="c">% 同じ乱数をもう一度出したいとき</span>
+</span><span class="ln">y = <span class="n">5</span> + <span class="n">0.02</span> * randn(<span class="n">1</span>, <span class="n">1000</span>);    <span class="c">% 平均 5 V・標準偏差 0.02 V の測定を1000回まねる</span>
+</span><span class="ln">mean(y)
+</span><span class="ln">std(y)
+</span><span class="ln">figure
+</span><span class="ln">hist(y, <span class="n">30</span>)
+</span><span class="ln"><span class="c">% 出す前に毎回 rng(0) に戻すと、2回とも同じ3つの数が出る</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">randn(<span class="n">1</span>, <span class="n">3</span>)
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">randn(<span class="n">1</span>, <span class="n">3</span>)
+</span><span class="ln"><span class="c">% 正規分布の目安（約68%・約95%）を、決めた 5 と 0.02 で確かめる</span>
+</span><span class="ln">mean(abs(y - <span class="n">5</span>) &lt;= <span class="n">0.02</span>)
+</span><span class="ln">mean(abs(y - <span class="n">5</span>) &lt;= <span class="n">0.04</span>)
+</span><span class="ln"><span class="c">% 20回の測定を1000組まねて、平均のばらつき（標準誤差）を見る</span>
+</span><span class="ln">Y = <span class="n">5</span> + <span class="n">0.02</span> * randn(<span class="n">20</span>, <span class="n">1000</span>);   <span class="c">% 縦の1列 = 20回の測定1組</span>
+</span><span class="ln">size(Y)
+</span><span class="ln">M = mean(Y);                      <span class="c">% 列ごとの平均（1行×1000列）</span>
+</span><span class="ln">size(M)
+</span><span class="ln">std(M)
+</span><span class="ln"><span class="n">0.02</span> / sqrt(<span class="n">20</span>)
+</span><span class="ln">figure
+</span><span class="ln">hist(y, <span class="n">30</span>)
+</span><span class="ln">hold on
+</span><span class="ln">hist(M, <span class="n">30</span>)
+</span><span class="ln">hold off
+</span><span class="ln">legend(<span class="s">&#x27;1回ずつの値&#x27;</span>, <span class="s">&#x27;20回の平均&#x27;</span>)
+</span><span class="ln"><span class="c">% つまずきやすいところ1：行ごとに計算するときは、最後に 2</span>
+</span><span class="ln">size(mean(Y, <span class="n">2</span>))
+</span><span class="ln">size(std(Y, <span class="n">0</span>, <span class="n">2</span>))                <span class="c">% 真ん中の 0 は（数 − 1）で割る印</span>
+</span><span class="ln"><span class="c">% つまずきやすいところ2：NaN（欠けた値）が入ると、答えも NaN</span>
+</span><span class="ln">z = [<span class="n">5.01</span> <span class="n">4.99</span> NaN <span class="n">5.02</span>];
+</span><span class="ln">std(z)
+</span><span class="ln">std(z, <span class="s">&#x27;omitnan&#x27;</span>)                 <span class="c">% NaN を飛ばす</span>
+</span><span class="ln">std(z, <span class="s">&#x27;omitnan&#x27;</span>) / sqrt(sum(~isnan(z)))   <span class="c">% 標準誤差は、NaN を除いた個数で割る</span>
+</span></code></pre></div>
+<h3>動画の MATLAB のコードとの違い</h3>
+<ul><li>GNU Octave 11.3 には <code>histogram</code> がないので、<code>hist</code> に<strong>区間の真ん中</strong>か、棒の数を渡して描いています。ほかはそのまま動きました（2026年11月に確認）。</li><li>乱数の作り方が MATLAB と違うので、<code>rng(0)</code> でも MATLAB とは違う数になります。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが、<code>spread_basic</code> と <code>spread_random</code> です（Octave 用は名前の最後に <code>_octave</code> が付きます）。セミコロン（<code>;</code>）のない行は、結果がコマンドウィンドウに出ます。</p>
+<h3>平均・範囲・標準偏差・ヒストグラム（<code>spread_basic</code>）</h3>
+<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=67" target="_blank" rel="noopener">▶ 動画の 1:07〜「同じ電圧を20回測る」</a></p>
+<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=189" target="_blank" rel="noopener">▶ 動画の 3:09〜「標準偏差の考え方」</a></p>
+<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=384" target="_blank" rel="noopener">▶ 動画の 6:24〜「ヒストグラム」</a></p>
+<ul><li><code>m = mean(x)</code> は 5.0020、範囲 <code>max(x) - min(x)</code> は 0.0600 V です。</li><li>差の合計 <code>sum(d)</code> は本当は 0 ですが、小数の計算のごく小さなずれで <code>3.5527e-15</code>（3.5527 × 10 の −15 乗）のように出ます。</li><li>式どおりの計算も <code>std(x)</code> も 0.0154、分散 <code>var(x)</code> は 2.3789e-04 です。</li><li>平均 ± 標準偏差の中に入っているのは、20個のうち 13 個（65%）です。</li><li>ヒストグラムの区間ごとの数は、左から 1・2・3・5・5・3・1 個です。</li><li>最後の <code>se</code> は、平均の標準誤差（約 0.0034 V）です（動画では 11:16 からの章で説明）。</li></ul>
+<h3>乱数で測定をまねる・正規分布の目安・標準誤差（<code>spread_random</code>）</h3>
+<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=465" target="_blank" rel="noopener">▶ 動画の 7:45〜「乱数で測定をまねる」</a></p>
+<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=606" target="_blank" rel="noopener">▶ 動画の 10:06〜「正規分布の目安」</a></p>
+<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=676" target="_blank" rel="noopener">▶ 動画の 11:16〜「平均のばらつき（標準誤差）」</a></p>
+<p class="time"><a href="https://youtu.be/YiHA8tU_iiY?t=850" target="_blank" rel="noopener">▶ 動画の 14:10〜「つまずきやすいところ」</a></p>
+<p>GNU Octave 11.3 で動かすと、次のような数になります。MATLAB では乱数の値が違うので、少し違う数になります（MATLAB R2026b では、上から順に、平均 4.9993・標準偏差 0.0200、<code>randn(1, 3)</code> は 0.5377・1.8339・−2.2588、割合は 69.1% と 95.1% でした）。</p>
 <ul><li>1000個の乱数 <code>y</code> の平均は 4.9996、標準偏差は 0.0201（決めた 5 と 0.02 に近い）。</li><li><code>rng(0)</code> に戻してから <code>randn(1, 3)</code> を2回出すと、2回とも同じ3つの数（Octave では −1.2248、0.7638、−0.4190）。</li><li>5 ± 0.02 の中に 69.2%、5 ± 0.04 の中に 94.9%（目安の約68%・約95% とだいたい同じ）。</li><li>20回の平均を1000組まねた <code>M</code> の標準偏差は 0.0044 で、0.02 ÷ √20 = 0.0045 に近い値です。</li><li><code>std(z)</code> は NaN、<code>std(z, &#x27;omitnan&#x27;)</code> は 0.0153 です。</li></ul>
 <p><code>Y = 5 + 0.02 * randn(20, 1000);</code> は、2回目の <code>rng(0)</code> と <code>randn(1, 3)</code> の続きの乱数で作ります。動画と同じ <code>Y</code> にしたいときは、ファイルの順番を変えずに、上から全部を実行してください。</p>
-<h2 id="s4">MATLAB と GNU Octave の違い</h2>
-<p>GNU Octave 11.3 では、<code>histogram</code> のほかはそのまま動きました（2026年11月に確認）。Octave には <code>histogram</code> がないので、<code>hist</code> に<strong>区間の真ん中</strong>を渡して描きます。</p>
-<ul><li>動画の最後の形は、<code>spread_check_octave.m</code> を使います（13 行目が <code>hist(x, min(x):0.01:max(x))</code>）。</li><li><code>spread_basic.m</code> は、25 行目を次のように変えます。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">spread_basic.m の 25 行目（Octave で試すとき）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">hist(x, <span class="n">4.97</span>:<span class="n">0.01</span>:<span class="n">5.03</span>)
-</span></code></pre></div>
-<p><code>spread_random.m</code> は、9・26 行目の <code>histogram(y)</code> と 28 行目の <code>histogram(M)</code> を、次のように変えます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">spread_random.m の 9・26 行目と 28 行目（Octave で試すとき）</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">hist(y, <span class="n">30</span>)
-</span><span class="ln">hist(M, <span class="n">30</span>)
-</span></code></pre></div>
-<p>乱数の作り方が MATLAB と違うので、<code>rng(0)</code> でも MATLAB とは違う数になります。</p>
-<h2 id="s5">ポイント</h2>
+<h2 id="s3">ポイント</h2>
 <ul><li><code>std(x)</code> は既定で、平均との差の2乗の合計を（個数 − 1）で割り、ルートをとります。差の合計は 0 なので、19個の差が決まると最後の1個も決まります。（個数 − 1）で割ると、分散を小さめに見積もる偏りがなくなります。<code>std(x, 1)</code> なら個数で割ります。分散 <code>var(x)</code> は標準偏差の2乗です。</li><li>結果は「(5.002 ± 0.015) V（平均 ± 標準偏差、n = 20）」のように、± の右が何かと回数を書きます。</li><li><code>histogram(x, edges)</code> の <code>edges</code> は区切りの位置です。この例は境目8個で区間7個。値が 0.01 刻みなので、値と値の真ん中で区切りました。<code>histogram(x)</code> だけなら区切りは自動で決まります。区切り方で形の見え方が変わります。</li><li><code>randn</code> は平均 0・標準偏差 1 の正規分布に従う乱数です。<code>a + b * randn(…)</code> は（b が正なら）平均 a・標準偏差 b の分布に従います。乱数を出すと次はその続きが出るので、同じ乱数がほしいときは、出す前に毎回 <code>rng(0)</code> で出発点に戻します。</li><li>正規分布では、分布の平均から標準偏差1個分以内に約68%、2個分以内に約95%が入ります。20個を数えた割合だけでは、正規分布かどうかは決められません。</li><li>標準誤差は、同じ条件・同じ回数で測り直したときに得られる平均の、ばらつき（標準偏差）です。各測定がおたがいに影響せず同じ分布に従うとき、標準偏差 ÷ √回数 になります。実際の測定では <code>s / sqrt(n)</code> で見積もります。測定器がいつも高めに出るような「ずれ」は、回数を増やしても減りません。</li><li>誤差棒には、標準偏差と標準誤差のどちらを使ったかと、測定回数を必ず書きます。</li><li><code>Y</code> は20行×1000列。<code>mean(Y)</code> と <code>std(Y)</code> は列ごとに20個をまとめ、結果は1行×1000列です。<code>mean(Y, 2)</code> と <code>std(Y, 0, 2)</code> は行ごとに1000個をまとめ、結果は20行×1列です。</li><li>NaN が入ると <code>std</code> も NaN です。<code>std(z, &#x27;omitnan&#x27;)</code> で NaN を飛ばせます（R2023a 以降は <code>&#x27;omitmissing&#x27;</code> も使えます）。標準誤差は <code>std(z, &#x27;omitnan&#x27;) / sqrt(sum(~isnan(z)))</code> のように、NaN を除いた個数で割ります。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../16/index.html">16本目「構造体とセル配列」</a>：前回</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：<code>mean</code>、<code>plot</code>、<code>hold on</code></li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：条件の式、<code>sum</code> で数える</li><li><a href="../14/index.html">14本目「論文・発表に使えるグラフ」</a>：<code>errorbar</code> で誤差棒</li><li><a href="../15/index.html">15本目「測ったデータの欠け（NaN）の扱い」</a>：<code>&#x27;omitnan&#x27;</code></li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました（<code>histogram</code> の所は <code>hist</code> に変えて）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
+<h2 id="s5">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/ref/double.std.html" target="_blank" rel="noopener">std（MATLAB ドキュメント。N−1 で割る、std(A,0,2)、欠損値の扱い）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/matlab.graphics.chart.primitive.histogram.html" target="_blank" rel="noopener">histogram（MATLAB ドキュメント。自動のビン、エッジの指定）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.randn.html" target="_blank" rel="noopener">randn（MATLAB ドキュメント。標準正規分布の乱数）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/rng.html" target="_blank" rel="noopener">rng（MATLAB ドキュメント。乱数のシード）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

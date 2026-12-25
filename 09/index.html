@@ -15,19 +15,505 @@
 <h1>微分方程式を ode45 で解く</h1>
 <div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
 <p class="lead">微分方程式を <code>ode45</code> で数値的に解く回です。4本目の Simulink の回と同じ DCモーターで、一定のトルクで回したときの回転の速さと、電圧をかけたときの電流と回転の速さ（連立微分方程式）を計算します。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/nG1PnlZN7Js" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="09_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">モーターの数字は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。MATLAB では、<code>ode45</code> が返す点の数や時刻、数値の最後の桁が少し違うことがあります。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>motor_ode.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_09</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>motor_ode</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="motor_ode.m" download><code>motor_ode.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。電圧をかけたモーターの電流と回転の速さを解き、グラフを2つ描きます。</td></tr><tr><td><a href="torque_ode.m" download><code>torque_ode.m</code></a></td><td>一定のトルクで回したときの回転の速さを <code>ode45</code> で解き、手で解いた答えと比べます（動画の前半）</td></tr><tr><td><a href="euler_motor.m" download><code>euler_motor.m</code></a></td><td>同じ式を、オイラー法（少しずつ進める計算）を for で書いて解きます</td></tr><tr><td><a href="compare_J.m" download><code>compare_J.m</code></a></td><td>慣性モーメント J を 0.01・0.02・0.04 に変えて、グラフを重ねて比べます</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（モーターの式から計算します）。</p>
-<h3>今回の式</h3>
-<ul><li>ω：回転の速さ（角速度）[rad/s]、i：電流 [A]。コードでは ω のかわりに <code>w</code> と書きます。</li><li>一定のトルクで回す：J dω/dt = T − bω（T = 1 N·m、J = 0.01 kg·m²、ブレーキの係数（粘性摩擦係数）b = 0.01 N·m·s/rad、最初は ω = 0）。手で解いた答えは ω = 100(1 − exp(−t))。</li><li>電圧をかける：L di/dt = V − Ri − Kω、J dω/dt = Ki − bω（V = 10 V、R = 1 Ω、L = 0.05 H、K = 0.1 N·m/A = 0.1 V·s/rad）</li></ul>
-<h2 id="s2">動画の最後の形（<code>motor_ode.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/nG1PnlZN7Js" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">モーターの数字は、説明しやすいように選んだ例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">今回の式</a></li><li><a href="#s3">条件を変えるときの注意</a></li><li><a href="#s4">式が2つになったら</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="09_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>電圧をかけた DCモーターを解いて、<strong>その答えを信じてよいか</strong>まで確かめる版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+<h3>できること</h3>
+<ul><li>電流のいちばん大きい所（始動電流）を、<code>ode45</code> のイベント機能で、記録の点の間も正確に求める</li><li>刻みの細かさ（許容値）を変えて、答えが動かないかを表にする</li><li>エネルギーの出入りが合うかを確かめる（手で解けない式でも使える確かめ方）</li><li>慣性モーメントと電圧を変えて、始動電流と、最後の速さの95%に届くまでの時間をくらべる</li><li>変化の速さが大きく違う式（スティッフな式）で、<code>ode45</code> と <code>ode15s</code> の手間をくらべる</li><li>図（PDF・PNG）、表（CSV）、使った設定と MATLAB の版を <code>results</code> に残す</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_09_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のモーターで使うときは、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>別の微分方程式を解きたいときは、<code>motorModel.m</code> の <code>rhs</code>（増え方の式）を書きかえる所から始める。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/motorModel.m" download><code>motorModel.m</code></a></td><td>モーターの数と、増え方の式をまとめる関数</td></tr><tr><td><a href="matlab/simulateMotor.m" download><code>simulateMotor.m</code></a></td><td><code>ode45</code>（か <code>ode15s</code>）で解き、電流の最大・届いた時刻・エネルギーも求める関数</td></tr><tr><td><a href="matlab/exactMotor.m" download><code>exactMotor.m</code></a></td><td>行列の指数関数 <code>expm</code> で、正確な答えを出す関数（答え合わせ用）</td></tr><tr><td><a href="matlab/checkTolerance.m" download><code>checkTolerance.m</code></a></td><td>許容値を変えて、答えの動き方を表にする関数</td></tr><tr><td><a href="matlab/plotMotorRuns.m" download><code>plotMotorRuns.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/saveRunInfo.m" download><code>saveRunInfo.m</code></a></td><td>設定・日時・MATLAB の版を JSON に残す関数</td></tr><tr><td><a href="matlab/tests/testMotorOde.m" download><code>tests/testMotorOde.m</code></a></td><td>自動テスト（13個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% DCモーターの微分方程式を ode45 で解き、答えを信じてよいかまで確かめる（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   L di/dt = V − R i − K w      （電流 i [A]）</span>
+</span><span class="ln"><span class="c">%   J dw/dt = K i − b w          （回転の速さ w [rad/s]）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 電圧をかけてから 3 秒間を解く。電流のいちばん大きい所は、記録の点の間も正確に求める（イベント）</span>
+</span><span class="ln"><span class="c">%   2. 刻みの細かさ（許容値）を変えても、答えが動かないかを確かめる</span>
+</span><span class="ln"><span class="c">%   3. エネルギーの出入りが合うかを確かめる（答えを知らない式でも使える確かめ方）</span>
+</span><span class="ln"><span class="c">%   4. 慣性モーメント・電圧を変えてくらべ、決めた速さに届くまでの時間を表にする</span>
+</span><span class="ln"><span class="c">%   5. L がとても小さいとき（スティッフな式）に、ode45 と ode15s の手間をくらべる</span>
+</span><span class="ln"><span class="c">%   6. 表（CSV）・図（PDF と PNG）・使った設定を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。自分のモーターで使うときは「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.voltage      = <span class="n">10</span>;                    <span class="c">% かける電圧 V [V]</span>
+</span><span class="ln hl">cfg.R            = <span class="n">1</span>;                     <span class="c">% 抵抗 [Ω]</span>
+</span><span class="ln hl">cfg.L            = <span class="n">0.05</span>;                  <span class="c">% インダクタンス [H]</span>
+</span><span class="ln hl">cfg.K            = <span class="n">0.1</span>;                   <span class="c">% トルクと逆起電力の係数 [N·m/A] = [V·s/rad]</span>
+</span><span class="ln hl">cfg.J            = <span class="n">0.01</span>;                  <span class="c">% 慣性モーメント [kg·m²]</span>
+</span><span class="ln hl">cfg.b            = <span class="n">0.01</span>;                  <span class="c">% ブレーキの係数 [N·m·s/rad]</span>
+</span><span class="ln hl">cfg.stopTime     = <span class="n">3</span>;                     <span class="c">% どこまで解くか [s]</span>
+</span><span class="ln hl">cfg.relTol       = <span class="n">1e-6</span>;                  <span class="c">% 1歩ごとのずれの許容値（ode45 の既定は 1e-3）</span>
+</span><span class="ln hl">cfg.tolerances   = [<span class="n">1e-3</span> <span class="n">1e-4</span> <span class="n">1e-6</span> <span class="n">1e-8</span>]; <span class="c">% 確かめに使う許容値</span>
+</span><span class="ln hl">cfg.compareJ     = [<span class="n">0.01</span> <span class="n">0.02</span> <span class="n">0.04</span>];      <span class="c">% くらべる慣性モーメント [kg·m²]</span>
+</span><span class="ln hl">cfg.compareV     = [<span class="n">5</span> <span class="n">10</span> <span class="n">20</span>];             <span class="c">% くらべる電圧 [V]</span>
+</span><span class="ln hl">cfg.reachRatio   = <span class="n">0.95</span>;                  <span class="c">% 最後の速さの何割に届いた時刻を調べるか</span>
+</span><span class="ln hl">cfg.stiffL       = <span class="n">5e-5</span>;                  <span class="c">% スティッフな例のインダクタンス [H]</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;             <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln">motor = motorModel(R=cfg.R, L=cfg.L, K=cfg.K, J=cfg.J, b=cfg.b);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 解く</span>
+</span><span class="ln">run = simulateMotor(motor, cfg.voltage, cfg.stopTime, RelTol=cfg.relTol);
+</span><span class="ln">fprintf(<span class="s">&quot;%g 秒後：電流 %.3f A、回転の速さ %.2f rad/s\n&quot;</span>, cfg.stopTime, run.data.i(<span class="k">end</span>), run.data.w(<span class="k">end</span>))
+</span><span class="ln">fprintf(<span class="s">&quot;電流の最大（始動電流）：%.3f A（%.4f 秒）\n&quot;</span>, run.peak.i, run.peak.t)
+</span><span class="ln">[iSteady, wSteady] = motor.steady(cfg.voltage);
+</span><span class="ln">fprintf(<span class="s">&quot;ずっと待ったとき：電流 %.3f A、回転の速さ %.2f rad/s\n&quot;</span>, iSteady, wSteady)
+</span><span class="ln">fprintf(<span class="s">&quot;時定数：速い方 %.3f 秒、おそい方 %.3f 秒\n\n&quot;</span>, motor.timeConstants)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 許容値を変えて、答えが動かないか</span>
+</span><span class="ln">tolTable = checkTolerance(motor, cfg.voltage, cfg.stopTime, cfg.tolerances);
+</span><span class="ln">disp(tolTable)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% エネルギーの出入り</span>
+</span><span class="ln">energyTable = table([<span class="s">&quot;電源から入った&quot;</span>; <span class="s">&quot;抵抗の熱&quot;</span>; <span class="s">&quot;ブレーキの熱&quot;</span>; <span class="s">&quot;回転のエネルギー&quot;</span>; <span class="s">&quot;コイルのエネルギー&quot;</span>; <span class="s">&quot;合わない分&quot;</span>], ...
+</span><span class="ln">    [run.energy.input; run.energy.resistor; run.energy.brake; run.energy.kinetic; run.energy.magnetic; run.energy.error], ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;item&quot;</span> <span class="s">&quot;energy_J&quot;</span>]);
+</span><span class="ln">disp(energyTable)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 条件を変えてくらべる（条件ごとに motorModel を作り直す）</span>
+</span><span class="ln">nJ = numel(cfg.compareJ);
+</span><span class="ln">nV = numel(cfg.compareV);
+</span><span class="ln">J  = [cfg.compareJ(:); repmat(cfg.J, nV, <span class="n">1</span>)];
+</span><span class="ln">V  = [repmat(cfg.voltage, nJ, <span class="n">1</span>); cfg.compareV(:)];
+</span><span class="ln">n  = nJ + nV;
+</span><span class="ln">[peakCurrent, peakTime, reachTime, finalSpeed] = deal(nan(n, <span class="n">1</span>));
+</span><span class="ln">runs = cell(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    m = motorModel(R=cfg.R, L=cfg.L, K=cfg.K, J=J(k), b=cfg.b);
+</span><span class="ln">    [~, wSteady] = m.steady(V(k));
+</span><span class="ln">    runs{k} = simulateMotor(m, V(k), cfg.stopTime, RelTol=cfg.relTol, WatchSpeed=cfg.reachRatio*wSteady);
+</span><span class="ln">    peakCurrent(k) = runs{k}.peak.i;
+</span><span class="ln">    peakTime(k)    = runs{k}.peak.t;
+</span><span class="ln">    reachTime(k)   = runs{k}.reachTime;
+</span><span class="ln">    finalSpeed(k)  = wSteady;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">caseTable = table(V, J, peakCurrent, peakTime, finalSpeed, reachTime, VariableNames= ...
+</span><span class="ln">    [<span class="s">&quot;V&quot;</span> <span class="s">&quot;J_kg_m2&quot;</span> <span class="s">&quot;peakCurrent_A&quot;</span> <span class="s">&quot;peakTime_s&quot;</span> <span class="s">&quot;steadySpeed_rad_s&quot;</span> <span class="s">&quot;time_to_&quot;</span> + <span class="n">100</span>*cfg.reachRatio + <span class="s">&quot;pct_s&quot;</span>]);
+</span><span class="ln">disp(caseTable)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% L がとても小さいとき：ode45 と ode15s の歩数</span>
+</span><span class="ln">stiffMotor = motorModel(R=cfg.R, L=cfg.stiffL, K=cfg.K, J=cfg.J, b=cfg.b);
+</span><span class="ln">solver = [<span class="s">&quot;ode45&quot;</span>; <span class="s">&quot;ode15s&quot;</span>];
+</span><span class="ln">[steps, wEnd] = deal(zeros(<span class="n">2</span>, <span class="n">1</span>));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">2</span>
+</span><span class="ln">    s = simulateMotor(stiffMotor, cfg.voltage, cfg.stopTime, RelTol=<span class="n">1e-4</span>, Solver=solver(k));
+</span><span class="ln">    steps(k) = s.steps;
+</span><span class="ln">    wEnd(k)  = s.data.w(<span class="k">end</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">exactEnd   = exactMotor(stiffMotor, cfg.voltage, cfg.stopTime);
+</span><span class="ln">stiffTable = table(solver, steps, wEnd, abs(wEnd - exactEnd.w), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;solver&quot;</span> <span class="s">&quot;steps&quot;</span> <span class="s">&quot;wEnd_rad_s&quot;</span> <span class="s">&quot;error_rad_s&quot;</span>]);
+</span><span class="ln">disp(stiffTable)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図・表・設定を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fig = plotMotorRuns(run, runs(<span class="n">1</span>:nJ), <span class="s">&quot;J = &quot;</span> + cfg.compareJ + <span class="s">&quot; kg·m²&quot;</span>, exactMotor(motor, cfg.voltage, run.data.t));
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;motor.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;motor.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">writetable(run.data,    fullfile(cfg.resultFolder, <span class="s">&quot;waveform.csv&quot;</span>),  Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(tolTable,    fullfile(cfg.resultFolder, <span class="s">&quot;tolerance.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(energyTable, fullfile(cfg.resultFolder, <span class="s">&quot;energy.csv&quot;</span>),    Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(caseTable,   fullfile(cfg.resultFolder, <span class="s">&quot;cases.csv&quot;</span>),     Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">saveRunInfo(fullfile(cfg.resultFolder, <span class="s">&quot;run_info.json&quot;</span>), cfg)
+</span><span class="ln">fprintf(<span class="s">&quot;表・図・設定を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<p>3秒後は 電流 5.011 A・回転の速さ 49.90 rad/s、電流の最大は 8.94 A（0.165 秒）です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">許容値を変えたとき（表示は簡略化しています）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">RelTol   steps   wEnd [rad/s]   iPeak [A]   iPeak の変わり方 [A]   ずれの最大 [rad/s]
+</span><span class="ln"><span class="n">1e-3</span>      <span class="n">30</span>        <span class="n">49.902</span>       <span class="n">8.9395</span>            NaN                 <span class="n">3.9e-03</span>
+</span><span class="ln"><span class="n">1e-4</span>      <span class="n">35</span>        <span class="n">49.902</span>       <span class="n">8.9397</span>          <span class="n">2.0e-04</span>               <span class="n">1.5e-04</span>
+</span><span class="ln"><span class="n">1e-6</span>      <span class="n">57</span>        <span class="n">49.902</span>       <span class="n">8.9397</span>          <span class="n">9.4e-06</span>               <span class="n">6.0e-06</span>
+</span><span class="ln"><span class="n">1e-8</span>     <span class="n">126</span>        <span class="n">49.902</span>       <span class="n">8.9397</span>          <span class="n">1.1e-07</span>               <span class="n">6.4e-08</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">慣性モーメント・電圧を変えたとき</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">V [V]   J [kg·m²]   peakCurrent [A]   peakTime [s]   steadySpeed [rad/s]   time_to_95pct [s]
+</span><span class="ln"> <span class="n">10</span>       <span class="n">0.01</span>           <span class="n">8.94</span>            <span class="n">0.165</span>               <span class="n">50</span>                  <span class="n">1.470</span>
+</span><span class="ln"> <span class="n">10</span>       <span class="n">0.02</span>           <span class="n">9.32</span>            <span class="n">0.194</span>               <span class="n">50</span>                  <span class="n">2.970</span>
+</span><span class="ln"> <span class="n">10</span>       <span class="n">0.04</span>           <span class="n">9.58</span>            <span class="n">0.225</span>               <span class="n">50</span>                    NaN
+</span><span class="ln">  <span class="n">5</span>       <span class="n">0.01</span>           <span class="n">4.47</span>            <span class="n">0.165</span>               <span class="n">25</span>                  <span class="n">1.470</span>
+</span><span class="ln"> <span class="n">10</span>       <span class="n">0.01</span>           <span class="n">8.94</span>            <span class="n">0.165</span>               <span class="n">50</span>                  <span class="n">1.470</span>
+</span><span class="ln"> <span class="n">20</span>       <span class="n">0.01</span>          <span class="n">17.88</span>            <span class="n">0.165</span>              <span class="n">100</span>                  <span class="n">1.470</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">インダクタンス L を 0.05 mH まで小さくしたときの歩数</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">solver    steps   wEnd [rad/s]   式とのずれ [rad/s]
+</span><span class="ln">ode45     <span class="n">18091</span>      <span class="n">49.876</span>          <span class="n">7.5e-08</span>
+</span><span class="ln">ode15s      <span class="n">109</span>      <span class="n">49.879</span>          <span class="n">2.7e-03</span>
+</span></code></pre></div>
+<ul><li>許容値（<code>RelTol</code>）は、1歩ごとに許すずれの大きさです。小さくしても答えが動かなくなったら、その桁までは信用できます。</li><li>エネルギーは、電源から入った 173.70 J が、抵抗の熱 104.67 J・ブレーキの熱 55.95 J・回転のエネルギー 12.45 J・コイルのエネルギー 0.63 J に分かれました。合わない分は 0.000003 J です。</li><li>慣性モーメントを大きくすると、始動電流も、速さが届くまでの時間も増えます（J = 0.04 は、3秒では95%に届かないので <code>NaN</code>）。電圧を変えると、電流と速さはそのまま比例して変わり、届くまでの時間は変わりません（式が、電流と速さの1次式だからです）。</li><li>L がとても小さいと、電流だけがとても速く変わります。<code>ode45</code> は、変化がおだやかになったあとも刻みを大きくできず、歩数が増えます。<code>ode15s</code> はそういう式に向いたソルバーで、約170分の1の歩数で、ずれは 0.003 rad/s ほどに収まっています。</li><li>動画の 5.010 A は、<code>ode45</code> の許容値が既定（1e-3）のときに GNU Octave で出た値、電流が最大の 0.172 秒は、記録の点の中でいちばん大きい所の時刻です。この版では、許容値を 1e-6 にして、最大の時刻もイベント機能で求めているので、最後の桁が少し違います。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">motorModel.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/motorModel.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/matlab/motorModel.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> motor = motorModel(options)
+</span><span class="ln"><span class="c">%MOTORMODEL DCモーターの数を確かめて、式と一緒に1つの構造体にまとめる</span>
+</span><span class="ln"><span class="c">%   motor = motorModel(R=1, L=0.05, K=0.1, J=0.01, b=0.01)</span>
+</span><span class="ln"><span class="c">%     motor.rhs(V, x)     増え方 [di/dt; dw/dt]（x = [電流; 回転の速さ]）</span>
+</span><span class="ln"><span class="c">%     motor.steady(V)     ずっと待ったときの [電流, 回転の速さ]（答えを2つ返す）</span>
+</span><span class="ln"><span class="c">%     motor.A, motor.B    式を dx/dt = A x + B V と書いたときの行列</span>
+</span><span class="ln"><span class="c">%     motor.timeConstants 近づく速さを表す時定数 [s]（速い方・おそい方）</span>
+</span><span class="ln"><span class="c">%   数を変えるときは、作り直す（式は、作ったときの数を覚えているため）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    options.R (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite, mustBePositive} = <span class="n">1</span>
+</span><span class="ln">    options.L (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite, mustBePositive} = <span class="n">0.05</span>
+</span><span class="ln">    options.K (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite, mustBePositive} = <span class="n">0.1</span>
+</span><span class="ln">    options.J (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite, mustBePositive} = <span class="n">0.01</span>
+</span><span class="ln">    options.b (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite, mustBeNonnegative} = <span class="n">0.01</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">motor   = options;
+</span><span class="ln">motor.A = [-motor.R/motor.L, -motor.K/motor.L
+</span><span class="ln">            motor.K/motor.J, -motor.b/motor.J];
+</span><span class="ln">motor.B = [<span class="n">1</span>/motor.L; <span class="n">0</span>];
+</span><span class="ln">motor.rhs    = @(V, x) motor.A*x + motor.B*V;
+</span><span class="ln">motor.steady = @(V) steadyState(motor.A, motor.B, V);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 固有値の実部の大きさの逆数が、近づく速さ（時定数）になる</span>
+</span><span class="ln">motor.timeConstants = sort(-<span class="n">1.</span>/real(eig(motor.A))).&#x27;;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> [i, w] = steadyState(A, B, V)
+</span><span class="ln">x = -A\(B*V);            <span class="c">% 増え方が 0 になる所</span>
+</span><span class="ln">i = x(<span class="n">1</span>);
+</span><span class="ln">w = x(<span class="n">2</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">simulateMotor.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/simulateMotor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/matlab/simulateMotor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> run = simulateMotor(motor, voltage, stopTime, options)
+</span><span class="ln"><span class="c">%SIMULATEMOTOR 電圧をかけたモーターを、止まっている所から解く</span>
+</span><span class="ln"><span class="c">%   run = simulateMotor(motor, 10, 3) は、10 V を 3 秒間かけたときの結果を返す。</span>
+</span><span class="ln"><span class="c">%   電圧は、時刻の関数 @(t) 10*sin(2*pi*t) でもよい（なめらかに変わるもの）。</span>
+</span><span class="ln"><span class="c">%     run.data       表 t [s]・V [V]・i [A]・w [rad/s]</span>
+</span><span class="ln"><span class="c">%     run.peak       電流のいちばん大きい所（t・i。増え方が 0 になる時刻を求める。なければ NaN）</span>
+</span><span class="ln"><span class="c">%     run.reachTime  WatchSpeed の速さに初めて届いた時刻（届かなければ NaN）</span>
+</span><span class="ln"><span class="c">%     run.energy     エネルギーの出入り [J]（error は、合わない分）</span>
+</span><span class="ln"><span class="c">%     run.steps      ソルバーが進めた歩数</span>
+</span><span class="ln"><span class="c">%   名前つきの設定：RelTol（許容値、既定 1e-6）、InitialState（[電流; 速さ]）、</span>
+</span><span class="ln"><span class="c">%     WatchSpeed（調べたい速さ）、StopAtSpeed=true（その速さに届いたら計算を止める）、</span>
+</span><span class="ln"><span class="c">%     Solver（&quot;ode45&quot; か、L がとても小さいとき向けの &quot;ode15s&quot;）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    motor (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    voltage (<span class="n">1</span>,<span class="n">1</span>) {mustBeA(voltage, [<span class="s">&quot;double&quot;</span> <span class="s">&quot;function_handle&quot;</span>])}
+</span><span class="ln">    stopTime (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite, mustBePositive}
+</span><span class="ln">    options.RelTol (<span class="n">1</span>,<span class="n">1</span>) double {mustBeGreaterThanOrEqual(options.RelTol, <span class="n">1e-12</span>), mustBeLessThan(options.RelTol, <span class="n">0.1</span>)} = <span class="n">1e-6</span>
+</span><span class="ln">    options.InitialState (<span class="n">2</span>,<span class="n">1</span>) double {mustBeFinite} = [<span class="n">0</span>; <span class="n">0</span>]
+</span><span class="ln">    options.WatchSpeed (<span class="n">1</span>,<span class="n">1</span>) double = NaN
+</span><span class="ln">    options.StopAtSpeed (<span class="n">1</span>,<span class="n">1</span>) logical = false
+</span><span class="ln">    options.Solver (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Solver, [<span class="s">&quot;ode45&quot;</span> <span class="s">&quot;ode15s&quot;</span>])} = <span class="s">&quot;ode45&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> isa(voltage, <span class="s">&quot;double&quot;</span>)
+</span><span class="ln">    volt = @(t) voltage;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    volt = voltage;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 電流と速さのほかに、エネルギーの出入り（電源・抵抗・ブレーキ）も一緒に積み上げる</span>
+</span><span class="ln">odefun = @(t, x) [motor.rhs(volt(t), x(<span class="n">1</span>:<span class="n">2</span>))
+</span><span class="ln">                  volt(t)*x(<span class="n">1</span>)
+</span><span class="ln">                  motor.R*x(<span class="n">1</span>)^<span class="n">2</span>
+</span><span class="ln">                  motor.b*x(<span class="n">2</span>)^<span class="n">2</span>];
+</span><span class="ln">settings = odeset(RelTol=options.RelTol, AbsTol=options.RelTol*<span class="n">1e-2</span>, ...
+</span><span class="ln">    Events=@(t, x) watch(t, x, motor, volt, options));
+</span><span class="ln">solve = str2func(options.Solver);
+</span><span class="ln">sol = solve(odefun, [<span class="n">0</span> stopTime], [options.InitialState; <span class="n">0</span>; <span class="n">0</span>; <span class="n">0</span>], settings);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 1歩を4つに分けた時刻の値も出す（線がなめらかになる。[t, x] = ode45(...) の既定と同じ考え方）</span>
+</span><span class="ln">run.steps = numel(sol.x) - <span class="n">1</span>;
+</span><span class="ln">t = interp1(<span class="n">0</span>:run.steps, sol.x, <span class="n">0</span>:<span class="n">0.25</span>:run.steps).&#x27;;
+</span><span class="ln">x = deval(sol, t).&#x27;;
+</span><span class="ln">i = x(:, <span class="n">1</span>);
+</span><span class="ln">w = x(:, <span class="n">2</span>);
+</span><span class="ln">run.data = table(t, arrayfun(volt, t), i, w, VariableNames=[<span class="s">&quot;t&quot;</span> <span class="s">&quot;V&quot;</span> <span class="s">&quot;i&quot;</span> <span class="s">&quot;w&quot;</span>]);
+</span><span class="ln">run.data.Properties.VariableUnits = [<span class="s">&quot;s&quot;</span> <span class="s">&quot;V&quot;</span> <span class="s">&quot;A&quot;</span> <span class="s">&quot;rad/s&quot;</span>];
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% イベント：1 = 電流のてっぺん、2 = 決めた速さに届いた</span>
+</span><span class="ln">run.peak = struct(<span class="s">&quot;t&quot;</span>, NaN, <span class="s">&quot;i&quot;</span>, NaN);
+</span><span class="ln">run.reachTime = NaN;
+</span><span class="ln"><span class="k">if</span> ~isempty(sol.xe)
+</span><span class="ln">    top = find(sol.ie == <span class="n">1</span>);
+</span><span class="ln">    <span class="k">if</span> ~isempty(top)
+</span><span class="ln">        [run.peak.i, best] = max(sol.ye(<span class="n">1</span>, top));
+</span><span class="ln">        run.peak.t = sol.xe(top(best));
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    reached = find(sol.ie == <span class="n">2</span>, <span class="n">1</span>);
+</span><span class="ln">    <span class="k">if</span> ~isempty(reached)
+</span><span class="ln">        run.reachTime = sol.xe(reached);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% エネルギー：入った分 = 熱になった分 + 今たまっている分 − 最初にたまっていた分</span>
+</span><span class="ln">stored = @(x) [motor.L*x(<span class="n">1</span>)^<span class="n">2</span>, motor.J*x(<span class="n">2</span>)^<span class="n">2</span>]/<span class="n">2</span>;
+</span><span class="ln">change = stored([i(<span class="k">end</span>) w(<span class="k">end</span>)]) - stored(options.InitialState);
+</span><span class="ln">e.input    = sol.y(<span class="n">3</span>, <span class="k">end</span>);
+</span><span class="ln">e.resistor = sol.y(<span class="n">4</span>, <span class="k">end</span>);
+</span><span class="ln">e.brake    = sol.y(<span class="n">5</span>, <span class="k">end</span>);
+</span><span class="ln">e.magnetic = change(<span class="n">1</span>);
+</span><span class="ln">e.kinetic  = change(<span class="n">2</span>);
+</span><span class="ln">e.error    = e.input - e.resistor - e.brake - e.magnetic - e.kinetic;
+</span><span class="ln">run.energy = e;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> [value, isTerminal, direction] = watch(t, x, motor, volt, options)
+</span><span class="ln">rate = motor.rhs(volt(t), x(<span class="n">1</span>:<span class="n">2</span>));
+</span><span class="ln">gap  = x(<span class="n">2</span>) - options.WatchSpeed;
+</span><span class="ln"><span class="k">if</span> isnan(gap)
+</span><span class="ln">    gap = -<span class="n">1</span>;                                   <span class="c">% 調べない（符号が変わらない）</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">value      = [rate(<span class="n">1</span>); gap];
+</span><span class="ln">isTerminal = [false; options.StopAtSpeed];
+</span><span class="ln">direction  = [-<span class="n">1</span>; <span class="n">1</span>];                           <span class="c">% 電流：増える→減る、速さ：下から上へ</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>式が1次式で、係数が時間で変わらないときは、行列の指数関数 <code>expm</code> で正確な答えが計算できます。<code>ode45</code> の答え合わせに使います。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">exactMotor.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/exactMotor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/matlab/exactMotor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> data = exactMotor(motor, voltage, t, initialState)
+</span><span class="ln"><span class="c">%EXACTMOTOR 一定の電圧のときの、式で書ける答え（行列の指数関数）</span>
+</span><span class="ln"><span class="c">%   data = exactMotor(motor, 10, t) は、時刻 t の電流 i と速さ w の表を返す。</span>
+</span><span class="ln"><span class="c">%     x(t) = x∞ + e^(At) (x0 − x∞)</span>
+</span><span class="ln"><span class="c">%   ode45 の答えがどれだけ合っているかを確かめるのに使う。電圧が時間で変わるときは使えない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    motor (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    voltage (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeNonnegative}
+</span><span class="ln">    initialState (<span class="n">2</span>,<span class="n">1</span>) double = [<span class="n">0</span>; <span class="n">0</span>]
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[iEnd, wEnd] = motor.steady(voltage);
+</span><span class="ln">final = [iEnd; wEnd];
+</span><span class="ln">x = zeros(<span class="n">2</span>, numel(t));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(t)
+</span><span class="ln">    x(:, k) = final + expm(motor.A*t(k))*(initialState - final);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">data = table(t, x(<span class="n">1</span>, :).&#x27;, x(<span class="n">2</span>, :).&#x27;, VariableNames=[<span class="s">&quot;t&quot;</span> <span class="s">&quot;i&quot;</span> <span class="s">&quot;w&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">checkTolerance.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/checkTolerance.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/matlab/checkTolerance.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> T = checkTolerance(motor, voltage, stopTime, tolerances)
+</span><span class="ln"><span class="c">%CHECKTOLERANCE 許容値（RelTol）を小さくしても、知りたい数が変わらないかを表にする</span>
+</span><span class="ln"><span class="c">%   T の列：歩数、最後の速さ、電流の最大、1つ上の行からの変わり方、式の答えとのずれ</span>
+</span><span class="ln"><span class="c">%   式の答えがない問題では「1つ上の行からの変わり方」を見る。論文に書く桁より</span>
+</span><span class="ln"><span class="c">%   十分に小さくなった許容値を選ぶ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    motor (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    voltage (<span class="n">1</span>,<span class="n">1</span>) double
+</span><span class="ln">    stopTime (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    tolerances (:,<span class="n">1</span>) double {mustBePositive, mustBeNonempty}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">tolerances = sort(tolerances, <span class="s">&quot;descend&quot;</span>);
+</span><span class="ln">n = numel(tolerances);
+</span><span class="ln">[steps, wEnd, iPeak, maxError] = deal(zeros(n, <span class="n">1</span>));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    run = simulateMotor(motor, voltage, stopTime, RelTol=tolerances(k));
+</span><span class="ln">    truth = exactMotor(motor, voltage, run.data.t);
+</span><span class="ln">    steps(k)    = run.steps;
+</span><span class="ln">    wEnd(k)     = run.data.w(<span class="k">end</span>);
+</span><span class="ln">    iPeak(k)    = run.peak.i;
+</span><span class="ln">    maxError(k) = max(abs(run.data.w - truth.w));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">changeOfPeak = [NaN; abs(diff(iPeak))];
+</span><span class="ln">T = table(tolerances, steps, wEnd, iPeak, changeOfPeak, maxError, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;RelTol&quot;</span> <span class="s">&quot;steps&quot;</span> <span class="s">&quot;wEnd_rad_s&quot;</span> <span class="s">&quot;iPeak_A&quot;</span> <span class="s">&quot;iPeak_change_A&quot;</span> <span class="s">&quot;w_maxError_rad_s&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotMotorRuns.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/plotMotorRuns.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/matlab/plotMotorRuns.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> fig = plotMotorRuns(run, runs, names, exact)
+</span><span class="ln"><span class="c">%PLOTMOTORRUNS 電流（上）、慣性モーメントを変えた速さ（中）、式の答えとのずれ（下）を描く</span>
+</span><span class="ln"><span class="c">%   run は基準の条件、runs はくらべる条件の結果（どちらも simulateMotor の答え）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    run (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    runs (:,<span class="n">1</span>) cell
+</span><span class="ln">    names (<span class="n">1</span>,:) string
+</span><span class="ln">    exact table
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">14</span> <span class="n">17</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">3</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">colors = lines(max(<span class="n">3</span>, numel(runs)));
+</span><span class="ln">styles = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;-.&quot;</span>];
+</span><span class="ln"> 
+</span><span class="ln">ax(<span class="n">1</span>) = nexttile(layout);
+</span><span class="ln">plot(ax(<span class="n">1</span>), run.data.t, run.data.i, <span class="s">&quot;-&quot;</span>, Color=colors(<span class="n">1</span>, :), LineWidth=<span class="n">1.4</span>)
+</span><span class="ln">hold(ax(<span class="n">1</span>), <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">plot(ax(<span class="n">1</span>), run.peak.t, run.peak.i, <span class="s">&quot;o&quot;</span>, Color=colors(<span class="n">1</span>, :), MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.2</span>)
+</span><span class="ln">text(ax(<span class="n">1</span>), run.peak.t, run.peak.i, sprintf(<span class="s">&quot;  最大 %.2f A（%.3f 秒）&quot;</span>, run.peak.i, run.peak.t), VerticalAlignment=<span class="s">&quot;bottom&quot;</span>)
+</span><span class="ln">ylim(ax(<span class="n">1</span>), [<span class="n">0</span> <span class="n">1.25</span>*run.peak.i])
+</span><span class="ln">ylabel(ax(<span class="n">1</span>), <span class="s">&quot;電流 [A]&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax(<span class="n">2</span>) = nexttile(layout);
+</span><span class="ln">hold(ax(<span class="n">2</span>), <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(runs)
+</span><span class="ln">    D = runs{k}.data;
+</span><span class="ln">    plot(ax(<span class="n">2</span>), D.t, D.w, styles(mod(k-<span class="n">1</span>, <span class="n">3</span>)+<span class="n">1</span>), Color=colors(k, :), LineWidth=<span class="n">1.4</span>, DisplayName=names(k))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">legend(ax(<span class="n">2</span>), Location=<span class="s">&quot;southeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">2</span>), <span class="s">&quot;回転の速さ [rad/s]&quot;</span>)
+</span><span class="ln">ylim(ax(<span class="n">2</span>), [<span class="n">0</span> <span class="n">1.1</span>*max(run.data.w)])
+</span><span class="ln"> 
+</span><span class="ln">ax(<span class="n">3</span>) = nexttile(layout);
+</span><span class="ln">step = <span class="n">1</span>:<span class="n">4</span>:height(run.data);                 <span class="c">% ソルバーが進めた点だけ（間の3点は補間した値）</span>
+</span><span class="ln">plot(ax(<span class="n">3</span>), run.data.t(step), run.data.w(step) - exact.w(step), <span class="s">&quot;.-&quot;</span>, Color=colors(<span class="n">1</span>, :), LineWidth=<span class="n">1</span>)
+</span><span class="ln">yline(ax(<span class="n">3</span>), <span class="n">0</span>, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.4</span> <span class="n">0.4</span> <span class="n">0.4</span>])
+</span><span class="ln">ylabel(ax(<span class="n">3</span>), <span class="s">&quot;式とのずれ [rad/s]&quot;</span>)
+</span><span class="ln">xlabel(ax(<span class="n">3</span>), <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">linkaxes(ax, <span class="s">&quot;x&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">set(ax, FontSize=<span class="n">10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">saveRunInfo.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/saveRunInfo.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/matlab/saveRunInfo.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> saveRunInfo(file, cfg)
+</span><span class="ln"><span class="c">%SAVERUNINFO いつ・どの版で・どの設定で計算したかを JSON に残す</span>
+</span><span class="ln"><span class="c">%   あとで「この図は、どの設定で作ったのか」をたどれるようにする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    cfg (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">info.date     = string(datetime(<span class="s">&quot;now&quot;</span>, Format=<span class="s">&quot;yyyy-MM-dd HH:mm:ss&quot;</span>));
+</span><span class="ln">info.matlab   = string(version);
+</span><span class="ln">info.settings = cfg;
+</span><span class="ln"> 
+</span><span class="ln">fid = fopen(file, <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln"><span class="k">if</span> fid &lt; <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;saveRunInfo:cannotOpen&quot;</span>, <span class="s">&quot;%s に書けません。&quot;</span>, file)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">closeFile = onCleanup(@() fclose(fid));
+</span><span class="ln">fprintf(fid, <span class="s">&quot;%s\n&quot;</span>, jsonencode(info, PrettyPrint=true));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>正確な答えや動画の数と合うか、変な数を入れたときに止まるかを確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testMotorOde.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="matlab/tests/testMotorOde.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/matlab/tests/testMotorOde.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="k">function</span> tests = testMotorOde
+</span><span class="ln"><span class="c">%TESTMOTORODE 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">import matlab.unittest.fixtures.PathFixture
+</span><span class="ln">testCase.applyFixture(PathFixture(fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)))));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoFinalValues(testCase)
+</span><span class="ln">run = simulateMotor(motorModel, <span class="n">10</span>, <span class="n">3</span>);
+</span><span class="ln">verifyEqual(testCase, run.data.i(<span class="k">end</span>), <span class="n">5.010</span>, AbsTol=<span class="n">2e-3</span>)     <span class="c">% 動画は、許容値が既定（1e-3）のときの値</span>
+</span><span class="ln">verifyEqual(testCase, run.data.w(<span class="k">end</span>), <span class="n">49.90</span>, AbsTol=<span class="n">5e-3</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoPeakCurrent(testCase)
+</span><span class="ln">m = motorModel;
+</span><span class="ln">run = simulateMotor(m, <span class="n">10</span>, <span class="n">3</span>);
+</span><span class="ln">verifyEqual(testCase, run.peak.i, <span class="n">8.94</span>, AbsTol=<span class="n">0.01</span>)
+</span><span class="ln">verifyEqual(testCase, run.peak.t, <span class="n">0.17</span>, AbsTol=<span class="n">0.01</span>)
+</span><span class="ln">top = exactMotor(m, <span class="n">10</span>, run.peak.t);
+</span><span class="ln">rate = m.rhs(<span class="n">10</span>, [top.i; top.w]);
+</span><span class="ln">verifyEqual(testCase, rate(<span class="n">1</span>), <span class="n">0</span>, AbsTol=<span class="n">1e-2</span>)          <span class="c">% てっぺんでは、電流の増え方が 0</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 式で書ける答えとくらべる ----</span>
+</span><span class="ln"><span class="k">function</span> testAgainstMatrixExponential(testCase)
+</span><span class="ln">m = motorModel(R=<span class="n">2</span>, L=<span class="n">0.01</span>, K=<span class="n">0.05</span>, J=<span class="n">2e-4</span>, b=<span class="n">1e-4</span>);
+</span><span class="ln">run = simulateMotor(m, <span class="n">6</span>, <span class="n">0.5</span>, RelTol=<span class="n">1e-8</span>);
+</span><span class="ln">truth = exactMotor(m, <span class="n">6</span>, run.data.t);
+</span><span class="ln">verifyEqual(testCase, run.data.i, truth.i, AbsTol=<span class="n">1e-5</span>)
+</span><span class="ln">verifyEqual(testCase, run.data.w, truth.w, AbsTol=<span class="n">1e-4</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSteadyState(testCase)
+</span><span class="ln">m = motorModel;
+</span><span class="ln">[i, w] = m.steady(<span class="n">10</span>);
+</span><span class="ln">verifyEqual(testCase, [i w], [<span class="n">5</span> <span class="n">50</span>], RelTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testCoastingFromInitialState(testCase)
+</span><span class="ln">m = motorModel;
+</span><span class="ln">run = simulateMotor(m, <span class="n">0</span>, <span class="n">2</span>, InitialState=[<span class="n">0</span>; <span class="n">50</span>], RelTol=<span class="n">1e-8</span>);
+</span><span class="ln">truth = exactMotor(m, <span class="n">0</span>, <span class="n">2</span>, [<span class="n">0</span>; <span class="n">50</span>]);
+</span><span class="ln">verifyEqual(testCase, run.data.w(<span class="k">end</span>), truth.w, AbsTol=<span class="n">1e-5</span>)
+</span><span class="ln">verifyEqual(testCase, run.energy.error, <span class="n">0</span>, AbsTol=<span class="n">1e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 確かめの道具 ----</span>
+</span><span class="ln"><span class="k">function</span> testEnergyBalance(testCase)
+</span><span class="ln">run = simulateMotor(motorModel, <span class="n">10</span>, <span class="n">3</span>, RelTol=<span class="n">1e-8</span>);
+</span><span class="ln">verifyEqual(testCase, run.energy.error, <span class="n">0</span>, AbsTol=<span class="n">1e-5</span>)
+</span><span class="ln">verifyEqual(testCase, run.energy.kinetic, <span class="n">0.5</span>*<span class="n">0.01</span>*run.data.w(<span class="k">end</span>)^<span class="n">2</span>, RelTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSmallerToleranceIsCloser(testCase)
+</span><span class="ln">T = checkTolerance(motorModel, <span class="n">10</span>, <span class="n">3</span>, [<span class="n">1e-3</span> <span class="n">1e-8</span>]);
+</span><span class="ln">verifyLessThan(testCase, T.w_maxError_rad_s(<span class="n">2</span>), T.w_maxError_rad_s(<span class="n">1</span>)/<span class="n">100</span>)
+</span><span class="ln">verifyGreaterThan(testCase, T.steps(<span class="n">2</span>), T.steps(<span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testStopAtSpeed(testCase)
+</span><span class="ln">run = simulateMotor(motorModel, <span class="n">10</span>, <span class="n">3</span>, WatchSpeed=<span class="n">30</span>, StopAtSpeed=true);
+</span><span class="ln">verifyEqual(testCase, run.data.w(<span class="k">end</span>), <span class="n">30</span>, AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, run.data.t(<span class="k">end</span>), run.reachTime)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSpeedNeverReached(testCase)
+</span><span class="ln">run = simulateMotor(motorModel, <span class="n">10</span>, <span class="n">3</span>, WatchSpeed=<span class="n">60</span>);
+</span><span class="ln">verifyTrue(testCase, isnan(run.reachTime))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVoltageFunction(testCase)
+</span><span class="ln">a = simulateMotor(motorModel, <span class="n">10</span>, <span class="n">1</span>);
+</span><span class="ln">b = simulateMotor(motorModel, @(t) <span class="n">10</span>, <span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, b.data.w(<span class="k">end</span>), a.data.w(<span class="k">end</span>), RelTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testStiffSolverAgrees(testCase)
+</span><span class="ln">m = motorModel(L=<span class="n">5e-5</span>);
+</span><span class="ln">a = simulateMotor(m, <span class="n">10</span>, <span class="n">0.5</span>, Solver=<span class="s">&quot;ode45&quot;</span>,  RelTol=<span class="n">1e-6</span>);
+</span><span class="ln">b = simulateMotor(m, <span class="n">10</span>, <span class="n">0.5</span>, Solver=<span class="s">&quot;ode15s&quot;</span>, RelTol=<span class="n">1e-6</span>);
+</span><span class="ln">verifyEqual(testCase, a.data.w(<span class="k">end</span>), b.data.w(<span class="k">end</span>), RelTol=<span class="n">1e-4</span>)
+</span><span class="ln">verifyLessThan(testCase, b.steps, a.steps/<span class="n">10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testNegativeInductance(testCase)
+</span><span class="ln">verifyError(testCase, @() motorModel(L=-<span class="n">1</span>), <span class="s">&quot;MATLAB:validators:mustBePositive&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testUnknownSolver(testCase)
+</span><span class="ln">verifyError(testCase, @() simulateMotor(motorModel, <span class="n">10</span>, <span class="n">3</span>, Solver=<span class="s">&quot;ode99&quot;</span>), <span class="s">&quot;MATLAB:validators:mustBeMember&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>MATLAB R2026b で、<code>main</code> と自動テスト13個が全部通ることを確かめました。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="09_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>動画と同じ短いスクリプトです。無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> 11.3 で動かして確かめました。MATLAB でもそのまま動きます。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_09_octave</code> を現在のフォルダーにして、コマンドウィンドウで <code>motor_ode</code> と打つ。</li><li>読み込むデータのファイルはありません（モーターの式から計算します）。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/motor_ode.m" download><code>motor_ode.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。電圧をかけたモーターの電流と回転の速さを解き、グラフを2つ描きます。</td></tr><tr><td><a href="octave/torque_ode.m" download><code>torque_ode.m</code></a></td><td>一定のトルクで回したときの回転の速さを <code>ode45</code> で解き、手で解いた答えと比べます（動画の前半）</td></tr><tr><td><a href="octave/euler_motor.m" download><code>euler_motor.m</code></a></td><td>同じ式を、オイラー法（少しずつ進める計算）を for で書いて解きます</td></tr><tr><td><a href="octave/compare_J.m" download><code>compare_J.m</code></a></td><td>慣性モーメント J を 0.01・0.02・0.04 に変えて、グラフを重ねて比べます</td></tr></tbody></table>
+<h3>動画の最後の形（<code>motor_ode.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=1053" target="_blank" rel="noopener">▶ 動画の 17:33〜「スクリプトにまとめる」</a></p>
-<p>現在のフォルダーに保存し、「実行」ボタンか、コマンドウィンドウで <code>motor_ode</code> と打って実行します。回転の速さと電流のグラフが、別々の窓に出ます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">motor_ode.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="motor_ode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/motor_ode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 電圧をかけた DCモーターの電流と回転の速さを ode45 で解く（説明用の例）</span>
+<p>回転の速さと電流のグラフが、別々の窓に出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_ode.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/motor_ode.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% 電圧をかけた DCモーターの電流と回転の速さを ode45 で解く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」</span>
 </span><span class="ln"><span class="c">% モーターの数字（説明用の例）</span>
 </span><span class="ln">V = <span class="n">10</span>;     <span class="c">% 電圧 [V]</span>
@@ -54,16 +540,15 @@
 </span></code></pre></div>
 <p>11〜12行目の「...」は、命令が次の行に続く印です。答えの <code>X</code> は、1行が1つの時刻で、1列目が電流、2列目が回転の速さです。初期値は、式の数と同じ2つ（<code>[0; 0]</code>）を渡します。</p>
 <p>このとおりに動かすと、3秒後に電流は 5.010 A、回転の速さは 49.90 rad/s で、電流 5 A・毎秒 50 rad に近づきます。<code>ode45</code> が返した点では、電流の最大は約 0.17 秒で約 8.9 A（始動電流）です。実行した後に、次のように打つと確かめられます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">X(<span class="k">end</span>, :)              <span class="c">% 3秒後の 電流、回転の速さ</span>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">X(<span class="k">end</span>, :)              <span class="c">% 3秒後の 電流、回転の速さ</span>
 </span><span class="ln">[m, i] = max(X(:, <span class="n">1</span>))  <span class="c">% 電流の最大と、その番号</span>
 </span><span class="ln">t(i)                   <span class="c">% そのときの時刻</span>
 </span></code></pre></div>
 <p>電圧を変えるときは、4行目の <code>V = 10;</code> を直して、また実行します。数字を決めた後に <code>f</code> を作る（11行目）ので、スクリプトなら直した値で計算されます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>少しずつ進める（オイラー法）</h3>
+<h3>オイラー法（<code>euler_motor.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=212" target="_blank" rel="noopener">▶ 動画の 3:32〜「少しずつ進める」</a></p>
 <p>「次の値 ＝ 今の値 ＋ 増え方 × 時間」をくり返す計算を、for で書いたものです。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">euler_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="euler_motor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/euler_motor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 一定のトルクで回したモーターを、オイラー法で少しずつ進めて解く（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">euler_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/euler_motor.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 一定のトルクで回したモーターを、オイラー法で少しずつ進めて解く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」</span>
 </span><span class="ln">T = <span class="n">1</span>;
 </span><span class="ln">J = <span class="n">0.01</span>;
@@ -83,12 +568,12 @@
 </span><span class="ln">w(<span class="n">11</span>)
 </span></code></pre></div>
 <p><code>w(2:4)</code> は 10、19、27.1。<code>dt = 0.1</code> では、1秒後の <code>w(11)</code> が 65.13（本当は約 63.21）です。6行目を <code>dt = 0.5;</code> にすると、1秒後は <code>w(3)</code> で 75 になり、ずれが大きくなります。</p>
-<h3>増え方の式を関数にして、ode45 で解く</h3>
+<h3>1つの式を ode45 で解く（<code>torque_ode.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=316" target="_blank" rel="noopener">▶ 動画の 5:16〜「増え方の式を関数にする」</a></p>
 <p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=434" target="_blank" rel="noopener">▶ 動画の 7:14〜「ode45で解く」</a></p>
 <p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=584" target="_blank" rel="noopener">▶ 動画の 9:44〜「答え合わせ」</a></p>
 <p>コマンドウィンドウに打った順に並べたスクリプトです（グラフが重ならないように <code>figure</code> を足しました）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">torque_ode.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="torque_ode.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/torque_ode.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 一定のトルクで回したモーターの回転の速さを ode45 で解く（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">torque_ode.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/torque_ode.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% 一定のトルクで回したモーターの回転の速さを ode45 で解く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」</span>
 </span><span class="ln"><span class="c">% 式：J dω/dt = T - bω（コードでは ω のかわりに w と書く）</span>
 </span><span class="ln">T = <span class="n">1</span>;      <span class="c">% 回すトルク [N·m]</span>
@@ -115,16 +600,10 @@
 </span><span class="ln">w(<span class="n">3</span>)
 </span></code></pre></div>
 <ul><li><code>f(0, 0)</code> は 100（<code>f(0, 50)</code> なら 50、<code>f(0, 100)</code> なら 0）。止まっているときがいちばん速く増えます。</li><li><code>[0 10]</code> で解くと、10秒後の <code>w(end)</code> は 99.995。値が返る時刻は <code>ode45</code> が決めます。</li><li><code>0:0.5:10</code> で解くと、並べた 21 個の時刻の値が返り、1秒後の <code>w(3)</code> は 63.212（手で解いた答えは 63.21）。計算の刻みは、どちらも自動です。</li></ul>
-<h3>条件を変えて比べる</h3>
+<h3>J を変えて比べる（<code>compare_J.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=676" target="_blank" rel="noopener">▶ 動画の 11:16〜「条件を変えて比べる」</a></p>
-<p>無名関数は、作ったときの T・J・b の値を覚えています。<code>torque_ode.m</code> を実行した後に J だけ変えても、答えは変わりません（99.995 のまま）。<code>f</code> を作り直すと、10秒後は 99.326 になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">J = <span class="n">0.02</span>;
-</span><span class="ln">f = @(t, w) (T - b*w)/J;    <span class="c">% 作り直す</span>
-</span><span class="ln">[t, w] = ode45(f, [<span class="n">0</span> <span class="n">10</span>], <span class="n">0</span>);
-</span><span class="ln">w(<span class="k">end</span>)
-</span></code></pre></div>
-<p>J の候補を for で順に試して、グラフを重ねるのが <code>compare_J.m</code> です。for の中で、毎回 <code>f</code> を作り直しています。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">compare_J.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="compare_J.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=09/compare_J.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 慣性モーメント J を変えて、回転の速さの上がり方を比べる（説明用の例）</span>
+<p>J の候補を for で順に試して、グラフを重ねます。for の中で、毎回 <code>f</code> を作り直しています。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">compare_J.m</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button><a class="btn" href="octave/compare_J.m" download>ダウンロード</a></div></div><pre><code id="code16"><span class="ln"><span class="c">% 慣性モーメント J を変えて、回転の速さの上がり方を比べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 9本目「微分方程式を ode45 で解く」</span>
 </span><span class="ln">T = <span class="n">1</span>;
 </span><span class="ln">b = <span class="n">0.01</span>;
@@ -142,19 +621,33 @@
 </span><span class="ln">legend(<span class="s">&#x27;J = 0.01&#x27;</span>, <span class="s">&#x27;J = 0.02&#x27;</span>, <span class="s">&#x27;J = 0.04&#x27;</span>)
 </span></code></pre></div>
 <p>J = 0.04 では、10秒後も 91.79 rad/s で、まだ 100 に届きません（重いほど、ゆっくり上がる）。</p>
-<h3>式が2つになったら</h3>
+<h3>MATLAB との違い</h3>
+<p><code>ode45</code> の計算は MATLAB と同じ考え方ですが、<code>[0 10]</code> のように範囲だけを渡したときに返ってくる点の数や時刻、表示の形、数値の最後の桁は、MATLAB と少し違うことがあります。MATLAB は、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）でも、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">今回の式</h2>
+<ul><li>ω：回転の速さ（角速度）[rad/s]、i：電流 [A]。コードでは ω のかわりに <code>w</code> と書きます。</li><li>一定のトルクで回す：J dω/dt = T − bω（T = 1 N·m、J = 0.01 kg·m²、ブレーキの係数（粘性摩擦係数）b = 0.01 N·m·s/rad、最初は ω = 0）。手で解いた答えは ω = 100(1 − exp(−t))。</li><li>電圧をかける：L di/dt = V − Ri − Kω、J dω/dt = Ki − bω（V = 10 V、R = 1 Ω、L = 0.05 H、K = 0.1 N·m/A = 0.1 V·s/rad）</li></ul>
+<h2 id="s3">条件を変えるときの注意</h2>
+<p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=676" target="_blank" rel="noopener">▶ 動画の 11:16〜「条件を変えて比べる」</a></p>
+<p>無名関数は、作ったときの T・J・b の値を覚えています。<code>torque_ode.m</code> を実行した後に J だけ変えても、答えは変わりません（99.995 のまま）。<code>f</code> を作り直すと、10秒後は 99.326 になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code17" type="button">コピー</button></div></div><pre><code id="code17"><span class="ln">J = <span class="n">0.02</span>;
+</span><span class="ln">f = @(t, w) (T - b*w)/J;    <span class="c">% 作り直す</span>
+</span><span class="ln">[t, w] = ode45(f, [<span class="n">0</span> <span class="n">10</span>], <span class="n">0</span>);
+</span><span class="ln">w(<span class="k">end</span>)
+</span></code></pre></div>
+<p>MATLAB 用の版でも同じで、<code>main.m</code> では、条件ごとに <code>motorModel</code> を作り直しています。</p>
+<h2 id="s4">式が2つになったら</h2>
 <p class="time"><a href="https://youtu.be/nG1PnlZN7Js?t=815" target="_blank" rel="noopener">▶ 動画の 13:35〜「式が2つになったら」</a></p>
-<p>電流と回転の速さの2つの式は、上の <code>motor_ode.m</code> です。<code>f</code> は、2つの増え方を縦に並べて返します（<code>x(1)</code> が電流、<code>x(2)</code> が回転の速さ）。</p>
-<h2 id="s4">MATLAB と Octave の違い</h2>
-<p>この回のコードは、GNU Octave 11.3 でもそのまま動きました（2026年11月に確認）。<code>ode45</code> の計算は MATLAB と同じ考え方ですが、<code>[0 10]</code> のように範囲だけを渡したときに返ってくる点の数や時刻、表示の形、数値の最後の桁は、MATLAB と少し違うことがあります。</p>
+<p>電流と回転の速さの2つの増え方を、縦に並べて返す関数にします（<code>x(1)</code> が電流、<code>x(2)</code> が回転の速さ）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title"></div><div class="code-btns"><button class="btn copy" data-target="code18" type="button">コピー</button></div></div><pre><code id="code18"><span class="ln">f = @(t, x) [(V - R*x(<span class="n">1</span>) - K*x(<span class="n">2</span>))/L; ...
+</span><span class="ln">             (K*x(<span class="n">1</span>) - b*x(<span class="n">2</span>))/J];
+</span><span class="ln">[t, X] = ode45(f, [<span class="n">0</span> <span class="n">3</span>], [<span class="n">0</span>; <span class="n">0</span>]);
+</span></code></pre></div>
 <h2 id="s5">ポイント</h2>
 <ul><li><code>@(t, w)</code> の <code>t</code> と <code>w</code> は、<code>ode45</code> が入れてくる材料です。1つ目が時刻、2つ目が今の値です。式で時刻を使わなくても、材料は2つ書きます（<code>@(w, t)</code> と逆にすると、まちがった答えになります）。</li><li>T・J・b を変えたら、<code>f = @(t, w) (T - b*w)/J;</code> の行をもう一度実行して、<code>f</code> を作り直してください（作ったときの値を覚えているため）。</li><li><code>ode45</code> は、4次と5次の2つの公式の組（Dormand-Prince のルンゲ・クッタ (4,5) 公式）で、一歩ごとにずれを見積もり、刻みを自動で決めます。</li><li><code>[0 10]</code> では値が返る時刻を <code>ode45</code> が決め、<code>0:0.5:10</code> では並べた時刻の値が返ります。計算の刻みは、どちらも自動です。</li><li>式が2つ以上のときは、初期値も式の数だけ渡します（<code>[0; 0]</code>）。<code>0</code> だけにすると、<code>x(2)</code> がないのでエラーになります。</li><li>変化がおだやかな所でも細かい刻みが続いて、とても遅いときは、スティッフな式かもしれません。<code>ode15s</code> など、スティッフな式に向いたソルバーを試してください。</li><li><code>zeros(size(t))</code> は、<code>t</code> と同じ数の 0 を並べた入れ物です。</li></ul>
 <h2 id="s6">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../08/index.html">8本目「ファイルをまとめて処理」</a>：前回</li><li><a href="../04/index.html">4本目「Simulinkってなに？」</a>：同じ DCモーターの例（Simulink）</li><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：行列の作り方</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：セミコロン、コロン、スクリプト</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for、関数のしくみ</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：plot、hold on、legend</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：答えを2つ受け取る書き方</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/ode45.html" target="_blank" rel="noopener">ode45（MATLAB ドキュメント。関数・時間の範囲・初期値の渡し方、(4,5) 公式、最初に試すソルバー）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/anonymous-functions.html" target="_blank" rel="noopener">無名関数（MATLAB ドキュメント。作ったときの値を取り込む）</a></li><li><a href="https://www.mathworks.com/help/matlab/math/choose-an-ode-solver.html" target="_blank" rel="noopener">ODE ソルバーの選択（MATLAB ドキュメント。スティッフな式と ode15s）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/continue-long-statements-on-multiple-lines.html" target="_blank" rel="noopener">長い命令を次の行に続ける（MATLAB ドキュメント。省略記号 ...）</a></li></ul></main>
+<h2 id="s7">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/ode45.html" target="_blank" rel="noopener">ode45（MATLAB ドキュメント。関数・時間の範囲・初期値の渡し方、(4,5) 公式、最初に試すソルバー）</a></li><li><a href="https://www.mathworks.com/help/matlab/math/ode-event-location.html" target="_blank" rel="noopener">ODE イベントの検出（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/expm.html" target="_blank" rel="noopener">expm（MATLAB ドキュメント。行列の指数関数）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/anonymous-functions.html" target="_blank" rel="noopener">無名関数（MATLAB ドキュメント。作ったときの値を取り込む）</a></li><li><a href="https://www.mathworks.com/help/matlab/math/choose-an-ode-solver.html" target="_blank" rel="noopener">ODE ソルバーの選択（MATLAB ドキュメント。スティッフな式と ode15s）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/continue-long-statements-on-multiple-lines.html" target="_blank" rel="noopener">長い命令を次の行に続ける（MATLAB ドキュメント。省略記号 ...）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

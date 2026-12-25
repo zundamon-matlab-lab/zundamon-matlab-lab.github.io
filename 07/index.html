@@ -15,37 +15,446 @@
 <h1>近似直線と近似曲線</h1>
 <div class="tags"><span class="tag tE">データに合う式を探す</span></div>
 <p class="lead">ばねにおもりをつるして測った長さ（直線）と、冷めていくコーヒーの温度（曲線）に、<code>polyfit</code> で近似直線・近似曲線を当てはめ、<code>polyval</code> で式の値を計算する回です。合い具合を表す決定係数（R²）と、測った範囲の外を見積もるときの注意も扱います。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/jM06tJCoxH4" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="07_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">ばねとコーヒーの数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました（Octave にない <code>readtable</code> と <code>S.rsquared</code> の所は、同じ計算を別の書き方で確かめています）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>spring_fit.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_07</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>spring_fit</code> と打てば、そのまま動きます。データの CSV も同じフォルダーに入っています。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="spring_fit.m" download><code>spring_fit.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。ばねの長さに近似直線を引き、係数と決定係数を出します。</td></tr><tr><td><a href="coffee_fit.m" download><code>coffee_fit.m</code></a></td><td>コーヒーの温度に、近似直線と2次の近似曲線を引きます（動画の中ほどでコマンドウィンドウに打った順）。</td></tr><tr><td><a href="spring_fit_octave.m" download><code>spring_fit_octave.m</code></a></td><td><code>spring_fit.m</code> を GNU Octave や R2024a より前の MATLAB で動かす版（<code>csvread</code> と決定係数の式）</td></tr><tr><td><a href="spring.csv" download><code>spring.csv</code></a></td><td>ばねのデータ（weight：おもりの重さ [g]、len：ばねの長さ [cm]）</td></tr><tr><td><a href="coffee.csv" download><code>coffee.csv</code></a></td><td>コーヒーのデータ（time：時間 [分]、temp：温度 [℃]）</td></tr></tbody></table>
-<h3>データ</h3>
-<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=95" target="_blank" rel="noopener">▶ 動画の 1:35〜「ばねのデータを用意する」</a></p>
-<p>1行目が見出し、2行目からがデータです。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">spring.csv</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="spring.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/spring.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln">weight,len
-</span><span class="ln">0,10.1
-</span><span class="ln">50,10.9
-</span><span class="ln">100,12.1
-</span><span class="ln">150,12.9
-</span><span class="ln">200,14.1
-</span><span class="ln">250,15.0
-</span><span class="ln">300,15.9
+<p class="actions"><a class="btn big yt" href="https://youtu.be/jM06tJCoxH4" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">ばねとコーヒーの数字は、説明のために作った例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">データの形</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="07_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の内容を、研究のデータでそのまま使える形に広げた版です。線を引くだけでなく、<strong>その線をどこまで信じてよいか</strong>も数で出します。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト11個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>係数（傾きや切片）に、95% 信頼区間を付ける（「傾きは 0.0187〜0.0207 cm/g」のように書ける）</li><li>測っていない所の値を、2種類の区間つきで見積もる（式そのものの範囲と、次に1回測った値が入る範囲）</li><li>何次の式がよいかを、<strong>1点ずつ外して当てる</strong>方法でくらべる（決定係数だけでは選べないため）</li><li>測った範囲の外を見積もろうとすると、警告を出す</li><li>残差（測った値 − 式の値）のグラフと区間の帯を、論文に貼れる図（PDF・PNG）にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_07_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV を同じフォルダーに入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/fitPolynomial.m" download><code>fitPolynomial.m</code></a></td><td>多項式を当てはめて、係数の信頼区間を求める関数</td></tr><tr><td><a href="matlab/predictPolynomial.m" download><code>predictPolynomial.m</code></a></td><td>式で値を見積もり、2種類の区間を付ける関数</td></tr><tr><td><a href="matlab/compareDegrees.m" download><code>compareDegrees.m</code></a></td><td>1点ずつ外して、何次の式がよいかをくらべる関数</td></tr><tr><td><a href="matlab/plotPolynomial.m" download><code>plotPolynomial.m</code></a></td><td>点・式・区間と、残差のグラフを描く関数</td></tr><tr><td><a href="matlab/tests/testPolynomial.m" download><code>tests/testPolynomial.m</code></a></td><td>自動テスト（11個）</td></tr><tr><td><a href="matlab/spring_fit.m" download><code>spring_fit.m</code></a></td><td>動画の最後の形と同じ、短いスクリプト（R2024a 以降）</td></tr><tr><td><a href="matlab/coffee_fit.m" download><code>coffee_fit.m</code></a></td><td>動画の中ほどと同じ、コーヒーの短いスクリプト（R2024a 以降）</td></tr><tr><td><a href="matlab/spring.csv" download><code>spring.csv</code></a></td><td>ばねのデータ（weight：おもりの重さ [g]、len：ばねの長さ [cm]）</td></tr><tr><td><a href="matlab/coffee.csv" download><code>coffee.csv</code></a></td><td>コーヒーのデータ（time：時間 [分]、temp：温度 [℃]）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 測定データに多項式を当てはめ、どこまで信じてよいかも出す（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ばねの長さ（spring.csv）とコーヒーの温度（coffee.csv）で、次のことをする。</span>
+</span><span class="ln"><span class="c">%   1. 1 点ずつ外して確かめる方法で、何次の式がよいかを比べる</span>
+</span><span class="ln"><span class="c">%   2. 選んだ次数で当てはめ、係数の 95% 信頼区間を求める</span>
+</span><span class="ln"><span class="c">%   3. 測っていない所の値を、区間つきで見積もる（測った範囲の外は、次数で答えが変わる）</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg(<span class="n">1</span>).file = <span class="s">&quot;spring.csv&quot;</span>;              <span class="c">% 読む CSV</span>
+</span><span class="ln hl">cfg(<span class="n">1</span>).x = <span class="s">&quot;weight&quot;</span>;                     <span class="c">% 横軸の列の名前</span>
+</span><span class="ln hl">cfg(<span class="n">1</span>).y = <span class="s">&quot;len&quot;</span>;                        <span class="c">% 縦軸の列の名前</span>
+</span><span class="ln hl">cfg(<span class="n">1</span>).xText = <span class="s">&quot;おもりの重さ [g]&quot;</span>;
+</span><span class="ln hl">cfg(<span class="n">1</span>).yText = <span class="s">&quot;ばねの長さ [cm]&quot;</span>;
+</span><span class="ln hl">cfg(<span class="n">1</span>).xNew = <span class="n">120</span>;                       <span class="c">% 見積もりたい所（測った範囲の中）</span>
+</span><span class="ln hl">cfg(<span class="n">1</span>).xFar = <span class="n">1000</span>;                      <span class="c">% 範囲の外の例（次数による違いを見るだけ）</span>
+</span><span class="ln hl"> 
+</span><span class="ln hl">cfg(<span class="n">2</span>).file = <span class="s">&quot;coffee.csv&quot;</span>;
+</span><span class="ln hl">cfg(<span class="n">2</span>).x = <span class="s">&quot;time&quot;</span>;
+</span><span class="ln hl">cfg(<span class="n">2</span>).y = <span class="s">&quot;temp&quot;</span>;
+</span><span class="ln hl">cfg(<span class="n">2</span>).xText = <span class="s">&quot;時間 [分]&quot;</span>;
+</span><span class="ln hl">cfg(<span class="n">2</span>).yText = <span class="s">&quot;温度 [℃]&quot;</span>;
+</span><span class="ln hl">cfg(<span class="n">2</span>).xNew = <span class="n">12</span>;
+</span><span class="ln hl">cfg(<span class="n">2</span>).xFar = <span class="n">60</span>;
+</span><span class="ln hl"> 
+</span><span class="ln hl">maxDegree    = <span class="n">4</span>;                        <span class="c">% 何次まで比べるか</span>
+</span><span class="ln hl">confidence   = <span class="n">0.95</span>;                     <span class="c">% 区間の割合</span>
+</span><span class="ln hl">resultFolder = <span class="s">&quot;results&quot;</span>;                <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% データごとに計算する</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(resultFolder)
+</span><span class="ln">    mkdir(resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(cfg)
+</span><span class="ln">    c = cfg(k);
+</span><span class="ln">    D = readtable(c.file);
+</span><span class="ln">    x = D.(c.x);
+</span><span class="ln">    y = D.(c.y);
+</span><span class="ln">    [~, name] = fileparts(c.file);
+</span><span class="ln">    fprintf(<span class="s">&quot;\n===== %s（%d 点）=====\n&quot;</span>, c.file, numel(x))
+</span><span class="ln"> 
+</span><span class="ln">    <span class="c">% 何次の式がよいか</span>
+</span><span class="ln">    C = compareDegrees(x, y, maxDegree, At=c.xFar);
+</span><span class="ln">    [~, best] = min(C.looRmse);
+</span><span class="ln">    fprintf(<span class="s">&quot;1 点ずつ外したときのずれ looRmse がいちばん小さいのは %d 次（yAt は x = %g での値）\n&quot;</span>, ...
+</span><span class="ln">        C.degree(best), c.xFar)
+</span><span class="ln">    disp(C)
+</span><span class="ln"> 
+</span><span class="ln">    <span class="c">% 選んだ次数で当てはめる</span>
+</span><span class="ln">    fit = fitPolynomial(x, y, C.degree(best), Confidence=confidence);
+</span><span class="ln">    fprintf(<span class="s">&quot;%d 次の式の係数と %g%% 信頼区間（残差の標準偏差 %.3g、決定係数 %.4f）\n&quot;</span>, ...
+</span><span class="ln">        fit.degree, <span class="n">100</span>*confidence, fit.s, fit.r2)
+</span><span class="ln">    disp(fit.coefficients)
+</span><span class="ln"> 
+</span><span class="ln">    <span class="c">% 測っていない所の見積もり</span>
+</span><span class="ln">    P = predictPolynomial(fit, c.xNew);
+</span><span class="ln">    fprintf(<span class="s">&quot;%s = %g のとき：%.4g（式の範囲 %.4g〜%.4g、次の 1 回が入る範囲 %.4g〜%.4g）\n&quot;</span>, ...
+</span><span class="ln">        c.x, P.x, P.y, P.lineLow, P.lineHigh, P.newLow, P.newHigh)
+</span><span class="ln"> 
+</span><span class="ln">    <span class="c">% 表と図を残す</span>
+</span><span class="ln">    writetable(C, fullfile(resultFolder, name + <span class="s">&quot;_degrees.csv&quot;</span>))
+</span><span class="ln">    writetable(fit.coefficients, fullfile(resultFolder, name + <span class="s">&quot;_coefficients.csv&quot;</span>), WriteRowNames=true)
+</span><span class="ln">    fig = plotPolynomial(fit, x, y, c.xText, c.yText);
+</span><span class="ln">    exportgraphics(fig, fullfile(resultFolder, name + <span class="s">&quot;_fit.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">    exportgraphics(fig, fullfile(resultFolder, name + <span class="s">&quot;_fit.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&quot;\n表と図を %s に保存しました。\n&quot;</span>, resultFolder)
 </span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee.csv</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="coffee.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/coffee.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln">time,temp
-</span><span class="ln">0,90
-</span><span class="ln">5,73
-</span><span class="ln">10,61
-</span><span class="ln">15,51
-</span><span class="ln">20,45
-</span><span class="ln">25,40
-</span><span class="ln">30,36
+<h3>結果</h3>
+<p>ばねは、1次の式（直線）がいちばんよく当たります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">main を実行したときの表示から：ばね（spring.csv）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">1 次の式の係数と 95% 信頼区間（残差の標準偏差 0.104、決定係数 0.9980）
+</span><span class="ln">                estimate        se          low         high  
+</span><span class="ln">                ________    __________    ________    ________
+</span><span class="ln"> 
+</span><span class="ln">    x           0.019714    0.00039383    0.018702    0.020727
+</span><span class="ln">    constant      10.043      0.070999      9.8603      10.225
+</span><span class="ln"> 
+</span><span class="ln">weight = 120 のとき：12.41（式の範囲 12.3〜12.51、次の 1 回が入る範囲 12.12〜12.7）
 </span></code></pre></div>
-<h2 id="s2">動画の最後の形（<code>spring_fit.m</code>）</h2>
+<p>コーヒーは、決定係数だけを見ると4次がいちばん上ですが、1点ずつ外して当てると3次がいちばんよく、4次は悪くなります（点の数に対して式が複雑すぎて、測定のばらつきまでなぞってしまうため。過学習といいます）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">main を実行したときの表示から：コーヒー（coffee.csv）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">1 点ずつ外したときのずれ looRmse がいちばん小さいのは 3 次（yAt は x = 60 での値）
+</span><span class="ln">    degree      r2          s       looRmse      yAt  
+</span><span class="ln">    ______    _______    _______    _______    _______
+</span><span class="ln"> 
+</span><span class="ln">      1       0.93681     5.3559     7.3493    -21.857
+</span><span class="ln">      2       0.99799      1.069     2.1399     77.143
+</span><span class="ln">      3       0.99982    0.36732    0.44223    -15.357
+</span><span class="ln">      4       0.99982    0.44624     1.3926    -37.312
+</span></code></pre></div>
+<ul><li><code>looRmse</code> は、1点を外して式を作り、外した点を当てたときのずれ（℃）です。小さいほど、測っていない点をよく当てます。</li><li><code>yAt</code> は、測っていない60分後の見積もりです。30分までの合い具合はほとんど同じなのに、次数で答えがばらばらになります。<strong>測った範囲の外は、よく合う式でもあてになりません</strong>。</li><li>冷め方のように、物理の式の形がわかっているときは、多項式より、その式を当てはめる方が向いています（指数の式は<a href="../08/index.html">8本目</a>の MATLAB 用、好きな式は<a href="../18/index.html">18本目</a>）。</li></ul>
+<p>信頼区間は、点ごとのずれが互いに関係なく、同じくらいの大きさで、正規分布に近いと考えたときの値です。残差のグラフが弓なりになっていたら、式の形が合っていないので、区間も信用できません。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">fitPolynomial.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/fitPolynomial.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/matlab/fitPolynomial.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> fit = fitPolynomial(x, y, degree, options)
+</span><span class="ln"><span class="c">%FITPOLYNOMIAL 多項式を当てはめ、係数の信頼区間も求める</span>
+</span><span class="ln"><span class="c">%   fit = fitPolynomial(x, y, degree) は、polyfit で degree 次の式を当てはめ、</span>
+</span><span class="ln"><span class="c">%   次の中身をもつ構造体を返す。</span>
+</span><span class="ln"><span class="c">%     coefficients  係数の表（estimate：値、se：標準誤差、low・high：信頼区間）</span>
+</span><span class="ln"><span class="c">%     p, S          polyfit の答え（polyval にそのまま渡せる）</span>
+</span><span class="ln"><span class="c">%     s             点のばらつきの見積もり（残差の標準偏差。y と同じ単位）</span>
+</span><span class="ln"><span class="c">%     r2, adjR2     決定係数と、係数の数で割り引いた決定係数</span>
+</span><span class="ln"><span class="c">%     xRange        測った x の範囲（この外は外挿になる）</span>
+</span><span class="ln"><span class="c">%   fit = fitPolynomial(..., Confidence=0.99) で、信頼区間の割合を変えられる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   信頼区間は、測るたびのずれが「互いに関係なく、同じくらいの大きさで、</span>
+</span><span class="ln"><span class="c">%   正規分布に近い」と考えたときの値。x の誤差は、ないものとして計算する。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite, mustBeSameLength(y, x)}
+</span><span class="ln">    degree (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeNonnegative}
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(options.Confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">nCoef = degree + <span class="n">1</span>;
+</span><span class="ln"><span class="k">if</span> numel(unique(x)) &lt; nCoef || numel(x) &lt;= nCoef
+</span><span class="ln">    error(<span class="s">&quot;fitPolynomial:tooFewPoints&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;%d 次の式の信頼区間には、点が %d 個以上（x の値は %d 種類以上）必要です。&quot;</span>, ...
+</span><span class="ln">        degree, nCoef + <span class="n">1</span>, nCoef)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[p, S] = polyfit(x, y, degree);          <span class="c">% S.R：QR 分解の R、S.normr：残差の大きさ、S.df：自由度</span>
+</span><span class="ln">s = S.normr/sqrt(S.df);
+</span><span class="ln">rInv = S.R \ eye(nCoef);                 <span class="c">% 係数の共分散は s^2*(rInv*rInv&#x27;)</span>
+</span><span class="ln">se = s*sqrt(sum(rInv.^<span class="n">2</span>, <span class="n">2</span>));
+</span><span class="ln">t = tCritical(options.Confidence, S.df);
+</span><span class="ln"> 
+</span><span class="ln">estimate = p(:);
+</span><span class="ln">low  = estimate - t*se;
+</span><span class="ln">high = estimate + t*se;
+</span><span class="ln">fit.coefficients = table(estimate, se, low, high, RowNames=termNames(degree));
+</span><span class="ln">fit.degree = degree;
+</span><span class="ln">fit.p  = p;
+</span><span class="ln">fit.S  = S;
+</span><span class="ln">fit.s  = s;
+</span><span class="ln">total  = sum((y - mean(y)).^<span class="n">2</span>);
+</span><span class="ln">fit.r2 = <span class="n">1</span> - S.normr^<span class="n">2</span>/total;
+</span><span class="ln">fit.adjR2 = <span class="n">1</span> - s^<span class="n">2</span>/(total/(numel(y) - <span class="n">1</span>));
+</span><span class="ln">fit.xRange = [min(x) max(x)];
+</span><span class="ln">fit.confidence = options.Confidence;
+</span><span class="ln">fit.t  = t;                              <span class="c">% 信頼区間に使った t の値</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> t = tCritical(confidence, df)
+</span><span class="ln"><span class="c">% t 分布で、真ん中に confidence の割合が入る幅。基本の関数 betaincinv だけで求める</span>
+</span><span class="ln">b = betaincinv(confidence, <span class="n">1</span>/<span class="n">2</span>, df/<span class="n">2</span>);
+</span><span class="ln">t = sqrt(df*b/(<span class="n">1</span> - b));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> names = termNames(degree)
+</span><span class="ln"><span class="c">% 係数の並び（次数の高い方から）に合わせた名前</span>
+</span><span class="ln">names = <span class="s">&quot;x^&quot;</span> + (degree:-<span class="n">1</span>:<span class="n">0</span>);
+</span><span class="ln">names(<span class="k">end</span>) = <span class="s">&quot;constant&quot;</span>;
+</span><span class="ln"><span class="k">if</span> degree &gt;= <span class="n">1</span>
+</span><span class="ln">    names(<span class="k">end</span>-<span class="n">1</span>) = <span class="s">&quot;x&quot;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeSameLength(a, b)
+</span><span class="ln"><span class="k">if</span> numel(a) ~= numel(b)
+</span><span class="ln">    error(<span class="s">&quot;fitPolynomial:sizeMismatch&quot;</span>, <span class="s">&quot;x と y の数が違います（%d と %d）。&quot;</span>, numel(b), numel(a))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">predictPolynomial.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/predictPolynomial.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/matlab/predictPolynomial.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> P = predictPolynomial(fit, xNew)
+</span><span class="ln"><span class="c">%PREDICTPOLYNOMIAL 当てはめた式で値を見積もり、2 種類の区間をつけて表で返す</span>
+</span><span class="ln"><span class="c">%   P = predictPolynomial(fit, xNew) の列：</span>
+</span><span class="ln"><span class="c">%     x, y               見積もる場所と、式の値</span>
+</span><span class="ln"><span class="c">%     lineLow, lineHigh  「式そのもの」がある範囲の見積もり（信頼区間）</span>
+</span><span class="ln"><span class="c">%     newLow, newHigh    「次に 1 回測った値」が入る範囲の見積もり（予測区間）</span>
+</span><span class="ln"><span class="c">%     outside            測った範囲の外なら true</span>
+</span><span class="ln"><span class="c">%   予測区間は、式の見積もりのぶれに、1 回ごとの測定のばらつきも足すので、必ず広い。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   測った範囲の外が 1 つでもあると警告を出す。区間は「式の形が正しいとき」の</span>
+</span><span class="ln"><span class="c">%   広さなので、範囲の外で本当の値を含む保証にはならない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    fit (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    xNew (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[y, delta] = polyval(fit.p, xNew, fit.S);    <span class="c">% delta：次の 1 回の測定まで含めた標準誤差</span>
+</span><span class="ln">halfNew  = fit.t*delta;
+</span><span class="ln">halfLine = fit.t*sqrt(max(delta.^<span class="n">2</span> - fit.s^<span class="n">2</span>, <span class="n">0</span>));
+</span><span class="ln">outside = xNew &lt; fit.xRange(<span class="n">1</span>) | xNew &gt; fit.xRange(<span class="n">2</span>);
+</span><span class="ln"><span class="k">if</span> any(outside)
+</span><span class="ln">    warning(<span class="s">&quot;predictPolynomial:outside&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;測った範囲（%g〜%g）の外が %d 個あります。外の値は、あてになりません。&quot;</span>, ...
+</span><span class="ln">        fit.xRange(<span class="n">1</span>), fit.xRange(<span class="n">2</span>), nnz(outside))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">P = table(xNew, y, y - halfLine, y + halfLine, y - halfNew, y + halfNew, outside, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;x&quot;</span> <span class="s">&quot;y&quot;</span> <span class="s">&quot;lineLow&quot;</span> <span class="s">&quot;lineHigh&quot;</span> <span class="s">&quot;newLow&quot;</span> <span class="s">&quot;newHigh&quot;</span> <span class="s">&quot;outside&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">compareDegrees.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/compareDegrees.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/matlab/compareDegrees.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> C = compareDegrees(x, y, maxDegree, options)
+</span><span class="ln"><span class="c">%COMPAREDEGREES 何次の式がよいかを、1 点ずつ外して確かめる</span>
+</span><span class="ln"><span class="c">%   C = compareDegrees(x, y, maxDegree) は、1〜maxDegree 次を当てはめて、表で返す。</span>
+</span><span class="ln"><span class="c">%     r2       決定係数。次数を上げると必ず上がるか同じなので、これだけでは選べない</span>
+</span><span class="ln"><span class="c">%     s        残差の標準偏差（係数の数で割り引いたもの）</span>
+</span><span class="ln"><span class="c">%     looRmse  1 点を外して当てはめ、外した点を予想する。これを全部の点でくり返した、</span>
+</span><span class="ln"><span class="c">%              ずれの 2 乗平均の平方根。これが小さいほど、測っていない点をよく当てる</span>
+</span><span class="ln"><span class="c">%     yAt      At= で渡した x での式の値（測った範囲の外で、次数による違いを見る）</span>
+</span><span class="ln"><span class="c">%   C = compareDegrees(..., At=60) のように使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite, mustBeSameLength(y, x)}
+</span><span class="ln">    maxDegree (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive}
+</span><span class="ln">    options.At (<span class="n">1</span>,<span class="n">1</span>) double = NaN
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(x);
+</span><span class="ln"><span class="k">if</span> numel(unique(x)) &lt; maxDegree + <span class="n">2</span>
+</span><span class="ln">    error(<span class="s">&quot;compareDegrees:tooFewPoints&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;%d 次まで比べるには、違う x の点が %d 個以上必要です。&quot;</span>, maxDegree, maxDegree + <span class="n">2</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% x を平均 0・標準偏差 1 にそろえてから計算する（高い次数でも計算がくずれにくい）</span>
+</span><span class="ln">mu = mean(x);
+</span><span class="ln">sigma = std(x);
+</span><span class="ln">z = (x - mu)/sigma;
+</span><span class="ln">degree = (<span class="n">1</span>:maxDegree)&#x27;;
+</span><span class="ln">[r2, s, looRmse, yAt] = deal(nan(maxDegree, <span class="n">1</span>));
+</span><span class="ln">total = sum((y - mean(y)).^<span class="n">2</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:maxDegree
+</span><span class="ln">    A = z.^(k:-<span class="n">1</span>:<span class="n">0</span>);
+</span><span class="ln">    [Q, R] = qr(A, <span class="n">0</span>);
+</span><span class="ln">    p = R \ (Q&#x27;*y);
+</span><span class="ln">    residual = y - A*p;
+</span><span class="ln">    leverage = sum(Q.^<span class="n">2</span>, <span class="n">2</span>);             <span class="c">% その点が、自分の所の式をどれだけ引っぱるか（0〜1）</span>
+</span><span class="ln">    r2(k) = <span class="n">1</span> - sum(residual.^<span class="n">2</span>)/total;
+</span><span class="ln">    s(k)  = sqrt(sum(residual.^<span class="n">2</span>)/(n - k - <span class="n">1</span>));
+</span><span class="ln">    <span class="c">% 1 点ずつ外して当てはめ直した答えは、残差 ÷ (1 − てこ比) で、やり直さずに求まる</span>
+</span><span class="ln">    looRmse(k) = sqrt(mean((residual./(<span class="n">1</span> - leverage)).^<span class="n">2</span>));
+</span><span class="ln">    yAt(k) = polyval(p, (options.At - mu)/sigma);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">C = table(degree, r2, s, looRmse, yAt);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeSameLength(a, b)
+</span><span class="ln"><span class="k">if</span> numel(a) ~= numel(b)
+</span><span class="ln">    error(<span class="s">&quot;compareDegrees:sizeMismatch&quot;</span>, <span class="s">&quot;x と y の数が違います（%d と %d）。&quot;</span>, numel(b), numel(a))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotPolynomial.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotPolynomial.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/matlab/plotPolynomial.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotPolynomial(fit, x, y, xText, yText)
+</span><span class="ln"><span class="c">%PLOTPOLYNOMIAL 点・式・2 種類の区間（上）と、残差（下）を描く</span>
+</span><span class="ln"><span class="c">%   残差は「測った値 − 式の値」。0 のまわりにばらばらに散っていればよい。</span>
+</span><span class="ln"><span class="c">%   弓なりに並ぶときは、式の形（次数）が合っていない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    fit (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    y (:,<span class="n">1</span>) double
+</span><span class="ln">    xText (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;x&quot;</span>
+</span><span class="ln">    yText (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;y&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">G = predictPolynomial(fit, linspace(fit.xRange(<span class="n">1</span>), fit.xRange(<span class="n">2</span>), <span class="n">200</span>)&#x27;);
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">14</span> <span class="n">14</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">3</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">top = nexttile(layout, [<span class="n">2</span> <span class="n">1</span>]);
+</span><span class="ln">bottom = nexttile(layout);
+</span><span class="ln">hold([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">band = [G.x; flipud(G.x)];
+</span><span class="ln">percent = <span class="n">100</span>*fit.confidence + <span class="s">&quot;%&quot;</span>;
+</span><span class="ln">h(<span class="n">1</span>) = fill(top, band, [G.newLow; flipud(G.newHigh)], [<span class="n">0.90</span> <span class="n">0.94</span> <span class="n">0.99</span>], EdgeColor=<span class="s">&quot;none&quot;</span>, ...
+</span><span class="ln">    DisplayName=<span class="s">&quot;次の 1 回が入る範囲（&quot;</span> + percent + <span class="s">&quot;）&quot;</span>);
+</span><span class="ln">h(<span class="n">2</span>) = fill(top, band, [G.lineLow; flipud(G.lineHigh)], [<span class="n">0.66</span> <span class="n">0.79</span> <span class="n">0.95</span>], EdgeColor=<span class="s">&quot;none&quot;</span>, ...
+</span><span class="ln">    DisplayName=<span class="s">&quot;式そのものの範囲（&quot;</span> + percent + <span class="s">&quot;）&quot;</span>);
+</span><span class="ln">h(<span class="n">3</span>) = plot(top, G.x, G.y, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>], LineWidth=<span class="n">1.3</span>, ...
+</span><span class="ln">    DisplayName=fit.degree + <span class="s">&quot; 次の式&quot;</span>);
+</span><span class="ln">h(<span class="n">4</span>) = plot(top, x, y, <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0.80</span> <span class="n">0.30</span> <span class="n">0.10</span>], MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.3</span>, ...
+</span><span class="ln">    DisplayName=<span class="s">&quot;測った値&quot;</span>);
+</span><span class="ln">legend(top, h([<span class="n">4</span> <span class="n">3</span> <span class="n">2</span> <span class="n">1</span>]), Location=<span class="s">&quot;best&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">residual = y - polyval(fit.p, x);
+</span><span class="ln">plot(bottom, x, residual, <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0.80</span> <span class="n">0.30</span> <span class="n">0.10</span>], MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.3</span>)
+</span><span class="ln">yline(bottom, <span class="n">0</span>, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.4</span> <span class="n">0.4</span> <span class="n">0.4</span>])
+</span><span class="ln"><span class="k">if</span> any(residual)
+</span><span class="ln">    ylim(bottom, <span class="n">1.2</span>*max(abs(residual))*[-<span class="n">1</span> <span class="n">1</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">ylabel(top, yText)
+</span><span class="ln">ylabel(bottom, <span class="s">&quot;残差&quot;</span>)
+</span><span class="ln">xlabel(bottom, xText)
+</span><span class="ln">linkaxes([top bottom], <span class="s">&quot;x&quot;</span>)
+</span><span class="ln">xlim(top, fit.xRange + <span class="n">0.02</span>*diff(fit.xRange)*[-<span class="n">1</span> <span class="n">1</span>])   <span class="c">% 端の点が枠にかからないように</span>
+</span><span class="ln">grid([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">set([top bottom], FontSize=<span class="n">10</span>, Layer=<span class="s">&quot;top&quot;</span>)
+</span><span class="ln">top.XTickLabel = [];
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数、答えがわかっている式、別の計算（Python の SciPy）で求めた区間、わざとまちがえた入力で、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testPolynomial.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/tests/testPolynomial.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/matlab/tests/testPolynomial.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> tests = testPolynomial
+</span><span class="ln"><span class="c">%TESTPOLYNOMIAL 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">S = readtable(fullfile(root, <span class="s">&quot;spring.csv&quot;</span>));
+</span><span class="ln">C = readtable(fullfile(root, <span class="s">&quot;coffee.csv&quot;</span>));
+</span><span class="ln">testCase.TestData.weight = S.weight;
+</span><span class="ln">testCase.TestData.len = S.len;
+</span><span class="ln">testCase.TestData.time = C.time;
+</span><span class="ln">testCase.TestData.temp = C.temp;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoSpring(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">fit = fitPolynomial(D.weight, D.len, <span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, fit.p, [<span class="n">0.0197</span> <span class="n">10.0429</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, fit.r2, <span class="n">0.9980</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, predictPolynomial(fit, <span class="n">120</span>).y, <span class="n">12.4086</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoCoffee(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">C = compareDegrees(D.time, D.temp, <span class="n">2</span>, At=<span class="n">60</span>);
+</span><span class="ln">verifyEqual(testCase, C.r2, [<span class="n">0.9368</span>; <span class="n">0.9980</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, C.yAt, [-<span class="n">21.8571</span>; <span class="n">77.1429</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 信頼区間（別の計算（Python の SciPy）で求めた値と比べる） ----</span>
+</span><span class="ln"><span class="k">function</span> testConfidenceIntervals(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">fit = fitPolynomial(D.weight, D.len, <span class="n">1</span>);
+</span><span class="ln">verifyEqual(testCase, fit.coefficients.se, [<span class="n">0.00039383</span>; <span class="n">0.07099871</span>], RelTol=<span class="n">1e-5</span>)
+</span><span class="ln">verifyEqual(testCase, fit.coefficients.low,  [<span class="n">0.018701913561610</span>; <span class="n">9.860349157540941</span>], RelTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, fit.coefficients.high, [<span class="n">0.020726657866961</span>; <span class="n">10.225365128173340</span>], RelTol=<span class="n">1e-9</span>)
+</span><span class="ln">P = predictPolynomial(fit, <span class="n">120</span>);
+</span><span class="ln">verifyEqual(testCase, [P.lineLow P.lineHigh], [<span class="n">12.302876672821230</span> <span class="n">12.514266184321622</span>], RelTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, [P.newLow P.newHigh],   [<span class="n">12.120623173360501</span> <span class="n">12.696519683782350</span>], RelTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTValue(testCase)
+</span><span class="ln"><span class="c">% 教科書の t 分布の表：自由度 5 で 2.571、自由度 10 の 99% で 3.169</span>
+</span><span class="ln">x = (<span class="n">1</span>:<span class="n">7</span>)&#x27;;
+</span><span class="ln">verifyEqual(testCase, fitPolynomial(x, sin(x), <span class="n">1</span>).t, <span class="n">2.5705818</span>, AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">x = (<span class="n">1</span>:<span class="n">12</span>)&#x27;;
+</span><span class="ln">verifyEqual(testCase, fitPolynomial(x, sin(x), <span class="n">1</span>, Confidence=<span class="n">0.99</span>).t, <span class="n">3.1692727</span>, AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 答えがわかっている例 ----</span>
+</span><span class="ln"><span class="k">function</span> testExactQuadratic(testCase)
+</span><span class="ln">x = linspace(-<span class="n">2</span>, <span class="n">3</span>, <span class="n">9</span>)&#x27;;
+</span><span class="ln">fit = fitPolynomial(x, <span class="n">2</span>*x.^<span class="n">2</span> - <span class="n">3</span>*x + <span class="n">1</span>, <span class="n">2</span>);
+</span><span class="ln">verifyEqual(testCase, fit.p, [<span class="n">2</span> -<span class="n">3</span> <span class="n">1</span>], AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln">verifyEqual(testCase, fit.r2, <span class="n">1</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, string(fit.coefficients.Properties.RowNames)&#x27;, [<span class="s">&quot;x^2&quot;</span> <span class="s">&quot;x&quot;</span> <span class="s">&quot;constant&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testLeaveOneOutBySlowWay(testCase)
+</span><span class="ln"><span class="c">% 式で求めた looRmse が、本当に 1 点ずつ外して計算した値と同じか</span>
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">C = compareDegrees(D.time, D.temp, <span class="n">4</span>);
+</span><span class="ln">n = numel(D.time);
+</span><span class="ln"><span class="k">for</span> degree = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    miss = zeros(n, <span class="n">1</span>);
+</span><span class="ln">    <span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">        keep = (<span class="n">1</span>:n)&#x27; ~= k;
+</span><span class="ln">        [p, ~, mu] = polyfit(D.time(keep), D.temp(keep), degree);
+</span><span class="ln">        miss(k) = D.temp(k) - polyval(p, D.time(k), [], mu);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    verifyEqual(testCase, C.looRmse(degree), sqrt(mean(miss.^<span class="n">2</span>)), RelTol=<span class="n">1e-8</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testDegreeChoice(testCase)
+</span><span class="ln"><span class="c">% 決定係数は次数とともに上がるが、1 点ずつ外すと 4 次は悪くなる</span>
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">C = compareDegrees(D.time, D.temp, <span class="n">4</span>);
+</span><span class="ln">verifyGreaterThan(testCase, diff(C.r2), <span class="n">0</span>)
+</span><span class="ln">[~, best] = min(C.looRmse);
+</span><span class="ln">verifyEqual(testCase, best, <span class="n">3</span>)
+</span><span class="ln">[~, best] = min(compareDegrees(D.weight, D.len, <span class="n">4</span>).looRmse);
+</span><span class="ln">verifyEqual(testCase, best, <span class="n">1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 範囲の外と、まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testOutsideWarning(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">fit = fitPolynomial(D.weight, D.len, <span class="n">1</span>);
+</span><span class="ln">P = verifyWarning(testCase, @() predictPolynomial(fit, [<span class="n">120</span> <span class="n">1000</span>]), <span class="s">&quot;predictPolynomial:outside&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, P.outside, [false; true])
+</span><span class="ln">verifyEqual(testCase, P.y(<span class="n">2</span>), <span class="n">29.7571</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyGreaterThan(testCase, P.lineHigh(<span class="n">2</span>) - P.lineLow(<span class="n">2</span>), P.lineHigh(<span class="n">1</span>) - P.lineLow(<span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTooFewPoints(testCase)
+</span><span class="ln">verifyError(testCase, @() fitPolynomial([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], <span class="n">2</span>), <span class="s">&quot;fitPolynomial:tooFewPoints&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() fitPolynomial([<span class="n">1</span> <span class="n">1</span> <span class="n">1</span> <span class="n">1</span>], [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span> <span class="n">4</span>], <span class="n">1</span>), <span class="s">&quot;fitPolynomial:tooFewPoints&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() compareDegrees(<span class="n">1</span>:<span class="n">4</span>, <span class="n">1</span>:<span class="n">4</span>, <span class="n">3</span>), <span class="s">&quot;compareDegrees:tooFewPoints&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSizeMismatch(testCase)
+</span><span class="ln">verifyError(testCase, @() fitPolynomial(<span class="n">1</span>:<span class="n">5</span>, <span class="n">1</span>:<span class="n">4</span>, <span class="n">1</span>), <span class="s">&quot;fitPolynomial:sizeMismatch&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testMissingValue(testCase)
+</span><span class="ln">verifyError(testCase, @() fitPolynomial(<span class="n">1</span>:<span class="n">5</span>, [<span class="n">1</span> <span class="n">2</span> NaN <span class="n">4</span> <span class="n">5</span>], <span class="n">1</span>), <span class="s">&quot;MATLAB:validators:mustBeFinite&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
 <p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=923" target="_blank" rel="noopener">▶ 動画の 15:23〜「スクリプトにまとめる」</a></p>
-<p>CSV とスクリプトを同じフォルダーに置き、そこを現在のフォルダーにして実行します。点と近似の線のグラフが出ます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">spring_fit.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="spring_fit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/spring_fit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% ばねの長さに近似直線を引く（説明用の例）</span>
+<p>動画の画面と見くらべたいときは、<code>spring_fit</code> と打って実行します。黄色の行は、変えて使う所です。決定係数の <code>S.rsquared</code> は R2024a から使えます。それより前の版では、<code>octave</code> の方の <code>spring_fit_octave.m</code> を使ってください。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_fit.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/spring_fit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/matlab/spring_fit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% ばねの長さに近似直線を引く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」</span>
 </span><span class="ln"><span class="c">% データを読み込む</span>
 </span><span class="ln hl">T = readtable(<span class="s">&#x27;spring.csv&#x27;</span>);
@@ -67,21 +476,7 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;ばねの長さ [cm]&#x27;</span>)
 </span><span class="ln">legend(<span class="s">&#x27;測定&#x27;</span>, <span class="s">&#x27;近似の線&#x27;</span>)
 </span></code></pre></div>
-<p>このとおりに動かすと、<code>p</code> は <code>0.0197  10.0429</code>（傾き 0.0197 cm/g、切片 10.0429 cm）、決定係数 <code>S.rsquared</code> は 0.9980 になります。</p>
-<p>黄色の行は、変えて使う所です。8行目を <code>n = 2;</code> にすると、2次の曲線になります。ほかのデータで使うときは、ファイルの名前、x と y の列の名前、<code>xx</code> の範囲（測った範囲）を変えてください。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>ばね：式で値を見積もる</h3>
-<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=448" target="_blank" rel="noopener">▶ 動画の 7:28〜「式で値を見積もる」</a></p>
-<p><code>spring_fit.m</code> を実行した後に、コマンドウィンドウで続けて打ちます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">polyval(p, <span class="n">120</span>)     <span class="c">% 120 g のとき → 12.4086</span>
-</span><span class="ln">polyval(p, <span class="n">1000</span>)    <span class="c">% 1000 g のとき（測った範囲の外）→ 29.7571</span>
-</span></code></pre></div>
-<h3>コーヒー：近似直線と2次の近似曲線</h3>
-<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=498" target="_blank" rel="noopener">▶ 動画の 8:18〜「コーヒーに直線を引くと」</a></p>
-<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=577" target="_blank" rel="noopener">▶ 動画の 9:37〜「2次の近似曲線」</a></p>
-<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=718" target="_blank" rel="noopener">▶ 動画の 11:58〜「合い具合を数で見る」</a></p>
-<p>コマンドウィンドウに打った順に並べたスクリプトです。<code>coffee_fit</code> と打つと、上から順に実行されます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_fit.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="coffee_fit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/coffee_fit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% コーヒーの温度に近似直線と2次の近似曲線を引く（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_fit.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/coffee_fit.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/matlab/coffee_fit.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% コーヒーの温度に近似直線と2次の近似曲線を引く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」</span>
 </span><span class="ln">T = readtable(<span class="s">&#x27;coffee.csv&#x27;</span>)
 </span><span class="ln"><span class="c">% 1次の式（直線）</span>
@@ -106,31 +501,27 @@
 </span><span class="ln">polyval(p2, <span class="n">60</span>)
 </span><span class="ln">polyval(p1, <span class="n">60</span>)
 </span></code></pre></div>
-<ul><li>直線：<code>p1</code> = −1.7429、82.7143（傾きがマイナス → 温度が下がっていく）</li><li>2次の曲線：<code>p2</code> = 0.0514、−3.2857、89.1429（x² の係数、x の係数、定数の順）</li><li>決定係数：2次の曲線で 0.9980、直線で 0.9368</li></ul>
-<h3>測った範囲の外に気をつける</h3>
-<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=809" target="_blank" rel="noopener">▶ 動画の 13:29〜「測った範囲の外に気をつける」</a></p>
-<p><code>coffee_fit.m</code> の最後の2行で、測っていない 60 分後を見積もります。2次の曲線では 77.1429（冷めたコーヒーがまた温まる）、直線では −21.8571 と、どちらもありえない値になります。式は、測った範囲（30 分まで）の中で使いましょう。</p>
-<h2 id="s4">MATLAB と Octave の違い</h2>
-<ul><li>GNU Octave 11.3 には <code>readtable</code> がありません（2026年11月に確認）。<code>csvread(&#x27;spring.csv&#x27;, 1, 0)</code> のように、数の行列として読み込みます（「1, 0」は1行目の見出しを飛ばす指定。ここでは行と列を0から数えます）。列は <code>D(:, 2)</code> のように番号で取り出します。</li><li><code>[p, S] = polyfit(…)</code> の <code>S.rsquared</code>（決定係数）は R2024a から使えます。Octave の <code>polyfit</code> の <code>S</code> にはありません。下の式で同じ値を計算できます。</li><li>表示の形（<code>p</code> の数の桁など）は、MATLAB と少し違います。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">S.rsquared の行の代わり（R2024a より前の MATLAB・Octave）</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button></div></div><pre><code id="code6"><span class="ln">yfit = polyval(p, x);
-</span><span class="ln">R2 = <span class="n">1</span> - sum((y - yfit).^<span class="n">2</span>) / sum((y - mean(y)).^<span class="n">2</span>)
-</span></code></pre></div>
-<p>この2つを入れたのが <code>spring_fit_octave.m</code> です（黄色の行が <code>spring_fit.m</code> から変えた所）。Octave では R2 = 0.9980 になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">spring_fit_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="spring_fit_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=07/spring_fit_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% ばねの長さに近似直線を引く：GNU Octave・R2024a より前の MATLAB 用（説明用の例）</span>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="07_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3 で動かして確かめました（R2024a より前の MATLAB でも使える書き方です）。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_07_octave</code> を現在のフォルダーにして、<code>spring_fit_octave</code> と打つ。</li><li>コーヒーの方は <code>coffee_fit_octave</code> と打つ。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/spring_fit_octave.m" download><code>spring_fit_octave.m</code></a></td><td><strong>まずこれを実行</strong>します。ばねの長さに近似直線を引き、係数と決定係数を出します（動画の最後の形）</td></tr><tr><td><a href="octave/coffee_fit_octave.m" download><code>coffee_fit_octave.m</code></a></td><td>コーヒーの温度に、近似直線と2次の近似曲線を引きます（動画の中ほどの順）</td></tr><tr><td><a href="octave/spring.csv" download><code>spring.csv</code></a></td><td>ばねのデータ（weight：おもりの重さ [g]、len：ばねの長さ [cm]）</td></tr><tr><td><a href="octave/coffee.csv" download><code>coffee.csv</code></a></td><td>コーヒーのデータ（time：時間 [分]、temp：温度 [℃]）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">spring_fit_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/spring_fit_octave.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% ばねの長さに近似直線を引く：GNU Octave・R2024a より前の MATLAB 用（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」</span>
 </span><span class="ln"><span class="c">% データを読み込む（1, 0：1行目の見出しを飛ばす。ここでは行と列を0から数える）</span>
 </span><span class="ln hl">D = csvread(<span class="s">&#x27;spring.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
 </span><span class="ln hl">x = D(:, <span class="n">1</span>);    <span class="c">% weight（おもりの重さ [g]）</span>
 </span><span class="ln hl">y = D(:, <span class="n">2</span>);    <span class="c">% len（ばねの長さ [cm]）</span>
 </span><span class="ln"><span class="c">% 何次の式で近似するか</span>
-</span><span class="ln">n = <span class="n">1</span>;
+</span><span class="ln hl">n = <span class="n">1</span>;
 </span><span class="ln"><span class="c">% 係数と合い具合を求める（決定係数は式で計算する）</span>
-</span><span class="ln hl">p = polyfit(x, y, n)
-</span><span class="ln hl">yfit = polyval(p, x);
-</span><span class="ln hl">R2 = <span class="n">1</span> - sum((y - yfit).^<span class="n">2</span>) / sum((y - mean(y)).^<span class="n">2</span>)
+</span><span class="ln">p = polyfit(x, y, n)
+</span><span class="ln">yfit = polyval(p, x);
+</span><span class="ln">R2 = <span class="n">1</span> - sum((y - yfit).^<span class="n">2</span>) / sum((y - mean(y)).^<span class="n">2</span>)
 </span><span class="ln"><span class="c">% 点と、近似の線を描く</span>
 </span><span class="ln">xx = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">300</span>;
-</span><span class="ln">yy = polyval(p, xx);
+</span><span class="ln hl">yy = polyval(p, xx);
 </span><span class="ln">plot(x, y, <span class="s">&#x27;o&#x27;</span>)
 </span><span class="ln">hold on
 </span><span class="ln">plot(xx, yy)
@@ -139,20 +530,81 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;ばねの長さ [cm]&#x27;</span>)
 </span><span class="ln">legend(<span class="s">&#x27;測定&#x27;</span>, <span class="s">&#x27;近似の線&#x27;</span>)
 </span></code></pre></div>
-<p><code>coffee_fit.m</code> を Octave で試すときは、1行目の <code>T = readtable(&#x27;coffee.csv&#x27;)</code> を次の3行に替えます。T は表（table）ではなく構造体になりますが、<code>T.time</code>・<code>T.temp</code> の書き方はそのまま使えます。<code>S.rsquared</code> と <code>S1.rsquared</code> の行は、決定係数の式に替えます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">readtable の代わり</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">D = csvread(<span class="s">&#x27;coffee.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
-</span><span class="ln">T.time = D(:, <span class="n">1</span>);
-</span><span class="ln">T.temp = D(:, <span class="n">2</span>);
+<p><code>p</code> は傾き 0.0197 cm/g と切片 10.043 cm、決定係数 <code>R2</code> は 0.9980 と出ます。黄色の行は、変えて使う所です。8行目を <code>n = 2;</code> にすると、2次の曲線になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_fit_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/coffee_fit_octave.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% コーヒーの温度に近似直線と2次の近似曲線を引く：GNU Octave・R2024a より前の MATLAB 用（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 7本目「近似直線と近似曲線」</span>
+</span><span class="ln"><span class="c">% データを読み込む（1, 0：1行目の見出しを飛ばす。ここでは行と列を0から数える）</span>
+</span><span class="ln">D = csvread(<span class="s">&#x27;coffee.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">T.time = D(:, <span class="n">1</span>);   <span class="c">% 時間 [分]</span>
+</span><span class="ln">T.temp = D(:, <span class="n">2</span>);   <span class="c">% 温度 [℃]</span>
+</span><span class="ln"><span class="c">% 1次の式（直線）</span>
+</span><span class="ln">p1 = polyfit(T.time, T.temp, <span class="n">1</span>)
+</span><span class="ln">f1 = polyval(p1, T.time);
+</span><span class="ln">plot(T.time, T.temp, <span class="s">&#x27;o&#x27;</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(T.time, f1)
+</span><span class="ln"><span class="c">% 2次の式（曲線）。細かい時間ごとに式の値を計算して描く</span>
+</span><span class="ln">p2 = polyfit(T.time, T.temp, <span class="n">2</span>)
+</span><span class="ln">tt = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">30</span>;
+</span><span class="ln">f2 = polyval(p2, tt);
+</span><span class="ln">plot(tt, f2)
+</span><span class="ln">legend(<span class="s">&#x27;測定&#x27;</span>, <span class="s">&#x27;直線&#x27;</span>, <span class="s">&#x27;2次の曲線&#x27;</span>)
+</span><span class="ln">hold off
+</span><span class="ln"><span class="c">% 合い具合（決定係数）を、式で計算する</span>
+</span><span class="ln">total = sum((T.temp - mean(T.temp)).^<span class="n">2</span>);
+</span><span class="ln">R2_2 = <span class="n">1</span> - sum((T.temp - polyval(p2, T.time)).^<span class="n">2</span>) / total
+</span><span class="ln">R2_1 = <span class="n">1</span> - sum((T.temp - f1).^<span class="n">2</span>) / total
+</span><span class="ln"><span class="c">% 測った範囲（30分まで）の外を見積もると</span>
+</span><span class="ln">polyval(p2, <span class="n">60</span>)
+</span><span class="ln">polyval(p1, <span class="n">60</span>)
 </span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">2次の曲線の決定係数（直線なら p2 を p1 に）</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">R2 = <span class="n">1</span> - sum((T.temp - polyval(p2, T.time)).^<span class="n">2</span>) / sum((T.temp - mean(T.temp)).^<span class="n">2</span>)
+<p>決定係数は、2次の曲線が 0.9980、直線が 0.9368 です。</p>
+<h3>動画の MATLAB のコードとの違い</h3>
+<ul><li>GNU Octave 11.3 には <code>readtable</code> がありません（2026年11月に確認）。<code>csvread(&#x27;spring.csv&#x27;, 1, 0)</code> のように、数の行列として読み込みます（「1, 0」は1行目の見出しを飛ばす指定。ここでは行と列を0から数えます）。列は <code>D(:, 2)</code> のように番号で取り出します。</li><li><code>[p, S] = polyfit(…)</code> の <code>S.rsquared</code>（決定係数）は、MATLAB の R2024a からの機能です。Octave にはないので、式で計算しています。</li><li>表示の形（<code>p</code> の数の桁など）は、MATLAB と少し違います。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">データの形</h2>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=95" target="_blank" rel="noopener">▶ 動画の 1:35〜「ばねのデータを用意する」</a></p>
+<p>1行目が見出し、2行目からがデータです。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">spring.csv</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">weight,len
+</span><span class="ln">0,10.1
+</span><span class="ln">50,10.9
+</span><span class="ln">100,12.1
+</span><span class="ln">150,12.9
+</span><span class="ln">200,14.1
+</span><span class="ln">250,15.0
+</span><span class="ln">300,15.9
 </span></code></pre></div>
-<h2 id="s5">ポイント</h2>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee.csv</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button></div></div><pre><code id="code14"><span class="ln">time,temp
+</span><span class="ln">0,90
+</span><span class="ln">5,73
+</span><span class="ln">10,61
+</span><span class="ln">15,51
+</span><span class="ln">20,45
+</span><span class="ln">25,40
+</span><span class="ln">30,36
+</span></code></pre></div>
+<h2 id="s3">動画の各章と同じにするには</h2>
+<h3>ばね：式で値を見積もる</h3>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=448" target="_blank" rel="noopener">▶ 動画の 7:28〜「式で値を見積もる」</a></p>
+<p>短いスクリプト（<code>spring_fit</code> か <code>spring_fit_octave</code>）を実行した後に、コマンドウィンドウで続けて打ちます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button></div></div><pre><code id="code15"><span class="ln">polyval(p, <span class="n">120</span>)     <span class="c">% 120 g のとき → 12.4086</span>
+</span><span class="ln">polyval(p, <span class="n">1000</span>)    <span class="c">% 1000 g のとき（測った範囲の外）→ 29.7571</span>
+</span></code></pre></div>
+<h3>コーヒー：近似直線と2次の近似曲線</h3>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=498" target="_blank" rel="noopener">▶ 動画の 8:18〜「コーヒーに直線を引くと」</a></p>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=577" target="_blank" rel="noopener">▶ 動画の 9:37〜「2次の近似曲線」</a></p>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=718" target="_blank" rel="noopener">▶ 動画の 11:58〜「合い具合を数で見る」</a></p>
+<p>コマンドウィンドウに打った順に並べたのが、<code>coffee_fit.m</code>（Octave では <code>coffee_fit_octave.m</code>）です。</p>
+<ul><li>直線：<code>p1</code> = −1.7429、82.7143（傾きがマイナス → 温度が下がっていく）</li><li>2次の曲線：<code>p2</code> = 0.0514、−3.2857、89.1429（x² の係数、x の係数、定数の順）</li><li>決定係数：2次の曲線で 0.9980、直線で 0.9368</li></ul>
+<h3>測った範囲の外に気をつける</h3>
+<p class="time"><a href="https://youtu.be/jM06tJCoxH4?t=809" target="_blank" rel="noopener">▶ 動画の 13:29〜「測った範囲の外に気をつける」</a></p>
+<p>コーヒーのスクリプトの最後の2行で、測っていない 60 分後を見積もります。2次の曲線では 77.1429（冷めたコーヒーがまた温まる）、直線では −21.8571 と、どちらもありえない値になります。式は、測った範囲（30 分まで）の中で使いましょう。</p>
+<h2 id="s4">ポイント</h2>
 <ul><li><strong>最小二乗法</strong>：点と線の縦のずれを2乗して足し、それが一番小さくなる線を求めます。<code>polyfit</code> はこの方法で係数を求めます。</li><li><code>polyfit(x, y, 次数)</code> の3つ目の数が次数です（1なら直線、2なら2次の曲線）。答えの係数は、次数が高い方から並びます（直線なら 傾き、切片 の順）。</li><li>1つ目が横軸、2つ目が縦軸のデータです。逆にすると別の線になります（<code>polyfit(T.len, T.weight, 1)</code> は 50.6236、−508.1071）。</li><li><code>polyval(p, x)</code> で式の値を計算します。曲線をなめらかに描くときは、<code>0:0.1:30</code> のような細かい x で計算します。</li><li>決定係数は、式が近似に使った点にどれだけ合っているかの目安です。1に近くても、測った範囲の外まで当たるとは限りません。同じデータなら、次数を上げても決定係数はふつう下がらないので、次数は決定係数だけで決めず、点の並びや予想される変化の形を見て選んでください。</li><li>測った範囲の中を見積もるのが内挿、外を見積もるのが外挿です。外挿は、式が当たる保証がありません。</li><li><code>hold on</code> のままだと、次の <code>plot</code> が前のグラフに重なります。描き終わったら <code>hold off</code>。前のグラフを残しておきたいときは、<code>plot</code> の前に <code>figure</code> と打つと、新しいグラフの窓が開きます。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：前回（同じコーヒーのデータ）</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コロンで数を並べる、セミコロン、スクリプトの保存</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：関数のしくみ</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：CSVファイル、readtable、plot、hold on、legend</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。パソコンのファイルを画面にドラッグしても、現在のフォルダーに入ります。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。<code>spring_fit_octave.m</code> は GNU Octave 11.3 で動きました（<code>spring_fit.m</code>・<code>coffee_fit.m</code> は、上の「MATLAB と Octave の違い」のように書き替えます）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
+<h2 id="s6">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/ref/polyfit.html" target="_blank" rel="noopener">polyfit（MATLAB ドキュメント。係数の順番、2つ目の答え S と rsquared、高い次数と外挿の注意）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/polyval.html" target="_blank" rel="noopener">polyval（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/data_analysis/programmatic-fitting.html" target="_blank" rel="noopener">プログラムによる近似（MATLAB ドキュメント。polyfit は偏差の二乗和を最小にする）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/readtable.html" target="_blank" rel="noopener">readtable（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_env/access-files-in-matlab-online.html" target="_blank" rel="noopener">Access Files in MATLAB Online（MATLAB ドキュメント。ファイルのアップロード）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

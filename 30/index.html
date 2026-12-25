@@ -15,17 +15,388 @@
 <h1>条件ごとに平均を出す</h1>
 <div class="tags"><span class="tag tB">測定データの整理</span><span class="tag tD">ばらつきと誤差</span></div>
 <p class="lead">同じ条件で何回か測ったデータを、条件ごとにまとめて、平均・標準偏差・回数を出します。<code>for</code> で仕組みを見てから、<code>unique</code> で条件の番号を作り、<code>accumarray</code> でそれぞれ1行で求めます。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/2YCbfwj96yE" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="30_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">温度と電圧の値は、説明のために選んだ例です。結果は GNU Octave 11.3 で確かめました（<code>groupsummary</code> は MATLAB の例です）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>group_mean.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_30</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>group_mean</code> など）を打つと動きます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="group_mean.m" download><code>group_mean.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。温度ごとの平均 ± 標準偏差のグラフが出ます。</td></tr><tr><td><a href="group_for.m" download><code>group_for.m</code></a></td><td>1つの条件の平均を論理インデックスで、全部の条件を <code>for</code> で出す（1〜3章）</td></tr><tr><td><a href="group_accumarray.m" download><code>group_accumarray.m</code></a></td><td><code>unique</code> で条件の番号を作り、<code>accumarray</code> で平均・標準偏差・回数・標準誤差を出す（4〜7章）</td></tr><tr><td><a href="group_missing.m" download><code>group_missing.m</code></a></td><td>回数がそろわないとき・NaN があるとき（8・9章）</td></tr><tr><td><a href="group_two.m" download><code>group_two.m</code></a></td><td>温度と試料の2つの条件の組み合わせごとに平均を出す（10章）</td></tr><tr><td><a href="group_summary.m" download><code>group_summary.m</code></a></td><td>CSV を <code>table</code> で読み込み、<code>groupsummary</code> で平均を出す（<strong>MATLAB 用</strong>。10章の終わり）</td></tr><tr><td><a href="data.csv" download><code>data.csv</code></a></td><td><code>group_summary.m</code> で読むデータ（列 <code>Temperature</code>・<code>Voltage</code>、9回分）</td></tr></tbody></table>
-<p>データは、温度 20・40・60 ℃で3回ずつ測ったセンサーの出力電圧です（測った順に並んでいます）。<code>.m</code> のファイルでは、データをコードの中に書いています。</p>
-<h2 id="s2">動画の最後の形（<code>group_mean.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/2YCbfwj96yE" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">温度と電圧の値は、説明のために選んだ例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="30_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>条件がいくつあっても使える形に広げた版です（例は、温度3通り × 試料2種類）。平均と標準偏差に加えて、<strong>平均の 95% 信頼区間</strong>（同じように測ってくり返し計算したとき、95% の割合で本当の平均を含む範囲）と、測っていない組み合わせの一覧も出します。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト11個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>CSV の列の名前を書くだけで、条件の組み合わせごとに、回数・欠けの数・平均・標準偏差・標準誤差・95% 信頼区間を表にする</li><li>NaN（測れなかった値）は計算から外し、<strong>外した数を表に残す</strong></li><li>1回しか測っていない条件は、ばらつきを NaN にする（0 にしない）</li><li>測っていない組み合わせを知らせる</li><li>棒グラフに、誤差棒と<strong>1回ずつの測定の点</strong>を重ねて描く。誤差棒が何かを、図の題に自動で書く</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_30_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、「1行に1回の測定」の形の CSV を入れて、<code>main.m</code> の「設定」（黄色の行）の列の名前を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/summarizeByGroup.m" download><code>summarizeByGroup.m</code></a></td><td>条件ごとの回数・平均・標準偏差・標準誤差・信頼区間を表にする関数</td></tr><tr><td><a href="matlab/tQuantile.m" download><code>tQuantile.m</code></a></td><td>信頼区間の計算に使う、t分布の値を求める関数（追加のツールボックスなし）</td></tr><tr><td><a href="matlab/missingCombinations.m" download><code>missingCombinations.m</code></a></td><td>測っていない組み合わせを探す関数</td></tr><tr><td><a href="matlab/plotGroups.m" download><code>plotGroups.m</code></a></td><td>棒・誤差棒・1回ずつの点を描く関数</td></tr><tr><td><a href="matlab/tests/testGroups.m" download><code>tests/testGroups.m</code></a></td><td>自動テスト（11個）</td></tr><tr><td><a href="matlab/experiment.csv" download><code>experiment.csv</code></a></td><td><code>main</code> が読むデータ（温度・試料・電圧。24行、1か所欠け。説明用の例）</td></tr><tr><td><a href="matlab/group_mean.m" download><code>group_mean.m</code></a></td><td>動画の最後の形と同じ、短いスクリプト</td></tr><tr><td><a href="matlab/group_summary.m" download><code>group_summary.m</code></a></td><td>CSV を <code>table</code> で読み込み、MATLAB の <code>groupsummary</code> で平均を出す短いスクリプト</td></tr><tr><td><a href="matlab/data.csv" download><code>data.csv</code></a></td><td><code>group_summary.m</code> で読むデータ（列 <code>Temperature</code>・<code>Voltage</code>、9回分）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 条件ごとに、平均・ばらつき・95 % 信頼区間をまとめて、表と図にする（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 動画の unique と accumarray でしたことを、条件の列がいくつあっても使える形にしたもの。</span>
+</span><span class="ln"><span class="c">%   1. 条件の組み合わせごとに、回数・欠けの数・平均・標準偏差・標準誤差・信頼区間を出す</span>
+</span><span class="ln"><span class="c">%   2. 1 回も測っていない組み合わせを見つける（表に出ないので、気づきにくい）</span>
+</span><span class="ln"><span class="c">%   3. 平均の棒と誤差棒に、1 回ずつの測定の点を重ねて描く</span>
+</span><span class="ln"><span class="c">%   4. 表と図を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定（説明用の例：温度 3 通り × 試料 2 通りで、センサーの電圧をくり返し測った）</span>
+</span><span class="ln hl">cfg.file       = <span class="s">&quot;experiment.csv&quot;</span>;            <span class="c">% 1 回の測定が 1 行の CSV</span>
+</span><span class="ln hl">cfg.groups     = [<span class="s">&quot;temperature&quot;</span> <span class="s">&quot;sample&quot;</span>];    <span class="c">% 条件の列（1 つでも 3 つ以上でもよい）</span>
+</span><span class="ln hl">cfg.value      = <span class="s">&quot;voltage&quot;</span>;                   <span class="c">% 測った値の列</span>
+</span><span class="ln hl">cfg.confidence = <span class="n">0.95</span>;                        <span class="c">% 信頼区間の信頼係数</span>
+</span><span class="ln hl">cfg.errorBar   = <span class="s">&quot;ci&quot;</span>;                        <span class="c">% 誤差棒：&quot;ci&quot;（信頼区間）・&quot;sd&quot;（標準偏差）・&quot;se&quot;（標準誤差）</span>
+</span><span class="ln hl">cfg.xLabel     = <span class="s">&quot;温度 [℃]&quot;</span>;
+</span><span class="ln hl">cfg.yLabel     = <span class="s">&quot;電圧 [V]&quot;</span>;
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 読む</span>
+</span><span class="ln">T = readtable(cfg.file, TextType=<span class="s">&quot;string&quot;</span>);
+</span><span class="ln">fprintf(<span class="s">&quot;%s：%d 回の測定を読みました。\n&quot;</span>, cfg.file, height(T))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 条件ごとにまとめる</span>
+</span><span class="ln">S = summarizeByGroup(T, cfg.groups, cfg.value, Confidence=cfg.confidence);
+</span><span class="ln">disp(S)
+</span><span class="ln">few = S.n &lt; <span class="n">3</span>;
+</span><span class="ln"><span class="k">if</span> any(few)
+</span><span class="ln">    fprintf(<span class="s">&quot;使えた回数が 2 回以下の組み合わせが %d 個あります。ばらつきの見積もりは、あてになりません。\n&quot;</span>, nnz(few))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 測っていない組み合わせ</span>
+</span><span class="ln">M = missingCombinations(T, cfg.groups);
+</span><span class="ln"><span class="k">if</span> isempty(M)
+</span><span class="ln">    disp(<span class="s">&quot;条件の組み合わせは、全部そろっています。&quot;</span>)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    fprintf(<span class="s">&quot;1 回も測っていない組み合わせが %d 個あります。\n&quot;</span>, height(M))
+</span><span class="ln">    disp(M)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図と表を残す</span>
+</span><span class="ln">fig = plotGroups(T, S, cfg.groups, cfg.value, ErrorBar=cfg.errorBar, XLabel=cfg.xLabel, YLabel=cfg.yLabel);
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;groups.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;groups.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">writetable(S, fullfile(cfg.resultFolder, <span class="s">&quot;summary.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln"><span class="k">if</span> ~isempty(M)
+</span><span class="ln">    writetable(M, fullfile(cfg.resultFolder, <span class="s">&quot;not_measured.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">表示</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">experiment.csv：24 回の測定を読みました。
+</span><span class="ln">    temperature    sample    n    nMissing    average       sd          se         ciLow     ciHigh
+</span><span class="ln">    ___________    ______    _    ________    _______    ________    _________    _______    ______
+</span><span class="ln"> 
+</span><span class="ln">        20          &quot;A&quot;      5       0         1.064     0.081731     0.036551    0.96252    1.1655
+</span><span class="ln">        20          &quot;B&quot;      4       1          1.25      0.11402     0.057009     1.0686    1.4314
+</span><span class="ln">        40          &quot;A&quot;      5       0         2.046     0.020736    0.0092736     2.0203    2.0717
+</span><span class="ln">        40          &quot;B&quot;      4       0         2.375     0.067577     0.033789     2.2675    2.4825
+</span><span class="ln">        60          &quot;A&quot;      5       0         3.024     0.064265      0.02874     2.9442    3.1038
+</span><span class="ln"> 
+</span><span class="ln">1 回も測っていない組み合わせが 1 個あります。
+</span><span class="ln">    temperature    sample
+</span><span class="ln">    ___________    ______
+</span><span class="ln"> 
+</span><span class="ln">        60          &quot;B&quot;
+</span><span class="ln"> 
+</span><span class="ln">表と図を results に保存しました。
+</span></code></pre></div>
+<ul><li><code>n</code> は平均に使った回数、<code>nMissing</code> は NaN で外した回数です。20 ℃の B は5回測って1回が欠けたので、4回の平均です。</li><li>信頼区間（<code>ciLow</code>〜<code>ciHigh</code>）の幅は、標準誤差 <code>se</code> に、回数で決まる数（5回なら 2.776、4回なら 3.182）をかけたものです。回数が少ないときに、2 や 1.96 をかけると、幅が狭くなりすぎます。</li><li>60 ℃の B は1回も測っていないので、表の行も棒もありません。測り忘れなのか、測らなかったのかを、あとでわかるように書いておきます。</li><li>図の点は1回ずつの測定です。横の位置は、重なって見えなくならないように少しずらしているだけで、意味はありません。</li><li>2つの信頼区間が重なるかどうかだけで、差があるかを決めないでください。差を調べるときは、差の検定を使います。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">summarizeByGroup.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/summarizeByGroup.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/matlab/summarizeByGroup.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> S = summarizeByGroup(T, groups, value, options)
+</span><span class="ln"><span class="c">%SUMMARIZEBYGROUP 条件の組み合わせごとに、平均・ばらつき・信頼区間を表にする</span>
+</span><span class="ln"><span class="c">%   S = summarizeByGroup(T, [&quot;temperature&quot; &quot;sample&quot;], &quot;voltage&quot;) は、条件の組み合わせ 1 つを</span>
+</span><span class="ln"><span class="c">%   1 行にした表を返す。条件の列は、数でも文字でもよい。小さい順（文字は辞書の順）に並ぶ。</span>
+</span><span class="ln"><span class="c">%   Confidence=0.95 は、信頼区間の信頼係数。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   S の列（条件の列のあと）：</span>
+</span><span class="ln"><span class="c">%     n / nMissing     平均に使えた回数 / 値が NaN だった回数</span>
+</span><span class="ln"><span class="c">%     average / sd     平均 / 標準偏差（1 回ごとの値の散らばり）</span>
+</span><span class="ln"><span class="c">%     se               標準誤差 sd/√n（平均の値の確からしさ）</span>
+</span><span class="ln"><span class="c">%     ciLow / ciHigh   平均の信頼区間（t 分布。くり返しが独立で、正規分布に近いとみなす）</span>
+</span><span class="ln"><span class="c">%   使えた回数が 1 回の組み合わせでは、sd・se・信頼区間は NaN になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    T table
+</span><span class="ln">    groups (<span class="n">1</span>,:) string {mustBeNonempty}
+</span><span class="ln">    value (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(options.Confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">lost = setdiff([groups value], string(T.Properties.VariableNames), <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln"><span class="k">if</span> ~isempty(lost)
+</span><span class="ln">    error(<span class="s">&quot;summarizeByGroup:missingColumn&quot;</span>, <span class="s">&quot;列がありません：%s&quot;</span>, join(lost, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isnumeric(T.(value))
+</span><span class="ln">    error(<span class="s">&quot;summarizeByGroup:notNumeric&quot;</span>, <span class="s">&quot;%s の列が数ではありません。CSV に文字がまざっていないか確かめてください。&quot;</span>, value)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[k, S] = findgroups(T(:, groups));       <span class="c">% k は測定ごとに「S の何行目の条件か」（動画の unique の k と同じ役目）</span>
+</span><span class="ln"><span class="k">if</span> any(isnan(k))
+</span><span class="ln">    warning(<span class="s">&quot;summarizeByGroup:noCondition&quot;</span>, <span class="s">&quot;条件が空の行を %d 行除きました。&quot;</span>, nnz(isnan(k)))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">v = double(T.(value));
+</span><span class="ln">[S.n, S.nMissing] = deal(zeros(height(S), <span class="n">1</span>));
+</span><span class="ln">[S.average, S.sd, S.se, S.ciLow, S.ciHigh] = deal(nan(height(S), <span class="n">1</span>));
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:height(S)
+</span><span class="ln">    vi = v(k == i);
+</span><span class="ln">    good = vi(~isnan(vi));
+</span><span class="ln">    n = numel(good);
+</span><span class="ln">    S.n(i) = n;
+</span><span class="ln">    S.nMissing(i) = numel(vi) - n;
+</span><span class="ln">    <span class="k">if</span> n == <span class="n">0</span>
+</span><span class="ln">        <span class="k">continue</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    S.average(i) = mean(good);
+</span><span class="ln">    <span class="k">if</span> n &gt;= <span class="n">2</span>
+</span><span class="ln">        S.sd(i) = std(good);
+</span><span class="ln">        S.se(i) = S.sd(i)/sqrt(n);
+</span><span class="ln">        half = tQuantile(options.Confidence, n - <span class="n">1</span>)*S.se(i);
+</span><span class="ln">        S.ciLow(i)  = S.average(i) - half;
+</span><span class="ln">        S.ciHigh(i) = S.average(i) + half;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">tQuantile.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/tQuantile.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/matlab/tQuantile.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> t = tQuantile(confidence, df)
+</span><span class="ln"><span class="c">%TQUANTILE 自由度 df の t 分布で、-t から t までに confidence の割合が入る t</span>
+</span><span class="ln"><span class="c">%   tQuantile(0.95, 2) は 4.3027、自由度が大きくなると 1.96 に近づく。</span>
+</span><span class="ln"><span class="c">%   Statistics and Machine Learning Toolbox があれば tinv((1+confidence)/2, df) と同じ。</span>
+</span><span class="ln"><span class="c">%   ここでは、基本の MATLAB にある betaincinv（不完全ベータ関数の逆）で計算する。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(confidence, <span class="n">1</span>)}
+</span><span class="ln">    df double {mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">z = betaincinv(<span class="n">1</span> - confidence, df/<span class="n">2</span>, <span class="n">0.5</span>);
+</span><span class="ln">t = sqrt(df.*(<span class="n">1</span> - z)./z);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">missingCombinations.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/missingCombinations.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/matlab/missingCombinations.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> M = missingCombinations(T, groups)
+</span><span class="ln"><span class="c">%MISSINGCOMBINATIONS 条件の組み合わせのうち、1 行も測定がないものを表にする</span>
+</span><span class="ln"><span class="c">%   それぞれの条件の列に出てくる値を全部組み合わせて、T にないものを返す。</span>
+</span><span class="ln"><span class="c">%   平均の表には、測っていない組み合わせは出てこないので、見落としに気づくために使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    T table
+</span><span class="ln">    groups (<span class="n">1</span>,:) string {mustBeNonempty}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">have = unique(rmmissing(T(:, groups)));
+</span><span class="ln">combos = unique(have(:, <span class="n">1</span>));
+</span><span class="ln"><span class="k">for</span> g = groups(<span class="n">2</span>:<span class="k">end</span>)
+</span><span class="ln">    next = unique(have(:, g));
+</span><span class="ln">    a = repelem((<span class="n">1</span>:height(combos))&#x27;, height(next));        <span class="c">% いまの組み合わせ × 次の条件の値</span>
+</span><span class="ln">    b = repmat((<span class="n">1</span>:height(next))&#x27;, height(combos), <span class="n">1</span>);
+</span><span class="ln">    combos = [combos(a, :) next(b, :)];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">M = setdiff(combos, have);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotGroups.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/plotGroups.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/matlab/plotGroups.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> fig = plotGroups(T, S, groups, value, options)
+</span><span class="ln"><span class="c">%PLOTGROUPS 平均の棒・誤差棒・1 回ずつの測定の点を重ねて描く</span>
+</span><span class="ln"><span class="c">%   groups の 1 つ目を横軸、2 つ目を色分けにする（条件が 1 つなら色分けなし）。</span>
+</span><span class="ln"><span class="c">%   点を重ねるのは、回数が少ないときに、平均と誤差棒だけでは散らばり方がわからないため。</span>
+</span><span class="ln"><span class="c">%   ErrorBar は &quot;ci&quot;（信頼区間）・&quot;sd&quot;（標準偏差）・&quot;se&quot;（標準誤差）。何の棒かは図の題に出る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    T table
+</span><span class="ln">    S table
+</span><span class="ln">    groups (<span class="n">1</span>,:) string
+</span><span class="ln">    value (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    options.ErrorBar (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.ErrorBar, [<span class="s">&quot;ci&quot;</span> <span class="s">&quot;sd&quot;</span> <span class="s">&quot;se&quot;</span>])} = <span class="s">&quot;ci&quot;</span>
+</span><span class="ln">    options.XLabel (<span class="n">1</span>,<span class="n">1</span>) string = groups(<span class="n">1</span>)
+</span><span class="ln">    options.YLabel (<span class="n">1</span>,<span class="n">1</span>) string = value
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(groups) &gt; <span class="n">2</span>
+</span><span class="ln">    error(<span class="s">&quot;plotGroups:tooManyGroups&quot;</span>, <span class="s">&quot;図にできる条件は 2 つまでです。3 つ目からは、条件をしぼった表を渡してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">names = struct(ci=<span class="s">&quot;信頼区間&quot;</span>, sd=<span class="s">&quot;標準偏差&quot;</span>, se=<span class="s">&quot;標準誤差&quot;</span>);
+</span><span class="ln"><span class="k">switch</span> options.ErrorBar
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;ci&quot;</span>
+</span><span class="ln">        half = S.ciHigh - S.average;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;sd&quot;</span>
+</span><span class="ln">        half = S.sd;
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;se&quot;</span>
+</span><span class="ln">        half = S.se;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">xs = unique(S.(groups(<span class="n">1</span>)));
+</span><span class="ln">series = <span class="s">&quot;全部&quot;</span>;
+</span><span class="ln">seriesOfS = repmat(series, height(S), <span class="n">1</span>);
+</span><span class="ln">seriesOfT = repmat(series, height(T), <span class="n">1</span>);
+</span><span class="ln"><span class="k">if</span> numel(groups) == <span class="n">2</span>
+</span><span class="ln">    seriesOfS = string(S.(groups(<span class="n">2</span>)));
+</span><span class="ln">    seriesOfT = string(T.(groups(<span class="n">2</span>)));
+</span><span class="ln">    series = unique(seriesOfS, <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">14</span> <span class="n">10</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">ax = axes(fig);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">m = numel(series);
+</span><span class="ln">width = <span class="n">0.8</span>/m;
+</span><span class="ln">colors = lines(m);
+</span><span class="ln"><span class="k">for</span> j = <span class="n">1</span>:m
+</span><span class="ln">    shift = (j - (m+<span class="n">1</span>)/<span class="n">2</span>)*width;                     <span class="c">% 色分けの棒を横に並べる</span>
+</span><span class="ln">    inS = seriesOfS == series(j);
+</span><span class="ln">    [~, at] = ismember(S.(groups(<span class="n">1</span>))(inS), xs);
+</span><span class="ln">    bar(ax, at + shift, S.average(inS), width*<span class="n">0.9</span>, FaceColor=colors(j, :), FaceAlpha=<span class="n">0.35</span>, ...
+</span><span class="ln">        EdgeColor=colors(j, :), DisplayName=series(j))
+</span><span class="ln">    inT = seriesOfT == series(j) &amp; ~isnan(T.(value));
+</span><span class="ln">    [~, atT] = ismember(T.(groups(<span class="n">1</span>))(inT), xs);
+</span><span class="ln">    wiggle = <span class="n">0.25</span>*width*sin(<span class="n">7</span>*(<span class="n">1</span>:nnz(inT))&#x27;);        <span class="c">% 点が重ならないように、少し左右にずらす</span>
+</span><span class="ln">    plot(ax, atT + shift + wiggle, T.(value)(inT), <span class="s">&quot;.&quot;</span>, Color=colors(j, :), MarkerSize=<span class="n">11</span>, HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">    errorbar(ax, at + shift, S.average(inS), half(inS), <span class="s">&quot;k&quot;</span>, LineStyle=<span class="s">&quot;none&quot;</span>, LineWidth=<span class="n">1.2</span>, ...
+</span><span class="ln">        HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">xticks(ax, <span class="n">1</span>:numel(xs))
+</span><span class="ln">xticklabels(ax, string(xs))
+</span><span class="ln">xlim(ax, [<span class="n">0.4</span> numel(xs) + <span class="n">0.6</span>])
+</span><span class="ln">xlabel(ax, options.XLabel, Interpreter=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln">ylabel(ax, options.YLabel, Interpreter=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln">title(ax, <span class="s">&quot;棒：平均　誤差棒：&quot;</span> + names.(options.ErrorBar) + <span class="s">&quot;　点：1 回ずつの測定&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln"><span class="k">if</span> m &gt; <span class="n">1</span>
+</span><span class="ln">    lg = legend(ax, Location=<span class="s">&quot;northwest&quot;</span>, Interpreter=<span class="s">&quot;none&quot;</span>);
+</span><span class="ln">    title(lg, groups(<span class="n">2</span>), Interpreter=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">ax.YGrid = <span class="s">&quot;on&quot;</span>;
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数、t分布の表の値、手で計算できる信頼区間、1回しか測っていない条件、全部 NaN の条件、列の名前のまちがいなどを確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testGroups.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/tests/testGroups.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/matlab/tests/testGroups.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> tests = testGroups
+</span><span class="ln"><span class="c">%TESTGROUPS 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.root = root;
+</span><span class="ln">T = [<span class="n">40</span> <span class="n">20</span> <span class="n">60</span> <span class="n">20</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span>]&#x27;;                        <span class="c">% 動画のデータ</span>
+</span><span class="ln">v = [<span class="n">2.0</span> <span class="n">1.0</span> <span class="n">3.2</span> <span class="n">1.2</span> <span class="n">2.9</span> <span class="n">2.3</span> <span class="n">1.1</span> <span class="n">2.1</span> <span class="n">3.0</span>]&#x27;;
+</span><span class="ln">sample = [<span class="n">1</span> <span class="n">1</span> <span class="n">1</span> <span class="n">2</span> <span class="n">2</span> <span class="n">2</span> <span class="n">1</span> <span class="n">2</span> <span class="n">1</span>]&#x27;;
+</span><span class="ln">testCase.TestData.T = table(T, v, sample);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoNumbers(testCase)
+</span><span class="ln">S = summarizeByGroup(testCase.TestData.T, <span class="s">&quot;T&quot;</span>, <span class="s">&quot;v&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, S.T, [<span class="n">20</span>; <span class="n">40</span>; <span class="n">60</span>])
+</span><span class="ln">verifyEqual(testCase, S.average, [<span class="n">1.1</span>; <span class="n">2.1333</span>; <span class="n">3.0333</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, S.sd, [<span class="n">0.1</span>; <span class="n">0.1528</span>; <span class="n">0.1528</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, S.se, [<span class="n">0.0577</span>; <span class="n">0.0882</span>; <span class="n">0.0882</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, S.n, [<span class="n">3</span>; <span class="n">3</span>; <span class="n">3</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoMissing(testCase)
+</span><span class="ln">T = testCase.TestData.T;
+</span><span class="ln">T.v(<span class="n">4</span>) = NaN;                                             <span class="c">% 動画の 9:44：20 ℃の 1 回が NaN</span>
+</span><span class="ln">S = summarizeByGroup(T(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>, :), <span class="s">&quot;T&quot;</span>, <span class="s">&quot;v&quot;</span>);            <span class="c">% 動画の 8:57：60 ℃の 1 回がない</span>
+</span><span class="ln">verifyEqual(testCase, S.n, [<span class="n">2</span>; <span class="n">3</span>; <span class="n">2</span>])
+</span><span class="ln">verifyEqual(testCase, S.nMissing, [<span class="n">1</span>; <span class="n">0</span>; <span class="n">0</span>])
+</span><span class="ln">verifyEqual(testCase, S.average([<span class="n">1</span> <span class="n">3</span>]), [<span class="n">1.05</span>; <span class="n">3.05</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoTwoConditions(testCase)
+</span><span class="ln">S = summarizeByGroup(testCase.TestData.T, [<span class="s">&quot;T&quot;</span> <span class="s">&quot;sample&quot;</span>], <span class="s">&quot;v&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, [S.T S.sample], [<span class="n">20</span> <span class="n">1</span>; <span class="n">20</span> <span class="n">2</span>; <span class="n">40</span> <span class="n">1</span>; <span class="n">40</span> <span class="n">2</span>; <span class="n">60</span> <span class="n">1</span>; <span class="n">60</span> <span class="n">2</span>])
+</span><span class="ln">verifyEqual(testCase, S.average, [<span class="n">1.05</span>; <span class="n">1.2</span>; <span class="n">2.0</span>; <span class="n">2.2</span>; <span class="n">3.1</span>; <span class="n">2.9</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 信頼区間（別の計算（Python の SciPy）で求めた値とくらべる） ----</span>
+</span><span class="ln"><span class="k">function</span> testTQuantile(testCase)
+</span><span class="ln">verifyEqual(testCase, tQuantile(<span class="n">0.95</span>, [<span class="n">1</span> <span class="n">2</span> <span class="n">4</span> <span class="n">10</span> <span class="n">1000</span>]), [<span class="n">12.7062</span> <span class="n">4.3027</span> <span class="n">2.7764</span> <span class="n">2.2281</span> <span class="n">1.9623</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testConfidenceInterval(testCase)
+</span><span class="ln">S = summarizeByGroup(testCase.TestData.T, <span class="s">&quot;T&quot;</span>, <span class="s">&quot;v&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, [S.ciLow S.ciHigh], [<span class="n">0.8516</span> <span class="n">1.3484</span>; <span class="n">1.7539</span> <span class="n">2.5128</span>; <span class="n">2.6539</span> <span class="n">3.4128</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSingleMeasurement(testCase)
+</span><span class="ln">S = summarizeByGroup(table([<span class="n">1</span>; <span class="n">1</span>; <span class="n">2</span>], [<span class="n">5</span>; <span class="n">7</span>; <span class="n">9</span>], VariableNames=[<span class="s">&quot;g&quot;</span> <span class="s">&quot;v&quot;</span>]), <span class="s">&quot;g&quot;</span>, <span class="s">&quot;v&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, S.average, [<span class="n">6</span>; <span class="n">9</span>])
+</span><span class="ln">verifyTrue(testCase, isnan(S.sd(<span class="n">2</span>)) &amp;&amp; isnan(S.ciLow(<span class="n">2</span>)))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testAllMissingGroup(testCase)
+</span><span class="ln">S = summarizeByGroup(table([<span class="s">&quot;a&quot;</span>; <span class="s">&quot;b&quot;</span>], [<span class="n">1</span>; NaN], VariableNames=[<span class="s">&quot;g&quot;</span> <span class="s">&quot;v&quot;</span>]), <span class="s">&quot;g&quot;</span>, <span class="s">&quot;v&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, S.n, [<span class="n">1</span>; <span class="n">0</span>])
+</span><span class="ln">verifyTrue(testCase, isnan(S.average(<span class="n">2</span>)))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 測っていない組み合わせ ----</span>
+</span><span class="ln"><span class="k">function</span> testMissingCombination(testCase)
+</span><span class="ln">T = readtable(fullfile(testCase.TestData.root, <span class="s">&quot;experiment.csv&quot;</span>), TextType=<span class="s">&quot;string&quot;</span>);
+</span><span class="ln">M = missingCombinations(T, [<span class="s">&quot;temperature&quot;</span> <span class="s">&quot;sample&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, height(M), <span class="n">1</span>)
+</span><span class="ln">verifyEqual(testCase, [string(M.temperature) M.sample], [<span class="s">&quot;60&quot;</span> <span class="s">&quot;B&quot;</span>])
+</span><span class="ln">verifyEqual(testCase, height(missingCombinations(testCase.TestData.T, <span class="s">&quot;T&quot;</span>)), <span class="n">0</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testMissingColumn(testCase)
+</span><span class="ln">verifyError(testCase, @() summarizeByGroup(testCase.TestData.T, <span class="s">&quot;ondo&quot;</span>, <span class="s">&quot;v&quot;</span>), <span class="s">&quot;summarizeByGroup:missingColumn&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTextValue(testCase)
+</span><span class="ln">T = table([<span class="n">1</span>; <span class="n">1</span>], [<span class="s">&quot;2.0&quot;</span>; <span class="s">&quot;x&quot;</span>], VariableNames=[<span class="s">&quot;g&quot;</span> <span class="s">&quot;v&quot;</span>]);
+</span><span class="ln">verifyError(testCase, @() summarizeByGroup(T, <span class="s">&quot;g&quot;</span>, <span class="s">&quot;v&quot;</span>), <span class="s">&quot;summarizeByGroup:notNumeric&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testEmptyCondition(testCase)
+</span><span class="ln">T = table([<span class="n">1</span>; NaN; <span class="n">1</span>], [<span class="n">2</span>; <span class="n">3</span>; <span class="n">4</span>], VariableNames=[<span class="s">&quot;g&quot;</span> <span class="s">&quot;v&quot;</span>]);
+</span><span class="ln">S = verifyWarning(testCase, @() summarizeByGroup(T, <span class="s">&quot;g&quot;</span>, <span class="s">&quot;v&quot;</span>), <span class="s">&quot;summarizeByGroup:noCondition&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, S.average, <span class="n">3</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
 <p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=794" target="_blank" rel="noopener">▶ 動画の 13:14〜「スクリプトにまとめる」</a></p>
 <p><code>unique</code> で条件の一覧 <code>g</code> と番号 <code>k</code> を作り、<code>accumarray</code> で温度ごとの平均 <code>m</code>・標準偏差 <code>s</code>・回数 <code>n</code> と、標準誤差 <code>se</code> を出して、平均 ± 標準偏差のエラーバーのグラフを描きます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">group_mean.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="group_mean.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/group_mean.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 条件ごとに平均と標準偏差を出す（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">group_mean.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/group_mean.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/matlab/group_mean.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% 条件ごとに平均と標準偏差を出す（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」</span>
+</span><span class="ln">T = [<span class="n">40</span> <span class="n">20</span> <span class="n">60</span> <span class="n">20</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span>];          <span class="c">% 温度 [℃]</span>
+</span><span class="ln">v = [<span class="n">2.0</span> <span class="n">1.0</span> <span class="n">3.2</span> <span class="n">1.2</span> <span class="n">2.9</span> <span class="n">2.3</span> <span class="n">1.1</span> <span class="n">2.1</span> <span class="n">3.0</span>];  <span class="c">% 電圧 [V]</span>
+</span><span class="ln">[g, ~, k] = unique(T);
+</span><span class="ln">m = accumarray(k(:), v(:), [], @mean);
+</span><span class="ln">s = accumarray(k(:), v(:), [], @std);
+</span><span class="ln">n = accumarray(k(:), <span class="n">1</span>);
+</span><span class="ln">se = s ./ sqrt(n);
+</span><span class="ln">errorbar(g, m, s, <span class="s">&#x27;o-&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;平均電圧 [V]&#x27;</span>)
+</span><span class="ln">title(<span class="s">&#x27;平均 ± 標準偏差&#x27;</span>)
+</span></code></pre></div>
+<p><code>readtable</code> で読んだ <code>table</code> なら、MATLAB では <code>groupsummary</code> でも条件ごとの平均を出せます。列の名前は、読み込む表に合わせます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">group_summary.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/group_summary.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/matlab/group_summary.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% CSV を table で読み込み、groupsummary で条件ごとの平均を出す（MATLAB 用。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」</span>
+</span><span class="ln"><span class="c">% GNU Octave の標準の機能には table と groupsummary がないので、このファイルは MATLAB で実行する</span>
+</span><span class="ln">tbl = readtable(<span class="s">&#x27;data.csv&#x27;</span>);                       <span class="c">% 列：Temperature、Voltage</span>
+</span><span class="ln">groupsummary(tbl, <span class="s">&#x27;Temperature&#x27;</span>, <span class="s">&#x27;mean&#x27;</span>, <span class="s">&#x27;Voltage&#x27;</span>)
+</span></code></pre></div>
+<p>動画の各章のコード（<code>for</code>・<code>accumarray</code>・NaN・2つの条件）は「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="30_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>動画と同じ計算の短いスクリプトです。無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> 11.3 で動かして確かめました。MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_30_octave</code> を現在のフォルダーにして、<code>group_mean</code> と打つ。</li><li>データは、温度 20・40・60 ℃で3回ずつ測ったセンサーの出力電圧です（測った順に並んでいます）。コードの中に書いてあります。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/group_mean.m" download><code>group_mean.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。温度ごとの平均 ± 標準偏差のグラフが出ます。</td></tr><tr><td><a href="octave/group_for.m" download><code>group_for.m</code></a></td><td>1つの条件の平均を論理インデックスで、全部の条件を <code>for</code> で出す（1〜3章）</td></tr><tr><td><a href="octave/group_accumarray.m" download><code>group_accumarray.m</code></a></td><td><code>unique</code> で条件の番号を作り、<code>accumarray</code> で平均・標準偏差・回数・標準誤差を出す（4〜7章）</td></tr><tr><td><a href="octave/group_missing.m" download><code>group_missing.m</code></a></td><td>回数がそろわないとき・NaN があるとき（8・9章）</td></tr><tr><td><a href="octave/group_two.m" download><code>group_two.m</code></a></td><td>温度と試料の2つの条件の組み合わせごとに平均を出す（10章）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">group_mean.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/group_mean.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 条件ごとに平均と標準偏差を出す（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」</span>
 </span><span class="ln">T = [<span class="n">40</span> <span class="n">20</span> <span class="n">60</span> <span class="n">20</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span>];          <span class="c">% 温度 [℃]</span>
 </span><span class="ln">v = [<span class="n">2.0</span> <span class="n">1.0</span> <span class="n">3.2</span> <span class="n">1.2</span> <span class="n">2.9</span> <span class="n">2.3</span> <span class="n">1.1</span> <span class="n">2.1</span> <span class="n">3.0</span>];  <span class="c">% 電圧 [V]</span>
@@ -40,11 +411,7 @@
 </span><span class="ln">title(<span class="s">&#x27;平均 ± 標準偏差&#x27;</span>)
 </span></code></pre></div>
 <p>20・40・60 ℃の平均は 1.1000、2.1333、3.0333 V、標準偏差は 0.1000、0.1528、0.1528 V です。条件が増えても、<code>T</code> と <code>v</code> にデータを書き足すだけで使えます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>1つの条件の平均・for で全部の条件</h3>
-<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=131" target="_blank" rel="noopener">▶ 動画の 2:11〜「1つの条件の平均」</a></p>
-<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=185" target="_blank" rel="noopener">▶ 動画の 3:05〜「forで全部の条件」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">group_for.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="group_for.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/group_for.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 1つの条件の平均を論理インデックスで、全部の条件を for で出す（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">group_for.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/group_for.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 1つの条件の平均を論理インデックスで、全部の条件を for で出す（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」</span>
 </span><span class="ln">T = [<span class="n">40</span> <span class="n">20</span> <span class="n">60</span> <span class="n">20</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span>];          <span class="c">% 温度 [℃]（測った順）</span>
 </span><span class="ln">v = [<span class="n">2.0</span> <span class="n">1.0</span> <span class="n">3.2</span> <span class="n">1.2</span> <span class="n">2.9</span> <span class="n">2.3</span> <span class="n">1.1</span> <span class="n">2.1</span> <span class="n">3.0</span>];  <span class="c">% 電圧 [V]（同じ順番）</span>
@@ -58,12 +425,7 @@
 </span><span class="ln"><span class="k">end</span>
 </span><span class="ln">m                              <span class="c">% 1.1000 2.1333 3.0333</span>
 </span></code></pre></div>
-<p><code>T == 20</code> は、20 ℃の所が 1（true）、それ以外が 0（false）の並びです。<code>v(T == 20)</code> で 20 ℃の電圧だけを取り出せます。<code>for</code> では、条件の一覧 <code>g</code> を手で書くので、書き忘れや打ち間違いが起きやすくなります。</p>
-<h3>unique で条件を調べる・accumarray でまとめる・標準偏差と回数・グラフにする</h3>
-<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=259" target="_blank" rel="noopener">▶ 動画の 4:19〜「uniqueで条件を調べる」</a></p>
-<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=350" target="_blank" rel="noopener">▶ 動画の 5:50〜「accumarrayでまとめる」</a></p>
-<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=418" target="_blank" rel="noopener">▶ 動画の 6:58〜「標準偏差と回数」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">group_accumarray.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="group_accumarray.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/group_accumarray.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% unique で条件の番号を作り、accumarray で条件ごとに計算する（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">group_accumarray.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/group_accumarray.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% unique で条件の番号を作り、accumarray で条件ごとに計算する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」</span>
 </span><span class="ln">T = [<span class="n">40</span> <span class="n">20</span> <span class="n">60</span> <span class="n">20</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span>];          <span class="c">% 温度 [℃]</span>
 </span><span class="ln">v = [<span class="n">2.0</span> <span class="n">1.0</span> <span class="n">3.2</span> <span class="n">1.2</span> <span class="n">2.9</span> <span class="n">2.3</span> <span class="n">1.1</span> <span class="n">2.1</span> <span class="n">3.0</span>];  <span class="c">% 電圧 [V]</span>
@@ -79,11 +441,7 @@
 </span><span class="ln">xlabel(<span class="s">&#x27;温度 [℃]&#x27;</span>)
 </span><span class="ln">ylabel(<span class="s">&#x27;平均電圧 [V]&#x27;</span>)
 </span></code></pre></div>
-<p><code>k</code> は 2 1 3 1 3 2 1 2 3 で、1回目の 40 ℃は <code>g</code> の2番目なので 2 です。<code>accumarray</code> は、<code>k</code> の番号の箱に電圧を入れて、箱ごとに <code>@mean</code>（平均）や <code>@std</code>（標準偏差）を計算します。答えは <code>g</code> と同じ順番（20、40、60 ℃）です。</p>
-<h3>回数が違うとき・NaN があるとき</h3>
-<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=537" target="_blank" rel="noopener">▶ 動画の 8:57〜「回数が違うとき」</a></p>
-<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=584" target="_blank" rel="noopener">▶ 動画の 9:44〜「NaNがあるとき」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">group_missing.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="group_missing.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/group_missing.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 回数がそろわないとき・NaN があるときの、条件ごとの平均（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">group_missing.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/group_missing.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% 回数がそろわないとき・NaN があるときの、条件ごとの平均（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」</span>
 </span><span class="ln">T0 = [<span class="n">40</span> <span class="n">20</span> <span class="n">60</span> <span class="n">20</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span>];          <span class="c">% 温度 [℃]</span>
 </span><span class="ln">v0 = [<span class="n">2.0</span> <span class="n">1.0</span> <span class="n">3.2</span> <span class="n">1.2</span> <span class="n">2.9</span> <span class="n">2.3</span> <span class="n">1.1</span> <span class="n">2.1</span> <span class="n">3.0</span>];  <span class="c">% 電圧 [V]</span>
@@ -99,10 +457,7 @@
 </span><span class="ln">accumarray(k(:), v(:), [], @(x) mean(x, <span class="s">&#x27;omitnan&#x27;</span>))   <span class="c">% NaN を除いた平均：1.0500</span>
 </span><span class="ln">accumarray(k(:), ~isnan(v(:)))              <span class="c">% 平均に使えた回数：2 3 3</span>
 </span></code></pre></div>
-<p>60 ℃の最後の1回がないと、回数は 3 3 2 で、60 ℃は2回分の平均 3.0500 になります。4番目の電圧を NaN にすると、20 ℃の平均が NaN になります。<code>@(x) mean(x, &#x27;omitnan&#x27;)</code> で NaN を除いた平均（1.0500）、<code>~isnan</code> で平均に使えた回数（2 3 3）を出せます。</p>
-<h3>2つの条件の組み合わせ</h3>
-<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=660" target="_blank" rel="noopener">▶ 動画の 11:00〜「2つの条件の組み合わせ」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">group_two.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="group_two.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/group_two.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 温度と試料の2つの条件の組み合わせごとに平均を出す（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">group_two.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/group_two.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 温度と試料の2つの条件の組み合わせごとに平均を出す（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」</span>
 </span><span class="ln">T = [<span class="n">40</span> <span class="n">20</span> <span class="n">60</span> <span class="n">20</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span>];          <span class="c">% 温度 [℃]</span>
 </span><span class="ln">v = [<span class="n">2.0</span> <span class="n">1.0</span> <span class="n">3.2</span> <span class="n">1.2</span> <span class="n">2.9</span> <span class="n">2.3</span> <span class="n">1.1</span> <span class="n">2.1</span> <span class="n">3.0</span>];  <span class="c">% 電圧 [V]</span>
@@ -111,39 +466,37 @@
 </span><span class="ln">m2 = accumarray(k2(:), v(:), [], @mean);
 </span><span class="ln">[pairs m2]                     <span class="c">% 温度・試料・平均電圧</span>
 </span></code></pre></div>
-<p><code>unique(…, &#x27;rows&#x27;)</code> は、行を1つの組として見ます。温度と試料の組み合わせが6つ出て、<code>[pairs m2]</code> の列は、温度・試料・平均電圧です（例えば 20 ℃・試料2 は 1.2 V）。この例は組み合わせごとに1〜2回しか測っていないので、実際には組み合わせごとに何回か測ります。</p>
-<h3>groupsummary で出す（MATLAB 用）</h3>
-<p><code>readtable</code> で読んだ <code>table</code> なら、MATLAB では <code>groupsummary</code> で条件ごとの平均を出せます。列の名前は、読み込む表に合わせます。GNU Octave の標準の機能には <code>table</code> と <code>groupsummary</code> がないので、このファイルは MATLAB で実行してください。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">group_summary.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="group_summary.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/group_summary.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% CSV を table で読み込み、groupsummary で条件ごとの平均を出す（MATLAB 用。説明用の例）</span>
-</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 30本目「条件ごとに平均を出す」</span>
-</span><span class="ln"><span class="c">% GNU Octave の標準の機能には table と groupsummary がないので、このファイルは MATLAB で実行する</span>
-</span><span class="ln">tbl = readtable(<span class="s">&#x27;data.csv&#x27;</span>);                       <span class="c">% 列：Temperature、Voltage</span>
-</span><span class="ln">groupsummary(tbl, <span class="s">&#x27;Temperature&#x27;</span>, <span class="s">&#x27;mean&#x27;</span>, <span class="s">&#x27;Voltage&#x27;</span>)
-</span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">data.csv</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="data.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=30/data.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln">Temperature,Voltage
-</span><span class="ln">40,2.0
-</span><span class="ln">20,1.0
-</span><span class="ln">60,3.2
-</span><span class="ln">20,1.2
-</span><span class="ln">60,2.9
-</span><span class="ln">40,2.3
-</span><span class="ln">20,1.1
-</span><span class="ln">40,2.1
-</span><span class="ln">60,3.0
-</span></code></pre></div>
+<h3>MATLAB との違い</h3>
+<ul><li>GNU Octave の標準の機能には <code>table</code>・<code>readtable</code>・<code>groupsummary</code> がありません。Octave では <code>unique</code> と <code>accumarray</code>（<code>group_accumarray.m</code>）で同じ計算ができます。</li><li>GNU Octave 11.3 では、<code>accumarray</code> に横1行の番号を渡すと「accumarray: dimension mismatch」のエラーになりました。<code>k(:)</code>・<code>v(:)</code> で縦1列にそろえると、MATLAB でも Octave でも同じコードが使えます。</li><li>表示の形が少し違います（たとえば <code>se</code> は、Octave では <code>0.057735</code> のように表示されます）。</li><li>画面なし（コマンドだけ）で動かして確かめたときは、図の日本語の文字が描かれませんでした。出ないときは、軸の名前を英字にしてください。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<p>コードは「無料で試したい人」の方にあります（MATLAB でも動きます）。</p>
+<h3>1つの条件の平均・for で全部の条件</h3>
+<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=131" target="_blank" rel="noopener">▶ 動画の 2:11〜「1つの条件の平均」</a></p>
+<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=185" target="_blank" rel="noopener">▶ 動画の 3:05〜「forで全部の条件」</a></p>
+<p><code>group_for</code>：<code>T == 20</code> は、20 ℃の所が 1（true）、それ以外が 0（false）の並びです。<code>v(T == 20)</code> で 20 ℃の電圧だけを取り出せます。<code>for</code> では、条件の一覧 <code>g</code> を手で書くので、書き忘れや打ち間違いが起きやすくなります。</p>
+<h3>unique で条件を調べる・accumarray でまとめる・標準偏差と回数・グラフにする</h3>
+<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=259" target="_blank" rel="noopener">▶ 動画の 4:19〜「uniqueで条件を調べる」</a></p>
+<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=350" target="_blank" rel="noopener">▶ 動画の 5:50〜「accumarrayでまとめる」</a></p>
+<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=418" target="_blank" rel="noopener">▶ 動画の 6:58〜「標準偏差と回数」</a></p>
+<p><code>group_accumarray</code>：<code>k</code> は 2 1 3 1 3 2 1 2 3 で、1回目の 40 ℃は <code>g</code> の2番目なので 2 です。<code>accumarray</code> は、<code>k</code> の番号の箱に電圧を入れて、箱ごとに <code>@mean</code>（平均）や <code>@std</code>（標準偏差）を計算します。答えは <code>g</code> と同じ順番（20、40、60 ℃）です。</p>
+<h3>回数が違うとき・NaN があるとき</h3>
+<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=537" target="_blank" rel="noopener">▶ 動画の 8:57〜「回数が違うとき」</a></p>
+<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=584" target="_blank" rel="noopener">▶ 動画の 9:44〜「NaNがあるとき」</a></p>
+<p><code>group_missing</code>：60 ℃の最後の1回がないと、回数は 3 3 2 で、60 ℃は2回分の平均 3.0500 になります。4番目の電圧を NaN にすると、20 ℃の平均が NaN になります。<code>@(x) mean(x, &#x27;omitnan&#x27;)</code> で NaN を除いた平均（1.0500）、<code>~isnan</code> で平均に使えた回数（2 3 3）を出せます。</p>
+<h3>2つの条件の組み合わせ</h3>
+<p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=660" target="_blank" rel="noopener">▶ 動画の 11:00〜「2つの条件の組み合わせ」</a></p>
+<p><code>group_two</code>：<code>unique(…, &#x27;rows&#x27;)</code> は、行を1つの組として見ます。温度と試料の組み合わせが6つ出て、<code>[pairs m2]</code> の列は、温度・試料・平均電圧です（例えば 20 ℃・試料2 は 1.2 V）。この例は組み合わせごとに1〜2回しか測っていないので、実際には組み合わせごとに何回か測ります。</p>
 <h3>つまずきやすい所</h3>
 <p class="time"><a href="https://youtu.be/2YCbfwj96yE?t=754" target="_blank" rel="noopener">▶ 動画の 12:34〜「つまずきやすい所」</a></p>
 <ul><li><code>k</code> と <code>v</code> は、<code>k(:)</code>・<code>v(:)</code> で縦1列にして渡します（GNU Octave 11.3 では、番号が横1行だとエラーになりました）。</li><li><code>T</code> と <code>v</code> の組をくずさない（同じ番目が同じ1回の測定）。</li><li>答えは <code>g</code> の順番（小さい順）です。</li><li>データを途中で変えたら、元に戻すか、<code>unique</code> からやり直します。</li></ul>
-<h2 id="s4">MATLAB と Octave の違い</h2>
-<ul><li>GNU Octave の標準の機能には <code>table</code>・<code>readtable</code>・<code>groupsummary</code> がありません（<code>group_summary.m</code> は MATLAB 用）。Octave では <code>unique</code> と <code>accumarray</code>（<code>group_accumarray.m</code>）で同じ計算ができます。</li><li>GNU Octave 11.3 では、<code>accumarray</code> に横1行の番号を渡すと「accumarray: dimension mismatch」のエラーになりました。<code>k(:)</code>・<code>v(:)</code> で縦1列にそろえると、MATLAB でも Octave でも同じコードが使えます。</li><li>表示の形が少し違います（たとえば <code>se</code> は、Octave では <code>0.057735</code> のように表示されます）。</li></ul>
-<h2 id="s5">ポイント</h2>
+<h2 id="s3">ポイント</h2>
 <ul><li><code>v(T == 20)</code> で 20 ℃の測定だけを取り出せます。<code>T</code> と <code>v</code> は、同じ番目が同じ1回の測定になるように並べます。</li><li><code>[g, ~, k] = unique(T)</code> の <code>g</code> は条件の一覧（小さい順）、<code>k</code> は測定ごとに「<code>g</code> の何番目か」。<code>g(k)</code> は元の <code>T</code> に戻ります。<code>~</code> は、その出力はいらない、という印です。</li><li><code>accumarray(k(:), v(:), [], @mean)</code> は、<code>k</code> の番号の箱に <code>v</code> を入れて、箱ごとに平均します。答えは <code>g</code> の順番です。<code>@std</code> で標準偏差、<code>accumarray(k(:), 1)</code> で回数。</li><li>標準偏差は、同じ条件で測った値の散らばり。標準誤差（標準偏差 ÷ √回数）は、測り直して平均を出したら、その平均がどれくらい変わりそうかの目安です（測定が独立とみなしたとき）。</li><li><code>errorbar(g, m, s, &#x27;o-&#x27;)</code> は平均 ± 標準偏差。平均 ± 標準誤差にするなら第3引数を <code>se</code> に変えます。どちらかは、グラフの説明に必ず書きます。</li><li>回数が違っても <code>accumarray</code> はそのまま使えます。回数もいっしょに報告します。</li><li>NaN があると <code>mean</code> は NaN になります。<code>@(x) mean(x, &#x27;omitnan&#x27;)</code> で NaN を除いた平均、<code>~isnan</code> で平均に使えた回数。箱の中が全部 NaN なら、<code>&#x27;omitnan&#x27;</code> でも NaN です。標準偏差や標準誤差も出すときは、同じ NaN を除いたデータと回数を使います。有効な測定が1回だけの条件は、ばらつきを見積もれません。</li><li><code>unique([T(:) S(:)], &#x27;rows&#x27;)</code> で、温度と試料の組み合わせごとの番号が作れます。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../29/index.html">29本目「sort で並べ替える」</a>：前回</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：readtable で CSV を読み込む</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：論理インデックス</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：関数ハンドル</li><li><a href="../14/index.html">14本目「論文・発表に使えるグラフ」</a>：errorbar</li><li><a href="../15/index.html">15本目「測ったデータの欠け（NaN）の扱い」</a>：NaN、&#x27;omitnan&#x27;</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：標準偏差、標準誤差</li><li><a href="../20/index.html">20本目「関数ファイルを作る」</a>：~ で出力を捨てる</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは、<code>group_summary.m</code> 以外は GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/accumarray.html" target="_blank" rel="noopener">accumarray（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.unique.html" target="_blank" rel="noopener">unique（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.groupsummary.html" target="_blank" rel="noopener">groupsummary（MATLAB ドキュメント）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<h2 id="s5">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/accumarray.html" target="_blank" rel="noopener">accumarray（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.unique.html" target="_blank" rel="noopener">unique（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.groupsummary.html" target="_blank" rel="noopener">groupsummary（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/betaincinv.html" target="_blank" rel="noopener">betaincinv（MATLAB ドキュメント。信頼区間に使う t分布の値を、この関数で求めた）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

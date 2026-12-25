@@ -15,16 +15,421 @@
 <h1>データを読み込んでグラフに</h1>
 <div class="tags"><span class="tag tB">測定データの整理</span><span class="tag tC">論文・発表のグラフ</span></div>
 <p class="lead">冷めていくコーヒーの温度の CSV を <code>readtable</code> で読み込み、平均などを計算して <code>plot</code> でグラフにし、ふたあり・ふたなしの2本の線を重ねて見やすく整え、<code>exportgraphics</code> で画像に保存するまでの回です。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/Rbanrk9pzXU" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="05_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">コーヒーの温度の数字は、説明のために作った例です。結果の数は GNU Octave 11.3 で確かめました（<code>readtable</code> と <code>exportgraphics</code> は Octave にないので、Octave 用のファイルも置いています）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>coffee_compare.m</code>）</a></li><li><a href="#s3">データ（<code>coffee.csv</code>・<code>coffee2.csv</code>）</a></li><li><a href="#s4">動画の各章と同じにするには</a></li><li><a href="#s5">MATLAB と Octave の違い</a></li><li><a href="#s6">うまくいかないとき</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_05</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>coffee_compare</code> と打てば、グラフができて <code>coffee.png</code> が保存されます。CSV とスクリプトは同じフォルダーに入れておきます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="coffee_compare.m" download><code>coffee_compare.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。2本の線を重ねて整え、<code>coffee.png</code> に保存します。</td></tr><tr><td><a href="coffee_read.m" download><code>coffee_read.m</code></a></td><td>動画の前半でコマンドウィンドウに1行ずつ打ったもの（読み込み・計算・グラフ）</td></tr><tr><td><a href="coffee.csv" download><code>coffee.csv</code></a></td><td>前半のデータ（時間 <code>time</code> と温度 <code>temp</code>）</td></tr><tr><td><a href="coffee2.csv" download><code>coffee2.csv</code></a></td><td>後半のデータ（時間 <code>time</code>、ふたなし <code>open</code>、ふたあり <code>lid</code>）</td></tr><tr><td><a href="coffee_read_octave.m" download><code>coffee_read_octave.m</code></a></td><td><code>coffee_read.m</code> と同じ計算を GNU Octave で試す形</td></tr><tr><td><a href="coffee_compare_octave.m" download><code>coffee_compare_octave.m</code></a></td><td><code>coffee_compare.m</code> と同じグラフを GNU Octave で描いて保存する形</td></tr></tbody></table>
-<h2 id="s2">動画の最後の形（<code>coffee_compare.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/Rbanrk9pzXU" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">コーヒーの温度の数字は、説明のために作った例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の最後の形でわかること</a></li><li><a href="#s3">データ（<code>coffee.csv</code>・<code>coffee2.csv</code>）</a></li><li><a href="#s4">動画の各章と同じにするには</a></li><li><a href="#s5">うまくいかないとき</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="05_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の「読む → 計算する → 重ねて描く → 保存する」を、自分の測定データで使える形に広げた版です。測定器や表計算ソフトが書き出す、メモの行や日本語の見出しのある CSV もそのまま読めます。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト12個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>見出しの行を自動で探す（上に測定日やメモの行があってもよい）。列は<strong>見出しの名前</strong>で選ぶので、列の順番が変わっても読める</li><li>文字コードを中身から見分ける（UTF-8 と、日本語の Excel が使う Shift_JIS）</li><li>数でない欄（空欄・「-」・文字）を NaN（値がないという印）にして、<strong>列ごとの欠けの数を知らせる</strong></li><li>列ごとに、個数・平均・最小・最大・いちばん急に変わった所を表にする</li><li>何本でも重ねた図を、色・印・線の種類を変えて描く。決めた軸の範囲からはみ出す点があれば警告する</li><li>図（PDF・PNG）、まとめの表、形を整えた CSV を <code>results</code> に保存する</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_05_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV を同じフォルダーに入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる。<code>cfg.columns</code> には、CSV の見出しをそのまま（空白や全角・半角も同じに）書く。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る（テストだけ R2022a 以降）。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/loadMeasurements.m" download><code>loadMeasurements.m</code></a></td><td>CSV から、使う列だけを読んで表にする関数</td></tr><tr><td><a href="matlab/summarizeSeries.m" download><code>summarizeSeries.m</code></a></td><td>列ごとの個数・平均・最小・最大などを表にする関数</td></tr><tr><td><a href="matlab/plotSeries.m" download><code>plotSeries.m</code></a></td><td>何本でも重ねて描く関数</td></tr><tr><td><a href="matlab/tests/testLoad.m" download><code>tests/testLoad.m</code></a></td><td>自動テスト（12個）</td></tr><tr><td><a href="matlab/coffee_memo.csv" download><code>coffee_memo.csv</code></a></td><td><code>main</code> が読むデータ。上にメモの行があり、見出しが日本語で、1か所測れていない例</td></tr><tr><td><a href="matlab/coffee_compare.m" download><code>coffee_compare.m</code></a></td><td>動画の最後の形と同じ、短いスクリプト</td></tr><tr><td><a href="matlab/coffee_read.m" download><code>coffee_read.m</code></a></td><td>動画の前半でコマンドウィンドウに1行ずつ打ったもの</td></tr><tr><td><a href="matlab/coffee.csv" download><code>coffee.csv</code></a></td><td>動画の前半のデータ（時間 <code>time</code> と温度 <code>temp</code>）</td></tr><tr><td><a href="matlab/coffee2.csv" download><code>coffee2.csv</code></a></td><td>動画の後半のデータ（時間 <code>time</code>、ふたなし <code>open</code>、ふたあり <code>lid</code>）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 測定データの CSV を読み、表・図・整えた CSV にする（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 動画の「読む → 計算する → 重ねて描く → 保存する」を、自分の測定データで使える形にしたもの。</span>
+</span><span class="ln"><span class="c">%   1. 見出しの行を自動で探して読む（上にメモの行があってもよい。日本語の見出しでもよい）</span>
+</span><span class="ln"><span class="c">%   2. 数にできない欄を NaN にして、列ごとの欠けの数を知らせる</span>
+</span><span class="ln"><span class="c">%   3. 個数・平均・最小・最大・いちばん急に変わった所を、列ごとに表にする</span>
+</span><span class="ln"><span class="c">%   4. 何本でも重ねた図（PDF と PNG）と、整えた CSV を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.file    = <span class="s">&quot;coffee_memo.csv&quot;</span>;                          <span class="c">% 読む CSV</span>
+</span><span class="ln hl">cfg.columns = [<span class="s">&quot;時間 [分]&quot;</span> <span class="s">&quot;ふたなし [℃]&quot;</span> <span class="s">&quot;ふたあり [℃]&quot;</span>];  <span class="c">% 使う列の見出し。1つ目が横軸</span>
+</span><span class="ln hl">cfg.names   = [<span class="s">&quot;time&quot;</span> <span class="s">&quot;open&quot;</span> <span class="s">&quot;lid&quot;</span>];                      <span class="c">% 表の中で使う短い名前（半角の英字）</span>
+</span><span class="ln hl">cfg.units   = [<span class="s">&quot;min&quot;</span> <span class="s">&quot;degC&quot;</span> <span class="s">&quot;degC&quot;</span>];                      <span class="c">% 列の単位</span>
+</span><span class="ln hl">cfg.labels  = [<span class="s">&quot;ふたなし&quot;</span> <span class="s">&quot;ふたあり&quot;</span>];                      <span class="c">% 凡例の名前（2つ目の列から）</span>
+</span><span class="ln hl">cfg.xLabel  = <span class="s">&quot;時間 [分]&quot;</span>;
+</span><span class="ln hl">cfg.yLabel  = <span class="s">&quot;温度 [℃]&quot;</span>;
+</span><span class="ln hl">cfg.xLim    = [<span class="n">0</span> <span class="n">30</span>];                                     <span class="c">% 軸の範囲。自動にするときは []</span>
+</span><span class="ln hl">cfg.yLim    = [<span class="n">30</span> <span class="n">100</span>];
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;                             <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 読む</span>
+</span><span class="ln">[D, info] = loadMeasurements(cfg.file, cfg.columns, Names=cfg.names, Units=cfg.units);
+</span><span class="ln">fprintf(<span class="s">&quot;%s：%d 行目を見出しとして、%d 行のデータを読みました（文字コード %s）。\n&quot;</span>, ...
+</span><span class="ln">    cfg.file, info.headerLine, height(D), info.encoding)
+</span><span class="ln"><span class="k">for</span> k = find(info.nMissing &gt; <span class="n">0</span>)
+</span><span class="ln">    fprintf(<span class="s">&quot;  %s に、数でない欄が %d 個あります（NaN にしました）。\n&quot;</span>, cfg.columns(k+<span class="n">1</span>), info.nMissing(k))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">disp(D)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 列ごとにまとめる</span>
+</span><span class="ln">S = summarizeSeries(D);
+</span><span class="ln">disp(S)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2つの列の差（2列以上あるとき。1つ目の列を基準にする）</span>
+</span><span class="ln"><span class="k">if</span> width(D) &gt;= <span class="n">3</span>
+</span><span class="ln">    difference = D{:, <span class="n">3</span>:<span class="k">end</span>} - D{:, <span class="n">2</span>};
+</span><span class="ln">    [biggest, at] = max(abs(difference), [], <span class="n">1</span>);
+</span><span class="ln">    <span class="k">for</span> k = <span class="n">1</span>:numel(biggest)
+</span><span class="ln">        fprintf(<span class="s">&quot;%s と %s の差は、%g %s のとき最大で %g %s。\n&quot;</span>, cfg.labels(k+<span class="n">1</span>), cfg.labels(<span class="n">1</span>), ...
+</span><span class="ln">            D{at(k), <span class="n">1</span>}, cfg.units(<span class="n">1</span>), biggest(k), cfg.units(<span class="n">2</span>))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図・表・整えたデータを残す</span>
+</span><span class="ln">fig = plotSeries(D, Labels=cfg.labels, XLabel=cfg.xLabel, YLabel=cfg.yLabel, ...
+</span><span class="ln">    XLim=cfg.xLim, YLim=cfg.yLim);
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;series.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;series.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">writetable(S, fullfile(cfg.resultFolder, <span class="s">&quot;summary.csv&quot;</span>))
+</span><span class="ln">clean = D;
+</span><span class="ln">clean.Properties.VariableNames = cfg.names + <span class="s">&quot;_&quot;</span> + cfg.units;    <span class="c">% 見出しに単位も残す</span>
+</span><span class="ln">writetable(clean, fullfile(cfg.resultFolder, <span class="s">&quot;clean.csv&quot;</span>))
+</span><span class="ln">fprintf(<span class="s">&quot;図・表・整えた CSV を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_memo.csv</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="matlab/coffee_memo.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/matlab/coffee_memo.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln">測定日,2026-11-16,,
+</span><span class="ln">内容,コーヒーの冷め方（説明用の例）,,
+</span><span class="ln"> 
+</span><span class="ln">時間 [分],ふたなし [℃],ふたあり [℃],メモ
+</span><span class="ln">0,90,90,開始
+</span><span class="ln">5,73,80,
+</span><span class="ln">10,61,-,ふた側の温度計を直した
+</span><span class="ln">15,51,63,
+</span><span class="ln">20,45,57,
+</span><span class="ln">25,40,52,
+</span><span class="ln">30,36,48,終了
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（一部。まとめの表は、列を減らしています）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">coffee_memo.csv：4 行目を見出しとして、7 行のデータを読みました（文字コード UTF-8）。
+</span><span class="ln">  ふたあり [℃] に、数でない欄が 1 個あります（NaN にしました）。
+</span><span class="ln"> 
+</span><span class="ln">     name     n    nMissing    average    lowest    atLowest    highest    atHighest    steepest
+</span><span class="ln">    ______    _    ________    _______    ______    ________    _______    _________    ________
+</span><span class="ln"> 
+</span><span class="ln">    &quot;open&quot;    7       0        56.571       36         30         90           0          -3.4  
+</span><span class="ln">    &quot;lid&quot;     6       1            65       48         30         90           0            -2  
+</span><span class="ln"> 
+</span><span class="ln">ふたあり と ふたなし の差は、15 min のとき最大で 12 degC。
+</span><span class="ln">図・表・整えた CSV を results に保存しました。
+</span></code></pre></div>
+<ul><li>ふたなしの平均 56.57℃、最大 90℃、最小 36℃ は、動画と同じ答えです。</li><li>ふたありの 10 分は「-」と書いてあったので、NaN にして飛ばしました（<code>nMissing</code> が 1）。図でも、そこで線が切れます。</li><li><code>steepest</code> は、隣の点との変化の速さで、絶対値がいちばん大きいものです。ふたなしは、最初の5分に1分あたり 3.4℃ 下がりました（動画の <code>diff</code> の −17 を、5分で割った数）。</li><li>平均は「測った値の平均」です。測る間隔がばらばらなときは、時間で平均した値とはちがいます。</li><li>動画と同じ <code>coffee2.csv</code> を読むときは、<code>cfg.file</code> を <code>&quot;coffee2.csv&quot;</code>、<code>cfg.columns</code> を <code>[&quot;time&quot; &quot;open&quot; &quot;lid&quot;]</code> にします。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">loadMeasurements.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/loadMeasurements.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/matlab/loadMeasurements.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> [D, info] = loadMeasurements(file, columns, options)
+</span><span class="ln"><span class="c">%LOADMEASUREMENTS 測定データの CSV から、使う列だけを読んで表にする</span>
+</span><span class="ln"><span class="c">%   D = loadMeasurements(file, columns) は、見出しが columns と同じ列を、その順番で読む。</span>
+</span><span class="ln"><span class="c">%   columns の 1 つ目は、時間などの横軸。見出しの行は自動で探すので、</span>
+</span><span class="ln"><span class="c">%   その上に測定日やメモの行があってもよい。</span>
+</span><span class="ln"><span class="c">%   D = loadMeasurements(file, columns, Names=…, Units=…) で、表の列の名前と単位を決める。</span>
+</span><span class="ln"><span class="c">%   区切りがタブのファイルは、Delimiter=sprintf(&quot;\t&quot;) を付ける。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   ・数にできない欄（空欄・「-」・文字）は NaN にする。行は消さない。</span>
+</span><span class="ln"><span class="c">%   ・横軸が NaN の行は取り除き、横軸の小さい順に並べる。</span>
+</span><span class="ln"><span class="c">%   ・文字コード（UTF-8 か Shift_JIS）は、ファイルの中身から決める。</span>
+</span><span class="ln"><span class="c">%   info は読んだときのようす：encoding（文字コード）・headerLine（見出しの行）・</span>
+</span><span class="ln"><span class="c">%   nDropped（取り除いた行の数）・nMissing（2 列目からの、列ごとの NaN の数）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string {mustBeFile}
+</span><span class="ln">    columns (<span class="n">1</span>,:) string {mustBeNonempty}
+</span><span class="ln">    options.Names (<span class="n">1</span>,:) string = columns
+</span><span class="ln">    options.Units (<span class="n">1</span>,:) string = strings(<span class="n">1</span>, numel(columns))
+</span><span class="ln">    options.Delimiter (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;,&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(columns) &lt; <span class="n">2</span> || numel(options.Names) ~= numel(columns) || numel(options.Units) ~= numel(columns)
+</span><span class="ln">    error(<span class="s">&quot;loadMeasurements:sizeMismatch&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;columns は 2 つ以上（横軸と値）、Names と Units は columns と同じ数にしてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[lines, info.encoding] = readText(file);
+</span><span class="ln">info.headerLine = findHeader(lines, columns, options.Delimiter);
+</span><span class="ln"> 
+</span><span class="ln">opts = detectImportOptions(file, FileType=<span class="s">&quot;text&quot;</span>, NumHeaderLines=info.headerLine-<span class="n">1</span>, ...
+</span><span class="ln">    Delimiter=options.Delimiter, Encoding=info.encoding, VariableNamingRule=<span class="s">&quot;preserve&quot;</span>);
+</span><span class="ln">opts.VariableNamesLine = info.headerLine;
+</span><span class="ln">opts.DataLines = [info.headerLine+<span class="n">1</span> Inf];
+</span><span class="ln">opts = setvartype(opts, columns, <span class="s">&quot;double&quot;</span>);      <span class="c">% 数にできない文字は NaN になる</span>
+</span><span class="ln">opts.SelectedVariableNames = columns;
+</span><span class="ln">D = readtable(file, opts);
+</span><span class="ln">D = D(:, columns);                               <span class="c">% 頼んだ順番にそろえる</span>
+</span><span class="ln">D.Properties.VariableNames = options.Names;
+</span><span class="ln">D.Properties.VariableUnits = options.Units;
+</span><span class="ln">D.Properties.VariableDescriptions = columns;     <span class="c">% もとの見出しも残しておく</span>
+</span><span class="ln"> 
+</span><span class="ln">noX = isnan(D{:, <span class="n">1</span>});
+</span><span class="ln">info.nDropped = nnz(noX);
+</span><span class="ln">D = sortrows(D(~noX, :), <span class="n">1</span>);
+</span><span class="ln"><span class="k">if</span> height(D) == <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;loadMeasurements:noData&quot;</span>, <span class="s">&quot;%s に、横軸（%s）が数の行がありません。&quot;</span>, file, columns(<span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> any(diff(D{:, <span class="n">1</span>}) == <span class="n">0</span>)
+</span><span class="ln">    warning(<span class="s">&quot;loadMeasurements:duplicateX&quot;</span>, <span class="s">&quot;横軸（%s）が同じ行があります。&quot;</span>, columns(<span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">info.nMissing = sum(isnan(D{:, <span class="n">2</span>:<span class="k">end</span>}), <span class="n">1</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> [lines, encoding] = readText(file)
+</span><span class="ln"><span class="c">% UTF-8 として読めない字があると、char(65533) に置きかわる。そのときは Shift_JIS で読み直す</span>
+</span><span class="ln">encoding = <span class="s">&quot;UTF-8&quot;</span>;
+</span><span class="ln">lines = readlines(file, Encoding=encoding);
+</span><span class="ln"><span class="k">if</span> any(contains(lines, char(<span class="n">65533</span>)))
+</span><span class="ln">    encoding = <span class="s">&quot;Shift_JIS&quot;</span>;
+</span><span class="ln">    lines = readlines(file, Encoding=encoding);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">lines = erase(lines, char(<span class="n">65279</span>));               <span class="c">% 先頭に付くことのある目印（BOM）を取る</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> row = findHeader(lines, columns, delimiter)
+</span><span class="ln"><span class="c">% 見出しがいちばん多くそろっている行を探す</span>
+</span><span class="ln">hits = zeros(numel(lines), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(lines)
+</span><span class="ln">    hits(k) = nnz(ismember(columns, headings(lines(k), delimiter)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[best, row] = max(hits);
+</span><span class="ln"><span class="k">if</span> best &lt; numel(columns)
+</span><span class="ln">    lost = columns(~ismember(columns, headings(lines(row), delimiter)));
+</span><span class="ln">    error(<span class="s">&quot;loadMeasurements:missingColumn&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;見出しが見つかりません：%s（つづり・空白・全角と半角を確かめてください）&quot;</span>, join(lost, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> h = headings(line, delimiter)
+</span><span class="ln">h = strip(erase(split(line, delimiter), <span class="s">&quot;&quot;&quot;&quot;</span>));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">summarizeSeries.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/summarizeSeries.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/matlab/summarizeSeries.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> S = summarizeSeries(D)
+</span><span class="ln"><span class="c">%SUMMARIZESERIES 横軸と測定値の表から、列ごとの個数・平均・最小・最大などをまとめる</span>
+</span><span class="ln"><span class="c">%   D は loadMeasurements の表（1 列目が横軸、2 列目からが測定値）。NaN は飛ばして計算する。</span>
+</span><span class="ln"><span class="c">%   S の列：</span>
+</span><span class="ln"><span class="c">%     n / nMissing       使った点の数 / 欠けている点の数</span>
+</span><span class="ln"><span class="c">%     average            測った値の平均（点の間隔がばらばらだと、時間で平均した値とはちがう）</span>
+</span><span class="ln"><span class="c">%     lowest / atLowest  最小の値と、そのときの横軸（highest / atHighest は最大）</span>
+</span><span class="ln"><span class="c">%     steepest           隣の点との変化の速さで、絶対値がいちばん大きいもの（値 ÷ 横軸）</span>
+</span><span class="ln"><span class="c">%     steepestFrom       その変化が始まった点の横軸</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    D table
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> width(D) &lt; <span class="n">2</span>
+</span><span class="ln">    error(<span class="s">&quot;summarizeSeries:noValues&quot;</span>, <span class="s">&quot;2 列目からの測定値がありません。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">x = D{:, <span class="n">1</span>};
+</span><span class="ln">m = width(D) - <span class="n">1</span>;
+</span><span class="ln">name = string(D.Properties.VariableNames(<span class="n">2</span>:<span class="k">end</span>))&#x27;;
+</span><span class="ln">[n, nMissing] = deal(zeros(m, <span class="n">1</span>));
+</span><span class="ln">[average, lowest, atLowest, highest, atHighest, steepest, steepestFrom] = deal(nan(m, <span class="n">1</span>));
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:m
+</span><span class="ln">    y = D{:, k+<span class="n">1</span>};
+</span><span class="ln">    ok = ~isnan(y);
+</span><span class="ln">    n(k) = nnz(ok);
+</span><span class="ln">    nMissing(k) = nnz(~ok);
+</span><span class="ln">    <span class="k">if</span> n(k) == <span class="n">0</span>
+</span><span class="ln">        <span class="k">continue</span>                                 <span class="c">% 全部欠けている列は NaN のまま</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    xk = x(ok);
+</span><span class="ln">    yk = y(ok);
+</span><span class="ln">    average(k) = mean(yk);
+</span><span class="ln">    [lowest(k), i] = min(yk);
+</span><span class="ln">    atLowest(k) = xk(i);
+</span><span class="ln">    [highest(k), i] = max(yk);
+</span><span class="ln">    atHighest(k) = xk(i);
+</span><span class="ln">    dx = diff(xk);
+</span><span class="ln">    rate = diff(yk)./dx;
+</span><span class="ln">    rate(dx == <span class="n">0</span>) = NaN;                         <span class="c">% 横軸が同じ 2 点では、速さを決められない</span>
+</span><span class="ln">    [~, i] = max(abs(rate));
+</span><span class="ln">    <span class="k">if</span> ~isempty(i)
+</span><span class="ln">        steepest(k) = rate(i);
+</span><span class="ln">        steepestFrom(k) = xk(i);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">S = table(name, n, nMissing, average, lowest, atLowest, highest, atHighest, steepest, steepestFrom);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotSeries.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/plotSeries.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/matlab/plotSeries.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> fig = plotSeries(D, options)
+</span><span class="ln"><span class="c">%PLOTSERIES 表の 2 列目からを、1 列目を横軸にして、1 枚の図に重ねて描く</span>
+</span><span class="ln"><span class="c">%   fig = plotSeries(D, Labels=…, XLabel=…, YLabel=…) 。列はいくつでもよい。</span>
+</span><span class="ln"><span class="c">%   色・印・線の種類を全部変えるので、白黒で印刷しても見分けられる。欠けた所（NaN）で線は切れる。</span>
+</span><span class="ln"><span class="c">%   XLim・YLim で軸の範囲を決められる。はみ出して見えなくなる点があるときは、警告を出す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    D table
+</span><span class="ln">    options.Labels (<span class="n">1</span>,:) string = string(D.Properties.VariableNames(<span class="n">2</span>:<span class="k">end</span>))
+</span><span class="ln">    options.XLabel (<span class="n">1</span>,<span class="n">1</span>) string = string(D.Properties.VariableNames(<span class="n">1</span>))
+</span><span class="ln">    options.YLabel (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln">    options.XLim double = []
+</span><span class="ln">    options.YLim double = []
+</span><span class="ln">    options.SizeCm (<span class="n">1</span>,<span class="n">2</span>) double {mustBePositive} = [<span class="n">14</span> <span class="n">9</span>]
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">m = width(D) - <span class="n">1</span>;
+</span><span class="ln"><span class="k">if</span> numel(options.Labels) ~= m
+</span><span class="ln">    error(<span class="s">&quot;plotSeries:labelCount&quot;</span>, <span class="s">&quot;凡例の名前は %d 個ですが、列は %d 本です。&quot;</span>, numel(options.Labels), m)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> options.SizeCm], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">ax = axes(fig);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">colors = lines(m);
+</span><span class="ln">marks  = [<span class="s">&quot;o&quot;</span> <span class="s">&quot;^&quot;</span> <span class="s">&quot;s&quot;</span> <span class="s">&quot;d&quot;</span> <span class="s">&quot;v&quot;</span> <span class="s">&quot;p&quot;</span> <span class="s">&quot;h&quot;</span>];
+</span><span class="ln">styles = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;-.&quot;</span> <span class="s">&quot;:&quot;</span>];
+</span><span class="ln">x = D{:, <span class="n">1</span>};
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:m
+</span><span class="ln">    plot(ax, x, D{:, k+<span class="n">1</span>}, styles(mod(k-<span class="n">1</span>, numel(styles)) + <span class="n">1</span>) + marks(mod(k-<span class="n">1</span>, numel(marks)) + <span class="n">1</span>), ...
+</span><span class="ln">        Color=colors(k, :), MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.5</span>, DisplayName=options.Labels(k))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isempty(options.XLim)
+</span><span class="ln">    xlim(ax, options.XLim)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isempty(options.YLim)
+</span><span class="ln">    ylim(ax, options.YLim)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 決めた範囲の外にある点は、図に出ない。気づかないまま使わないように知らせる</span>
+</span><span class="ln">xr = xlim(ax);
+</span><span class="ln">yr = ylim(ax);
+</span><span class="ln">Y = D{:, <span class="n">2</span>:<span class="k">end</span>};
+</span><span class="ln">hidden = nnz(~isnan(Y) &amp; (Y &lt; yr(<span class="n">1</span>) | Y &gt; yr(<span class="n">2</span>) | x &lt; xr(<span class="n">1</span>) | x &gt; xr(<span class="n">2</span>)));
+</span><span class="ln"><span class="k">if</span> hidden &gt; <span class="n">0</span>
+</span><span class="ln">    warning(<span class="s">&quot;plotSeries:outOfRange&quot;</span>, <span class="s">&quot;軸の範囲の外にあって、図に出ない点が %d 個あります。&quot;</span>, hidden)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">legend(ax, Location=<span class="s">&quot;northeast&quot;</span>, Interpreter=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln">xlabel(ax, options.XLabel, Interpreter=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln">ylabel(ax, options.YLabel, Interpreter=<span class="s">&quot;none&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">ax.FontSize = <span class="n">11</span>;
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数がもう一度出るか、Shift_JIS のファイルが読めるか、見出しのまちがいで止まるかなどを確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testLoad.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/tests/testLoad.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/matlab/tests/testLoad.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> tests = testLoad
+</span><span class="ln"><span class="c">%TESTLOAD 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ（R2022a 以降）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.root = root;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setup(testCase)
+</span><span class="ln">f = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+</span><span class="ln">testCase.TestData.file = fullfile(f.Folder, <span class="s">&quot;sample.csv&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoFirstHalf(testCase)
+</span><span class="ln">D = loadMeasurements(fullfile(testCase.TestData.root, <span class="s">&quot;coffee.csv&quot;</span>), [<span class="s">&quot;time&quot;</span> <span class="s">&quot;temp&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, sum(D.temp), <span class="n">396</span>)
+</span><span class="ln">verifyEqual(testCase, diff(D.temp)&#x27;, [-<span class="n">17</span> -<span class="n">12</span> -<span class="n">10</span> -<span class="n">6</span> -<span class="n">5</span> -<span class="n">4</span>])
+</span><span class="ln">S = summarizeSeries(D);
+</span><span class="ln">verifyEqual(testCase, S.n, <span class="n">7</span>)
+</span><span class="ln">verifyEqual(testCase, S.average, <span class="n">56.5714</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, [S.highest S.atHighest S.lowest S.atLowest], [<span class="n">90</span> <span class="n">0</span> <span class="n">36</span> <span class="n">30</span>])
+</span><span class="ln">verifyEqual(testCase, [S.steepest S.steepestFrom], [-<span class="n">3.4</span> <span class="n">0</span>], AbsTol=<span class="n">1e-12</span>)    <span class="c">% 5 分で 17 度</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoSecondHalf(testCase)
+</span><span class="ln">D = loadMeasurements(fullfile(testCase.TestData.root, <span class="s">&quot;coffee2.csv&quot;</span>), [<span class="s">&quot;time&quot;</span> <span class="s">&quot;open&quot;</span> <span class="s">&quot;lid&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, D{D.time == <span class="n">30</span>, [<span class="s">&quot;open&quot;</span> <span class="s">&quot;lid&quot;</span>]}, [<span class="n">36</span> <span class="n">48</span>])
+</span><span class="ln">verifyEqual(testCase, (D.lid - D.open)&#x27;, [<span class="n">0</span> <span class="n">7</span> <span class="n">10</span> <span class="n">12</span> <span class="n">12</span> <span class="n">12</span> <span class="n">12</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- メモの行・日本語の見出し・欠けのある CSV ----</span>
+</span><span class="ln"><span class="k">function</span> testMemoFile(testCase)
+</span><span class="ln">file = fullfile(testCase.TestData.root, <span class="s">&quot;coffee_memo.csv&quot;</span>);
+</span><span class="ln">[D, info] = loadMeasurements(file, [<span class="s">&quot;時間 [分]&quot;</span> <span class="s">&quot;ふたなし [℃]&quot;</span> <span class="s">&quot;ふたあり [℃]&quot;</span>], ...
+</span><span class="ln">    Names=[<span class="s">&quot;time&quot;</span> <span class="s">&quot;open&quot;</span> <span class="s">&quot;lid&quot;</span>], Units=[<span class="s">&quot;min&quot;</span> <span class="s">&quot;degC&quot;</span> <span class="s">&quot;degC&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, info.headerLine, <span class="n">4</span>)
+</span><span class="ln">verifyEqual(testCase, info.encoding, <span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, info.nMissing, [<span class="n">0</span> <span class="n">1</span>])
+</span><span class="ln">verifyEqual(testCase, D.open&#x27;, [<span class="n">90</span> <span class="n">73</span> <span class="n">61</span> <span class="n">51</span> <span class="n">45</span> <span class="n">40</span> <span class="n">36</span>])
+</span><span class="ln">verifyEqual(testCase, D.lid&#x27;, [<span class="n">90</span> <span class="n">80</span> NaN <span class="n">63</span> <span class="n">57</span> <span class="n">52</span> <span class="n">48</span>])
+</span><span class="ln">verifyEqual(testCase, string(D.Properties.VariableUnits), [<span class="s">&quot;min&quot;</span> <span class="s">&quot;degC&quot;</span> <span class="s">&quot;degC&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testShiftJis(testCase)
+</span><span class="ln"><span class="c">% 日本語の Excel が「CSV（コンマ区切り）」で保存するときの文字コード</span>
+</span><span class="ln">fid = fopen(testCase.TestData.file, <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;Shift_JIS&quot;</span>);
+</span><span class="ln">fprintf(fid, <span class="s">&quot;%s\n&quot;</span>, [<span class="s">&quot;装置,表面の温度計&quot;</span> <span class="s">&quot;時間,温度&quot;</span> <span class="s">&quot;0,20.5&quot;</span> <span class="s">&quot;1,21.5&quot;</span>]);
+</span><span class="ln">fclose(fid);
+</span><span class="ln">[D, info] = loadMeasurements(testCase.TestData.file, [<span class="s">&quot;時間&quot;</span> <span class="s">&quot;温度&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, info.encoding, <span class="s">&quot;Shift_JIS&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, D{:, :}, [<span class="n">0</span> <span class="n">20.5</span>; <span class="n">1</span> <span class="n">21.5</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTextBecomesMissing(testCase)
+</span><span class="ln">writelines([<span class="s">&quot;t,v&quot;</span> <span class="s">&quot;0,1.5&quot;</span> <span class="s">&quot;1,測定エラー&quot;</span> <span class="s">&quot;2,&quot;</span> <span class="s">&quot;3,4.5&quot;</span>], testCase.TestData.file)
+</span><span class="ln">[D, info] = loadMeasurements(testCase.TestData.file, [<span class="s">&quot;t&quot;</span> <span class="s">&quot;v&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, D.v, [<span class="n">1.5</span>; NaN; NaN; <span class="n">4.5</span>])
+</span><span class="ln">verifyEqual(testCase, info.nMissing, <span class="n">2</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testColumnOrderSortAndDrop(testCase)
+</span><span class="ln">writelines([<span class="s">&quot;v,note,t&quot;</span> <span class="s">&quot;30,c,2&quot;</span> <span class="s">&quot;10,a,0&quot;</span> <span class="s">&quot;99,x,&quot;</span> <span class="s">&quot;20,b,1&quot;</span>], testCase.TestData.file)
+</span><span class="ln">[D, info] = loadMeasurements(testCase.TestData.file, [<span class="s">&quot;t&quot;</span> <span class="s">&quot;v&quot;</span>]);
+</span><span class="ln">verifyEqual(testCase, D{:, :}, [<span class="n">0</span> <span class="n">10</span>; <span class="n">1</span> <span class="n">20</span>; <span class="n">2</span> <span class="n">30</span>])
+</span><span class="ln">verifyEqual(testCase, info.nDropped, <span class="n">1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTabSeparated(testCase)
+</span><span class="ln">tab = sprintf(<span class="s">&quot;\t&quot;</span>);
+</span><span class="ln">writelines([<span class="s">&quot;t&quot;</span> <span class="s">&quot;0&quot;</span> <span class="s">&quot;1&quot;</span>] + tab + [<span class="s">&quot;v&quot;</span> <span class="s">&quot;5&quot;</span> <span class="s">&quot;6&quot;</span>], testCase.TestData.file)
+</span><span class="ln">D = loadMeasurements(testCase.TestData.file, [<span class="s">&quot;t&quot;</span> <span class="s">&quot;v&quot;</span>], Delimiter=tab);
+</span><span class="ln">verifyEqual(testCase, D.v, [<span class="n">5</span>; <span class="n">6</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testMissingColumn(testCase)
+</span><span class="ln">writelines([<span class="s">&quot;time,ondo&quot;</span> <span class="s">&quot;0,90&quot;</span>], testCase.TestData.file)
+</span><span class="ln">verifyError(testCase, @() loadMeasurements(testCase.TestData.file, [<span class="s">&quot;time&quot;</span> <span class="s">&quot;temp&quot;</span>]), ...
+</span><span class="ln">    <span class="s">&quot;loadMeasurements:missingColumn&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNoData(testCase)
+</span><span class="ln">writelines([<span class="s">&quot;time,temp&quot;</span> <span class="s">&quot;a,90&quot;</span> <span class="s">&quot;b,80&quot;</span>], testCase.TestData.file)
+</span><span class="ln">verifyError(testCase, @() loadMeasurements(testCase.TestData.file, [<span class="s">&quot;time&quot;</span> <span class="s">&quot;temp&quot;</span>]), ...
+</span><span class="ln">    <span class="s">&quot;loadMeasurements:noData&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testDuplicateX(testCase)
+</span><span class="ln">writelines([<span class="s">&quot;time,temp&quot;</span> <span class="s">&quot;0,90&quot;</span> <span class="s">&quot;5,80&quot;</span> <span class="s">&quot;5,79&quot;</span>], testCase.TestData.file)
+</span><span class="ln">D = verifyWarning(testCase, @() loadMeasurements(testCase.TestData.file, [<span class="s">&quot;time&quot;</span> <span class="s">&quot;temp&quot;</span>]), ...
+</span><span class="ln">    <span class="s">&quot;loadMeasurements:duplicateX&quot;</span>);
+</span><span class="ln">S = summarizeSeries(D);
+</span><span class="ln">verifyEqual(testCase, S.steepest, -<span class="n">2</span>)            <span class="c">% 同じ時刻の 2 点は、速さの計算に使わない</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testAllMissingColumn(testCase)
+</span><span class="ln">S = summarizeSeries(table([<span class="n">0</span>; <span class="n">1</span>], [NaN; NaN], VariableNames=[<span class="s">&quot;t&quot;</span> <span class="s">&quot;v&quot;</span>]));
+</span><span class="ln">verifyEqual(testCase, [S.n S.nMissing], [<span class="n">0</span> <span class="n">2</span>])
+</span><span class="ln">verifyTrue(testCase, isnan(S.average))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testHiddenPoints(testCase)
+</span><span class="ln">D = table([<span class="n">0</span>; <span class="n">1</span>; <span class="n">2</span>], [<span class="n">5</span>; <span class="n">50</span>; <span class="n">500</span>], VariableNames=[<span class="s">&quot;t&quot;</span> <span class="s">&quot;v&quot;</span>]);
+</span><span class="ln">fig = verifyWarning(testCase, @() plotSeries(D, YLim=[<span class="n">0</span> <span class="n">100</span>]), <span class="s">&quot;plotSeries:outOfRange&quot;</span>);
+</span><span class="ln">close(fig)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
 <p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=979" target="_blank" rel="noopener">▶ 動画の 16:19〜「スクリプトにまとめる」</a></p>
-<p><code>coffee2.csv</code> を読み込み、2本の線を重ねて描き、見た目を整えて、画像に保存します。<code>%</code> から後ろはコメント（MATLAB は読み飛ばす）です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_compare.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="coffee_compare.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee_compare.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ふたなし・ふたありの2本の線を重ねて描き、画像に保存する（説明用の例）</span>
+<p><code>coffee2.csv</code> を読み込み、2本の線を重ねて描き、見た目を整えて、画像に保存します。<code>coffee_compare</code> と打つと、グラフができて、同じフォルダーに <code>coffee.png</code> が保存されます（同じ名前で保存すると、前の画像に上書きされます）。<code>%</code> から後ろはコメント（MATLAB は読み飛ばす）です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_compare.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/coffee_compare.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/matlab/coffee_compare.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% ふたなし・ふたありの2本の線を重ねて描き、画像に保存する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
 </span><span class="ln"><span class="c">% データを読み込む</span>
 </span><span class="ln">T = readtable(<span class="s">&#x27;coffee2.csv&#x27;</span>);
@@ -44,35 +449,9 @@
 </span><span class="ln"><span class="c">% 画像に保存する</span>
 </span><span class="ln">exportgraphics(gcf, <span class="s">&#x27;coffee.png&#x27;</span>)
 </span></code></pre></div>
-<p>このとおりに動かすと、30 分後はふたなしが 36℃、ふたありが 48℃ で、この例では 12℃ の差です。<code>coffee.png</code> は同じフォルダーにできます（同じ名前で保存すると、前の画像に上書きされます）。</p>
-<ul><li>時間と温度の列の名前と単位が同じ CSV なら、<code>readtable</code> の行のファイルの名前を変えるだけで、同じ書式の画像になります。</li><li>ただし、決めた軸の範囲（<code>xlim</code>・<code>ylim</code>）の外にデータがはみ出していないかは確かめましょう。範囲の外のデータは表示されません。</li><li>保存の名前も変えないと、前の画像に上書きされます。</li></ul>
-<h2 id="s3">データ（<code>coffee.csv</code>・<code>coffee2.csv</code>）</h2>
-<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=76" target="_blank" rel="noopener">▶ 動画の 1:16〜「データをCSVファイルにする」</a></p>
-<p>1行目が見出し、2行目からがデータです。見出しは半角の英字で短くしておくと、<code>T.temp</code> のように書きやすくなります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee.csv</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="coffee.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln">time,temp
-</span><span class="ln">0,90
-</span><span class="ln">5,73
-</span><span class="ln">10,61
-</span><span class="ln">15,51
-</span><span class="ln">20,45
-</span><span class="ln">25,40
-</span><span class="ln">30,36
-</span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee2.csv</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="coffee2.csv" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee2.csv" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln">time,open,lid
-</span><span class="ln">0,90,90
-</span><span class="ln">5,73,80
-</span><span class="ln">10,61,71
-</span><span class="ln">15,51,63
-</span><span class="ln">20,45,57
-</span><span class="ln">25,40,52
-</span><span class="ln">30,36,48
-</span></code></pre></div>
-<p>メモ帳などで自分で作るときは、保存の画面で「ファイルの種類：すべてのファイル」を選び、名前の最後が <code>.txt</code> になっていないか確かめてください。表計算ソフトなら、保存するときに「CSV」を選びます。</p>
-<h2 id="s4">動画の各章と同じにするには</h2>
-<h3>読み込んで、計算して、グラフにする（<code>coffee_read.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=256" target="_blank" rel="noopener">▶ 動画の 4:16〜「ファイルを読み込む」</a></p>
 <p>動画の前半でコマンドウィンドウに1行ずつ打ったものを、順に並べたスクリプトです。1行ずつ打っても同じ結果になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_read.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="coffee_read.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee_read.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% CSV を読み込んで、計算してグラフにする（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_read.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/coffee_read.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/matlab/coffee_read.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% CSV を読み込んで、計算してグラフにする（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
 </span><span class="ln"><span class="c">% 動画の前半でコマンドウィンドウに1行ずつ打ったものを、順に並べた</span>
 </span><span class="ln">pwd                          <span class="c">% 現在のフォルダーの場所</span>
@@ -95,22 +474,31 @@
 </span><span class="ln">title(<span class="s">&#x27;コーヒーの冷め方&#x27;</span>)
 </span><span class="ln">grid on
 </span></code></pre></div>
-<ul><li><code>readtable</code> で読むと、1行目の見出しが列の名前になり、<code>T = 7×2 table</code>（7行2列。見出しは行に数えない）と表示されます。</li><li><code>T.temp</code> は「表の名前 ＋ ドット ＋ 列の名前」で、温度の列を取り出します。<code>T.temp(1)</code> は 90、<code>T.temp(end)</code> は 36。</li><li><code>sum</code> は 396、<code>numel</code> は 7、平均（<code>mean</code>）は 56.5714、<code>max</code> は 90、<code>min</code> は 36 です。</li><li><code>diff</code> は隣どうしの差（後ろ − 前）で、−17 −12 −10 −6 −5 −4 の 6 個。最初の5分で 17 度、最後の5分で 4 度下がりました。</li></ul>
-<h3>2つの線を比べる（hold on と凡例）</h3>
-<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=670" target="_blank" rel="noopener">▶ 動画の 11:10〜「2つの線を比べる」</a></p>
-<p><code>hold on</code> を付けずに2本目を <code>plot</code> すると、前の線が消えて新しい線だけになります。2本目を描く前に <code>hold on</code>、描き終わったら <code>hold off</code> をセットで書きます。<code>legend</code> の名前は、線を描いた順番に書きます。</p>
-<h3>見た目を整える</h3>
-<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=829" target="_blank" rel="noopener">▶ 動画の 13:49〜「見た目を整える」</a></p>
-<p>線の太さは、<code>plot</code> の最後に <code>&#x27;LineWidth&#x27;, 2</code> を付けて指定します（名前と値を2つ並べて書く）。何も指定しないと太さは 0.5 です。両方の <code>plot</code> に付けて、凡例まで描き直します。</p>
-<h3>画像に保存する</h3>
-<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=898" target="_blank" rel="noopener">▶ 動画の 14:58〜「画像に保存する」</a></p>
-<p><code>gcf</code> は今選ばれている図です。解像度は、何も付けないと 150 dpi。300 dpi にするときは、最後の行をこう変えます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">最後の行をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">exportgraphics(gcf, <span class="s">&#x27;coffee.png&#x27;</span>, <span class="s">&#x27;Resolution&#x27;</span>, <span class="n">300</span>)
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="05_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_05_octave</code> を現在のフォルダーにして、<code>coffee_compare_octave</code> と打つ。</li><li>グラフができて、<code>coffee.png</code> が現在のフォルダーに保存されます。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/coffee_compare_octave.m" download><code>coffee_compare_octave.m</code></a></td><td><strong>まずこれを実行</strong>します。2本の線を重ねて整え、<code>coffee.png</code> に保存します</td></tr><tr><td><a href="octave/coffee_read_octave.m" download><code>coffee_read_octave.m</code></a></td><td>動画の前半と同じ計算（読み込み・平均・最大・最小・差・グラフ）</td></tr><tr><td><a href="octave/coffee.csv" download><code>coffee.csv</code></a></td><td>前半のデータ（時間 <code>time</code> と温度 <code>temp</code>）</td></tr><tr><td><a href="octave/coffee2.csv" download><code>coffee2.csv</code></a></td><td>後半のデータ（時間 <code>time</code>、ふたなし <code>open</code>、ふたあり <code>lid</code>）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_compare_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/coffee_compare_octave.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% coffee_compare.m と同じグラフを、GNU Octave で描いて保存する形（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
+</span><span class="ln"><span class="c">% Octave には readtable と exportgraphics がないので、csvread で読み、saveas で保存する。</span>
+</span><span class="ln">D = csvread(<span class="s">&#x27;coffee2.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln">t = D(:,<span class="n">1</span>);
+</span><span class="ln">nolid = D(:,<span class="n">2</span>);              <span class="c">% ふたなし（open の列）</span>
+</span><span class="ln">lid = D(:,<span class="n">3</span>);                <span class="c">% ふたあり（lid の列）</span>
+</span><span class="ln">mean(nolid)
+</span><span class="ln">plot(t, nolid, <span class="s">&#x27;-o&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">hold on
+</span><span class="ln">plot(t, lid, <span class="s">&#x27;-^&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">hold off
+</span><span class="ln">legend(<span class="s">&#x27;nolid&#x27;</span>, <span class="s">&#x27;lid&#x27;</span>)       <span class="c">% 日本語が描かれないことがあるので英字にした</span>
+</span><span class="ln">xlim([<span class="n">0</span> <span class="n">30</span>])
+</span><span class="ln">ylim([<span class="n">30</span> <span class="n">100</span>])
+</span><span class="ln">grid on
+</span><span class="ln">saveas(gcf, <span class="s">&#x27;coffee.png&#x27;</span>)
 </span></code></pre></div>
-<p>ファイルの名前の最後を <code>.jpg</code> や <code>.pdf</code> にすると、その形で保存されます。</p>
-<h2 id="s5">MATLAB と Octave の違い</h2>
-<p>GNU Octave 11.3 には <code>readtable</code> と <code>exportgraphics</code> が入っていません。Octave では、<code>csvread</code> で数の行列として読み込み、<code>saveas</code> で保存します。表ではなく数の行列なので、<code>T.temp</code> のような列の名前は使えません。列は <code>D(:,2)</code> のように番号で取り出します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_read_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="coffee_read_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee_read_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% coffee_read.m と同じ計算を、GNU Octave で試す形（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee_read_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/coffee_read_octave.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% coffee_read.m と同じ計算を、GNU Octave で試す形（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
 </span><span class="ln"><span class="c">% Octave には readtable がないので、csvread で数の行列として読む。</span>
 </span><span class="ln"><span class="c">% 「1, 0」は 1行目の見出しを飛ばす指定（行と列は 0 から数える）。列は名前ではなく番号で取り出す。</span>
@@ -130,34 +518,50 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;temperature [C]&#x27;</span>)
 </span><span class="ln">grid on
 </span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">coffee_compare_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="coffee_compare_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=05/coffee_compare_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% coffee_compare.m と同じグラフを、GNU Octave で描いて保存する形（説明用の例）</span>
-</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 5本目「データを読み込んでグラフに」</span>
-</span><span class="ln"><span class="c">% Octave には readtable と exportgraphics がないので、csvread で読み、saveas で保存する。</span>
-</span><span class="ln">D = csvread(<span class="s">&#x27;coffee2.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
-</span><span class="ln">t = D(:,<span class="n">1</span>);
-</span><span class="ln">nolid = D(:,<span class="n">2</span>);              <span class="c">% ふたなし（open の列）</span>
-</span><span class="ln">lid = D(:,<span class="n">3</span>);                <span class="c">% ふたあり（lid の列）</span>
-</span><span class="ln">mean(nolid)
-</span><span class="ln">plot(t, nolid, <span class="s">&#x27;-o&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
-</span><span class="ln">hold on
-</span><span class="ln">plot(t, lid, <span class="s">&#x27;-^&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
-</span><span class="ln">hold off
-</span><span class="ln">legend(<span class="s">&#x27;nolid&#x27;</span>, <span class="s">&#x27;lid&#x27;</span>)       <span class="c">% 日本語が描かれないことがあるので英字にした</span>
-</span><span class="ln">xlim([<span class="n">0</span> <span class="n">30</span>])
-</span><span class="ln">ylim([<span class="n">30</span> <span class="n">100</span>])
-</span><span class="ln">grid on
-</span><span class="ln">saveas(gcf, <span class="s">&#x27;coffee.png&#x27;</span>)
+<h3>動画の MATLAB のコードとの違い</h3>
+<p>GNU Octave 11.3 には <code>readtable</code> と <code>exportgraphics</code> が入っていません。Octave では、<code>csvread</code> で数の行列として読み込み、<code>saveas</code> で保存します。</p>
+<ul><li>表ではなく数の行列なので、<code>T.temp</code> のような列の名前は使えません。列は <code>D(:,2)</code> のように番号で取り出します。</li><li><code>csvread</code> の「1, 0」は、1行目の見出しを飛ばして読むための指定です（行と列は 0 から数えます）。</li><li>平均は、確かめたときの Octave では 56.571 と表示されました（表示の桁数は設定などで変わります。計算の答えは同じです）。</li><li>画面なしで動かしたときは、グラフの日本語の文字が描かれなかったので、Octave 用の凡例と軸の名前は英字にしています。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の最後の形でわかること</h2>
+<p>2本の線を重ねると、30 分後はふたなしが 36℃、ふたありが 48℃ で、この例では 12℃ の差です。</p>
+<ul><li>時間と温度の列の名前と単位が同じ CSV なら、<code>readtable</code> の行のファイルの名前を変えるだけで、同じ書式の画像になります。</li><li>ただし、決めた軸の範囲（<code>xlim</code>・<code>ylim</code>）の外にデータがはみ出していないかは確かめましょう。範囲の外のデータは表示されません。</li><li>保存の名前も変えないと、前の画像に上書きされます。</li></ul>
+<h2 id="s3">データ（<code>coffee.csv</code>・<code>coffee2.csv</code>）</h2>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=76" target="_blank" rel="noopener">▶ 動画の 1:16〜「データをCSVファイルにする」</a></p>
+<p>1行目が見出し、2行目からがデータです。見出しは半角の英字で短くしておくと、<code>T.temp</code> のように書きやすくなります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">coffee2.csv</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button></div></div><pre><code id="code12"><span class="ln">time,open,lid
+</span><span class="ln">0,90,90
+</span><span class="ln">5,73,80
+</span><span class="ln">10,61,71
+</span><span class="ln">15,51,63
+</span><span class="ln">20,45,57
+</span><span class="ln">25,40,52
+</span><span class="ln">30,36,48
 </span></code></pre></div>
-<ul><li><code>csvread</code> の「1, 0」は、1行目の見出しを飛ばして読むための指定です（行と列は 0 から数えます）。</li><li>平均は、確かめたときの Octave では 56.571 と表示されました（表示の桁数は設定などで変わります。計算の答えは同じです）。</li><li>画面なしで動かしたときは、グラフの日本語の文字が描かれなかったので、Octave 用の凡例と軸の名前は英字にしています。</li></ul>
-<h2 id="s6">うまくいかないとき</h2>
+<p>メモ帳などで自分で作るときは、保存の画面で「ファイルの種類：すべてのファイル」を選び、名前の最後が <code>.txt</code> になっていないか確かめてください。表計算ソフトなら、保存するときに「CSV」を選びます。</p>
+<h2 id="s4">動画の各章と同じにするには</h2>
+<h3>読み込んで、計算して、グラフにする</h3>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=256" target="_blank" rel="noopener">▶ 動画の 4:16〜「ファイルを読み込む」</a></p>
+<ul><li><code>readtable</code> で読むと、1行目の見出しが列の名前になり、<code>T = 7×2 table</code>（7行2列。見出しは行に数えない）と表示されます。</li><li><code>T.temp</code> は「表の名前 ＋ ドット ＋ 列の名前」で、温度の列を取り出します。<code>T.temp(1)</code> は 90、<code>T.temp(end)</code> は 36。</li><li><code>sum</code> は 396、<code>numel</code> は 7、平均（<code>mean</code>）は 56.5714、<code>max</code> は 90、<code>min</code> は 36 です。</li><li><code>diff</code> は隣どうしの差（後ろ − 前）で、−17 −12 −10 −6 −5 −4 の 6 個。最初の5分で 17 度、最後の5分で 4 度下がりました。</li></ul>
+<h3>2つの線を比べる（hold on と凡例）</h3>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=670" target="_blank" rel="noopener">▶ 動画の 11:10〜「2つの線を比べる」</a></p>
+<p><code>hold on</code> を付けずに2本目を <code>plot</code> すると、前の線が消えて新しい線だけになります。2本目を描く前に <code>hold on</code>、描き終わったら <code>hold off</code> をセットで書きます。<code>legend</code> の名前は、線を描いた順番に書きます。</p>
+<h3>見た目を整える</h3>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=829" target="_blank" rel="noopener">▶ 動画の 13:49〜「見た目を整える」</a></p>
+<p>線の太さは、<code>plot</code> の最後に <code>&#x27;LineWidth&#x27;, 2</code> を付けて指定します（名前と値を2つ並べて書く）。何も指定しないと太さは 0.5 です。両方の <code>plot</code> に付けて、凡例まで描き直します。</p>
+<h3>画像に保存する</h3>
+<p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=898" target="_blank" rel="noopener">▶ 動画の 14:58〜「画像に保存する」</a></p>
+<p><code>gcf</code> は今選ばれている図です。解像度は、何も付けないと 150 dpi。300 dpi にするときは、最後の行をこう変えます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">最後の行をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">exportgraphics(gcf, <span class="s">&#x27;coffee.png&#x27;</span>, <span class="s">&#x27;Resolution&#x27;</span>, <span class="n">300</span>)
+</span></code></pre></div>
+<p>ファイルの名前の最後を <code>.jpg</code> や <code>.pdf</code> にすると、その形で保存されます。</p>
+<h2 id="s5">うまくいかないとき</h2>
 <p class="time"><a href="https://youtu.be/Rbanrk9pzXU?t=1083" target="_blank" rel="noopener">▶ 動画の 18:03〜「うまくいかないとき」</a></p>
 <ul><li>ファイルが見つからないエラー：まずファイルの名前のつづり（<code>cofee2.csv</code> は f が1つ足りない）。それでもだめなら、<code>pwd</code> で現在のフォルダー、<code>ls</code> でその中のファイルを確かめます。</li><li>表にない列の名前（<code>T.opne</code> など）を書くとエラーになります。列の名前は、ワークスペースや表の表示で確かめます。</li><li><code>hold on</code> を忘れると、前の線が消えます。</li><li>CSV の上に題名やメモの行があると、うまく読めないことがあります。1行目が見出し、2行目からデータ、という形にしておきます。</li><li>このやり方で読むと、日本語や空白が入った見出しは、MATLAB で使える名前に自動で変えられます。見出しは短い英字にしておきましょう。</li></ul>
-<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：行列、番号は 1 から、end</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コマンドウィンドウ、変数、セミコロン、hold on、スクリプトの保存</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：関数のしくみ</li><li><a href="../04/index.html">4本目「Simulinkってなに？」</a>：前回</li></ul>
-<h2 id="s8">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。パソコンのファイルを画面にドラッグしても、現在のフォルダーに入ります。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。<code>*_octave.m</code> のファイルは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s9">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/readtable.html" target="_blank" rel="noopener">readtable（MATLAB ドキュメント。1行目の項目を列の名前にする例。使えない名前を直す決まり）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/access-data-in-a-table.html" target="_blank" rel="noopener">Access Data in Tables（MATLAB ドキュメント。ドットで列を取り出す）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mean.html" target="_blank" rel="noopener">mean</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.max.html" target="_blank" rel="noopener">max</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.min.html" target="_blank" rel="noopener">min</a>・<a href="https://www.mathworks.com/help/matlab/ref/plot.html" target="_blank" rel="noopener">plot</a>・<a href="https://www.mathworks.com/help/matlab/ref/xlabel.html" target="_blank" rel="noopener">xlabel</a>・<a href="https://www.mathworks.com/help/matlab/ref/ylabel.html" target="_blank" rel="noopener">ylabel</a>・<a href="https://www.mathworks.com/help/matlab/ref/title.html" target="_blank" rel="noopener">title</a>・<a href="https://www.mathworks.com/help/matlab/ref/grid.html" target="_blank" rel="noopener">grid</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/ref/hold.html" target="_blank" rel="noopener">hold</a>・<a href="https://www.mathworks.com/help/matlab/ref/legend.html" target="_blank" rel="noopener">legend</a>・<a href="https://www.mathworks.com/help/matlab/ref/xlim.html" target="_blank" rel="noopener">xlim</a>・<a href="https://www.mathworks.com/help/matlab/ref/ylim.html" target="_blank" rel="noopener">ylim</a>・<a href="https://www.mathworks.com/help/matlab/ref/gcf.html" target="_blank" rel="noopener">gcf</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/ref/exportgraphics.html" target="_blank" rel="noopener">exportgraphics（MATLAB ドキュメント。R2020a から。余白を切りそろえて保存、解像度の既定は 150 dpi）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_env/access-files-in-matlab-online.html" target="_blank" rel="noopener">Access Files in MATLAB Online（MATLAB ドキュメント。ファイルのアップロード）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<h2 id="s7">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/readtable.html" target="_blank" rel="noopener">readtable（MATLAB ドキュメント。1行目の項目を列の名前にする例。使えない名前を直す決まり）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/access-data-in-a-table.html" target="_blank" rel="noopener">Access Data in Tables（MATLAB ドキュメント。ドットで列を取り出す）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/double.mean.html" target="_blank" rel="noopener">mean</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.max.html" target="_blank" rel="noopener">max</a>・<a href="https://www.mathworks.com/help/matlab/ref/double.min.html" target="_blank" rel="noopener">min</a>・<a href="https://www.mathworks.com/help/matlab/ref/plot.html" target="_blank" rel="noopener">plot</a>・<a href="https://www.mathworks.com/help/matlab/ref/xlabel.html" target="_blank" rel="noopener">xlabel</a>・<a href="https://www.mathworks.com/help/matlab/ref/ylabel.html" target="_blank" rel="noopener">ylabel</a>・<a href="https://www.mathworks.com/help/matlab/ref/title.html" target="_blank" rel="noopener">title</a>・<a href="https://www.mathworks.com/help/matlab/ref/grid.html" target="_blank" rel="noopener">grid</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/ref/hold.html" target="_blank" rel="noopener">hold</a>・<a href="https://www.mathworks.com/help/matlab/ref/legend.html" target="_blank" rel="noopener">legend</a>・<a href="https://www.mathworks.com/help/matlab/ref/xlim.html" target="_blank" rel="noopener">xlim</a>・<a href="https://www.mathworks.com/help/matlab/ref/ylim.html" target="_blank" rel="noopener">ylim</a>・<a href="https://www.mathworks.com/help/matlab/ref/gcf.html" target="_blank" rel="noopener">gcf</a>（MATLAB ドキュメント）</li><li><a href="https://www.mathworks.com/help/matlab/ref/exportgraphics.html" target="_blank" rel="noopener">exportgraphics（MATLAB ドキュメント。R2020a から。余白を切りそろえて保存、解像度の既定は 150 dpi）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/detectimportoptions.html" target="_blank" rel="noopener">detectImportOptions（MATLAB ドキュメント。見出しの行の数・文字コード・列の型を決めて読む）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_env/access-files-in-matlab-online.html" target="_blank" rel="noopener">Access Files in MATLAB Online（MATLAB ドキュメント。ファイルのアップロード）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

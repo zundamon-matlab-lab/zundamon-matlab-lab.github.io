@@ -15,23 +15,422 @@
 <h1>表の間の値を補間で求める</h1>
 <div class="tags"><span class="tag tE">データに合う式を探す</span></div>
 <p class="lead">温度センサーの校正表（0〜100 ℃、20 ℃おき）で、表に載っていない温度の電圧を <code>interp1</code> で求める回のコードです。電圧から温度を求める逆引き、表の外の扱い、<code>spline</code> と <code>pchip</code> でなめらかにつなぐ方法も試します。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/UXjzYBVfYB4" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="23_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">校正表の数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました。表の外の値の表示は MATLAB と GNU Octave で違います（下の「MATLAB と GNU Octave の違い」）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>calib_lookup.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>interp_steps.m</code>）</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_23</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>calib_lookup</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="calib_lookup.m" download><code>calib_lookup.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。測った電圧5つを、校正表で温度に読みかえます。</td></tr><tr><td><a href="interp_steps.m" download><code>interp_steps.m</code></a></td><td>動画の手順を上から順に並べたもの（線形補間・逆引き・表の外・spline と pchip）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（校正表はスクリプトの中に書いています）。</p>
-<h2 id="s2">動画の最後の形（<code>calib_lookup.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/UXjzYBVfYB4" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">校正表と測定の数字は、説明のために作った例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには（<code>interp_steps.m</code>）</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="23_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の内容を、実験でくり返し使える「道具」の形に広げた版です。校正表を CSV から一度読めば、測った信号を何回でも値に直せて、<strong>その値がどれくらいぶれるか</strong>も出ます。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト10個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>校正表を1つの「道具」（クラス <code>Calibration</code>）にして、<code>cal.read(2.00)</code> のように読む。逆向きは <code>cal.signalFor(25)</code></li><li>逆引きできない表（上がったり下がったりする）や、行き過ぎるつなぎ方を、使う前に見つけて止める</li><li>信号のぶれと校正表のぶれから、読み取った値の標準偏差を見積もる</li><li>表の外の信号は <code>NaN</code> にして、印を付ける（こっそり外挿しない）</li><li>点を1つずつ隠して当てさせ、<code>linear</code>・<code>pchip</code>・<code>spline</code> のどれがよいかをくらべる</li><li>校正の曲線と、つなぎ方による違いを図（PDF・PNG）にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_23_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、校正表と測った信号の CSV を <code>data</code> に入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/Calibration.m" download><code>Calibration.m</code></a></td><td>校正表を1つの道具にするクラス</td></tr><tr><td><a href="matlab/compareMethods.m" download><code>compareMethods.m</code></a></td><td>点を1つずつ隠して、つなぎ方をくらべる関数</td></tr><tr><td><a href="matlab/plotCalibration.m" download><code>plotCalibration.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testCalibration.m" download><code>tests/testCalibration.m</code></a></td><td>自動テスト（10個）</td></tr><tr><td><a href="matlab/data/calibration.csv" download><code>data/calibration.csv</code></a></td><td>校正表（temperature：温度 [℃]、voltage：電圧 [mV]）</td></tr><tr><td><a href="matlab/data/measured.csv" download><code>data/measured.csv</code></a></td><td>測った電圧（最後の 4.50 mV は、表の外の例）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=23/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 校正表で、センサーの電圧を温度に直す。確からしさも付ける（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 23本目「表の間の値を補間で求める」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 校正表（data/calibration.csv）を読み、使える形か（向きが変わらないか）を確かめる</span>
+</span><span class="ln"><span class="c">%   2. つなぎ方（linear・pchip・spline）のちがいを、点を 1 つずつ隠して見積もる</span>
+</span><span class="ln"><span class="c">%   3. 測った電圧（data/measured.csv）を温度に直す。表の外は NaN にして印を付ける</span>
+</span><span class="ln"><span class="c">%   4. 電圧のばらつきと校正表の確からしさから、温度の標準偏差を見積もる</span>
+</span><span class="ln"><span class="c">%   5. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のセンサーで使うときは、data の 2 つの CSV と、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.tableFile    = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;calibration.csv&quot;</span>);
+</span><span class="ln hl">cfg.measuredFile = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;measured.csv&quot;</span>);
+</span><span class="ln hl">cfg.signal       = <span class="s">&quot;voltage&quot;</span>;                <span class="c">% 信号の列の名前（2 つの CSV で同じ）</span>
+</span><span class="ln hl">cfg.value        = <span class="s">&quot;temperature&quot;</span>;            <span class="c">% 値の列の名前（校正表の方だけにある）</span>
+</span><span class="ln hl">cfg.signalText   = <span class="s">&quot;電圧 [mV]&quot;</span>;
+</span><span class="ln hl">cfg.valueText    = <span class="s">&quot;温度 [℃]&quot;</span>;
+</span><span class="ln hl">cfg.method       = <span class="s">&quot;linear&quot;</span>;                 <span class="c">% つなぎ方：&quot;linear&quot; &quot;pchip&quot; &quot;spline&quot;</span>
+</span><span class="ln hl">cfg.signalStd    = <span class="n">0.005</span>;                    <span class="c">% 電圧を 1 回読むときの標準偏差 [mV]（説明用の仮の値）</span>
+</span><span class="ln hl">cfg.valueStd     = <span class="n">0.1</span>;                      <span class="c">% 校正表の温度の標準偏差 [℃]（説明用の仮の値）</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 校正表を読んで、道具にする</span>
+</span><span class="ln">K = readtable(cfg.tableFile);
+</span><span class="ln">cal = Calibration(K.(cfg.signal), K.(cfg.value), Method=cfg.method, ...
+</span><span class="ln">    SignalStd=cfg.signalStd, ValueStd=cfg.valueStd);
+</span><span class="ln">fprintf(<span class="s">&quot;校正表：%d 点（%s は %g〜%g）\n\n&quot;</span>, numel(cal.Signal), cfg.signalText, cal.Signal(<span class="n">1</span>), cal.Signal(<span class="k">end</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% つなぎ方のちがい</span>
+</span><span class="ln">C = compareMethods(cal.Signal, cal.Value);
+</span><span class="ln">fprintf(<span class="s">&quot;点を 1 つずつ隠して当てたときのずれ（%s）\n&quot;</span>, cfg.valueText)
+</span><span class="ln">disp(C)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 測った信号を値に直す</span>
+</span><span class="ln">M = readtable(cfg.measuredFile);
+</span><span class="ln">signal = M.(cfg.signal);
+</span><span class="ln">[value, valueStd, inside] = cal.read(signal);
+</span><span class="ln">R = table(signal, value, valueStd, inside, VariableNames=[cfg.signal cfg.value <span class="s">&quot;std&quot;</span> <span class="s">&quot;inside&quot;</span>]);
+</span><span class="ln">fprintf(<span class="s">&quot;読みかえた結果（inside が false の行は、校正表の外）\n&quot;</span>)
+</span><span class="ln">disp(R)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 逆向き：ある温度のとき、何 mV になるはずか</span>
+</span><span class="ln">fprintf(<span class="s">&quot;25 ℃ のとき %.4f mV\n&quot;</span>, cal.signalFor(<span class="n">25</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 表と図を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(R, fullfile(cfg.resultFolder, <span class="s">&quot;readings.csv&quot;</span>))
+</span><span class="ln">writetable(C, fullfile(cfg.resultFolder, <span class="s">&quot;methods.csv&quot;</span>), WriteRowNames=true)
+</span><span class="ln">fig = plotCalibration(cal, signal, cfg.signalText, cfg.valueText);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;calibration.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;calibration.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">main を実行したときのコマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">校正表：6 点（電圧 [mV] は 0〜4.3）
+</span><span class="ln"> 
+</span><span class="ln">点を 1 つずつ隠して当てたときのずれ（温度 [℃]）
+</span><span class="ln">              rmsError     maxError
+</span><span class="ln">              _________    _________
+</span><span class="ln"> 
+</span><span class="ln">    linear      0.34964       0.3681
+</span><span class="ln">    pchip      0.047869     0.058651
+</span><span class="ln">    spline    0.0018632    0.0023621
+</span><span class="ln"> 
+</span><span class="ln">読みかえた結果（inside が false の行は、校正表の外）
+</span><span class="ln">    voltage    temperature      std      inside
+</span><span class="ln">    _______    ___________    _______    ______
+</span><span class="ln"> 
+</span><span class="ln">     0.45         11.25       0.16008    true
+</span><span class="ln">      1.2        29.639       0.15658    true
+</span><span class="ln">        2        48.605       0.15336    true
+</span><span class="ln">     2.95        70.337       0.15041    true
+</span><span class="ln">      3.9        91.304        0.1477    true
+</span><span class="ln">      4.5           NaN           NaN    false
+</span><span class="ln"> 
+</span><span class="ln">25 ℃ のとき 1.0075 mV
+</span></code></pre></div>
+<ul><li>つなぎ方の表は、点を1つ隠して、残りの点から当てたときのずれです。この校正表はなめらかなので、<code>spline</code> がいちばん合いました。ただし、隠した分だけ間が広くなった状態でのくらべ方なので、実際のずれはこれより小さくなります。</li><li>急に変わるデータでは、<code>spline</code> は表の値を行き過ぎることがあります。そのときは <code>pchip</code> を選びます（<code>Calibration</code> は、逆引きの曲線が行き来していたらエラーにします）。</li><li>ぶれのうち大きいのは、この例では、電圧の読み（0.005 mV）が 25 ℃/mV ほどの傾きで大きくなった分（約 0.12 ℃）です（残りは校正に使った温度計の分）。電圧を 0.1 mV 読みまちがえれば、2 ℃以上ずれます。</li><li><code>signalStd</code> と <code>valueStd</code> は説明用の仮の値です。自分の測定では、同じ信号をくり返し読んだときの標準偏差と、校正に使った温度計の仕様から決めます（<a href="../17/index.html">17本目</a>・<a href="../28/index.html">28本目</a>）。</li></ul>
+<h3>クラスと関数</h3>
+<p><code>Calibration.m</code> は「クラス」です。データ（校正表）と、それを使う関数（読む・図にする）を1つにまとめる書き方で、<code>cal = Calibration(信号, 値)</code> で道具を1つ作り、<code>cal.read(…)</code> のように使います。校正表を持ち歩かなくてよくなり、取りちがえが減ります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">Calibration.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/Calibration.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=23/matlab/Calibration.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln">classdef Calibration
+</span><span class="ln">    <span class="c">%CALIBRATION 校正表で、センサーの読み（信号）を値に直す道具</span>
+</span><span class="ln">    <span class="c">%   cal = Calibration(signal, value) は、信号 → 値 の校正表をしまう。</span>
+</span><span class="ln">    <span class="c">%   名前つきの指定：</span>
+</span><span class="ln">    <span class="c">%     Method=&quot;linear&quot;   つなぎ方。&quot;linear&quot;（直線）・&quot;pchip&quot;・&quot;spline&quot;</span>
+</span><span class="ln">    <span class="c">%     SignalStd=0.005   信号を 1 回読むときのばらつき（標準偏差）</span>
+</span><span class="ln">    <span class="c">%     ValueStd=0.1      校正表の値そのものの確からしさ（標準偏差）</span>
+</span><span class="ln">    <span class="c">%</span>
+</span><span class="ln">    <span class="c">%   value = cal.read(signal)          信号から値へ。表の外は NaN にして警告を出す</span>
+</span><span class="ln">    <span class="c">%   [value, u, inside] = cal.read(…)  u：値の標準偏差の見積もり、inside：表の中なら true</span>
+</span><span class="ln">    <span class="c">%                                     （inside を受け取ると、警告は出さない）</span>
+</span><span class="ln">    <span class="c">%   signal = cal.signalFor(value)     値から信号へ（read とちょうど逆になる）</span>
+</span><span class="ln">    <span class="c">%</span>
+</span><span class="ln">    <span class="c">%   表は、信号が増えると値がずっと上がるか、ずっと下がるものだけ使える。</span>
+</span><span class="ln">    <span class="c">%   途中で向きが変わる表では、1 つの信号に 2 つの値が当てはまってしまうため。</span>
+</span><span class="ln">    <span class="c">%</span>
+</span><span class="ln">    <span class="c">% ずんだもんmatlab研究室 23本目「表の間の値を補間で求める」（説明用の例）</span>
+</span><span class="ln"> 
+</span><span class="ln">    properties (SetAccess = private)
+</span><span class="ln">        Signal (:,<span class="n">1</span>) double
+</span><span class="ln">        Value (:,<span class="n">1</span>) double
+</span><span class="ln">        Method (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;linear&quot;</span>
+</span><span class="ln">        SignalStd (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">0</span>
+</span><span class="ln">        ValueStd (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">0</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">    methods
+</span><span class="ln">        <span class="k">function</span> cal = Calibration(signal, value, options)
+</span><span class="ln">            <span class="k">arguments</span>
+</span><span class="ln">                signal (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">                value (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">                options.Method (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.Method, [<span class="s">&quot;linear&quot;</span> <span class="s">&quot;pchip&quot;</span> <span class="s">&quot;spline&quot;</span>])} = <span class="s">&quot;linear&quot;</span>
+</span><span class="ln">                options.SignalStd (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln">                options.ValueStd (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            <span class="k">if</span> numel(signal) ~= numel(value) || numel(signal) &lt; <span class="n">2</span>
+</span><span class="ln">                error(<span class="s">&quot;Calibration:size&quot;</span>, <span class="s">&quot;信号と値は、同じ数で 2 個以上にしてください。&quot;</span>)
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            [cal.Signal, order] = sort(signal);
+</span><span class="ln">            cal.Value = value(order);
+</span><span class="ln">            cal.Method = options.Method;
+</span><span class="ln">            cal.SignalStd = options.SignalStd;
+</span><span class="ln">            cal.ValueStd = options.ValueStd;
+</span><span class="ln"> 
+</span><span class="ln">            <span class="k">if</span> any(diff(cal.Signal) == <span class="n">0</span>)
+</span><span class="ln">                error(<span class="s">&quot;Calibration:duplicate&quot;</span>, <span class="s">&quot;同じ信号が 2 回以上あります。平均するなど、1 つにまとめてください。&quot;</span>)
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            <span class="k">if</span> ~isMonotonic(cal.Value)
+</span><span class="ln">                error(<span class="s">&quot;Calibration:notMonotonic&quot;</span>, <span class="s">&quot;値が、ずっと上がるか、ずっと下がる表ではありません。&quot;</span>)
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            <span class="c">% 点の間でも行き過ぎがないかを、細かく計算して確かめる（spline で起きやすい）</span>
+</span><span class="ln">            fine = linspace(cal.Signal(<span class="n">1</span>), cal.Signal(<span class="k">end</span>), <span class="n">50</span>*numel(signal))&#x27;;
+</span><span class="ln">            <span class="k">if</span> ~isMonotonic(cal.interpolate(fine))
+</span><span class="ln">                error(<span class="s">&quot;Calibration:overshoot&quot;</span>, ...
+</span><span class="ln">                    <span class="s">&quot;%s では、点の間で行き過ぎが起きます。pchip か linear にしてください。&quot;</span>, cal.Method)
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">        <span class="k">function</span> [value, u, inside] = read(cal, signal)
+</span><span class="ln">            <span class="k">arguments</span>
+</span><span class="ln">                cal (<span class="n">1</span>,<span class="n">1</span>) Calibration
+</span><span class="ln">                signal double
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            value = cal.interpolate(signal);
+</span><span class="ln">            inside = signal &gt;= cal.Signal(<span class="n">1</span>) &amp; signal &lt;= cal.Signal(<span class="k">end</span>);
+</span><span class="ln">            <span class="c">% 信号のばらつきは、表の傾き（信号が 1 増えたときの値の増え方）をかけて値に伝わる</span>
+</span><span class="ln">            step = <span class="n">1e-6</span>*(cal.Signal(<span class="k">end</span>) - cal.Signal(<span class="n">1</span>));
+</span><span class="ln">            left  = max(signal - step, cal.Signal(<span class="n">1</span>));
+</span><span class="ln">            right = min(signal + step, cal.Signal(<span class="k">end</span>));
+</span><span class="ln">            slope = (cal.interpolate(right) - cal.interpolate(left))./(right - left);
+</span><span class="ln">            u = sqrt((slope*cal.SignalStd).^<span class="n">2</span> + cal.ValueStd^<span class="n">2</span>);
+</span><span class="ln">            u(~inside) = NaN;
+</span><span class="ln">            nOut = nnz(~inside &amp; ~isnan(signal));
+</span><span class="ln">            <span class="k">if</span> nargout &lt; <span class="n">3</span> &amp;&amp; nOut &gt; <span class="n">0</span>
+</span><span class="ln">                warning(<span class="s">&quot;Calibration:outside&quot;</span>, ...
+</span><span class="ln">                    <span class="s">&quot;校正表の範囲（%g〜%g）の外が %d 個あります。NaN にしました。&quot;</span>, ...
+</span><span class="ln">                    cal.Signal(<span class="n">1</span>), cal.Signal(<span class="k">end</span>), nOut)
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">        <span class="k">function</span> signal = signalFor(cal, value)
+</span><span class="ln">            <span class="k">arguments</span>
+</span><span class="ln">                cal (<span class="n">1</span>,<span class="n">1</span>) Calibration
+</span><span class="ln">                value double
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            signal = nan(size(value));
+</span><span class="ln">            limits = [cal.Signal(<span class="n">1</span>) cal.Signal(<span class="k">end</span>)];
+</span><span class="ln">            <span class="k">for</span> k = <span class="n">1</span>:numel(value)
+</span><span class="ln">                <span class="k">if</span> value(k) &gt;= min(cal.Value) &amp;&amp; value(k) &lt;= max(cal.Value)
+</span><span class="ln">                    signal(k) = fzero(@(s) cal.interpolate(s) - value(k), limits);
+</span><span class="ln">                <span class="k">end</span>
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            <span class="k">if</span> any(isnan(signal) &amp; ~isnan(value), <span class="s">&quot;all&quot;</span>)
+</span><span class="ln">                warning(<span class="s">&quot;Calibration:outside&quot;</span>, <span class="s">&quot;校正表の値の範囲の外があります。NaN にしました。&quot;</span>)
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">    methods (Access = private)
+</span><span class="ln">        <span class="k">function</span> value = interpolate(cal, signal)
+</span><span class="ln">            value = interp1(cal.Signal, cal.Value, signal, cal.Method, NaN);
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> tf = isMonotonic(v)
+</span><span class="ln">d = diff(v);
+</span><span class="ln">tf = all(d &gt; <span class="n">0</span>) || all(d &lt; <span class="n">0</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">compareMethods.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/compareMethods.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=23/matlab/compareMethods.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> C = compareMethods(signal, value)
+</span><span class="ln"><span class="c">%COMPAREMETHODS つなぎ方によるずれを、校正の点を 1 つずつ隠して見積もる</span>
+</span><span class="ln"><span class="c">%   C = compareMethods(signal, value) は、両はし以外の点を 1 つずつ隠し、残りの点から</span>
+</span><span class="ln"><span class="c">%   補間して、隠した値とどれだけずれるかを linear・pchip・spline で比べる。</span>
+</span><span class="ln"><span class="c">%     rmsError  ずれの 2 乗平均の平方根</span>
+</span><span class="ln"><span class="c">%     maxError  いちばん大きいずれ（絶対値）</span>
+</span><span class="ln"><span class="c">%   点を隠すと間かくが 2 倍になるので、実際のずれより大きめに出る目安。</span>
+</span><span class="ln"><span class="c">%   ここで差が小さければ、つなぎ方で悩まなくてよい。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 23本目「表の間の値を補間で求める」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    signal (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    value (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(signal);
+</span><span class="ln"><span class="k">if</span> numel(value) ~= n || n &lt; <span class="n">5</span>
+</span><span class="ln">    error(<span class="s">&quot;compareMethods:size&quot;</span>, <span class="s">&quot;信号と値は、同じ数で 5 個以上にしてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[signal, order] = sort(signal);
+</span><span class="ln">value = value(order);
+</span><span class="ln">methods = [<span class="s">&quot;linear&quot;</span>; <span class="s">&quot;pchip&quot;</span>; <span class="s">&quot;spline&quot;</span>];
+</span><span class="ln">[rmsError, maxError] = deal(zeros(<span class="n">3</span>, <span class="n">1</span>));
+</span><span class="ln"><span class="k">for</span> m = <span class="n">1</span>:<span class="n">3</span>
+</span><span class="ln">    miss = zeros(n - <span class="n">2</span>, <span class="n">1</span>);
+</span><span class="ln">    <span class="k">for</span> k = <span class="n">2</span>:n-<span class="n">1</span>
+</span><span class="ln">        keep = (<span class="n">1</span>:n)&#x27; ~= k;
+</span><span class="ln">        miss(k-<span class="n">1</span>) = interp1(signal(keep), value(keep), signal(k), methods(m)) - value(k);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    rmsError(m) = sqrt(mean(miss.^<span class="n">2</span>));
+</span><span class="ln">    maxError(m) = max(abs(miss));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">C = table(rmsError, maxError, RowNames=methods);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotCalibration.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/plotCalibration.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=23/matlab/plotCalibration.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> fig = plotCalibration(cal, signal, signalText, valueText)
+</span><span class="ln"><span class="c">%PLOTCALIBRATION 校正表・読みかえた点（上）と、つなぎ方のちがい（下）を描く</span>
+</span><span class="ln"><span class="c">%   下のグラフは、直線でつないだ値からの差。表の点の上では、どの方法も 0 になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 23本目「表の間の値を補間で求める」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    cal (<span class="n">1</span>,<span class="n">1</span>) Calibration
+</span><span class="ln">    signal (:,<span class="n">1</span>) double
+</span><span class="ln">    signalText (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;信号&quot;</span>
+</span><span class="ln">    valueText (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;値&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[value, u, inside] = cal.read(signal);
+</span><span class="ln">g = linspace(cal.Signal(<span class="n">1</span>), cal.Signal(<span class="k">end</span>), <span class="n">400</span>)&#x27;;
+</span><span class="ln">straight = interp1(cal.Signal, cal.Value, g);
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">14</span> <span class="n">14</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">3</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">top = nexttile(layout, [<span class="n">2</span> <span class="n">1</span>]);
+</span><span class="ln">bottom = nexttile(layout);
+</span><span class="ln">hold([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">plot(top, g, cal.read(g), <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>], LineWidth=<span class="n">1.3</span>, DisplayName=<span class="s">&quot;つなぎ方：&quot;</span> + cal.Method)
+</span><span class="ln">plot(top, cal.Signal, cal.Value, <span class="s">&quot;s&quot;</span>, Color=[<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>], MarkerFaceColor=[<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>], ...
+</span><span class="ln">    DisplayName=<span class="s">&quot;校正表の点&quot;</span>)
+</span><span class="ln">errorbar(top, signal(inside), value(inside), u(inside), <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0.80</span> <span class="n">0.30</span> <span class="n">0.10</span>], ...
+</span><span class="ln">    MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.3</span>, DisplayName=<span class="s">&quot;読みかえた値（± 標準偏差）&quot;</span>)
+</span><span class="ln"><span class="k">if</span> any(~inside)
+</span><span class="ln">    xline(top, signal(~inside), <span class="s">&quot;:&quot;</span>, <span class="s">&quot;表の外&quot;</span>, Color=[<span class="n">0.4</span> <span class="n">0.4</span> <span class="n">0.4</span>], LabelVerticalAlignment=<span class="s">&quot;bottom&quot;</span>, ...
+</span><span class="ln">        LabelHorizontalAlignment=<span class="s">&quot;left&quot;</span>, HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">legend(top, Location=<span class="s">&quot;northwest&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">plot(bottom, g, interp1(cal.Signal, cal.Value, g, <span class="s">&quot;pchip&quot;</span>) - straight, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>], ...
+</span><span class="ln">    LineWidth=<span class="n">1.3</span>, DisplayName=<span class="s">&quot;pchip&quot;</span>)
+</span><span class="ln"><span class="k">if</span> numel(cal.Signal) &gt;= <span class="n">4</span>
+</span><span class="ln">    plot(bottom, g, interp1(cal.Signal, cal.Value, g, <span class="s">&quot;spline&quot;</span>) - straight, <span class="s">&quot;--&quot;</span>, ...
+</span><span class="ln">        Color=[<span class="n">0.10</span> <span class="n">0.55</span> <span class="n">0.35</span>], LineWidth=<span class="n">1.3</span>, DisplayName=<span class="s">&quot;spline&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">yline(bottom, <span class="n">0</span>, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.4</span> <span class="n">0.4</span> <span class="n">0.4</span>], HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">legend(bottom, Location=<span class="s">&quot;northeast&quot;</span>, Orientation=<span class="s">&quot;horizontal&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">ylabel(top, valueText)
+</span><span class="ln">ylabel(bottom, <span class="s">&quot;直線との差&quot;</span>)
+</span><span class="ln">xlabel(bottom, signalText)
+</span><span class="ln">linkaxes([top bottom], <span class="s">&quot;x&quot;</span>)
+</span><span class="ln">every = [cal.Signal(:); signal(:)];
+</span><span class="ln">xlim(top, [min(every) max(every)] + <span class="n">0.04</span>*(max(every) - min(every))*[-<span class="n">1</span> <span class="n">1</span>])   <span class="c">% 端の点が枠にかからないように</span>
+</span><span class="ln">ylim(top, [min(cal.Value) max(cal.Value)] + <span class="n">0.05</span>*(max(cal.Value) - min(cal.Value))*[-<span class="n">1</span> <span class="n">1</span>])
+</span><span class="ln">ylim(bottom, ylim(bottom).*[<span class="n">1</span> <span class="n">1.3</span>])
+</span><span class="ln"><span class="k">for</span> ax = [top bottom]
+</span><span class="ln">    set(ax, FontSize=<span class="n">10</span>, Layer=<span class="s">&quot;top&quot;</span>, Box=<span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">top.XTickLabel = [];
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数、別の計算（Python の SciPy）で求めた値、逆引きできない表や行き過ぎる表などで、クラスと関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testCalibration.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/tests/testCalibration.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=23/matlab/tests/testCalibration.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> tests = testCalibration
+</span><span class="ln"><span class="c">%TESTCALIBRATION 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 23本目「表の間の値を補間で求める」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">K = readtable(fullfile(root, <span class="s">&quot;data&quot;</span>, <span class="s">&quot;calibration.csv&quot;</span>));
+</span><span class="ln">testCase.TestData.V = K.voltage;
+</span><span class="ln">testCase.TestData.T = K.temperature;
+</span><span class="ln">testCase.TestData.measured = [<span class="n">0.45</span> <span class="n">1.20</span> <span class="n">2.00</span> <span class="n">2.95</span> <span class="n">3.90</span>];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoReadings(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">cal = Calibration(D.V, D.T);
+</span><span class="ln">verifyEqual(testCase, cal.read(D.measured), [<span class="n">11.25</span> <span class="n">29.64</span> <span class="n">48.60</span> <span class="n">70.34</span> <span class="n">91.30</span>], AbsTol=<span class="n">0.005</span>)
+</span><span class="ln">verifyEqual(testCase, cal.read(<span class="n">2.00</span>), <span class="n">48.6047</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoForward(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">cal = Calibration(D.V, D.T);
+</span><span class="ln">verifyEqual(testCase, cal.signalFor([<span class="n">25</span> <span class="n">50</span> <span class="n">75</span>]), [<span class="n">1.0075</span> <span class="n">2.0600</span> <span class="n">3.1575</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 別の計算（Python の SciPy）で求めた値と比べる ----</span>
+</span><span class="ln"><span class="k">function</span> testPchipAndSpline(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">p = Calibration(D.V, D.T, Method=<span class="s">&quot;pchip&quot;</span>).read(D.measured);
+</span><span class="ln">s = Calibration(D.V, D.T, Method=<span class="s">&quot;spline&quot;</span>).read(D.measured);
+</span><span class="ln">verifyEqual(testCase, p, [<span class="n">11.3388472983</span> <span class="n">29.7289352649</span> <span class="n">48.6904922496</span> <span class="n">70.4212366166</span> <span class="n">91.3875618179</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, s, [<span class="n">11.3417189165</span> <span class="n">29.7290112308</span> <span class="n">48.6903415158</span> <span class="n">70.4213234283</span> <span class="n">91.3839819779</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testCompareMethods(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">C = compareMethods(D.V, D.T);
+</span><span class="ln">verifyEqual(testCase, C.maxError, [<span class="n">0.368098159509</span>; <span class="n">0.058650836751</span>; <span class="n">0.002362124291</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, C.rmsError, [<span class="n">0.349635538035</span>; <span class="n">0.047869372454</span>; <span class="n">0.001863182860</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 決まりごと ----</span>
+</span><span class="ln"><span class="k">function</span> testRoundTrip(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln"><span class="k">for</span> method = [<span class="s">&quot;linear&quot;</span> <span class="s">&quot;pchip&quot;</span> <span class="s">&quot;spline&quot;</span>]
+</span><span class="ln">    cal = Calibration(D.V, D.T, Method=method);
+</span><span class="ln">    verifyEqual(testCase, cal.read(cal.signalFor([<span class="n">0</span> <span class="n">3</span> <span class="n">33</span> <span class="n">71</span> <span class="n">100</span>])), [<span class="n">0</span> <span class="n">3</span> <span class="n">33</span> <span class="n">71</span> <span class="n">100</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testUncertainty(testCase)
+</span><span class="ln"><span class="c">% 0〜0.80 mV の区間の傾きは 20/0.80 = 25 ℃/mV</span>
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">cal = Calibration(D.V, D.T, SignalStd=<span class="n">0.005</span>, ValueStd=<span class="n">0.1</span>);
+</span><span class="ln">[~, u] = cal.read(<span class="n">0.45</span>);
+</span><span class="ln">verifyEqual(testCase, u, sqrt((<span class="n">25</span>*<span class="n">0.005</span>)^<span class="n">2</span> + <span class="n">0.1</span>^<span class="n">2</span>), RelTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testDecreasingSensor(testCase)
+</span><span class="ln"><span class="c">% 温度が上がると値が下がるセンサーでも使える。並び順はばらばらでよい</span>
+</span><span class="ln">cal = Calibration([<span class="n">10</span> <span class="n">2</span> <span class="n">5</span>], [<span class="n">0</span> <span class="n">80</span> <span class="n">40</span>]);
+</span><span class="ln">verifyEqual(testCase, cal.read([<span class="n">2</span> <span class="n">3.5</span> <span class="n">5</span> <span class="n">7.5</span> <span class="n">10</span>]), [<span class="n">80</span> <span class="n">60</span> <span class="n">40</span> <span class="n">20</span> <span class="n">0</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, cal.signalFor(<span class="n">60</span>), <span class="n">3.5</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testOutside(testCase)
+</span><span class="ln">D = testCase.TestData;
+</span><span class="ln">cal = Calibration(D.V, D.T);
+</span><span class="ln">v = verifyWarning(testCase, @() cal.read([<span class="n">2.00</span> <span class="n">4.50</span>]), <span class="s">&quot;Calibration:outside&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, isnan(v), [false true])
+</span><span class="ln">[~, u, inside] = cal.read([<span class="n">2.00</span> <span class="n">4.50</span> NaN]);
+</span><span class="ln">verifyEqual(testCase, inside, [true false false])
+</span><span class="ln">verifyEqual(testCase, isnan(u), [false true true])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 使えない表 ----</span>
+</span><span class="ln"><span class="k">function</span> testBadTables(testCase)
+</span><span class="ln">verifyError(testCase, @() Calibration([<span class="n">1</span> <span class="n">2</span> <span class="n">2</span> <span class="n">3</span>], [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span> <span class="n">4</span>]), <span class="s">&quot;Calibration:duplicate&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() Calibration([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span> <span class="n">4</span>], [<span class="n">1</span> <span class="n">3</span> <span class="n">2</span> <span class="n">4</span>]), <span class="s">&quot;Calibration:notMonotonic&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() Calibration([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], [<span class="n">1</span> <span class="n">2</span>]), <span class="s">&quot;Calibration:size&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSplineOvershoot(testCase)
+</span><span class="ln"><span class="c">% 急に変わる表：spline は行き過ぎるので断り、pchip は使える（動画の 0 0 0 1 1 1 に近い例）</span>
+</span><span class="ln">x = <span class="n">1</span>:<span class="n">6</span>;
+</span><span class="ln">y = [<span class="n">0</span> <span class="n">0.01</span> <span class="n">0.02</span> <span class="n">1</span> <span class="n">1.01</span> <span class="n">1.02</span>];
+</span><span class="ln">verifyError(testCase, @() Calibration(x, y, Method=<span class="s">&quot;spline&quot;</span>), <span class="s">&quot;Calibration:overshoot&quot;</span>)
+</span><span class="ln">v = Calibration(x, y, Method=<span class="s">&quot;pchip&quot;</span>).read(<span class="n">1</span>:<span class="n">0.01</span>:<span class="n">6</span>);
+</span><span class="ln">verifyGreaterThan(testCase, diff(v), <span class="n">0</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコード（<code>calib_lookup.m</code>・<code>interp_steps.m</code>）は「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="23_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。校正表はスクリプトの中に書いてあるので、データのファイルはありません。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_23_octave</code> を現在のフォルダーにして、<code>calib_lookup</code> と打つ。</li><li>自分の校正表で使うときは、<code>T</code> と <code>V</code> の中身を入れかえます（同じ番目が、同じ点）。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/calib_lookup.m" download><code>calib_lookup.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。測った電圧5つを、校正表で温度に読みかえます。</td></tr><tr><td><a href="octave/interp_steps.m" download><code>interp_steps.m</code></a></td><td>動画の手順を上から順に並べたもの（線形補間・逆引き・表の外・spline と pchip）</td></tr></tbody></table>
 <p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=388" target="_blank" rel="noopener">▶ 動画の 6:28〜「スクリプトにまとめる」</a></p>
-<p>校正表を逆に読んで（電圧 → 温度）、測った電圧をまとめて温度にします。表の外は <code>NaN</code> にして、あれば警告を出します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">calib_lookup.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="calib_lookup.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=23/calib_lookup.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 校正表で、電圧を温度に読みかえる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">calib_lookup.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="octave/calib_lookup.m" download>ダウンロード</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 校正表で、電圧を温度に読みかえる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 23本目「表の間の値を補間で求める」</span>
 </span><span class="ln"><span class="c">% T：温度 [℃]、V：電圧 [mV]</span>
 </span><span class="ln">T = [<span class="n">0</span> <span class="n">20</span> <span class="n">40</span> <span class="n">60</span> <span class="n">80</span> <span class="n">100</span>];
 </span><span class="ln">V = [<span class="n">0.00</span> <span class="n">0.80</span> <span class="n">1.63</span> <span class="n">2.49</span> <span class="n">3.38</span> <span class="n">4.30</span>];
 </span><span class="ln"><span class="c">% 測った電圧を温度に（表の外は NaN）</span>
-</span><span class="ln">Vmeas = [<span class="n">0.45</span> <span class="n">1.20</span> <span class="n">2.00</span> <span class="n">2.95</span> <span class="n">3.90</span>];
+</span><span class="ln hl">Vmeas = [<span class="n">0.45</span> <span class="n">1.20</span> <span class="n">2.00</span> <span class="n">2.95</span> <span class="n">3.90</span>];
 </span><span class="ln">Test = interp1(V, T, Vmeas, <span class="s">&#x27;linear&#x27;</span>, NaN);
 </span><span class="ln">fprintf(<span class="s">&#x27;%.2f &#x27;</span>, Test); fprintf(<span class="s">&#x27;\n&#x27;</span>);
 </span><span class="ln"><span class="k">if</span> any(isnan(Test))
@@ -39,13 +438,10 @@
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
 <p>動かすと、測った電圧5つと同じ順に、温度が <code>11.25 29.64 48.60 70.34 91.30</code> と表示されます。</p>
-<h3>表の外の電圧を足してみる</h3>
-<p>7行目を次のように書きかえて実行すると、表の一番上（4.30 mV）より大きい 4.50 mV の温度が <code>NaN</code> になり、「校正表の範囲外があります」という警告が出ます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">7行目を書きかえる</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">Vmeas = [<span class="n">0.45</span> <span class="n">1.20</span> <span class="n">2.00</span> <span class="n">2.95</span> <span class="n">3.90</span> <span class="n">4.50</span>];
+<p>黄色の行を次のように書きかえて実行すると、表の一番上（4.30 mV）より大きい 4.50 mV の温度が <code>NaN</code> になり、「校正表の範囲外があります」という警告が出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">7行目を書きかえる</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">Vmeas = [<span class="n">0.45</span> <span class="n">1.20</span> <span class="n">2.00</span> <span class="n">2.95</span> <span class="n">3.90</span> <span class="n">4.50</span>];
 </span></code></pre></div>
-<h2 id="s3">動画の各章と同じにするには（<code>interp_steps.m</code>）</h2>
-<p>動画の章と同じ順に、<code>%%</code> で区切って並べています。上から順に実行すると、動画と同じ数が出ます（MATLAB のエディターでは、<code>%%</code> で区切った部分ごとに実行することもできます）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">interp_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="interp_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=23/interp_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 校正表の間の値を interp1 で求める：動画の手順を上から順に（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">interp_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/interp_steps.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 校正表の間の値を interp1 で求める：動画の手順を上から順に（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 23本目「表の間の値を補間で求める」</span>
 </span><span class="ln"> 
 </span><span class="ln"><span class="c">%% 1. 校正表の例</span>
@@ -80,6 +476,12 @@
 </span><span class="ln">legend(<span class="s">&#x27;表の点&#x27;</span>, <span class="s">&#x27;spline&#x27;</span>, <span class="s">&#x27;pchip&#x27;</span>)
 </span><span class="ln">interp1(T, V, <span class="n">120</span>, <span class="s">&#x27;pchip&#x27;</span>, NaN)   <span class="c">% 表の外は NaN にする</span>
 </span></code></pre></div>
+<h3>動画の MATLAB のコードとの違い</h3>
+<ul><li>表の範囲外（温度から電圧なら 0〜100 ℃の外、逆引きなら 0.00〜4.30 mV の外）で、範囲外の扱いを指定しないとき：MATLAB の線形補間は <code>NaN</code> を返し、<code>spline</code>・<code>pchip</code>・<code>makima</code> は外挿します。GNU Octave 11.3 では、この回の <code>linear</code>・<code>spline</code>・<code>pchip</code> は、範囲外で <code>NA</code>（欠けた値を表す印）を返します。</li><li>5番目の引数に引用符なしで <code>NaN</code> を書くと、どちらでも範囲外は <code>NaN</code> です（例：<code>interp1(T, V, 120, &#x27;pchip&#x27;, NaN)</code>）。<code>calib_lookup.m</code> はこの書き方なので、どちらでも同じ表示になります。</li><li><code>isnan</code> は、GNU Octave の <code>NA</code> も見つけます（<code>isnan(NA)</code> は 1）。</li><li>GNU Octave では、段差を表すときに限り、<code>linear</code> と <code>nearest</code> で同じ <code>x</code> が続けて2点まで許されます。MATLAB では <code>x</code> は全部違う値にしてください。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには（<code>interp_steps.m</code>）</h2>
+<p>「無料で試したい人」の方の <code>interp_steps.m</code> は、動画の章と同じ順に、<code>%%</code> で区切って並べています。上から順に実行すると、動画と同じ数が出ます（MATLAB のエディターでは、<code>%%</code> で区切った部分ごとに実行することもできます）。</p>
 <h3>直線でつなぐ・まとめて読む</h3>
 <p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=109" target="_blank" rel="noopener">▶ 動画の 1:49〜「直線でつなぐ（線形補間）」</a></p>
 <p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=156" target="_blank" rel="noopener">▶ 動画の 2:36〜「まとめて読む」</a></p>
@@ -94,15 +496,11 @@
 <p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=274" target="_blank" rel="noopener">▶ 動画の 4:34〜「なめらかにつなぐ」</a></p>
 <p class="time"><a href="https://youtu.be/UXjzYBVfYB4?t=315" target="_blank" rel="noopener">▶ 動画の 5:15〜「行き過ぎに気をつける」</a></p>
 <p><code>spline</code> で読むと 25 ℃は 1.0047 mV です。0 0 0 1 1 1 のように急に変わるデータでは、0.01 刻みで計算した点の最小・最大が、<code>spline</code> で約 −0.1283・1.1283（はみ出す）、<code>pchip</code> で 0・1 になります。最後の <code>interp1(T, V, 120, &#x27;pchip&#x27;, NaN)</code> は <code>NaN</code> です。</p>
-<h2 id="s4">MATLAB と GNU Octave の違い</h2>
-<ul><li>表の範囲外（温度から電圧なら 0〜100 ℃の外、逆引きなら 0.00〜4.30 mV の外）で、範囲外の扱いを指定しないとき：MATLAB の線形補間は <code>NaN</code> を返し、<code>spline</code>・<code>pchip</code>・<code>makima</code> は外挿します。GNU Octave 11.3 では、この回の <code>linear</code>・<code>spline</code>・<code>pchip</code> は、範囲外で <code>NA</code>（欠けた値を表す印）を返します。</li><li>5番目の引数に引用符なしで <code>NaN</code> を書くと、どちらでも範囲外は <code>NaN</code> です（例：<code>interp1(T, V, 120, &#x27;pchip&#x27;, NaN)</code>）。<code>calib_lookup.m</code> はこの書き方なので、どちらでも同じ表示になります。</li><li><code>isnan</code> は、GNU Octave の <code>NA</code> も見つけます（<code>isnan(NA)</code> は 1）。</li><li>GNU Octave では、段差を表すときに限り、<code>linear</code> と <code>nearest</code> で同じ <code>x</code> が続けて2点まで許されます。MATLAB では <code>x</code> は全部違う値にしてください。</li></ul>
-<h2 id="s5">ポイント</h2>
+<h2 id="s3">ポイント</h2>
 <ul><li><code>interp1(x, v, xq)</code> の <code>x</code> は表にある入力値、<code>v</code> はそれぞれに対応する出力値、<code>xq</code> は値を知りたい入力点です（温度から電圧を求めるなら <code>x</code> が温度、<code>v</code> が電圧）。方法を省くと線形補間（となりの2点を直線でつなぐ）です。</li><li>この例のように両方がベクトルなら、<code>x</code> と <code>v</code> の数をそろえます。MATLAB では <code>x</code> の値はすべて違う値にします。</li><li>電圧から温度を求める（逆引き）ときは <code>interp1(V, T, 2.00)</code> のように入れかえます。温度順に並べたとき、電圧が毎回大きくなるか、毎回小さくなる表で使えます。同じ電圧が続いたり、増減の向きが途中で変わったりすると、温度を一つに決められないことがあります。</li><li>5番目の引数の <code>&#x27;extrap&#x27;</code> は、選んだ方法で外挿します（120 ℃の 5.22 mV は、最後の区間の傾きが続くと仮定した値）。同じ形で続く根拠がない限り使いません。</li><li><code>spline</code> と <code>pchip</code> は、どちらも表の点を区間ごとの3次式でつなぎます。<code>spline</code> はつなぎ目で傾きの変わり方までなめらかですが、急に変わるデータでは表の値の範囲をはみ出すことがあります。<code>pchip</code> はつなぎ目で傾きがそろい、表の内側ではとなり合う点の値を越えずにつなぎます。どちらが本当の値に近いかは、間の点も測って確かめます。</li><li><code>isnan(Test)</code> は、どの結果が <code>NaN</code> かを要素ごとに調べます。<code>any(isnan(Test))</code> で一つでもあれば警告を出しています。<code>NaN</code> を含むまま <code>mean(Test)</code> を取ると <code>NaN</code> です。</li><li>別のセンサーでは、そのセンサーの校正表を使い、逆読みの条件（上がり続けるか下がり続けるか）も確かめます。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../22/index.html">22本目「散布図と相関係数」</a>：前回</li><li><a href="../15/index.html">15本目「測ったデータの欠け（NaN）の扱い」</a>：NaN、isnan</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：外挿の危なさ</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でも動きました（表の外の表示は上の「MATLAB と GNU Octave の違い」）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
+<h2 id="s5">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/ref/double.interp1.html" target="_blank" rel="noopener">interp1（MATLAB ドキュメント。既定は線形、x は一意、外挿の既定、方法の一覧）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/pchip.html" target="_blank" rel="noopener">pchip（MATLAB ドキュメント）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

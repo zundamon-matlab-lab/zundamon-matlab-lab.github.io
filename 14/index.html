@@ -15,19 +15,398 @@
 <h1>論文・発表に使えるグラフ</h1>
 <div class="tags"><span class="tag tC">論文・発表のグラフ</span></div>
 <p class="lead">測ったデータのグラフを、論文や学会発表に貼れるように整えます。軸の名前と単位・字の大きさ・線の種類、subplot と tiledlayout で並べる、errorbar で誤差棒、semilogy で対数の軸、yyaxis で2つの縦軸、exportgraphics で 300 dpi の PNG とベクター形式の PDF に保存します。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/BEDcNWhD3_Y" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="14_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/BEDcNWhD3_Y" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
 <p class="note">測った値の数字は、説明しやすいように選んだ例です。動画のグラフは説明用に描いた図なので、このページには、同じ図を MATLAB で描くコードを置きました。</p>
-<p class="note">fontsize・tiledlayout・yyaxis・exportgraphics は GNU Octave 11.3 にないので、Octave 用のファイル（<code>paper_figs_octave.m</code>）を別に置きました。計算の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>errorbar_fig.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">GNU Octave で試すとき</a></li><li><a href="#s5">うまくいかないとき</a></li><li><a href="#s6">ポイント</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_14</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>errorbar_fig</code> など。最後の <code>.m</code> は付けない）を打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="errorbar_fig.m" download><code>errorbar_fig.m</code></a></td><td>動画の最後の形。3回ずつ測った値を誤差棒で描いて、<code>fig1.png</code> に保存します。<strong>まずこれを実行</strong>します</td></tr><tr><td><a href="motor_speed.m" download><code>motor_speed.m</code></a></td><td>モーターの回転の速さのグラフに、軸の名前と単位を付け、字を大きくする</td></tr><tr><td><a href="line_styles.m" download><code>line_styles.m</code></a></td><td>白黒でも見分けられるように、線の種類と印を変える</td></tr><tr><td><a href="motor_subplot.m" download><code>motor_subplot.m</code></a></td><td>回転の速さと電流を、subplot で上下に並べる</td></tr><tr><td><a href="motor_tiledlayout.m" download><code>motor_tiledlayout.m</code></a></td><td>同じ図を tiledlayout と nexttile で並べる</td></tr><tr><td><a href="discharge_semilogy.m" download><code>discharge_semilogy.m</code></a></td><td>コンデンサーの放電の電圧を、ふつうの軸と対数の軸で描く</td></tr><tr><td><a href="motor_yyaxis.m" download><code>motor_yyaxis.m</code></a></td><td>回転の速さと電流を、左右2つの縦軸で重ねる</td></tr><tr><td><a href="paper_figs_octave.m" download><code>paper_figs_octave.m</code></a></td><td>GNU Octave 用。上の図を、Octave にある関数（set・subplot・plotyy・print）で描く</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません。モーターの回転の速さと電流は、9本目と同じ式を <code>ode45</code> で解いて作ります。</p>
-<p>MATLAB の版によって使えない関数があります。<code>fontsize</code> は R2022a から、<code>exportgraphics</code> は R2020a から、<code>tiledlayout</code> と <code>nexttile</code> は R2019b から、<code>yyaxis</code> は R2016a からです。R2021b 以前の MATLAB では、<code>fontsize(gcf, 14, &#x27;points&#x27;)</code> の行を <code>set(gca, &#x27;FontSize&#x27;, 14)</code> に置き換えてください（subplot のときは、それぞれのグラフを描いた直後に）。</p>
-<h2 id="s2">動画の最後の形（<code>errorbar_fig.m</code>）</h2>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">うまくいかないとき</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="14_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画で1つずつ描いたグラフを、<strong>大きさの決まった1枚の図</strong>にまとめて保存する版です。「幅は○ mm、字は○ポイント」のように、投稿の手引きで図の大きさが決められているときに使えます。追加のツールボックスは使いません（MATLAB R2022a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト8個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>図の幅・高さ [mm]、字の大きさ [ポイント]、線の太さを、描く前に1か所で決める。字は、保存したときに決めた数より小さくならないように調整する</li><li>色・線の種類・印を組で変えて、色が見分けにくい人にも、白黒の印刷でもわかるようにする</li><li>4つのグラフを並べて、左上に (a)(b)(c)(d) を付ける</li><li>PDF・PNG・TIFF に保存し、<strong>できたファイルの大きさを測り直して</strong>、決めたとおりかを、いちばん小さい字の大きさと一緒に表で確かめる</li><li>決めた大きさより小さい字が残っていたら警告する</li><li>白黒で印刷したときの見え方を確かめる画像も作る</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_14_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li><code>main.m</code> の「設定」（黄色の行）の幅・高さ・字の大きさを、出す先の投稿の手引きの数に書きかえる。</li><li>自分の図にするときは、「図」の所のデータと軸の名前をかえる。線は <code>paperPlot(ax, x, y, 番号, style)</code> で描くと、番号ごとに色・線・印が変わる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・データ・4つのグラフ・保存</td></tr><tr><td><a href="matlab/paperStyle.m" download><code>paperStyle.m</code></a></td><td>大きさ・字・線・色をまとめる関数</td></tr><tr><td><a href="matlab/newPaperFigure.m" download><code>newPaperFigure.m</code></a></td><td>決めた大きさの、空の図を作る関数</td></tr><tr><td><a href="matlab/paperPlot.m" download><code>paperPlot.m</code></a></td><td>番号ごとに、色・線の種類・印を変えて線を描く関数</td></tr><tr><td><a href="matlab/addPanelLabels.m" download><code>addPanelLabels.m</code></a></td><td>(a)(b)(c)… を付ける関数</td></tr><tr><td><a href="matlab/exportPaperFigure.m" download><code>exportPaperFigure.m</code></a></td><td>決めた大きさのまま保存し、できたファイルを調べる関数</td></tr><tr><td><a href="matlab/tests/testPaperFigure.m" download><code>tests/testPaperFigure.m</code></a></td><td>自動テスト（8個）</td></tr><tr><td><a href="matlab/errorbar_fig.m" download><code>errorbar_fig.m</code></a></td><td>動画の最後の形。3回ずつ測った値を誤差棒で描いて、<code>fig1.png</code> に保存します</td></tr><tr><td><a href="matlab/motor_speed.m" download><code>motor_speed.m</code></a></td><td>動画の図：軸の名前と単位を付け、字を大きくする</td></tr><tr><td><a href="matlab/line_styles.m" download><code>line_styles.m</code></a></td><td>動画の図：白黒でも見分けられるように、線の種類と印を変える</td></tr><tr><td><a href="matlab/motor_subplot.m" download><code>motor_subplot.m</code></a></td><td>動画の図：回転の速さと電流を、subplot で上下に並べる</td></tr><tr><td><a href="matlab/motor_tiledlayout.m" download><code>motor_tiledlayout.m</code></a></td><td>動画の図：同じ図を tiledlayout と nexttile で並べる</td></tr><tr><td><a href="matlab/discharge_semilogy.m" download><code>discharge_semilogy.m</code></a></td><td>動画の図：放電の電圧を、ふつうの軸と対数の軸で描く</td></tr><tr><td><a href="matlab/motor_yyaxis.m" download><code>motor_yyaxis.m</code></a></td><td>動画の図：回転の速さと電流を、左右2つの縦軸で重ねる</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 動画の4つのグラフを、論文の1枚の図にまとめて、決めた大きさで保存する（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 論文の図は「幅 85 mm、字は 8 ポイント」のように、大きさが決められていることが多い。</span>
+</span><span class="ln"><span class="c">%   1. 幅・高さ [mm] と字の大きさを、描く前に決める（あとから縮めると、字も小さくなる）</span>
+</span><span class="ln"><span class="c">%   2. 色・線の種類・印を組で変えて、色が見分けにくくても、白黒でもわかるようにする</span>
+</span><span class="ln"><span class="c">%   3. (a)(b)… の記号を、位置をそろえて付ける</span>
+</span><span class="ln"><span class="c">%   4. PDF・PNG・TIFF に保存し、できたファイルの大きさが決めたとおりかを確かめる</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の図で使うときは「設定」を書きかえ、「図」の中身を自分のデータにする。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2022a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定（大きさ・字・解像度は、出す先の「投稿の手引き」に合わせる）</span>
+</span><span class="ln hl">style = paperStyle(WidthMm=<span class="n">170</span>, HeightMm=<span class="n">120</span>, FontSize=<span class="n">8</span>, LineWidth=<span class="n">1</span>);
+</span><span class="ln hl">cfg.formats    = [<span class="s">&quot;pdf&quot;</span> <span class="s">&quot;png&quot;</span> <span class="s">&quot;tif&quot;</span>];    <span class="c">% 線や字を形のまま残す PDF と、画像の PNG・TIFF</span>
+</span><span class="ln hl">cfg.resolution = <span class="n">600</span>;                    <span class="c">% 画像の細かさ [dpi]</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln hl">cfg.fileName     = <span class="s">&quot;fig1&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% データ1：モーターの回転の速さと電流（9本目と同じ式。電圧を3通りに）</span>
+</span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
+</span><span class="ln">voltages = [<span class="n">10</span> <span class="n">7</span> <span class="n">4</span>];
+</span><span class="ln">time = linspace(<span class="n">0</span>, <span class="n">3</span>, <span class="n">301</span>)&#x27;;
+</span><span class="ln">speed   = zeros(numel(time), numel(voltages));
+</span><span class="ln">current = zeros(numel(time), numel(voltages));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(voltages)
+</span><span class="ln">    Vs = voltages(k);
+</span><span class="ln">    f = @(t, x) [(Vs - R*x(<span class="n">1</span>) - K*x(<span class="n">2</span>))/L; (K*x(<span class="n">1</span>) - b*x(<span class="n">2</span>))/J];
+</span><span class="ln">    [~, X] = ode45(f, time, [<span class="n">0</span>; <span class="n">0</span>], odeset(RelTol=<span class="n">1e-6</span>));
+</span><span class="ln">    current(:, k) = X(:, <span class="n">1</span>);
+</span><span class="ln">    speed(:, k)   = X(:, <span class="n">2</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% データ2：電圧を変えて、回転の速さを3回ずつ測った例（動画と同じ数）</span>
+</span><span class="ln">V = (<span class="n">2</span>:<span class="n">2</span>:<span class="n">10</span>)&#x27;;
+</span><span class="ln">W = [<span class="n">9.2</span> <span class="n">10.9</span> <span class="n">10.1</span>; <span class="n">18.7</span> <span class="n">21.4</span> <span class="n">20.0</span>; <span class="n">28.6</span> <span class="n">31.8</span> <span class="n">29.9</span>; <span class="n">38.2</span> <span class="n">42.1</span> <span class="n">40.3</span>; <span class="n">47.9</span> <span class="n">52.6</span> <span class="n">50.1</span>];
+</span><span class="ln">m = mean(W, <span class="n">2</span>);
+</span><span class="ln">s = std(W, <span class="n">0</span>, <span class="n">2</span>);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% データ3：コンデンサーの放電の電圧（動画と同じ式）</span>
+</span><span class="ln">tD = <span class="n">0</span>:<span class="n">0.25</span>:<span class="n">3</span>;
+</span><span class="ln">v = <span class="n">10</span>*exp(-<span class="n">2</span>*tD);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図</span>
+</span><span class="ln">fig = newPaperFigure(style);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">2</span>, <span class="n">2</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">ax(<span class="n">1</span>) = nexttile(layout);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(voltages)
+</span><span class="ln">    paperPlot(ax(<span class="n">1</span>), time, speed(:, k), k, style, Name=voltages(k) + <span class="s">&quot; V&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">xlabel(ax(<span class="n">1</span>), <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">1</span>), <span class="s">&quot;回転の速さ [rad/s]&quot;</span>)
+</span><span class="ln">legend(ax(<span class="n">1</span>), Location=<span class="s">&quot;southeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax(<span class="n">2</span>) = nexttile(layout);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(voltages)
+</span><span class="ln">    paperPlot(ax(<span class="n">2</span>), time, current(:, k), k, style, Name=voltages(k) + <span class="s">&quot; V&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">xlabel(ax(<span class="n">2</span>), <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">2</span>), <span class="s">&quot;電流 [A]&quot;</span>)
+</span><span class="ln">legend(ax(<span class="n">2</span>), Location=<span class="s">&quot;northeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax(<span class="n">3</span>) = nexttile(layout);
+</span><span class="ln">errorbar(ax(<span class="n">3</span>), V, m, s, <span class="s">&quot;o&quot;</span>, Color=style.colors(<span class="n">1</span>, :), MarkerFaceColor=style.colors(<span class="n">1</span>, :), ...
+</span><span class="ln">    MarkerSize=<span class="n">2.5</span>, LineWidth=style.LineWidth, CapSize=<span class="n">4</span>)     <span class="c">% 印が大きいと、短い棒がかくれる</span>
+</span><span class="ln">xlabel(ax(<span class="n">3</span>), <span class="s">&quot;電圧 [V]&quot;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">3</span>), <span class="s">&quot;回転の速さ [rad/s]&quot;</span>)
+</span><span class="ln">xlim(ax(<span class="n">3</span>), [<span class="n">0</span> <span class="n">12</span>])
+</span><span class="ln">ylim(ax(<span class="n">3</span>), [<span class="n">0</span> <span class="n">60</span>])
+</span><span class="ln"> 
+</span><span class="ln">ax(<span class="n">4</span>) = nexttile(layout);
+</span><span class="ln">paperPlot(ax(<span class="n">4</span>), tD, v, <span class="n">1</span>, style, Points=numel(tD));
+</span><span class="ln">ax(<span class="n">4</span>).YScale = <span class="s">&quot;log&quot;</span>;                    <span class="c">% 縦の軸だけ対数（semilogy と同じ）</span>
+</span><span class="ln">xlabel(ax(<span class="n">4</span>), <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax(<span class="n">4</span>), <span class="s">&quot;電圧 [V]&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">addPanelLabels(ax)
+</span><span class="ln">fontsize(fig, style.FontSize, <span class="s">&quot;points&quot;</span>)  <span class="c">% 小さい図では、MATLAB が字を少し小さくするので、最後にそろえる</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 保存して、大きさを確かめる</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">report = exportPaperFigure(fig, fullfile(cfg.resultFolder, cfg.fileName), ...
+</span><span class="ln">    Formats=cfg.formats, Resolution=cfg.resolution);
+</span><span class="ln">disp(report)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 白黒で印刷したときに、線が見分けられるかを見るための画像</span>
+</span><span class="ln">gray = im2gray(imread(fullfile(cfg.resultFolder, cfg.fileName + <span class="s">&quot;.png&quot;</span>)));
+</span><span class="ln">imwrite(gray, fullfile(cfg.resultFolder, cfg.fileName + <span class="s">&quot;_gray.png&quot;</span>))
+</span><span class="ln">fprintf(<span class="s">&quot;図の説明の例：(c) 平均 ± 標準偏差、各電圧で %d 回測定。\n&quot;</span>, size(W, <span class="n">2</span>))
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">できたファイルの大きさ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">           file           widthMm    heightMm    minFontPt       pixels        kilobytes
+</span><span class="ln">    __________________    _______    ________    _________    _____________    _________
+</span><span class="ln"> 
+</span><span class="ln">    <span class="s">&quot;results\fig1.pdf&quot;</span>      <span class="n">170</span>       <span class="n">120.3</span>        <span class="n">8.25</span>       <span class="s">&quot;&quot;</span>                   <span class="n">36</span>
+</span><span class="ln">    <span class="s">&quot;results\fig1.png&quot;</span>      <span class="n">170</span>         <span class="n">120</span>        <span class="n">8.25</span>       <span class="s">&quot;4016 x 2835&quot;</span>       <span class="n">309</span>
+</span><span class="ln">    <span class="s">&quot;results\fig1.tif&quot;</span>      <span class="n">170</span>         <span class="n">120</span>        <span class="n">8.25</span>       <span class="s">&quot;4016 x 2835&quot;</span>      <span class="n">1217</span>
+</span><span class="ln"> 
+</span><span class="ln">図の説明の例：(c) 平均 ± 標準偏差、各電圧で <span class="n">3</span> 回測定。
+</span></code></pre></div>
+<ul><li><code>widthMm</code>・<code>heightMm</code> は、できたファイルを調べた大きさです。PDF の高さが 120.3 mm なのは、PDF の紙の大きさが 1/72 インチ（約 0.35 mm）きざみに切り上げられるためです。</li><li><code>minFontPt</code> は、図の中でいちばん小さい字の大きさです。8 ポイントと決めたのに 8.25 なのは、まちがいではありません。Windows の MATLAB は字を 0.75 ポイントきざみで描くので、8 のままだと、できた PDF の字は 7.5 ポイントになります（R2026b で保存した PDF の中身を調べて確かめました）。「8 ポイント以上」という決まりを守れるように、切り上げています。ただし (d) の対数の目盛りの上付きの数字は 6 ポイントです。</li><li>画像の細かさは <code>cfg.resolution</code> で決まります。170 mm ÷ 25.4 × 600 dpi で、横が約 4016 画素です。</li><li><code>fig1_gray.png</code> は、白黒で印刷したときの見え方を確かめる画像です。色がなくても、線の種類と印で3本を見分けられるかを見てください。</li><li>動画で使った <code>exportgraphics</code> は、まわりの余白を切って保存するので、できた図の幅が、決めた幅と少しちがいます。幅をぴったり決めたいこの版では、<code>print</code> を使っています。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">paperStyle.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/paperStyle.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/paperStyle.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> style = paperStyle(options)
+</span><span class="ln"><span class="c">%PAPERSTYLE 論文の図の大きさ・字・線・色を、1 つの構造体にまとめる</span>
+</span><span class="ln"><span class="c">%   style = paperStyle(WidthMm=85, HeightMm=60, FontSize=8, LineWidth=1)</span>
+</span><span class="ln"><span class="c">%   幅・高さは mm、字の大きさはポイント。どれも書かなければ上の値になる。</span>
+</span><span class="ln"><span class="c">%   大きさは雑誌ごとにちがうので、必ず「投稿の手引き」の数を入れる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   字の大きさは、画面の 1 画素（Windows では 0.75 ポイント）の倍数に切り上げる。</span>
+</span><span class="ln"><span class="c">%   MATLAB は字を画素の単位で描くので、8 ポイントのまま渡すと、できた PDF の字は</span>
+</span><span class="ln"><span class="c">%   7.5 ポイントになり、「8 ポイント以上」という決まりより小さくなってしまう。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   style.colors は、色の見え方がちがう人にも見分けやすいように選ばれた 7 色</span>
+</span><span class="ln"><span class="c">%   （Okabe と Ito の配色）。色だけに頼らないよう、線の種類と印も一緒に変える。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    options.WidthMm   (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite} = <span class="n">85</span>
+</span><span class="ln">    options.HeightMm  (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite} = <span class="n">60</span>
+</span><span class="ln">    options.FontSize  (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite} = <span class="n">8</span>
+</span><span class="ln">    options.LineWidth (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite} = <span class="n">1</span>
+</span><span class="ln">    options.FontName  (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>          <span class="c">% 書かなければ MATLAB の既定の書体</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">style = options;
+</span><span class="ln">pixel = <span class="n">72</span>/get(groot, <span class="s">&quot;ScreenPixelsPerInch&quot;</span>);    <span class="c">% 1 画素の大きさ [ポイント]</span>
+</span><span class="ln">style.FontSize = ceil(options.FontSize/pixel - <span class="n">1e-6</span>)*pixel;
+</span><span class="ln">style.colors = [<span class="n">0</span> <span class="n">114</span> <span class="n">178</span>; <span class="n">213</span> <span class="n">94</span> <span class="n">0</span>; <span class="n">0</span> <span class="n">158</span> <span class="n">115</span>; <span class="n">204</span> <span class="n">121</span> <span class="n">167</span>; <span class="n">230</span> <span class="n">159</span> <span class="n">0</span>; <span class="n">86</span> <span class="n">180</span> <span class="n">233</span>; <span class="n">0</span> <span class="n">0</span> <span class="n">0</span>]/<span class="n">255</span>;
+</span><span class="ln">style.lines   = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;-.&quot;</span> <span class="s">&quot;:&quot;</span>];
+</span><span class="ln">style.markers = [<span class="s">&quot;o&quot;</span> <span class="s">&quot;^&quot;</span> <span class="s">&quot;s&quot;</span> <span class="s">&quot;d&quot;</span> <span class="s">&quot;v&quot;</span> <span class="s">&quot;p&quot;</span> <span class="s">&quot;h&quot;</span>];
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">newPaperFigure.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/newPaperFigure.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/newPaperFigure.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> fig = newPaperFigure(style)
+</span><span class="ln"><span class="c">%NEWPAPERFIGURE 決めた大きさ・字・線の、空の図を作る</span>
+</span><span class="ln"><span class="c">%   style は paperStyle の構造体。この図の中だけの初期値を変えるので、</span>
+</span><span class="ln"><span class="c">%   ほかの図や、MATLAB 全体の設定には影響しない。</span>
+</span><span class="ln"><span class="c">%   小さい図では、MATLAB が軸や凡例の字を自動で少し小さくする（9 ポイントが 8.5 になるなど）。</span>
+</span><span class="ln"><span class="c">%   描き終わったら fontsize(fig, style.FontSize, &quot;points&quot;) で、全部の字をそろえる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    style (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">sizeCm = [style.WidthMm style.HeightMm]/<span class="n">10</span>;
+</span><span class="ln">fig = figure(Color=<span class="s">&quot;w&quot;</span>, Units=<span class="s">&quot;centimeters&quot;</span>, PaperUnits=<span class="s">&quot;centimeters&quot;</span>);
+</span><span class="ln">fig.Position(<span class="n">3</span>:<span class="n">4</span>) = sizeCm;                      <span class="c">% 画面での大きさ</span>
+</span><span class="ln">fig.PaperSize = sizeCm;                          <span class="c">% 保存するときの紙の大きさ（図とぴったり同じ）</span>
+</span><span class="ln">fig.PaperPosition = [<span class="n">0</span> <span class="n">0</span> sizeCm];
+</span><span class="ln"> 
+</span><span class="ln">set(fig, <span class="s">&quot;DefaultAxesFontSize&quot;</span>, style.FontSize, ...
+</span><span class="ln">    <span class="s">&quot;DefaultTextFontSize&quot;</span>, style.FontSize, ...
+</span><span class="ln">    <span class="s">&quot;DefaultLegendFontSize&quot;</span>, style.FontSize, ...
+</span><span class="ln">    <span class="s">&quot;DefaultAxesLabelFontSizeMultiplier&quot;</span>, <span class="n">1</span>, ... <span class="c">% 軸の名前も同じ大きさ（既定は 1.1 倍）</span>
+</span><span class="ln">    <span class="s">&quot;DefaultAxesTitleFontSizeMultiplier&quot;</span>, <span class="n">1</span>, ...
+</span><span class="ln">    <span class="s">&quot;DefaultAxesLineWidth&quot;</span>, <span class="n">0.5</span>, ...
+</span><span class="ln">    <span class="s">&quot;DefaultAxesBox&quot;</span>, <span class="s">&quot;on&quot;</span>, ...
+</span><span class="ln">    <span class="s">&quot;DefaultLineLineWidth&quot;</span>, style.LineWidth, ...
+</span><span class="ln">    <span class="s">&quot;DefaultAxesColorOrder&quot;</span>, style.colors)
+</span><span class="ln"><span class="k">if</span> style.FontName ~= <span class="s">&quot;&quot;</span>
+</span><span class="ln">    set(fig, <span class="s">&quot;DefaultAxesFontName&quot;</span>, style.FontName, <span class="s">&quot;DefaultTextFontName&quot;</span>, style.FontName, ...
+</span><span class="ln">        <span class="s">&quot;DefaultLegendFontName&quot;</span>, style.FontName)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">paperPlot.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/paperPlot.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/paperPlot.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> h = paperPlot(ax, x, y, k, style, options)
+</span><span class="ln"><span class="c">%PAPERPLOT k 番目の色・線の種類・印を組にして、線を 1 本描く</span>
+</span><span class="ln"><span class="c">%   paperPlot(ax, x, y, k, style, Name=&quot;10 V&quot;) は、続けて呼ぶと重ねて描く（hold on は不要）。</span>
+</span><span class="ln"><span class="c">%   点がたくさんある線でも、印は Points 個くらいにまびく。印の位置は k ごとに少しずらす。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    ax (<span class="n">1</span>,<span class="n">1</span>) matlab.graphics.axis.Axes
+</span><span class="ln">    x (:,<span class="n">1</span>) double
+</span><span class="ln">    y (:,<span class="n">1</span>) double
+</span><span class="ln">    k (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeInteger}
+</span><span class="ln">    style (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    options.Name (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln">    options.Points (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeInteger} = <span class="n">8</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">pick = @(list) list(mod(k-<span class="n">1</span>, numel(list)) + <span class="n">1</span>);
+</span><span class="ln">step = max(<span class="n">1</span>, floor(numel(x)/options.Points));
+</span><span class="ln">start = min(numel(x), <span class="n">1</span> + floor((mod(k-<span class="n">1</span>, <span class="n">3</span>)/<span class="n">3</span>)*step));
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">h = plot(ax, x, y, LineStyle=pick(style.lines), Marker=pick(style.markers), ...
+</span><span class="ln">    MarkerIndices=start:step:numel(x), MarkerFaceColor=<span class="s">&quot;w&quot;</span>, MarkerSize=<span class="n">4</span>, ...
+</span><span class="ln">    Color=style.colors(mod(k-<span class="n">1</span>, height(style.colors)) + <span class="n">1</span>, :), ...
+</span><span class="ln">    LineWidth=style.LineWidth, DisplayName=options.Name);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">addPanelLabels.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/addPanelLabels.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/addPanelLabels.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> addPanelLabels(ax, labels)
+</span><span class="ln"><span class="c">%ADDPANELLABELS 並べたグラフの左上に (a) (b) (c) … を付ける</span>
+</span><span class="ln"><span class="c">%   addPanelLabels(ax) は、ax の並び順に記号を付ける。</span>
+</span><span class="ln"><span class="c">%   addPanelLabels(ax, [&quot;A&quot; &quot;B&quot;]) のように、書き方を変えられる。</span>
+</span><span class="ln"><span class="c">%   グラフの題の場所を使うので、tiledlayout が高さを空けてくれて、ほかの字と重ならない。</span>
+</span><span class="ln"><span class="c">%   すでに題があるときは、記号のうしろに題を残す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    ax (<span class="n">1</span>,:) matlab.graphics.axis.Axes
+</span><span class="ln">    labels (<span class="n">1</span>,:) string = <span class="s">&quot;(&quot;</span> + string(char(<span class="s">&#x27;a&#x27;</span> + (<span class="n">0</span>:numel(ax)-<span class="n">1</span>))&#x27;) + <span class="s">&quot;)&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(labels) ~= numel(ax)
+</span><span class="ln">    error(<span class="s">&quot;addPanelLabels:count&quot;</span>, <span class="s">&quot;グラフは %d 個ですが、記号は %d 個です。&quot;</span>, numel(ax), numel(labels))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(ax)
+</span><span class="ln">    old = join(string(ax(k).Title.String));
+</span><span class="ln">    title(ax(k), strip(labels(k) + <span class="s">&quot; &quot;</span> + old), FontWeight=<span class="s">&quot;bold&quot;</span>)
+</span><span class="ln">    ax(k).TitleHorizontalAlignment = <span class="s">&quot;left&quot;</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">exportPaperFigure.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/exportPaperFigure.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/exportPaperFigure.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> report = exportPaperFigure(fig, baseName, options)
+</span><span class="ln"><span class="c">%EXPORTPAPERFIGURE 決めた大きさのまま図を保存し、できたファイルを調べて表にする</span>
+</span><span class="ln"><span class="c">%   report = exportPaperFigure(fig, &quot;results/fig1&quot;, Formats=[&quot;pdf&quot; &quot;png&quot; &quot;tif&quot;], Resolution=600)</span>
+</span><span class="ln"><span class="c">%   表の列：file・widthMm・heightMm（できたファイルの大きさ）・minFontPt（いちばん小さい字。対数の</span>
+</span><span class="ln"><span class="c">%           目盛りなどの上付きの字は、これより小さい）・pixels（画像の点の数）・kilobytes</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   動画の exportgraphics は、まわりの余白を切って保存するので、できた図の幅は、決めた幅より</span>
+</span><span class="ln"><span class="c">%   少し小さくなる。ここでは print を使い、newPaperFigure で決めた紙の大きさのまま保存する。</span>
+</span><span class="ln"><span class="c">%   MinFontSize [ポイント] より小さい字が図の中にあるときは、警告を出す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    fig (<span class="n">1</span>,<span class="n">1</span>) matlab.ui.Figure
+</span><span class="ln">    baseName (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    options.Formats (<span class="n">1</span>,:) string {mustBeMember(options.Formats, [<span class="s">&quot;pdf&quot;</span> <span class="s">&quot;png&quot;</span> <span class="s">&quot;tif&quot;</span>])} = [<span class="s">&quot;pdf&quot;</span> <span class="s">&quot;png&quot;</span>]
+</span><span class="ln">    options.Resolution (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeInteger} = <span class="n">600</span>
+</span><span class="ln">    options.MinFontSize (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">6</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">drawnow
+</span><span class="ln">sizes = get(findall(fig, <span class="s">&quot;-property&quot;</span>, <span class="s">&quot;FontSize&quot;</span>), <span class="s">&quot;FontSize&quot;</span>);
+</span><span class="ln"><span class="k">if</span> iscell(sizes)
+</span><span class="ln">    sizes = [sizes{:}];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">pixel = <span class="n">72</span>/get(groot, <span class="s">&quot;ScreenPixelsPerInch&quot;</span>);
+</span><span class="ln">minFontPt = floor(min(sizes)/pixel + <span class="n">1e-6</span>)*pixel;        <span class="c">% 字は画素の単位に切り捨てて描かれる</span>
+</span><span class="ln"><span class="k">if</span> minFontPt &lt; options.MinFontSize
+</span><span class="ln">    warning(<span class="s">&quot;exportPaperFigure:smallFont&quot;</span>, <span class="s">&quot;%g ポイントより小さい字があります（いちばん小さい字は %.2f）。&quot;</span>, ...
+</span><span class="ln">        options.MinFontSize, minFontPt)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(options.Formats);
+</span><span class="ln">file = baseName + <span class="s">&quot;.&quot;</span> + options.Formats(:);
+</span><span class="ln">[widthMm, heightMm, kilobytes] = deal(nan(n, <span class="n">1</span>));
+</span><span class="ln">pixels = strings(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    <span class="k">switch</span> options.Formats(k)
+</span><span class="ln">        <span class="k">case</span> <span class="s">&quot;pdf&quot;</span>
+</span><span class="ln">            print(fig, file(k), <span class="s">&quot;-dpdf&quot;</span>, <span class="s">&quot;-vector&quot;</span>)
+</span><span class="ln">            box = regexp(fileread(file(k)), <span class="s">&#x27;/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)&#x27;</span>, ...
+</span><span class="ln">                <span class="s">&#x27;tokens&#x27;</span>, <span class="s">&#x27;once&#x27;</span>);                       <span class="c">% PDF に書かれた紙の大きさ（1/72 インチが単位）</span>
+</span><span class="ln">            <span class="k">if</span> ~isempty(box)
+</span><span class="ln">                corner = str2double(box);
+</span><span class="ln">                widthMm(k)  = (corner(<span class="n">3</span>) - corner(<span class="n">1</span>))*<span class="n">25.4</span>/<span class="n">72</span>;
+</span><span class="ln">                heightMm(k) = (corner(<span class="n">4</span>) - corner(<span class="n">2</span>))*<span class="n">25.4</span>/<span class="n">72</span>;
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">        <span class="k">otherwise</span>
+</span><span class="ln">            device = <span class="s">&quot;-d&quot;</span> + replace(options.Formats(k), <span class="s">&quot;tif&quot;</span>, <span class="s">&quot;tiff&quot;</span>);
+</span><span class="ln">            print(fig, file(k), device, <span class="s">&quot;-r&quot;</span> + options.Resolution)
+</span><span class="ln">            image = imfinfo(file(k));
+</span><span class="ln">            widthMm(k)  = image.Width/options.Resolution*<span class="n">25.4</span>;
+</span><span class="ln">            heightMm(k) = image.Height/options.Resolution*<span class="n">25.4</span>;
+</span><span class="ln">            pixels(k) = image.Width + <span class="s">&quot; x &quot;</span> + image.Height;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    kilobytes(k) = round(dir(file(k)).bytes/<span class="n">1024</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">widthMm  = round(widthMm, <span class="n">1</span>);
+</span><span class="ln">heightMm = round(heightMm, <span class="n">1</span>);
+</span><span class="ln">minFontPt = repmat(minFontPt, n, <span class="n">1</span>);
+</span><span class="ln">report = table(file, widthMm, heightMm, minFontPt, pixels, kilobytes);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>保存した図が決めた大きさになるか、字の大きさ、線の見分け、記号の付け方、動画の平均と標準偏差の数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testPaperFigure.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/tests/testPaperFigure.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/tests/testPaperFigure.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> tests = testPaperFigure
+</span><span class="ln"><span class="c">%TESTPAPERFIGURE 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setup(testCase)
+</span><span class="ln">f = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+</span><span class="ln">testCase.TestData.base = fullfile(f.Folder, <span class="s">&quot;fig&quot;</span>);
+</span><span class="ln">testCase.TestData.style = paperStyle(WidthMm=<span class="n">85</span>, HeightMm=<span class="n">60</span>);
+</span><span class="ln">testCase.TestData.fig = newPaperFigure(testCase.TestData.style);
+</span><span class="ln">testCase.addTeardown(@() close(testCase.TestData.fig))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSavedSize(testCase)
+</span><span class="ln"><span class="c">% 85 × 60 mm と決めたら、できたファイルも 85 × 60 mm になる</span>
+</span><span class="ln">ax = axes(testCase.TestData.fig);
+</span><span class="ln">paperPlot(ax, <span class="n">0</span>:<span class="n">10</span>, (<span class="n">0</span>:<span class="n">10</span>).^<span class="n">2</span>, <span class="n">1</span>, testCase.TestData.style);
+</span><span class="ln">r = exportPaperFigure(testCase.TestData.fig, testCase.TestData.base, ...
+</span><span class="ln">    Formats=[<span class="s">&quot;pdf&quot;</span> <span class="s">&quot;png&quot;</span> <span class="s">&quot;tif&quot;</span>], Resolution=<span class="n">300</span>);
+</span><span class="ln">verifyEqual(testCase, r.widthMm, [<span class="n">85</span>; <span class="n">85</span>; <span class="n">85</span>], AbsTol=<span class="n">0.6</span>)
+</span><span class="ln">verifyEqual(testCase, r.heightMm, [<span class="n">60</span>; <span class="n">60</span>; <span class="n">60</span>], AbsTol=<span class="n">0.6</span>)
+</span><span class="ln">verifyTrue(testCase, all(isfile(r.file)))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testFontSize(testCase)
+</span><span class="ln"><span class="c">% main と同じく、描き終わってから fontsize でそろえると、軸・軸の名前・凡例が全部同じ大きさになり、</span>
+</span><span class="ln"><span class="c">% 保存した図の字も、頼んだ 8 ポイントより小さくならない</span>
+</span><span class="ln">style = testCase.TestData.style;
+</span><span class="ln">ax = axes(testCase.TestData.fig);
+</span><span class="ln">paperPlot(ax, <span class="n">1</span>:<span class="n">3</span>, <span class="n">1</span>:<span class="n">3</span>, <span class="n">1</span>, style, Name=<span class="s">&quot;a&quot;</span>);
+</span><span class="ln">xlabel(ax, <span class="s">&quot;x&quot;</span>)
+</span><span class="ln">lg = legend(ax);
+</span><span class="ln">drawnow
+</span><span class="ln">fontsize(testCase.TestData.fig, style.FontSize, <span class="s">&quot;points&quot;</span>)
+</span><span class="ln">drawnow
+</span><span class="ln">verifyEqual(testCase, [ax.FontSize ax.XLabel.FontSize lg.FontSize], style.FontSize*[<span class="n">1</span> <span class="n">1</span> <span class="n">1</span>], AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">r = exportPaperFigure(testCase.TestData.fig, testCase.TestData.base, Formats=<span class="s">&quot;png&quot;</span>, Resolution=<span class="n">100</span>);
+</span><span class="ln">verifyGreaterThanOrEqual(testCase, r.minFontPt, <span class="n">8</span>)
+</span><span class="ln">verifyLessThan(testCase, r.minFontPt, <span class="n">9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSmallFontWarning(testCase)
+</span><span class="ln">ax = axes(testCase.TestData.fig);
+</span><span class="ln">ax.FontSize = <span class="n">4</span>;
+</span><span class="ln">verifyWarning(testCase, @() exportPaperFigure(testCase.TestData.fig, testCase.TestData.base, ...
+</span><span class="ln">    Formats=<span class="s">&quot;png&quot;</span>, Resolution=<span class="n">100</span>), <span class="s">&quot;exportPaperFigure:smallFont&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testLinesDiffer(testCase)
+</span><span class="ln"><span class="c">% 続けて描いた線は、色・線の種類・印がどれもちがう</span>
+</span><span class="ln">ax = axes(testCase.TestData.fig);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">4</span>
+</span><span class="ln">    h(k) = paperPlot(ax, <span class="n">1</span>:<span class="n">100</span>, (<span class="n">1</span>:<span class="n">100</span>)*k, k, testCase.TestData.style); <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, numel(ax.Children), <span class="n">4</span>)
+</span><span class="ln">verifyEqual(testCase, numel(unique(string({h.LineStyle}))), <span class="n">4</span>)
+</span><span class="ln">verifyEqual(testCase, numel(unique(string({h.Marker}))), <span class="n">4</span>)
+</span><span class="ln">verifyEqual(testCase, height(unique(vertcat(h.Color), <span class="s">&quot;rows&quot;</span>)), <span class="n">4</span>)
+</span><span class="ln">verifyLessThanOrEqual(testCase, numel(h(<span class="n">1</span>).MarkerIndices), <span class="n">10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testPanelLabels(testCase)
+</span><span class="ln">layout = tiledlayout(testCase.TestData.fig, <span class="n">1</span>, <span class="n">2</span>);
+</span><span class="ln">a = nexttile(layout);
+</span><span class="ln">b = nexttile(layout);
+</span><span class="ln">title(b, <span class="s">&quot;電流&quot;</span>)
+</span><span class="ln">addPanelLabels([a b])
+</span><span class="ln">verifyEqual(testCase, string(a.Title.String), <span class="s">&quot;(a)&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, string(b.Title.String), <span class="s">&quot;(b) 電流&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, string(a.TitleHorizontalAlignment), <span class="s">&quot;left&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testLabelCount(testCase)
+</span><span class="ln">ax = axes(testCase.TestData.fig);
+</span><span class="ln">verifyError(testCase, @() addPanelLabels(ax, [<span class="s">&quot;(a)&quot;</span> <span class="s">&quot;(b)&quot;</span>]), <span class="s">&quot;addPanelLabels:count&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadSize(testCase)
+</span><span class="ln">verifyError(testCase, @() paperStyle(WidthMm=-<span class="n">85</span>), <span class="s">&quot;MATLAB:validators:mustBePositive&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoErrorbarNumbers(testCase)
+</span><span class="ln">W = [<span class="n">9.2</span> <span class="n">10.9</span> <span class="n">10.1</span>; <span class="n">18.7</span> <span class="n">21.4</span> <span class="n">20.0</span>; <span class="n">28.6</span> <span class="n">31.8</span> <span class="n">29.9</span>; <span class="n">38.2</span> <span class="n">42.1</span> <span class="n">40.3</span>; <span class="n">47.9</span> <span class="n">52.6</span> <span class="n">50.1</span>];
+</span><span class="ln">verifyEqual(testCase, mean(W, <span class="n">2</span>)&#x27;, [<span class="n">10.067</span> <span class="n">20.033</span> <span class="n">30.100</span> <span class="n">40.200</span> <span class="n">50.200</span>], AbsTol=<span class="n">5e-4</span>)
+</span><span class="ln">verifyEqual(testCase, std(W, <span class="n">0</span>, <span class="n">2</span>)&#x27;, [<span class="n">0.8505</span> <span class="n">1.3503</span> <span class="n">1.6093</span> <span class="n">1.9519</span> <span class="n">2.3516</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
 <p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=578" target="_blank" rel="noopener">▶ 動画の 9:38〜「スクリプトにまとめる」</a></p>
-<p>電圧を 2〜10 V に変えて、回転の速さを3回ずつ測った例です。<code>W</code> の1行が、同じ電圧で測った3回分です。黄色の行が、平均と標準偏差・誤差棒・字の大きさ・保存の所です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">errorbar_fig.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="errorbar_fig.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/errorbar_fig.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 3回ずつ測った回転の速さを、誤差棒で描いて保存する（説明用の例）</span>
+<p>電圧を 2〜10 V に変えて、回転の速さを3回ずつ測った例です。<code>W</code> の1行が、同じ電圧で測った3回分です。黄色の行が、平均と標準偏差・誤差棒・字の大きさ・保存の所です。現在のフォルダーに <code>fig1.png</code>（300 dpi）ができます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">errorbar_fig.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/errorbar_fig.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/errorbar_fig.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 3回ずつ測った回転の速さを、誤差棒で描いて保存する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
 </span><span class="ln">V = (<span class="n">2</span>:<span class="n">2</span>:<span class="n">10</span>)&#x27;;                 <span class="c">% 電圧 [V]</span>
 </span><span class="ln">W = [<span class="n">9.2</span> <span class="n">10.9</span> <span class="n">10.1</span>; <span class="n">18.7</span> <span class="n">21.4</span> <span class="n">20.0</span>; <span class="n">28.6</span> <span class="n">31.8</span> <span class="n">29.9</span>;
@@ -44,12 +423,9 @@
 </span><span class="ln"><span class="c">% 保存する</span>
 </span><span class="ln hl">exportgraphics(gcf, <span class="s">&#x27;fig1.png&#x27;</span>, <span class="s">&#x27;Resolution&#x27;</span>, <span class="n">300</span>)
 </span></code></pre></div>
-<p>平均 <code>m</code> は 10.067、20.033、30.100、40.200、50.200、標準偏差 <code>s</code> は 0.8505、1.3503、1.6093、1.9519、2.3516 です。現在のフォルダーに <code>fig1.png</code>（300 dpi）ができます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>見やすいグラフの基本</h3>
 <p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=64" target="_blank" rel="noopener">▶ 動画の 1:04〜「見やすいグラフの基本」</a></p>
-<p>どのグラフにも共通の基本は、軸の名前と単位、字の大きさ、線の太さと種類の3つです。黄色の行で、軸の名前のあとに角かっこで単位を書き、字を 14 ポイントにします。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">motor_speed.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="motor_speed.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/motor_speed.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% モーターの回転の速さのグラフに、軸の名前と単位を付け、字を大きくする（説明用の例）</span>
+<p>黄色の行で、軸の名前のあとに角かっこで単位を書き、字を 14 ポイントにします。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_speed.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/motor_speed.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/motor_speed.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% モーターの回転の速さのグラフに、軸の名前と単位を付け、字を大きくする（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
 </span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
 </span><span class="ln">Vs = <span class="n">10</span>; R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
@@ -63,10 +439,8 @@
 </span><span class="ln hl">ylabel(<span class="s">&#x27;回転の速さ [rad/s]&#x27;</span>)
 </span><span class="ln hl">fontsize(gcf, <span class="n">14</span>, <span class="s">&#x27;points&#x27;</span>)   <span class="c">% R2022a 以降（古い MATLAB では set(gca, &#x27;FontSize&#x27;, 14)）</span>
 </span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">もっと古い MATLAB では</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">set(gca, <span class="s">&#x27;FontSize&#x27;</span>, <span class="n">14</span>)    <span class="c">% 今選んでいるグラフの軸の字の大きさ</span>
-</span></code></pre></div>
-<p>白黒で印刷しても、色が見分けにくい人にもわかるように、線の種類（実線・破線・点線）と印（丸・三角・四角）を変えます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">line_styles.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="line_styles.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/line_styles.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 白黒でも見分けられるように、線の種類と印を変える（説明用の例）</span>
+<p>線の種類（実線・破線・点線）と印（丸・三角・四角）を変えます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">line_styles.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="matlab/line_styles.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/line_styles.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 白黒でも見分けられるように、線の種類と印を変える（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
 </span><span class="ln">x = <span class="n">0</span>:<span class="n">10</span>;
 </span><span class="ln">figure
@@ -79,10 +453,8 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;y&#x27;</span>)
 </span><span class="ln">legend(<span class="s">&#x27;条件A&#x27;</span>, <span class="s">&#x27;条件B&#x27;</span>, <span class="s">&#x27;条件C&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;northwest&#x27;</span>)
 </span></code></pre></div>
-<h3>図を並べる（subplot と tiledlayout）</h3>
 <p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=132" target="_blank" rel="noopener">▶ 動画の 2:12〜「図を並べる subplot」</a></p>
-<p><code>subplot(2, 1, 1)</code> は「縦2・横1 に分けた、1番目の場所」です。場所の番号は、左上から右へ、行ごとに数えます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">motor_subplot.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="motor_subplot.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/motor_subplot.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% モーターの回転の速さと電流を、subplot で上下に並べる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_subplot.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="matlab/motor_subplot.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/motor_subplot.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% モーターの回転の速さと電流を、subplot で上下に並べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
 </span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
 </span><span class="ln">Vs = <span class="n">10</span>; R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
@@ -101,8 +473,7 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;電流 [A]&#x27;</span>)
 </span><span class="ln">fontsize(gcf, <span class="n">14</span>, <span class="s">&#x27;points&#x27;</span>)   <span class="c">% R2022a 以降</span>
 </span></code></pre></div>
-<p>R2019b 以降では、<code>tiledlayout</code> で並べ方を決めて、<code>nexttile</code> で次の場所に進む書き方がすすめられています。番号を数えなくてすみます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">motor_tiledlayout.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="motor_tiledlayout.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/motor_tiledlayout.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% モーターの回転の速さと電流を、tiledlayout で上下に並べる（説明用の例。R2019b 以降）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_tiledlayout.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="matlab/motor_tiledlayout.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/motor_tiledlayout.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% モーターの回転の速さと電流を、tiledlayout で上下に並べる（説明用の例。R2019b 以降）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
 </span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
 </span><span class="ln">Vs = <span class="n">10</span>; R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
@@ -122,12 +493,8 @@
 </span><span class="ln">ylabel(<span class="s">&#x27;電流 [A]&#x27;</span>)
 </span><span class="ln">fontsize(gcf, <span class="n">14</span>, <span class="s">&#x27;points&#x27;</span>)   <span class="c">% R2022a 以降</span>
 </span></code></pre></div>
-<h3>ばらつきを見せる（errorbar）</h3>
-<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=240" target="_blank" rel="noopener">▶ 動画の 4:00〜「ばらつきを見せる errorbar」</a></p>
-<p>上の <code>errorbar_fig.m</code> と同じです。丸が平均、丸から上の端・下の端までが、それぞれ標準偏差です（端から端までは標準偏差の2倍）。図の説明に「平均 ± 標準偏差、各電圧で3回測定」のように、棒が何かを書きます。</p>
-<h3>桁の違う数を見せる（semilogy）</h3>
 <p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=344" target="_blank" rel="noopener">▶ 動画の 5:44〜「桁の違う数を見せる semilogy」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">discharge_semilogy.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="discharge_semilogy.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/discharge_semilogy.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% コンデンサーの放電の電圧を、ふつうの軸と対数の軸で描く（説明用に式で作ったデータ）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">discharge_semilogy.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="matlab/discharge_semilogy.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/discharge_semilogy.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% コンデンサーの放電の電圧を、ふつうの軸と対数の軸で描く（説明用に式で作ったデータ）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
 </span><span class="ln">tD = <span class="n">0</span>:<span class="n">0.25</span>:<span class="n">3</span>;            <span class="c">% 時刻 [s]（モーターの t と混ざらない名前）</span>
 </span><span class="ln">v = <span class="n">10</span>*exp(-<span class="n">2</span>*tD);        <span class="c">% 電圧 [V]</span>
@@ -142,10 +509,8 @@
 </span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
 </span><span class="ln">ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
 </span></code></pre></div>
-<p>ふつうの軸では、後半の小さな違いが見えません。<code>semilogy</code> で縦の軸を対数の目盛りにすると、同じ時間ごとに同じ割合で減るので、まっすぐな線になります。横だけ対数は <code>semilogx</code>、横も縦も対数は <code>loglog</code> です。</p>
-<h3>2つの縦軸（yyaxis）</h3>
 <p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=441" target="_blank" rel="noopener">▶ 動画の 7:21〜「2つの縦軸 yyaxis」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">motor_yyaxis.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="motor_yyaxis.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/motor_yyaxis.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% モーターの回転の速さと電流を、左右2つの縦軸で重ねる（説明用の例。R2016a 以降）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_yyaxis.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="matlab/motor_yyaxis.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/matlab/motor_yyaxis.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% モーターの回転の速さと電流を、左右2つの縦軸で重ねる（説明用の例。R2016a 以降）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
 </span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
 </span><span class="ln">Vs = <span class="n">10</span>; R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>; J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
@@ -164,18 +529,14 @@
 </span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
 </span><span class="ln">legend(<span class="s">&#x27;回転の速さ（左軸）&#x27;</span>, <span class="s">&#x27;電流（右軸）&#x27;</span>)
 </span></code></pre></div>
-<p>左右は別々の目盛りなので、2本の線が交わる高さで値が等しいとは言えません。迷わせそうなら、上下に並べてください。</p>
-<h3>論文用に保存する（exportgraphics）</h3>
-<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=496" target="_blank" rel="noopener">▶ 動画の 8:16〜「論文用に保存する」</a></p>
-<p>図を描いた後に打ちます。名前だけなら、現在のフォルダーに保存されます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで（R2020a 以降）</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">exportgraphics(gcf, <span class="s">&#x27;fig1.png&#x27;</span>, <span class="s">&#x27;Resolution&#x27;</span>, <span class="n">300</span>)        <span class="c">% 1インチあたり 300 個の点の PNG</span>
-</span><span class="ln">exportgraphics(gcf, <span class="s">&#x27;fig1.pdf&#x27;</span>, <span class="s">&#x27;ContentType&#x27;</span>, <span class="s">&#x27;vector&#x27;</span>)  <span class="c">% 線や字を形のまま保存する PDF</span>
-</span></code></pre></div>
-<p><code>Resolution</code> は PNG などの画像のときの指定で、ベクター形式の PDF には効きません。どの形にするかは、出す先の決まりに合わせます。</p>
-<h2 id="s4">GNU Octave で試すとき</h2>
-<p>GNU Octave 11.3 には、<code>subplot</code>・<code>errorbar</code>・<code>semilogy</code>・<code>mean</code>・<code>std</code>・<code>ode45</code> はありますが、<code>fontsize</code>・<code>tiledlayout</code>・<code>nexttile</code>・<code>yyaxis</code>・<code>exportgraphics</code> はありません。次のように置き換えた版が <code>paper_figs_octave.m</code> です。</p>
-<ul><li>字の大きさ：<code>fontsize</code> の行のかわりに、それぞれのグラフを描いた直後に <code>set(gca, &#x27;FontSize&#x27;, 14)</code></li><li>並べる：<code>tiledlayout</code> のかわりに <code>subplot</code></li><li>2つの縦軸：<code>yyaxis</code> のかわりに <code>plotyy</code></li><li>保存：<code>exportgraphics</code> のかわりに <code>print(&#x27;-dpng&#x27;, &#x27;-r300&#x27;, &#x27;fig1.png&#x27;)</code> と <code>print(&#x27;-dpdf&#x27;, &#x27;fig1.pdf&#x27;)</code>（PDF は余白が MATLAB と違うことがあります）</li><li>Octave の <code>errorbar</code> は、<code>&#x27;LineWidth&#x27;, 1.5</code> をいっしょに渡すとエラーになるので、描いた後に <code>set</code> で太くします。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">paper_figs_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="paper_figs_octave.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=14/paper_figs_octave.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% この回のグラフを GNU Octave で描く（説明用の例）</span>
+<p>短いスクリプトは、MATLAB の版によって使えない関数があります。<code>fontsize</code> は R2022a から、<code>exportgraphics</code> は R2020a から、<code>tiledlayout</code> と <code>nexttile</code> は R2019b から、<code>yyaxis</code> は R2016a からです。R2021b 以前の MATLAB では、<code>fontsize(gcf, 14, &#x27;points&#x27;)</code> の行を <code>set(gca, &#x27;FontSize&#x27;, 14)</code> に置き換えてください（subplot のときは、それぞれのグラフを描いた直後に）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="14_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で、動画と同じ図を描く短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_14_octave</code> を現在のフォルダーにして、<code>paper_figs_octave</code> と打つ。</li><li>図が描かれて、<code>fig1.png</code> と <code>fig1.pdf</code> が現在のフォルダーにできます。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/paper_figs_octave.m" download><code>paper_figs_octave.m</code></a></td><td><strong>まずこれを実行</strong>します。動画の図を、Octave にある関数（set・subplot・plotyy・print）で描く</td></tr><tr><td><a href="octave/line_styles.m" download><code>line_styles.m</code></a></td><td>白黒でも見分けられるように、線の種類と印を変える</td></tr><tr><td><a href="octave/discharge_semilogy.m" download><code>discharge_semilogy.m</code></a></td><td>コンデンサーの放電の電圧を、ふつうの軸と対数の軸で描く</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">paper_figs_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button><a class="btn" href="octave/paper_figs_octave.m" download>ダウンロード</a></div></div><pre><code id="code16"><span class="ln"><span class="c">% この回のグラフを GNU Octave で描く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
 </span><span class="ln"><span class="c">% Octave にない fontsize・tiledlayout・yyaxis・exportgraphics を、set・subplot・plotyy・print に置き換えた版</span>
 </span><span class="ln"><span class="c">% モーターの計算（9本目と同じ）</span>
@@ -228,17 +589,75 @@
 </span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
 </span><span class="ln">legend([hL, hR], <span class="s">&#x27;回転の速さ（左軸）&#x27;</span>, <span class="s">&#x27;電流（右軸）&#x27;</span>)
 </span></code></pre></div>
-<h2 id="s5">うまくいかないとき</h2>
+<div class="codebox"><div class="code-head"><div class="code-title">line_styles.m</div><div class="code-btns"><button class="btn copy" data-target="code17" type="button">コピー</button><a class="btn" href="octave/line_styles.m" download>ダウンロード</a></div></div><pre><code id="code17"><span class="ln"><span class="c">% 白黒でも見分けられるように、線の種類と印を変える（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln">x = <span class="n">0</span>:<span class="n">10</span>;
+</span><span class="ln">figure
+</span><span class="ln">plot(x, <span class="n">2</span>*x, <span class="s">&#x27;-ok&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)          <span class="c">% 実線と丸</span>
+</span><span class="ln">hold on
+</span><span class="ln">plot(x, <span class="n">1.5</span>*x + <span class="n">2</span>, <span class="s">&#x27;--^k&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)   <span class="c">% 破線と三角</span>
+</span><span class="ln">plot(x, x + <span class="n">5</span>, <span class="s">&#x27;:sk&#x27;</span>, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">1.5</span>)        <span class="c">% 点線と四角</span>
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;x&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;y&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;条件A&#x27;</span>, <span class="s">&#x27;条件B&#x27;</span>, <span class="s">&#x27;条件C&#x27;</span>, <span class="s">&#x27;Location&#x27;</span>, <span class="s">&#x27;northwest&#x27;</span>)
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">discharge_semilogy.m</div><div class="code-btns"><button class="btn copy" data-target="code18" type="button">コピー</button><a class="btn" href="octave/discharge_semilogy.m" download>ダウンロード</a></div></div><pre><code id="code18"><span class="ln"><span class="c">% コンデンサーの放電の電圧を、ふつうの軸と対数の軸で描く（説明用に式で作ったデータ）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 14本目「論文・発表に使えるグラフ」</span>
+</span><span class="ln">tD = <span class="n">0</span>:<span class="n">0.25</span>:<span class="n">3</span>;            <span class="c">% 時刻 [s]（モーターの t と混ざらない名前）</span>
+</span><span class="ln">v = <span class="n">10</span>*exp(-<span class="n">2</span>*tD);        <span class="c">% 電圧 [V]</span>
+</span><span class="ln"><span class="c">% ふつうの軸</span>
+</span><span class="ln">figure
+</span><span class="ln">plot(tD, v, <span class="s">&#x27;o-&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span><span class="ln"><span class="c">% 縦の軸だけ対数の目盛り</span>
+</span><span class="ln">figure
+</span><span class="ln">semilogy(tD, v, <span class="s">&#x27;o-&#x27;</span>)
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">ylabel(<span class="s">&#x27;電圧 [V]&#x27;</span>)
+</span></code></pre></div>
+<h3>動画の MATLAB のコードとの違い</h3>
+<p>GNU Octave 11.3 には、<code>subplot</code>・<code>errorbar</code>・<code>semilogy</code>・<code>mean</code>・<code>std</code>・<code>ode45</code> はありますが、<code>fontsize</code>・<code>tiledlayout</code>・<code>nexttile</code>・<code>yyaxis</code>・<code>exportgraphics</code> はありません。次のように置き換えました。</p>
+<ul><li>字の大きさ：<code>fontsize</code> の行のかわりに、それぞれのグラフを描いた直後に <code>set(gca, &#x27;FontSize&#x27;, 14)</code></li><li>並べる：<code>tiledlayout</code> のかわりに <code>subplot</code></li><li>2つの縦軸：<code>yyaxis</code> のかわりに <code>plotyy</code></li><li>保存：<code>exportgraphics</code> のかわりに <code>print(&#x27;-dpng&#x27;, &#x27;-r300&#x27;, &#x27;fig1.png&#x27;)</code> と <code>print(&#x27;-dpdf&#x27;, &#x27;fig1.pdf&#x27;)</code>（PDF は余白が MATLAB と違うことがあります）</li><li>Octave の <code>errorbar</code> は、<code>&#x27;LineWidth&#x27;, 1.5</code> をいっしょに渡すとエラーになるので、描いた後に <code>set</code> で太くします。</li><li>画面なし（コマンドだけ）で動かして確かめたときは、図の日本語の文字が描かれませんでした。出ないときは、軸の名前を英字にしてください。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<h3>見やすいグラフの基本</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=64" target="_blank" rel="noopener">▶ 動画の 1:04〜「見やすいグラフの基本」</a></p>
+<p>どのグラフにも共通の基本は、軸の名前と単位、字の大きさ、線の太さと種類の3つです。軸の名前のあとに角かっこで単位を書き、動画では字を 14 ポイントにしました。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">もっと古い MATLAB では</div><div class="code-btns"><button class="btn copy" data-target="code19" type="button">コピー</button></div></div><pre><code id="code19"><span class="ln">set(gca, <span class="s">&#x27;FontSize&#x27;</span>, <span class="n">14</span>)    <span class="c">% 今選んでいるグラフの軸の字の大きさ</span>
+</span></code></pre></div>
+<p>白黒で印刷しても、色が見分けにくい人にもわかるように、線の種類（実線・破線・点線）と印（丸・三角・四角）を変えます。</p>
+<h3>図を並べる（subplot と tiledlayout）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=132" target="_blank" rel="noopener">▶ 動画の 2:12〜「図を並べる subplot」</a></p>
+<p><code>subplot(2, 1, 1)</code> は「縦2・横1 に分けた、1番目の場所」です。場所の番号は、左上から右へ、行ごとに数えます。</p>
+<p>R2019b 以降では、<code>tiledlayout</code> で並べ方を決めて、<code>nexttile</code> で次の場所に進む書き方がすすめられています。番号を数えなくてすみます。</p>
+<h3>ばらつきを見せる（errorbar）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=240" target="_blank" rel="noopener">▶ 動画の 4:00〜「ばらつきを見せる errorbar」</a></p>
+<p>平均 <code>m</code> は 10.067、20.033、30.100、40.200、50.200、標準偏差 <code>s</code> は 0.8505、1.3503、1.6093、1.9519、2.3516 です。丸が平均、丸から上の端・下の端までが、それぞれ標準偏差です（端から端までは標準偏差の2倍）。図の説明に「平均 ± 標準偏差、各電圧で3回測定」のように、棒が何かを書きます。</p>
+<h3>桁の違う数を見せる（semilogy）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=344" target="_blank" rel="noopener">▶ 動画の 5:44〜「桁の違う数を見せる semilogy」</a></p>
+<p>ふつうの軸では、後半の小さな違いが見えません。<code>semilogy</code> で縦の軸を対数の目盛りにすると、同じ時間ごとに同じ割合で減るので、まっすぐな線になります。横だけ対数は <code>semilogx</code>、横も縦も対数は <code>loglog</code> です。</p>
+<h3>2つの縦軸（yyaxis）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=441" target="_blank" rel="noopener">▶ 動画の 7:21〜「2つの縦軸 yyaxis」</a></p>
+<p>左右は別々の目盛りなので、2本の線が交わる高さで値が等しいとは言えません。迷わせそうなら、上下に並べてください。</p>
+<h3>論文用に保存する（exportgraphics）</h3>
+<p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=496" target="_blank" rel="noopener">▶ 動画の 8:16〜「論文用に保存する」</a></p>
+<p>図を描いた後に打ちます。名前だけなら、現在のフォルダーに保存されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで（R2020a 以降）</div><div class="code-btns"><button class="btn copy" data-target="code20" type="button">コピー</button></div></div><pre><code id="code20"><span class="ln">exportgraphics(gcf, <span class="s">&#x27;fig1.png&#x27;</span>, <span class="s">&#x27;Resolution&#x27;</span>, <span class="n">300</span>)        <span class="c">% 1インチあたり 300 個の点の PNG</span>
+</span><span class="ln">exportgraphics(gcf, <span class="s">&#x27;fig1.pdf&#x27;</span>, <span class="s">&#x27;ContentType&#x27;</span>, <span class="s">&#x27;vector&#x27;</span>)  <span class="c">% 線や字を形のまま保存する PDF</span>
+</span></code></pre></div>
+<p><code>Resolution</code> は PNG などの画像のときの指定で、ベクター形式の PDF には効きません。どの形にするかは、出す先の決まりに合わせます。</p>
+<h2 id="s3">うまくいかないとき</h2>
 <p class="time"><a href="https://youtu.be/BEDcNWhD3_Y?t=619" target="_blank" rel="noopener">▶ 動画の 10:19〜「うまくいかないとき」</a></p>
 <ul><li>subplot で前のグラフが消えた：同じ番号の場所で <code>plot</code> すると、前の線が置き換わります。番号を確かめます。</li><li>平均が5つ出ない：<code>mean(W, 2)</code> の2番目の数、<code>std(W, 0, 2)</code> の3番目の数が、計算の向きです。どちらも 2 にして行ごとに計算します。</li><li>保存した画像の字が小さい：保存する前に字を大きくして、貼る大きさで読めるか確かめます。</li></ul>
-<h2 id="s6">ポイント</h2>
+<h2 id="s4">ポイント</h2>
 <ul><li><code>mean(W, 2)</code> と <code>std(W, 0, 2)</code> の 2 は、行ごと（横の向き）に計算する指定です。<code>std</code> の真ん中の 0 は、平均との差の2乗の和を n−1（この例では2）で割って平方根をとる、ふつうの標準偏差の指定です。</li><li><code>semilogy</code> は横軸が線形、縦軸だけが対数です。対数の軸に 0 は表示されず、正と負が混ざると正の点だけが表示されます（この例の電圧はすべて正）。点が消えたら、縦のデータに 0 やマイナスがないか見ます。</li><li><code>fontsize(gcf, 14, &#x27;points&#x27;)</code> は R2022a から、<code>tiledlayout</code> と <code>nexttile</code> は R2019b から、<code>exportgraphics</code> は R2020a から、<code>yyaxis</code> は R2016a から使えます。古い MATLAB では、字の大きさは <code>set(gca, &#x27;FontSize&#x27;, 14)</code>（現在の座標軸だけ）で変えます。</li><li><code>gcf</code> は今の図全体、<code>gca</code> は今選んでいるグラフの軸です。</li></ul>
-<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../13/index.html">13本目「連立方程式を行列で解く」</a>：前回</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：plot、凡例、軸の範囲、exportgraphics</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：モーターの回転の速さと電流（ode45）</li></ul>
-<h2 id="s8">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。この回は、上の「GNU Octave で試すとき」の <code>paper_figs_octave.m</code> を使ってください。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s9">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/subplot.html" target="_blank" rel="noopener">subplot（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/tiledlayout.html" target="_blank" rel="noopener">tiledlayout（MATLAB ドキュメント。R2019b から、subplot より推奨）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/errorbar.html" target="_blank" rel="noopener">errorbar（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/semilogy.html" target="_blank" rel="noopener">semilogy（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/yyaxis.html" target="_blank" rel="noopener">yyaxis（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/exportgraphics.html" target="_blank" rel="noopener">exportgraphics（MATLAB ドキュメント。Resolution、ContentType=&quot;vector&quot;）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fontsize.html" target="_blank" rel="noopener">fontsize（MATLAB ドキュメント。R2022a から）</a></li></ul></main>
+<h2 id="s6">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/subplot.html" target="_blank" rel="noopener">subplot（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/tiledlayout.html" target="_blank" rel="noopener">tiledlayout（MATLAB ドキュメント。R2019b から、subplot より推奨）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/errorbar.html" target="_blank" rel="noopener">errorbar（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/semilogy.html" target="_blank" rel="noopener">semilogy（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/yyaxis.html" target="_blank" rel="noopener">yyaxis（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/exportgraphics.html" target="_blank" rel="noopener">exportgraphics（MATLAB ドキュメント。Resolution、ContentType=&quot;vector&quot;）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/print.html" target="_blank" rel="noopener">print（MATLAB ドキュメント。大きさ・解像度を決めて保存する）</a></li><li><a href="https://jfly.uni-koeln.de/color/" target="_blank" rel="noopener">カラーユニバーサルデザイン（岡部正隆さん・伊藤啓さん。色の見え方がちがう人にも見分けやすい色）</a>・<a href="https://clauswilke.com/dataviz/color-pitfalls.html" target="_blank" rel="noopener">Fundamentals of Data Visualization 19章（C. O. Wilke。同じ配色の RGB の数の表）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fontsize.html" target="_blank" rel="noopener">fontsize（MATLAB ドキュメント。R2022a から）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

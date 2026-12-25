@@ -15,55 +15,413 @@
 <h1>誤差の伝わり方を調べる</h1>
 <div class="tags"><span class="tag tD">ばらつきと誤差</span></div>
 <p class="lead">測った値のばらつき（標準偏差）が、計算した結果にどう伝わるかを調べます。式で見積もる方法と、<code>randn</code> で測定を10万回まねる方法（モンテカルロ法）をくらべます。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/XlytZhBODyo" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="28_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">長さ・電圧・電流とばらつきの値は、説明のために選んだ例です。動画とこのページの数値は GNU Octave 11.3 での計算例です。乱数の作り方が違うため、MATLAB では同じ <code>rng(0)</code> でも、出る数が少し違います。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>error_mc.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_28</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>error_mc</code> など）を打つと動きます。どのファイルも、ほかのファイルを使わずに1つで動きます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="error_mc.m" download><code>error_mc.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。抵抗の標準偏差を、乱数と式の両方で出してくらべます。</td></tr><tr><td><a href="error_sum.m" download><code>error_sum.m</code></a></td><td>棒の長さの足し算・引き算を、乱数で確かめる（2・3章）</td></tr><tr><td><a href="error_divide.m" download><code>error_divide.m</code></a></td><td>電圧 ÷ 電流で抵抗を求めるときのばらつき（4・5章）。ヒストグラムも描きます</td></tr><tr><td><a href="error_which.m" download><code>error_which.m</code></a></td><td>片方だけばらつかせて、どちらの測定が効いているかを見る（6章）</td></tr><tr><td><a href="error_square.m" download><code>error_square.m</code></a></td><td>2乗が入るとき（電力 P = V² ÷ R。7章）</td></tr><tr><td><a href="error_large.m" download><code>error_large.m</code></a></td><td>電流のばらつきが 10% と大きいとき（8章）。ヒストグラムも描きます</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（<code>randn</code> で測定をまねます）。GNU Octave で動かすときは、<code>error_divide.m</code> と <code>error_large.m</code> の <code>histogram(R)</code> を <code>hist(R, 50)</code> に書きかえてください（下の「MATLAB と Octave の違い」）。</p>
-<h2 id="s2">動画の最後の形（<code>error_mc.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=1026" target="_blank" rel="noopener">▶ 動画の 17:06〜「スクリプトにまとめる」</a></p>
-<p>電圧 5 V（標準偏差 0.02 V）と電流 0.1 A（標準偏差 0.001 A）から抵抗 R = V / I = 50 Ω を求めるとき、抵抗の標準偏差を、10万回まねた乱数と、割合を2乗して足してルートの式で出します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">error_mc.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="error_mc.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_mc.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ばらつきの伝わり方を、乱数と式でくらべる（説明用の例）</span>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/XlytZhBODyo" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">長さ・電圧・電流とばらつきの値は、説明のために選んだ例です。</p>
+<p class="note">乱数の作り方が違うため、同じ <code>rng(0)</code> でも、MATLAB と GNU Octave では出る数が少し違います。動画の数は Octave の例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="28_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の内容を、<strong>どんな計算の式でも</strong>使える形に広げた版です。式と、測った値と、標準偏差を渡すだけで、結果のばらつきと、どの測定から良くすればよいかがわかります。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト10個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>式の近似と、10万回の乱数（モンテカルロ法）の両方で、結果の標準偏差を求める</li><li>2つの答えが合わないとき（式の曲がりが効いているとき）を見つけて知らせる</li><li>どの測定がどれだけ効いているか、半分にできたら結果がどうなるかを表にする</li><li>測定どうしに関係があるとき（相関）や、「±a の中のどこか」という仕様のばらつき（一様分布）も扱う</li><li>「(50.00 ± 0.54) Ω」のように、けたをそろえた報告用の文字を作る</li><li>結果の広がりと、効いている割合を図（PDF・PNG）にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_28_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の計算で使うときは、<code>main.m</code> の「設定」（黄色の行）の式・名前・値・標準偏差を書きかえる。式のかけ算・割り算・べき乗には点を付けます。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ・動画のほかの例</td></tr><tr><td><a href="matlab/propagateUncertainty.m" download><code>propagateUncertainty.m</code></a></td><td>ばらつきの伝わり方を、2つの方法で求める関数</td></tr><tr><td><a href="matlab/formatUncertainty.m" download><code>formatUncertainty.m</code></a></td><td>「値 ± 標準偏差」のけたをそろえて文字にする関数</td></tr><tr><td><a href="matlab/plotUncertainty.m" download><code>plotUncertainty.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testUncertainty.m" download><code>tests/testUncertainty.m</code></a></td><td>自動テスト（10個）</td></tr><tr><td><a href="matlab/error_divide.m" download><code>error_divide.m</code></a></td><td>動画と同じ、短いスクリプト（電圧 ÷ 電流。4・5章）</td></tr><tr><td><a href="matlab/error_large.m" download><code>error_large.m</code></a></td><td>動画と同じ、短いスクリプト（ばらつきが大きいとき。8章）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 測った値のばらつきが、計算の結果にどう伝わるかを調べる（MATLAB 用・本格版。説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
-</span><span class="ln">V0 = <span class="n">5</span>;    sV = <span class="n">0.02</span>;     <span class="c">% 電圧 [V] と標準偏差</span>
-</span><span class="ln">I0 = <span class="n">0.1</span>;  sI = <span class="n">0.001</span>;    <span class="c">% 電流 [A] と標準偏差</span>
-</span><span class="ln">N = <span class="n">100000</span>;
-</span><span class="ln">rng(<span class="n">0</span>);
-</span><span class="ln">V = V0 + sV * randn(N, <span class="n">1</span>);
-</span><span class="ln">I = I0 + sI * randn(N, <span class="n">1</span>);
-</span><span class="ln">R = V ./ I;
-</span><span class="ln">est = (V0 / I0) * ...
-</span><span class="ln">      sqrt((sV / V0)^<span class="n">2</span> + (sI / I0)^<span class="n">2</span>);
-</span><span class="ln">fprintf(<span class="s">&#x27;乱数：%.4f Ω、式：%.4f Ω\n&#x27;</span>, ...
-</span><span class="ln">        std(R), est);
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 電圧と電流から抵抗を求める例（R = V / I）で、次のことをする。</span>
+</span><span class="ln"><span class="c">%   1. 結果の標準偏差を、線形の近似とモンテカルロ法（乱数）の両方で求める</span>
+</span><span class="ln"><span class="c">%   2. どの測定が効いているか、良くするならどれかを表にする</span>
+</span><span class="ln"><span class="c">%   3. 動画のほかの例（足し算・引き算・2 乗・ばらつきが大きいとき）も、同じ関数で計算する</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の計算で使うときは、下の「設定」の式・値・標準偏差を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.formula      = @(V, I) V./I;             <span class="c">% 計算の式（点つきで書く）</span>
+</span><span class="ln hl">cfg.names        = [<span class="s">&quot;電圧 V&quot;</span> <span class="s">&quot;電流 I&quot;</span>];
+</span><span class="ln hl">cfg.values       = [<span class="n">5</span> <span class="n">0.1</span>];                  <span class="c">% 測った値 [V]、[A]</span>
+</span><span class="ln hl">cfg.stds         = [<span class="n">0.02</span> <span class="n">0.001</span>];             <span class="c">% それぞれの標準偏差 [V]、[A]</span>
+</span><span class="ln hl">cfg.unit         = <span class="s">&quot;Ω&quot;</span>;
+</span><span class="ln hl">cfg.label        = <span class="s">&quot;抵抗 [Ω]&quot;</span>;
+</span><span class="ln hl">cfg.samples      = <span class="n">100000</span>;                   <span class="c">% モンテカルロ法のくり返しの数</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 結果のばらつき</span>
+</span><span class="ln">r = propagateUncertainty(cfg.formula, cfg.values, cfg.stds, Names=cfg.names, Samples=cfg.samples);
+</span><span class="ln">fprintf(<span class="s">&quot;線形の近似      値 %.4f、標準偏差 %.4f\n&quot;</span>, r.value, r.std)
+</span><span class="ln">fprintf(<span class="s">&quot;モンテカルロ法  平均 %.4f、標準偏差 %.4f、真ん中の %g%% は %.2f〜%.2f\n&quot;</span>, ...
+</span><span class="ln">    r.mcMean, r.mcStd, <span class="n">100</span>*r.confidence, r.mcLow, r.mcHigh)
+</span><span class="ln"><span class="k">if</span> r.linearOk
+</span><span class="ln">    fprintf(<span class="s">&quot;2 つは合っている。報告の例：%s（± は標準偏差）\n\n&quot;</span>, formatUncertainty(r.value, r.std, cfg.unit))
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    fprintf(<span class="s">&quot;2 つが合っていない。モンテカルロ法の範囲を使う\n\n&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% どの測定が効いているか</span>
+</span><span class="ln">fprintf(<span class="s">&quot;どの測定が効いているか（share の大きいものから良くする）\n&quot;</span>)
+</span><span class="ln">disp(r.budget)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 動画のほかの例</span>
+</span><span class="ln">cases = {
+</span><span class="ln">    <span class="s">&quot;長さの和 L1+L2&quot;</span>,     @(a, b) a + b,    [<span class="n">10</span> <span class="n">20</span>], [<span class="n">0.3</span> <span class="n">0.4</span>],   eye(<span class="n">2</span>)
+</span><span class="ln">    <span class="s">&quot;長さの差 L2-L1&quot;</span>,     @(a, b) b - a,    [<span class="n">10</span> <span class="n">20</span>], [<span class="n">0.3</span> <span class="n">0.4</span>],   eye(<span class="n">2</span>)
+</span><span class="ln">    <span class="s">&quot;電力 V^2/50&quot;</span>,        @(V) V.^<span class="n">2</span>/<span class="n">50</span>,     <span class="n">5</span>,       <span class="n">0.02</span>,        <span class="n">1</span>
+</span><span class="ln">    <span class="s">&quot;V1×V2/50（別々）&quot;</span>,   @(a, b) a.*b/<span class="n">50</span>,  [<span class="n">5</span> <span class="n">5</span>],   [<span class="n">0.02</span> <span class="n">0.02</span>], eye(<span class="n">2</span>)
+</span><span class="ln">    <span class="s">&quot;V1×V2/50（相関 1）&quot;</span>, @(a, b) a.*b/<span class="n">50</span>,  [<span class="n">5</span> <span class="n">5</span>],   [<span class="n">0.02</span> <span class="n">0.02</span>], ones(<span class="n">2</span>)
+</span><span class="ln">    <span class="s">&quot;抵抗（電流が 10%）&quot;</span>, @(V, I) V./I,     [<span class="n">5</span> <span class="n">0.1</span>], [<span class="n">0.02</span> <span class="n">0.01</span>], eye(<span class="n">2</span>)
+</span><span class="ln">    };
+</span><span class="ln">n = size(cases, <span class="n">1</span>);
+</span><span class="ln">[value, linearStd, mcMean, mcStd] = deal(zeros(n, <span class="n">1</span>));
+</span><span class="ln">linearOk = false(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    q = propagateUncertainty(cases{k, <span class="n">2</span>}, cases{k, <span class="n">3</span>}, cases{k, <span class="n">4</span>}, ...
+</span><span class="ln">        Correlation=cases{k, <span class="n">5</span>}, Samples=cfg.samples);
+</span><span class="ln">    value(k) = q.value;
+</span><span class="ln">    linearStd(k) = q.std;
+</span><span class="ln">    mcMean(k) = q.mcMean;
+</span><span class="ln">    mcStd(k) = q.mcStd;
+</span><span class="ln">    linearOk(k) = q.linearOk;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">E = table(value, linearStd, mcMean, mcStd, linearOk, RowNames=[cases{:, <span class="n">1</span>}]);
+</span><span class="ln">fprintf(<span class="s">&quot;動画のほかの例\n&quot;</span>)
+</span><span class="ln">disp(E)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 表と図を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(r.budget, fullfile(cfg.resultFolder, <span class="s">&quot;budget.csv&quot;</span>), WriteRowNames=true, Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(E, fullfile(cfg.resultFolder, <span class="s">&quot;examples.csv&quot;</span>), WriteRowNames=true, Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">fig = plotUncertainty(r, cfg.label);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;uncertainty.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;uncertainty.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">q = propagateUncertainty(cfg.formula, [<span class="n">5</span> <span class="n">0.1</span>], [<span class="n">0.02</span> <span class="n">0.01</span>], Names=cfg.names, Samples=cfg.samples);
+</span><span class="ln">fig = plotUncertainty(q, cfg.label);         <span class="c">% ばらつきが大きいとき（表の最後の例）</span>
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;uncertainty_large.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
 </span></code></pre></div>
-<p>GNU Octave 11.3 では、次のように表示されました（乱数の値は MATLAB と少し違います）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">実行した結果（GNU Octave 11.3）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">乱数：0.5376 Ω、式：0.5385 Ω
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">main を実行したときのコマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">線形の近似      値 50.0000、標準偏差 0.5385
+</span><span class="ln">モンテカルロ法  平均 50.0049、標準偏差 0.5397、真ん中の 95% は 48.97〜51.08
+</span><span class="ln">2 つは合っている。報告の例：(50.00 ± 0.54) Ω（± は標準偏差）
+</span><span class="ln"> 
+</span><span class="ln">どの測定が効いているか（share の大きいものから良くする）
+</span><span class="ln">              value     std     sensitivity    effect    share     stdIfHalved
+</span><span class="ln">              _____    _____    ___________    ______    ______    ___________
+</span><span class="ln"> 
+</span><span class="ln">    電圧 V       5      0.02         10         0.2      13.793       0.5099
+</span><span class="ln">    電流 I     0.1     0.001       -500         0.5      86.207      0.32016
+</span><span class="ln"> 
+</span><span class="ln">動画のほかの例
+</span><span class="ln">                         value    linearStd    mcMean       mcStd      linearOk
+</span><span class="ln">                         _____    _________    _______    _________    ________
+</span><span class="ln"> 
+</span><span class="ln">    長さの和 L1+L2          30           0.5         30      0.49952     true
+</span><span class="ln">    長さの差 L2-L1          10           0.5         10      0.50051     true
+</span><span class="ln">    電力 V^2/50           0.5         0.004        0.5    0.0039875     true
+</span><span class="ln">    V1×V2/50（別々）       0.5     0.0028284        0.5    0.0028236     true
+</span><span class="ln">    V1×V2/50（相関 1）     0.5         0.004    0.50001    0.0040072     true
+</span><span class="ln">    抵抗（電流が 10%）       50         5.004     50.518       5.2275     false
 </span></code></pre></div>
-<p>電流の標準偏差を変えたいときは、先頭の数を書きかえて実行し直します。<code>rng(0)</code> から実行すれば、同じ乱数でくらべられます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<p>数は、どれも GNU Octave 11.3 での例です。</p>
-<h3>足し算と引き算のとき・乱数で確かめる</h3>
-<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=129" target="_blank" rel="noopener">▶ 動画の 2:09〜「足し算と引き算のとき」</a></p>
-<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=247" target="_blank" rel="noopener">▶ 動画の 4:07〜「乱数で確かめる」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">error_sum.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="error_sum.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_sum.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 長さの足し算・引き算で、ばらつきの伝わり方を乱数で確かめる（説明用の例）</span>
-</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
-</span><span class="ln">sqrt(<span class="n">0.3</span>^<span class="n">2</span> + <span class="n">0.4</span>^<span class="n">2</span>)            <span class="c">% 式の見積もり：0.5 cm（0.7 cm ではない）</span>
-</span><span class="ln">rng(<span class="n">0</span>)                         <span class="c">% 乱数の出発点をそろえる</span>
-</span><span class="ln">N = <span class="n">100000</span>;                    <span class="c">% 10万回まねる</span>
-</span><span class="ln">L1 = <span class="n">10</span> + <span class="n">0.3</span> * randn(N, <span class="n">1</span>);   <span class="c">% 1本目：平均 10 cm、標準偏差 0.3 cm</span>
-</span><span class="ln">L1(<span class="n">1</span>:<span class="n">3</span>)&#x27;                       <span class="c">% 最初の3つ</span>
-</span><span class="ln">L2 = <span class="n">20</span> + <span class="n">0.4</span> * randn(N, <span class="n">1</span>);   <span class="c">% 2本目：平均 20 cm、標準偏差 0.4 cm</span>
-</span><span class="ln">std(L1 + L2)                   <span class="c">% つなげた長さ：約 0.5</span>
-</span><span class="ln">std(L2 - L1)                   <span class="c">% 差：これも約 0.5</span>
+<ul><li><code>share</code> は、結果のばらつき（2乗）のうち、その測定の分です。電流が約86%を占めるので、良くするなら電流からです。電圧を半分にしても 0.54 → 0.51 Ω にしかなりませんが、電流を半分にすると 0.32 Ω になります（<code>stdIfHalved</code>）。</li><li><code>V1×V2</code> の2行は、同じ計算でも、別々に測った2つの値（0.0028 W）と、同じ値を2回使ったとき（相関 1、0.0040 W）で答えが違うことを表します。2乗は後のほうです。</li><li>電流のばらつきが 10% の行だけ <code>linearOk</code> が false です。割る数が 0 に近づくと結果が急に大きくなるので、平均も標準偏差も近似からずれます。このときは「±」ではなく、真ん中の 95% の範囲で報告します。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">propagateUncertainty.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/propagateUncertainty.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/matlab/propagateUncertainty.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> r = propagateUncertainty(f, values, stds, options)
+</span><span class="ln"><span class="c">%PROPAGATEUNCERTAINTY 測った値のばらつきが、計算の結果にどう伝わるかを求める</span>
+</span><span class="ln"><span class="c">%   r = propagateUncertainty(f, values, stds)</span>
+</span><span class="ln"><span class="c">%     f       計算の式。例：@(V, I) V./I（引数は測る量の数だけ。点つきの計算で書く）</span>
+</span><span class="ln"><span class="c">%     values  測った値。例：[5 0.1]</span>
+</span><span class="ln"><span class="c">%     stds    それぞれの標準偏差。例：[0.02 0.001]</span>
+</span><span class="ln"><span class="c">%   名前つきの指定：</span>
+</span><span class="ln"><span class="c">%     Names=[&quot;V&quot; &quot;I&quot;]                   測る量の名前（表に出る）</span>
+</span><span class="ln"><span class="c">%     Distribution=[&quot;normal&quot; &quot;uniform&quot;] ばらつきの形。仕様が「±a の中のどこか」なら、</span>
+</span><span class="ln"><span class="c">%                                       &quot;uniform&quot; にして標準偏差を a/√3 にする</span>
+</span><span class="ln"><span class="c">%     Correlation=C                     測る量どうしの相関の行列（なければ互いに関係なし）</span>
+</span><span class="ln"><span class="c">%     Samples=100000、Seed=0、Confidence=0.95</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   2 つの方法で求めて、答えに入れる。</span>
+</span><span class="ln"><span class="c">%     線形の近似      r.value, r.std        … 式を、答えのまわりでまっすぐとみなす</span>
+</span><span class="ln"><span class="c">%     モンテカルロ法  r.mcMean, r.mcStd, r.mcLow, r.mcHigh … 乱数で測定をまねる</span>
+</span><span class="ln"><span class="c">%   r.linearOk が false なら、2 つが合っていない。式の曲がりが効いているので、</span>
+</span><span class="ln"><span class="c">%   mcLow〜mcHigh（真ん中の 95%）を使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   r.budget は「どの測定が効いているか」の表。</span>
+</span><span class="ln"><span class="c">%     sensitivity  その量が 1 増えたときの、結果の増え方</span>
+</span><span class="ln"><span class="c">%     effect       その量だけがばらついたときの、結果の標準偏差</span>
+</span><span class="ln"><span class="c">%     share        結果のばらつき（2 乗）のうち、その量の分 [%]</span>
+</span><span class="ln"><span class="c">%     stdIfHalved  その量のばらつきを半分にできたときの、結果の標準偏差</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    f (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    values (<span class="n">1</span>,:) double {mustBeFinite, mustBeNonempty}
+</span><span class="ln">    stds (<span class="n">1</span>,:) double {mustBeNonnegative, mustBeFinite}
+</span><span class="ln">    options.Names (<span class="n">1</span>,:) string = <span class="s">&quot;x&quot;</span> + (<span class="n">1</span>:numel(values))
+</span><span class="ln">    options.Distribution (<span class="n">1</span>,:) string {mustBeMember(options.Distribution, [<span class="s">&quot;normal&quot;</span> <span class="s">&quot;uniform&quot;</span>])} = <span class="s">&quot;normal&quot;</span>
+</span><span class="ln">    options.Correlation (:,:) double = eye(numel(values))
+</span><span class="ln">    options.Samples (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive} = <span class="n">100000</span>
+</span><span class="ln">    options.Seed (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(options.Confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">k = numel(values);
+</span><span class="ln">C = options.Correlation;
+</span><span class="ln"><span class="k">if</span> numel(stds) ~= k
+</span><span class="ln">    error(<span class="s">&quot;propagateUncertainty:size&quot;</span>, <span class="s">&quot;値が %d 個、標準偏差が %d 個です。数をそろえてください。&quot;</span>, k, numel(stds))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isequal(size(C), [k k]) || ~issymmetric(C) || any(diag(C) ~= <span class="n">1</span>) || min(eig(C)) &lt; -<span class="n">1e-10</span>
+</span><span class="ln">    error(<span class="s">&quot;propagateUncertainty:correlation&quot;</span>, <span class="s">&quot;相関の行列は、対角が 1 で左右対称の %d×%d にしてください。&quot;</span>, k, k)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">shape = repmat(<span class="s">&quot;normal&quot;</span>, <span class="n">1</span>, k);
+</span><span class="ln">shape(:) = options.Distribution;             <span class="c">% 1 つだけ渡したときは、全部に使う</span>
+</span><span class="ln"><span class="k">if</span> any(shape == <span class="s">&quot;uniform&quot;</span>) &amp;&amp; ~isequal(C, eye(k))
+</span><span class="ln">    error(<span class="s">&quot;propagateUncertainty:uniformCorrelation&quot;</span>, <span class="s">&quot;相関を入れるときは、ばらつきを全部 normal にしてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">checkFormula(f, values)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 線形の近似：傾き × 標準偏差 を、相関も入れて 2 乗で足す</span>
+</span><span class="ln">value = evaluate(f, values);
+</span><span class="ln">sensitivity = zeros(<span class="n">1</span>, k);
+</span><span class="ln"><span class="k">for</span> j = <span class="n">1</span>:k
+</span><span class="ln">    step = <span class="n">1e-3</span>*stds(j);
+</span><span class="ln">    <span class="k">if</span> step == <span class="n">0</span>
+</span><span class="ln">        step = eps^(<span class="n">1</span>/<span class="n">3</span>)*max(abs(values(j)), <span class="n">1</span>);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    up = values;
+</span><span class="ln">    down = values;
+</span><span class="ln">    up(j) = values(j) + step;
+</span><span class="ln">    down(j) = values(j) - step;
+</span><span class="ln">    sensitivity(j) = (evaluate(f, up) - evaluate(f, down))/(up(j) - down(j));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">total = @(s) sqrt(max((sensitivity.*s)*C*(sensitivity.*s)&#x27;, <span class="n">0</span>));
+</span><span class="ln">r.value = value;
+</span><span class="ln">r.std = total(stds);
+</span><span class="ln"> 
+</span><span class="ln">effect = abs(sensitivity.*stds)&#x27;;
+</span><span class="ln">stdIfHalved = zeros(k, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> j = <span class="n">1</span>:k
+</span><span class="ln">    better = stds;
+</span><span class="ln">    better(j) = stds(j)/<span class="n">2</span>;
+</span><span class="ln">    stdIfHalved(j) = total(better);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">r.budget = table(values&#x27;, stds&#x27;, sensitivity&#x27;, effect, <span class="n">100</span>*effect.^<span class="n">2</span>/r.std^<span class="n">2</span>, stdIfHalved, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;value&quot;</span> <span class="s">&quot;std&quot;</span> <span class="s">&quot;sensitivity&quot;</span> <span class="s">&quot;effect&quot;</span> <span class="s">&quot;share&quot;</span> <span class="s">&quot;stdIfHalved&quot;</span>], RowNames=options.Names);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% モンテカルロ法：乱数で測定をまねて、同じ計算をくり返す</span>
+</span><span class="ln">stream = RandStream(<span class="s">&quot;twister&quot;</span>, Seed=options.Seed);
+</span><span class="ln">z = randn(stream, options.Samples, k);
+</span><span class="ln"><span class="k">if</span> ~isequal(C, eye(k))
+</span><span class="ln">    [U, D] = eig(C);
+</span><span class="ln">    z = z*(U*sqrt(max(D, <span class="n">0</span>)))&#x27;;              <span class="c">% 決めた相関をもつ乱数にする</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">for</span> j = find(shape == <span class="s">&quot;uniform&quot;</span>)
+</span><span class="ln">    z(:, j) = sqrt(<span class="n">3</span>)*(<span class="n">2</span>*rand(stream, options.Samples, <span class="n">1</span>) - <span class="n">1</span>);   <span class="c">% 平均 0・標準偏差 1 の一様な乱数</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">samples = sort(evaluate(f, values + stds.*z));
+</span><span class="ln"><span class="k">if</span> any(~isfinite(samples))
+</span><span class="ln">    error(<span class="s">&quot;propagateUncertainty:notFinite&quot;</span>, <span class="s">&quot;計算できない値（0 での割り算など）が出ました。ばらつきの入れ方を見直してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">tail = (<span class="n">1</span> - options.Confidence)/<span class="n">2</span>;
+</span><span class="ln">limits = interp1(linspace(<span class="n">0</span>, <span class="n">1</span>, options.Samples), samples, [tail, <span class="n">1</span> - tail]);
+</span><span class="ln">r.mcMean = mean(samples);
+</span><span class="ln">r.mcStd = std(samples);
+</span><span class="ln">r.mcLow = limits(<span class="n">1</span>);
+</span><span class="ln">r.mcHigh = limits(<span class="n">2</span>);
+</span><span class="ln">r.confidence = options.Confidence;
+</span><span class="ln"><span class="c">% 目安：標準偏差のちがいが 2% 以内、平均のずれが標準偏差の 5% 以内</span>
+</span><span class="ln">r.linearOk = abs(r.mcStd - r.std) &lt;= <span class="n">0.02</span>*r.std &amp;&amp; abs(r.mcMean - r.value) &lt;= <span class="n">0.05</span>*r.std;
+</span><span class="ln">r.samples = samples;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> y = evaluate(f, X)
+</span><span class="ln"><span class="c">% X の 1 列目を 1 番目の引数、2 列目を 2 番目の引数……として式を計算する</span>
+</span><span class="ln">inputs = num2cell(X, <span class="n">1</span>);
+</span><span class="ln">y = f(inputs{:});
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> checkFormula(f, values)
+</span><span class="ln"><span class="c">% 測定 3 回ぶんを渡して、答えも 3 つになるかを先に確かめる（点の付け忘れを見つける）</span>
+</span><span class="ln">advice = <span class="s">&quot;引数の数と、.* ./ .^ の点を確かめてください。&quot;</span>;
+</span><span class="ln"><span class="k">try</span>
+</span><span class="ln">    y = evaluate(f, repmat(values, <span class="n">3</span>, <span class="n">1</span>));
+</span><span class="ln"><span class="k">catch</span> err
+</span><span class="ln">    error(<span class="s">&quot;propagateUncertainty:formula&quot;</span>, <span class="s">&quot;式を計算できません（%s）。%s&quot;</span>, err.message, advice)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isequal(size(y), [<span class="n">3</span> <span class="n">1</span>])
+</span><span class="ln">    error(<span class="s">&quot;propagateUncertainty:formula&quot;</span>, <span class="s">&quot;3 回ぶんの値を渡すと、答えが %d×%d になりました。%s&quot;</span>, ...
+</span><span class="ln">        size(y, <span class="n">1</span>), size(y, <span class="n">2</span>), advice)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
-<p>標準偏差 0.3 cm と 0.4 cm の棒をつなげると、ばらつきは √(0.3² ＋ 0.4²) = 0.5 cm（0.7 cm ではない）。乱数では <code>std(L1 + L2)</code> が 0.5009、<code>std(L2 - L1)</code> が 0.4986 でした。引き算でも小さくなりません。</p>
-<h3>かけ算と割り算のとき・割り算を乱数で確かめる</h3>
-<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=394" target="_blank" rel="noopener">▶ 動画の 6:34〜「かけ算と割り算のとき」</a></p>
-<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=486" target="_blank" rel="noopener">▶ 動画の 8:06〜「割り算を乱数で確かめる」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">error_divide.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="error_divide.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_divide.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 電圧 ÷ 電流で抵抗を求めるときの、ばらつきの伝わり方（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">formatUncertainty.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/formatUncertainty.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/matlab/formatUncertainty.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> s = formatUncertainty(value, sd, unit)
+</span><span class="ln"><span class="c">%FORMATUNCERTAINTY 「値 ± 標準偏差」を、けたをそろえた文字にする</span>
+</span><span class="ln"><span class="c">%   formatUncertainty(50.0052, 0.5384, &quot;Ω&quot;) は &quot;(50.01 ± 0.54) Ω&quot;。</span>
+</span><span class="ln"><span class="c">%   標準偏差を 2 けた（有効数字）にして、値も同じ小数の位まで書く。</span>
+</span><span class="ln"><span class="c">%   途中の計算では丸めず、最後に書くときだけ使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    value (<span class="n">1</span>,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    sd (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite}
+</span><span class="ln">    unit (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">sd = round(sd, <span class="n">2</span>, <span class="s">&quot;significant&quot;</span>);
+</span><span class="ln">places = <span class="n">1</span> - floor(log10(sd));               <span class="c">% 小数点の下に何けた書くか（負なら 10 の位などで丸める）</span>
+</span><span class="ln">shown = max(places, <span class="n">0</span>);
+</span><span class="ln">s = sprintf(<span class="s">&quot;(%.*f ± %.*f)&quot;</span>, shown, round(value, places), shown, sd);
+</span><span class="ln"><span class="k">if</span> unit ~= <span class="s">&quot;&quot;</span>
+</span><span class="ln">    s = s + <span class="s">&quot; &quot;</span> + unit;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotUncertainty.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/plotUncertainty.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/matlab/plotUncertainty.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> fig = plotUncertainty(r, xText)
+</span><span class="ln"><span class="c">%PLOTUNCERTAINTY 結果のばらつきの形（左）と、どの測定が効いているか（右）を描く</span>
+</span><span class="ln"><span class="c">%   左の線は、線形の近似から決まる正規分布。棒の形とずれていたら、近似では足りない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    r (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    xText (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;計算の結果&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">17</span> <span class="n">8.5</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">1</span>, <span class="n">5</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">left = nexttile(layout, [<span class="n">1</span> <span class="n">3</span>]);
+</span><span class="ln">hold(left, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">histogram(left, r.samples, <span class="n">80</span>, Normalization=<span class="s">&quot;pdf&quot;</span>, FaceColor=[<span class="n">0.66</span> <span class="n">0.79</span> <span class="n">0.95</span>], ...
+</span><span class="ln">    EdgeColor=<span class="s">&quot;none&quot;</span>, DisplayName=<span class="s">&quot;モンテカルロ法&quot;</span>)
+</span><span class="ln">g = linspace(r.value - <span class="n">4</span>*r.std, r.value + <span class="n">4</span>*r.std, <span class="n">300</span>);
+</span><span class="ln">plot(left, g, exp(-((g - r.value)/r.std).^<span class="n">2</span>/<span class="n">2</span>)/(r.std*sqrt(<span class="n">2</span>*pi)), <span class="s">&quot;-&quot;</span>, ...
+</span><span class="ln">    Color=[<span class="n">0.80</span> <span class="n">0.30</span> <span class="n">0.10</span>], LineWidth=<span class="n">1.4</span>, DisplayName=<span class="s">&quot;線形の近似&quot;</span>)
+</span><span class="ln">xline(left, [r.mcLow r.mcHigh], <span class="s">&quot;--&quot;</span>, Color=[<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>], HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">xlim(left, [min(r.mcLow - r.mcStd, g(<span class="n">1</span>)), max(r.mcHigh + r.mcStd, g(<span class="k">end</span>))])
+</span><span class="ln">xlabel(left, xText)
+</span><span class="ln">ylabel(left, <span class="s">&quot;確率密度&quot;</span>)
+</span><span class="ln">title(left, <span class="s">&quot;破線の間に &quot;</span> + <span class="n">100</span>*r.confidence + <span class="s">&quot;%&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">legend(left, Location=<span class="s">&quot;northoutside&quot;</span>, Orientation=<span class="s">&quot;horizontal&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">right = nexttile(layout, [<span class="n">1</span> <span class="n">2</span>]);
+</span><span class="ln">names = string(r.budget.Properties.RowNames);
+</span><span class="ln">barh(right, categorical(names, flipud(names)), r.budget.share, <span class="n">0.5</span>, FaceColor=[<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>])
+</span><span class="ln">xlabel(right, <span class="s">&quot;結果のばらつきに占める分 [%]&quot;</span>)
+</span><span class="ln">xlim(right, [<span class="n">0</span> <span class="n">100</span>])
+</span><span class="ln"><span class="k">for</span> ax = [left right]
+</span><span class="ln">    set(ax, FontSize=<span class="n">10</span>, Layer=<span class="s">&quot;top&quot;</span>, Box=<span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>手で計算できる答え、別の計算（Python）の値、相関が −1 で打ち消し合うとき、点の付け忘れなどで、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testUncertainty.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/tests/testUncertainty.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/matlab/tests/testUncertainty.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> tests = testUncertainty
+</span><span class="ln"><span class="c">%TESTUNCERTAINTY 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数（手で計算できる式と同じになるか） ----</span>
+</span><span class="ln"><span class="k">function</span> testResistance(testCase)
+</span><span class="ln">r = propagateUncertainty(@(V, I) V./I, [<span class="n">5</span> <span class="n">0.1</span>], [<span class="n">0.02</span> <span class="n">0.001</span>]);
+</span><span class="ln">verifyEqual(testCase, r.value, <span class="n">50</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, r.std, <span class="n">50</span>*sqrt((<span class="n">0.02</span>/<span class="n">5</span>)^<span class="n">2</span> + (<span class="n">0.001</span>/<span class="n">0.1</span>)^<span class="n">2</span>), RelTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, r.mcStd, <span class="n">0.5385</span>, RelTol=<span class="n">0.01</span>)
+</span><span class="ln">verifyTrue(testCase, r.linearOk)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSumAndDifference(testCase)
+</span><span class="ln">a = propagateUncertainty(@(x, y) x + y, [<span class="n">10</span> <span class="n">20</span>], [<span class="n">0.3</span> <span class="n">0.4</span>]);
+</span><span class="ln">b = propagateUncertainty(@(x, y) y - x, [<span class="n">10</span> <span class="n">20</span>], [<span class="n">0.3</span> <span class="n">0.4</span>]);
+</span><span class="ln">verifyEqual(testCase, [a.std b.std], [<span class="n">0.5</span> <span class="n">0.5</span>], RelTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, [a.mcStd b.mcStd], [<span class="n">0.5</span> <span class="n">0.5</span>], RelTol=<span class="n">0.01</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBudget(testCase)
+</span><span class="ln">B = propagateUncertainty(@(V, I) V./I, [<span class="n">5</span> <span class="n">0.1</span>], [<span class="n">0.02</span> <span class="n">0.001</span>], Names=[<span class="s">&quot;V&quot;</span> <span class="s">&quot;I&quot;</span>]).budget;
+</span><span class="ln">verifyEqual(testCase, B.effect, [<span class="n">0.2</span>; <span class="n">0.5</span>], RelTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, sum(B.share), <span class="n">100</span>, RelTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, B.stdIfHalved, <span class="n">50</span>*[hypot(<span class="n">0.002</span>, <span class="n">0.01</span>); hypot(<span class="n">0.004</span>, <span class="n">0.005</span>)], RelTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSquareIsNotIndependent(testCase)
+</span><span class="ln"><span class="c">% 同じ値の 2 乗は、相関 1 の 2 つの値のかけ算と同じ。別々に測った値のかけ算とはちがう</span>
+</span><span class="ln">p = propagateUncertainty(@(V) V.^<span class="n">2</span>/<span class="n">50</span>, <span class="n">5</span>, <span class="n">0.02</span>);
+</span><span class="ln">same = propagateUncertainty(@(a, b) a.*b/<span class="n">50</span>, [<span class="n">5</span> <span class="n">5</span>], [<span class="n">0.02</span> <span class="n">0.02</span>], Correlation=ones(<span class="n">2</span>));
+</span><span class="ln">apart = propagateUncertainty(@(a, b) a.*b/<span class="n">50</span>, [<span class="n">5</span> <span class="n">5</span>], [<span class="n">0.02</span> <span class="n">0.02</span>]);
+</span><span class="ln">verifyEqual(testCase, p.std, <span class="n">0.004</span>, RelTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, same.std, p.std, RelTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, same.mcStd, <span class="n">0.004</span>, RelTol=<span class="n">0.01</span>)
+</span><span class="ln">verifyEqual(testCase, apart.std, <span class="n">0.004</span>/sqrt(<span class="n">2</span>), RelTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testLargeSpread(testCase)
+</span><span class="ln"><span class="c">% 電流のばらつきが 10% のとき。くらべる数は、別の計算（Python、400 万回）で求めた</span>
+</span><span class="ln">r = propagateUncertainty(@(V, I) V./I, [<span class="n">5</span> <span class="n">0.1</span>], [<span class="n">0.02</span> <span class="n">0.01</span>]);
+</span><span class="ln">verifyFalse(testCase, r.linearOk)
+</span><span class="ln">verifyEqual(testCase, r.std, <span class="n">5.0040</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, [r.mcMean r.mcStd], [<span class="n">50.517</span> <span class="n">5.218</span>], RelTol=<span class="n">0.015</span>)
+</span><span class="ln">verifyEqual(testCase, [r.mcLow r.mcHigh], [<span class="n">41.80</span> <span class="n">62.20</span>], RelTol=<span class="n">0.01</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 相関とばらつきの形 ----</span>
+</span><span class="ln"><span class="k">function</span> testNegativeCorrelationCancels(testCase)
+</span><span class="ln">r = propagateUncertainty(@(a, b) a + b, [<span class="n">1</span> <span class="n">2</span>], [<span class="n">0.1</span> <span class="n">0.1</span>], Correlation=[<span class="n">1</span> -<span class="n">1</span>; -<span class="n">1</span> <span class="n">1</span>]);
+</span><span class="ln">verifyEqual(testCase, r.std, <span class="n">0</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, r.mcStd, <span class="n">0</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testUniform(testCase)
+</span><span class="ln"><span class="c">% ±1 の中で一様なら、標準偏差は 1/√3。真ん中の 95% は ±0.95</span>
+</span><span class="ln">r = propagateUncertainty(@(x) x, <span class="n">0</span>, <span class="n">1</span>/sqrt(<span class="n">3</span>), Distribution=<span class="s">&quot;uniform&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, r.mcStd, <span class="n">1</span>/sqrt(<span class="n">3</span>), RelTol=<span class="n">0.01</span>)
+</span><span class="ln">verifyEqual(testCase, [r.mcLow r.mcHigh], [-<span class="n">0.95</span> <span class="n">0.95</span>], AbsTol=<span class="n">0.01</span>)
+</span><span class="ln">verifyLessThanOrEqual(testCase, max(abs(r.samples)), <span class="n">1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testRepeatable(testCase)
+</span><span class="ln">f = @(V, I) V./I;
+</span><span class="ln">a = propagateUncertainty(f, [<span class="n">5</span> <span class="n">0.1</span>], [<span class="n">0.02</span> <span class="n">0.001</span>], Seed=<span class="n">3</span>, Samples=<span class="n">1000</span>);
+</span><span class="ln">b = propagateUncertainty(f, [<span class="n">5</span> <span class="n">0.1</span>], [<span class="n">0.02</span> <span class="n">0.001</span>], Seed=<span class="n">3</span>, Samples=<span class="n">1000</span>);
+</span><span class="ln">verifyEqual(testCase, a.mcStd, b.mcStd)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 書き方 ----</span>
+</span><span class="ln"><span class="k">function</span> testFormat(testCase)
+</span><span class="ln">verifyEqual(testCase, formatUncertainty(<span class="n">50.0052</span>, <span class="n">0.5384</span>, <span class="s">&quot;Ω&quot;</span>), <span class="s">&quot;(50.01 ± 0.54) Ω&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, formatUncertainty(<span class="n">1234.5</span>, <span class="n">98.7</span>), <span class="s">&quot;(1235 ± 99)&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, formatUncertainty(<span class="n">1234.5</span>, <span class="n">187</span>), <span class="s">&quot;(1230 ± 190)&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, formatUncertainty(<span class="n">0.123456</span>, <span class="n">0.000999</span>), <span class="s">&quot;(0.1235 ± 0.0010)&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testErrors(testCase)
+</span><span class="ln">verifyError(testCase, @() propagateUncertainty(@(V, I) V/I, [<span class="n">5</span> <span class="n">0.1</span>], [<span class="n">0.02</span> <span class="n">0.001</span>]), <span class="s">&quot;propagateUncertainty:formula&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() propagateUncertainty(@(V, I) V./I, [<span class="n">5</span> <span class="n">0.1</span>], <span class="n">0.02</span>), <span class="s">&quot;propagateUncertainty:size&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() propagateUncertainty(@(a, b) a + b, [<span class="n">1</span> <span class="n">2</span>], [<span class="n">1</span> <span class="n">1</span>], Correlation=[<span class="n">1</span> <span class="n">2</span>; <span class="n">2</span> <span class="n">1</span>]), ...
+</span><span class="ln">    <span class="s">&quot;propagateUncertainty:correlation&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() propagateUncertainty(@(a, b) a + b, [<span class="n">1</span> <span class="n">2</span>], [<span class="n">1</span> <span class="n">1</span>], ...
+</span><span class="ln">    Correlation=[<span class="n">1</span> <span class="n">0.5</span>; <span class="n">0.5</span> <span class="n">1</span>], Distribution=<span class="s">&quot;uniform&quot;</span>), <span class="s">&quot;propagateUncertainty:uniformCorrelation&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画の画面と見くらべたいときに使います。ほかの4つ（<code>error_mc.m</code> など）は「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">error_divide.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/error_divide.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/matlab/error_divide.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 電圧 ÷ 電流で抵抗を求めるときの、ばらつきの伝わり方（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
 </span><span class="ln"><span class="c">% 式の見積もり：割合（0.4% と 1%）を2乗して足してルート</span>
 </span><span class="ln"><span class="n">50</span> * sqrt((<span class="n">0.02</span>/<span class="n">5</span>)^<span class="n">2</span> + (<span class="n">0.001</span>/<span class="n">0.1</span>)^<span class="n">2</span>)   <span class="c">% 0.5385 Ω</span>
@@ -78,40 +436,7 @@
 </span><span class="ln">histogram(R)                   <span class="c">% GNU Octave では hist(R, 50)</span>
 </span><span class="ln">mean(abs(R - <span class="n">50</span>) &lt;= <span class="n">0.5385</span>)    <span class="c">% 50 ± 0.5385 Ω に入った割合</span>
 </span></code></pre></div>
-<p>式の見積もりは 0.5385 Ω。乱数では <code>mean(R)</code> が 50.004、<code>std(R)</code> が 0.5376 Ω で、50 ± 0.5385 Ω に入った割合は 0.6838（約 68%）でした。</p>
-<h3>どちらが効いているか</h3>
-<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=597" target="_blank" rel="noopener">▶ 動画の 9:57〜「どちらが効いているか」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">error_which.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="error_which.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_which.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% どちらの測定のばらつきが効いているか、片方だけばらつかせて調べる（説明用の例）</span>
-</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
-</span><span class="ln">rng(<span class="n">0</span>)
-</span><span class="ln">N = <span class="n">100000</span>;
-</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);
-</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.001</span> * randn(N, <span class="n">1</span>);
-</span><span class="ln">std(V ./ <span class="n">0.1</span>)                  <span class="c">% 電圧だけばらつく（電流は 0.1 に固定）</span>
-</span><span class="ln">std(<span class="n">5</span> ./ I)                    <span class="c">% 電流だけばらつく（電圧は 5 に固定）</span>
-</span><span class="ln"><span class="c">% 電流の標準偏差を半分の 0.0005 A にすると</span>
-</span><span class="ln">rng(<span class="n">0</span>)
-</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);
-</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.0005</span> * randn(N, <span class="n">1</span>);
-</span><span class="ln">std(V ./ I)
-</span></code></pre></div>
-<p>電圧だけばらつかせると 0.1998、電流だけだと 0.5001 Ω。この例では電流の分がほとんどです。電流の標準偏差を半分の 0.0005 A にすると、0.3193 Ω まで小さくなりました。</p>
-<h3>2乗が入るとき</h3>
-<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=681" target="_blank" rel="noopener">▶ 動画の 11:21〜「2乗が入るとき」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">error_square.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="error_square.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_square.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 2乗が入るときの、ばらつきの伝わり方（説明用の例）</span>
-</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
-</span><span class="ln">rng(<span class="n">0</span>)
-</span><span class="ln">N = <span class="n">100000</span>;
-</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);    <span class="c">% 電圧：5 V、標準偏差 0.02 V（0.4%）</span>
-</span><span class="ln">P = V.^<span class="n">2</span> / <span class="n">50</span>;                 <span class="c">% 50 Ω での電力：約 0.5 W</span>
-</span><span class="ln">std(P)                         <span class="c">% 割合はおよそ2倍の 0.8%（0.004 W）</span>
-</span><span class="ln">V2 = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);   <span class="c">% 別に測った電圧（V とは独立）</span>
-</span><span class="ln">std(V .* V2 / <span class="n">50</span>)              <span class="c">% 同じ値の2乗とは違う（約 0.0028 W）</span>
-</span></code></pre></div>
-<p>同じ測定の値 V を2乗すると、ずれも同じなので打ち消し合わず、割合はおよそ2倍（0.4% → 0.8%）。<code>std(P)</code> は約 0.0040 W です。別の乱数の <code>V2</code> をかけると約 0.0028 W になり、値が違います。</p>
-<h3>ばらつきが大きいとき</h3>
-<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=794" target="_blank" rel="noopener">▶ 動画の 13:14〜「ばらつきが大きいとき」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">error_large.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="error_large.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/error_large.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 電流のばらつきが大きい（10%）ときの、抵抗のばらつき（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">error_large.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/error_large.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=28/matlab/error_large.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="c">% 電流のばらつきが大きい（10%）ときの、抵抗のばらつき（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
 </span><span class="ln"><span class="n">50</span> * sqrt((<span class="n">0.02</span>/<span class="n">5</span>)^<span class="n">2</span> + (<span class="n">0.01</span>/<span class="n">0.1</span>)^<span class="n">2</span>)    <span class="c">% 式の見積もり：約 5.0 Ω</span>
 </span><span class="ln">rng(<span class="n">0</span>)
@@ -125,18 +450,123 @@
 </span><span class="ln">mean(R &gt; <span class="n">55</span>)                   <span class="c">% 55 Ω より大きくなった割合</span>
 </span><span class="ln">mean(R &lt; <span class="n">45</span>)                   <span class="c">% 45 Ω より小さくなった割合</span>
 </span></code></pre></div>
-<p>式の見積もりは約 5.0 Ω。乱数では <code>mean(R)</code> が 50.513、<code>std(R)</code> が 5.2134 Ω で、どちらも少しずれます。ヒストグラムは右に長いすそを引きます（電流 0.09 A なら 55.6 Ω、0.11 A なら 45.5 Ω）。最後の2行は、55 Ω より大きくなった割合（0.1812）と、45 Ω より小さくなった割合（0.1321）で、上と下で違います。</p>
-<h2 id="s4">MATLAB と Octave の違い</h2>
-<ul><li>乱数の作り方が違うので、同じ <code>rng(0)</code> でも、MATLAB と GNU Octave では出る数が少し違います（動画とこのページの数は Octave の例）。</li><li>GNU Octave 11.3 には <code>histogram</code> がありません。<code>hist(R, 50)</code>（50 は棒の数）に書きかえると動きました。</li><li>表示の形が少し違います（たとえば <code>std(P)</code> は、Octave では <code>3.9956e-03</code> と表示されます）。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">GNU Octave で試すとき</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">hist(R, <span class="n">50</span>)                    <span class="c">% histogram(R) のかわり（50 は棒の数）</span>
+<p>MATLAB R2026b では、<code>error_divide</code> の答えが順に 0.5385・50.0049・0.5397・0.6806、<code>error_large</code> が 5.0040・50.5178・5.2275・0.1830・0.1342 でした。乱数の作り方が違うので、動画の数（GNU Octave の例）とは少し違います。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="28_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。どのファイルも、ほかのファイルを使わずに1つで動きます。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_28_octave</code> を現在のフォルダーにして、<code>error_mc</code> と打つ。</li><li>電流の標準偏差などを変えたいときは、先頭の数を書きかえて実行し直します。<code>rng(0)</code> から実行すれば、同じ乱数でくらべられます。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/error_mc.m" download><code>error_mc.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。抵抗の標準偏差を、乱数と式の両方で出してくらべます。</td></tr><tr><td><a href="octave/error_sum.m" download><code>error_sum.m</code></a></td><td>棒の長さの足し算・引き算を、乱数で確かめる（2・3章）</td></tr><tr><td><a href="octave/error_divide_octave.m" download><code>error_divide_octave.m</code></a></td><td>電圧 ÷ 電流で抵抗を求めるときのばらつき（4・5章）。ヒストグラムも描きます</td></tr><tr><td><a href="octave/error_which.m" download><code>error_which.m</code></a></td><td>片方だけばらつかせて、どちらの測定が効いているかを見る（6章）</td></tr><tr><td><a href="octave/error_square.m" download><code>error_square.m</code></a></td><td>2乗が入るとき（電力 P = V² ÷ R。7章）</td></tr><tr><td><a href="octave/error_large_octave.m" download><code>error_large_octave.m</code></a></td><td>電流のばらつきが 10% と大きいとき（8章）。ヒストグラムも描きます</td></tr></tbody></table>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=1026" target="_blank" rel="noopener">▶ 動画の 17:06〜「スクリプトにまとめる」</a></p>
+<div class="codebox"><div class="code-head"><div class="code-title">error_mc.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/error_mc.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% ばらつきの伝わり方を、乱数と式でくらべる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln">V0 = <span class="n">5</span>;    sV = <span class="n">0.02</span>;     <span class="c">% 電圧 [V] と標準偏差</span>
+</span><span class="ln">I0 = <span class="n">0.1</span>;  sI = <span class="n">0.001</span>;    <span class="c">% 電流 [A] と標準偏差</span>
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">rng(<span class="n">0</span>);
+</span><span class="ln">V = V0 + sV * randn(N, <span class="n">1</span>);
+</span><span class="ln">I = I0 + sI * randn(N, <span class="n">1</span>);
+</span><span class="ln">R = V ./ I;
+</span><span class="ln">est = (V0 / I0) * ...
+</span><span class="ln">      sqrt((sV / V0)^<span class="n">2</span> + (sI / I0)^<span class="n">2</span>);
+</span><span class="ln">fprintf(<span class="s">&#x27;乱数：%.4f Ω、式：%.4f Ω\n&#x27;</span>, ...
+</span><span class="ln">        std(R), est);
 </span></code></pre></div>
-<h2 id="s5">ポイント</h2>
+<p>電圧 5 V（標準偏差 0.02 V）と電流 0.1 A（標準偏差 0.001 A）から抵抗 R = V / I = 50 Ω を求めるとき、抵抗の標準偏差を、10万回まねた乱数と、割合を2乗して足してルートの式で出します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">実行した結果（GNU Octave 11.3）</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">乱数：0.5376 Ω、式：0.5385 Ω
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">error_sum.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/error_sum.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 長さの足し算・引き算で、ばらつきの伝わり方を乱数で確かめる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln">sqrt(<span class="n">0.3</span>^<span class="n">2</span> + <span class="n">0.4</span>^<span class="n">2</span>)            <span class="c">% 式の見積もり：0.5 cm（0.7 cm ではない）</span>
+</span><span class="ln">rng(<span class="n">0</span>)                         <span class="c">% 乱数の出発点をそろえる</span>
+</span><span class="ln">N = <span class="n">100000</span>;                    <span class="c">% 10万回まねる</span>
+</span><span class="ln">L1 = <span class="n">10</span> + <span class="n">0.3</span> * randn(N, <span class="n">1</span>);   <span class="c">% 1本目：平均 10 cm、標準偏差 0.3 cm</span>
+</span><span class="ln">L1(<span class="n">1</span>:<span class="n">3</span>)&#x27;                       <span class="c">% 最初の3つ</span>
+</span><span class="ln">L2 = <span class="n">20</span> + <span class="n">0.4</span> * randn(N, <span class="n">1</span>);   <span class="c">% 2本目：平均 20 cm、標準偏差 0.4 cm</span>
+</span><span class="ln">std(L1 + L2)                   <span class="c">% つなげた長さ：約 0.5</span>
+</span><span class="ln">std(L2 - L1)                   <span class="c">% 差：これも約 0.5</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">error_divide_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/error_divide_octave.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% 電圧 ÷ 電流で抵抗を求めるときの、ばらつきの伝わり方（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln"><span class="c">% 式の見積もり：割合（0.4% と 1%）を2乗して足してルート</span>
+</span><span class="ln"><span class="n">50</span> * sqrt((<span class="n">0.02</span>/<span class="n">5</span>)^<span class="n">2</span> + (<span class="n">0.001</span>/<span class="n">0.1</span>)^<span class="n">2</span>)   <span class="c">% 0.5385 Ω</span>
+</span><span class="ln"><span class="c">% 乱数でまねる（モンテカルロ法）</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);    <span class="c">% 電圧：5 V、標準偏差 0.02 V</span>
+</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.001</span> * randn(N, <span class="n">1</span>); <span class="c">% 電流：0.1 A、標準偏差 0.001 A</span>
+</span><span class="ln">R = V ./ I;                    <span class="c">% 同じ行どうしを割る</span>
+</span><span class="ln">mean(R)                        <span class="c">% 平均</span>
+</span><span class="ln">std(R)                         <span class="c">% 標準偏差（式の 0.5385 とくらべる）</span>
+</span><span class="ln">hist(R, <span class="n">50</span>)                    <span class="c">% ヒストグラム（50 は棒の数。MATLAB なら histogram(R)）</span>
+</span><span class="ln">mean(abs(R - <span class="n">50</span>) &lt;= <span class="n">0.5385</span>)    <span class="c">% 50 ± 0.5385 Ω に入った割合</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">error_which.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/error_which.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% どちらの測定のばらつきが効いているか、片方だけばらつかせて調べる（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.001</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">std(V ./ <span class="n">0.1</span>)                  <span class="c">% 電圧だけばらつく（電流は 0.1 に固定）</span>
+</span><span class="ln">std(<span class="n">5</span> ./ I)                    <span class="c">% 電流だけばらつく（電圧は 5 に固定）</span>
+</span><span class="ln"><span class="c">% 電流の標準偏差を半分の 0.0005 A にすると</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.0005</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">std(V ./ I)
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">error_square.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/error_square.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 2乗が入るときの、ばらつきの伝わり方（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);    <span class="c">% 電圧：5 V、標準偏差 0.02 V（0.4%）</span>
+</span><span class="ln">P = V.^<span class="n">2</span> / <span class="n">50</span>;                 <span class="c">% 50 Ω での電力：約 0.5 W</span>
+</span><span class="ln">std(P)                         <span class="c">% 割合はおよそ2倍の 0.8%（0.004 W）</span>
+</span><span class="ln">V2 = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);   <span class="c">% 別に測った電圧（V とは独立）</span>
+</span><span class="ln">std(V .* V2 / <span class="n">50</span>)              <span class="c">% 同じ値の2乗とは違う（約 0.0028 W）</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">error_large_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/error_large_octave.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% 電流のばらつきが大きい（10%）ときの、抵抗のばらつき（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 28本目「誤差の伝わり方を調べる」</span>
+</span><span class="ln"><span class="n">50</span> * sqrt((<span class="n">0.02</span>/<span class="n">5</span>)^<span class="n">2</span> + (<span class="n">0.01</span>/<span class="n">0.1</span>)^<span class="n">2</span>)    <span class="c">% 式の見積もり：約 5.0 Ω</span>
+</span><span class="ln">rng(<span class="n">0</span>)
+</span><span class="ln">N = <span class="n">100000</span>;
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.02</span> * randn(N, <span class="n">1</span>);
+</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.01</span> * randn(N, <span class="n">1</span>);  <span class="c">% 電流の標準偏差を 0.01 A（10%）に</span>
+</span><span class="ln">R = V ./ I;
+</span><span class="ln">mean(R)                        <span class="c">% 50 Ω から少しずれる</span>
+</span><span class="ln">std(R)                         <span class="c">% 式の 5.0 Ω から少しずれる</span>
+</span><span class="ln">hist(R, <span class="n">50</span>)                    <span class="c">% 右に長いすそ（50 は棒の数。MATLAB なら histogram(R)）</span>
+</span><span class="ln">mean(R &gt; <span class="n">55</span>)                   <span class="c">% 55 Ω より大きくなった割合</span>
+</span><span class="ln">mean(R &lt; <span class="n">45</span>)                   <span class="c">% 45 Ω より小さくなった割合</span>
+</span></code></pre></div>
+<h3>動画の MATLAB のコードとの違い</h3>
+<ul><li>乱数の作り方が違うので、同じ <code>rng(0)</code> でも、MATLAB と GNU Octave では出る数が少し違います（動画の数は Octave の例）。</li><li>GNU Octave 11.3 には <code>histogram</code> がないので、<code>hist(R, 50)</code>（50 は棒の数）で描いています。</li><li>表示の形が少し違います（たとえば <code>std(P)</code> は、Octave では <code>3.9956e-03</code> と表示されます）。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<p>短いスクリプトを、動画の章の順に実行します（名前の <code>_octave</code> は Octave 用の印）。数は、どれも GNU Octave 11.3 での例です。</p>
+<h3>足し算と引き算のとき・乱数で確かめる</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=129" target="_blank" rel="noopener">▶ 動画の 2:09〜「足し算と引き算のとき」</a></p>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=247" target="_blank" rel="noopener">▶ 動画の 4:07〜「乱数で確かめる」</a></p>
+<p>標準偏差 0.3 cm と 0.4 cm の棒をつなげると、ばらつきは √(0.3² ＋ 0.4²) = 0.5 cm（0.7 cm ではない）。乱数では <code>std(L1 + L2)</code> が 0.5009、<code>std(L2 - L1)</code> が 0.4986 でした。引き算でも小さくなりません。</p>
+<h3>かけ算と割り算のとき・割り算を乱数で確かめる</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=394" target="_blank" rel="noopener">▶ 動画の 6:34〜「かけ算と割り算のとき」</a></p>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=486" target="_blank" rel="noopener">▶ 動画の 8:06〜「割り算を乱数で確かめる」</a></p>
+<p>式の見積もりは 0.5385 Ω。乱数では <code>mean(R)</code> が 50.004、<code>std(R)</code> が 0.5376 Ω で、50 ± 0.5385 Ω に入った割合は 0.6838（約 68%）でした。</p>
+<h3>どちらが効いているか</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=597" target="_blank" rel="noopener">▶ 動画の 9:57〜「どちらが効いているか」</a></p>
+<p>電圧だけばらつかせると 0.1998、電流だけだと 0.5001 Ω。この例では電流の分がほとんどです。電流の標準偏差を半分の 0.0005 A にすると、0.3193 Ω まで小さくなりました。</p>
+<h3>2乗が入るとき</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=681" target="_blank" rel="noopener">▶ 動画の 11:21〜「2乗が入るとき」</a></p>
+<p>同じ測定の値 V を2乗すると、ずれも同じなので打ち消し合わず、割合はおよそ2倍（0.4% → 0.8%）。<code>std(P)</code> は約 0.0040 W です。別の乱数の <code>V2</code> をかけると約 0.0028 W になり、値が違います。</p>
+<h3>ばらつきが大きいとき</h3>
+<p class="time"><a href="https://youtu.be/XlytZhBODyo?t=794" target="_blank" rel="noopener">▶ 動画の 13:14〜「ばらつきが大きいとき」</a></p>
+<p>式の見積もりは約 5.0 Ω。乱数では <code>mean(R)</code> が 50.513、<code>std(R)</code> が 5.2134 Ω で、どちらも少しずれます。ヒストグラムは右に長いすそを引きます（電流 0.09 A なら 55.6 Ω、0.11 A なら 45.5 Ω）。最後の2行は、55 Ω より大きくなった割合（0.1812）と、45 Ω より小さくなった割合（0.1321）で、上と下で違います。</p>
+<h2 id="s3">ポイント</h2>
 <ul><li>独立な（片方のずれから、もう片方のずれがわからない）測定値の足し算・引き算は、標準偏差を2乗して足して平方根。0.3 cm と 0.4 cm なら 0.5 cm（0.7 cm ではない）。引き算でも小さくなりません。</li><li>かけ算・割り算は、ばらつきの割合（標準偏差 ÷ 値）で考えます。0.4% と 1% なら約 1.08%、50 Ω で約 0.54 Ω。ばらつきが小さいときの近似です。単位の違うばらつき（0.02 V と 0.001 A）は、そのまま足せません。</li><li><code>V ./ I</code> は同じ行どうしを割ります。点のない <code>/</code> は行列の割り算です。<code>mean(abs(R - 50) &lt;= 0.5385)</code> は、50 Ω からの差が 0.5385 Ω 以下だった結果の割合です（比べる式は、満たすと 1、外れると 0）。</li><li>同じ測定の値を2乗すると、独立ではないので割合はおよそ2倍（0.4% → 0.8%、0.5 W の 0.8% で 0.004 W）。別の乱数の <code>V2</code> をかけると約 0.0028 W になり、値が違います。</li><li>電流のばらつきが 10% のように大きいと、ヒストグラムは右に長いすそを引き、今回の10万個の平均は 50 Ω から、標準偏差は近似式の値からずれます。<code>mean(R)</code> と <code>std(R)</code> は、作った10万個を要約した値です。正規分布の乱数で割ると、0 に近い電流で極端な値が出ることがあるので、実際の測定で電流が取り得る範囲を考えて乱数の作り方を決めます。</li><li>いちばん効いている測定から良くすると、結果のばらつきが小さくなります（この例では電圧を良くしても 0.54 → 0.50 Ω）。</li><li>入れるばらつきは、1回の値なら標準偏差、同じ条件で独立に測った値の平均を使うなら標準誤差（標準偏差 ÷ √回数）。測定器の仕様の ± は、何を表すか確かめて標準偏差に直します。使った値と決め方を報告に書きます。</li><li>結果は、ばらつきを1〜2桁にして、値も同じ小数の位にそろえます（例：(50.00 ± 0.54) Ω。± の後ろは標準偏差の見積もり、と書きそえる）。途中の計算では桁を残します。</li><li><code>rng(0)</code> を入れ忘れると、実行するたびに結果が少し変わって、くらべにくくなります。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../27/index.html">27本目「式を integral で積分する」</a>：前回</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：標準偏差、randn、rng、68%、ヒストグラム、標準誤差</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは、<code>histogram</code> を <code>hist</code> に書きかえると GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
+<h2 id="s5">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/ref/randn.html" target="_blank" rel="noopener">randn（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/rng.html" target="_blank" rel="noopener">rng（MATLAB ドキュメント）</a></li><li><a href="https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty" target="_blank" rel="noopener">NIST Technical Note 1297（不確かさの伝播則）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

@@ -14,18 +14,729 @@
 <p class="badge">MATLAB入門 34本目</p>
 <h1>PID制御でモーターの回転数を合わせる</h1>
 <div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
-<p class="lead">DCモーターの回転の速さを、PID制御で目標の 40 rad/s（約382 rpm）に合わせるシミュレーションです。for ループとオイラー法だけで書いていて、ツールボックスは使いません。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/hnCr8ulbPMA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="34_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">モーターの数字（抵抗・インダクタンスなど）とゲインは、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>pid_motor.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_34</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>pid_motor</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="pid_motor.m" download><code>pid_motor.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。回転の速さと電圧のグラフが出ます。</td></tr><tr><td><a href="pid_motor_target.m" download><code>pid_motor_target.m</code></a></td><td>目標を 40 → 60 → 20 rad/s に変える版</td></tr><tr><td><a href="pid_motor_load.m" download><code>pid_motor_load.m</code></a></td><td>2 秒で負荷 0.2 N·m をかける版</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（モーターの式から計算します）。</p>
-<h2 id="s2">動画の最後の形（<code>pid_motor.m</code>）</h2>
+<p class="lead">DCモーターの回転の速さを、PID制御で目標の 40 rad/s（約382 rpm）に合わせるシミュレーションです。for ループとオイラー法だけで書いた動画のコードと、ゲインの自動選びや Simulink での答え合わせまで入れた版を置いています。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/hnCr8ulbPMA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">モーターの数字（抵抗・インダクタンスなど）とゲインは、説明しやすいように選んだ例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">ポイント</a></li><li><a href="#s3">この回で使う内容をくわしく説明した回</a></li><li><a href="#s4">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="34_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の制御を関数にまとめ、くらべる・選ぶ・確かめるまで広げた版です。MATLAB R2021a 以降で動きます。Simulink は答え合わせにだけ使い、なければその部分を飛ばします。ほかのツールボックスは要りません。動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+<h3>できること</h3>
+<ul><li>P → PI → PID → 電圧の上限 → ワインドアップの対策、と1つずつ足したときの違いを表にする</li><li>立ち上がり・行き過ぎ・整定・残るずれ・負荷での落ち込みを、いつも同じ決め方で数にする</li><li>目標を途中で変える、負荷をかける、円板をつけて重くする、を設定だけで試す</li><li>測定のばらつきとモーターの重さの違いも入れて、<strong>ゲインを自動で選ぶ</strong></li><li>同じ制御を Simulink のモデル（自動で組み立てる）でも動かして、コードとモデルの答えが同じかを確かめる</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_34_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ（Simulink の起動も入れて、1〜2分かかることがあります）。</li><li>自分のモーターで使うときは、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>できた Simulink のモデルは <code>open_system(&quot;results/pid_motor_model.slx&quot;)</code> で開けます。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/simulatePid.m" download><code>simulatePid.m</code></a></td><td>PID 制御でモーターを動かす関数。目標・負荷・電圧の上限・対策・測定のばらつきを選べる</td></tr><tr><td><a href="matlab/stepMetrics.m" download><code>stepMetrics.m</code></a></td><td>応答を数にする関数（立ち上がり・行き過ぎ・整定・残るずれ・落ち込み）</td></tr><tr><td><a href="matlab/tunePid.m" download><code>tunePid.m</code></a></td><td>ゲインを自動で選ぶ関数</td></tr><tr><td><a href="matlab/buildPidModel.m" download><code>buildPidModel.m</code></a></td><td>同じ制御の Simulink のモデルを組み立てる関数</td></tr><tr><td><a href="matlab/compareWithSimulink.m" download><code>compareWithSimulink.m</code></a></td><td>コードと Simulink の答えの差を表にする関数</td></tr><tr><td><a href="matlab/plotPid.m" download><code>plotPid.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/saveRunInfo.m" download><code>saveRunInfo.m</code></a></td><td>設定・選んだゲイン・ソフトの版を JSON に残す関数</td></tr><tr><td><a href="matlab/tests/testPid.m" download><code>tests/testPid.m</code></a></td><td>自動テスト（12個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% PID制御でモーターの回転の速さを合わせ、ゲインを自動で選ぶ（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 動画の P → PI → PID → 電圧の上限 → ワインドアップ対策 を、1つの関数の設定を変えてくらべ、表にする</span>
+</span><span class="ln"><span class="c">%   2. 目標を途中で変える・負荷をかける・円板をつけて重くする</span>
+</span><span class="ln"><span class="c">%   3. 測定のばらつきと、モーターの重さの違いも考えて、ゲインを自動で選ぶ</span>
+</span><span class="ln"><span class="c">%   4. 同じ制御を Simulink のモデル（プログラムで組み立てる）でも動かし、同じ答えになるかを確かめる</span>
+</span><span class="ln"><span class="c">%   5. 表（CSV）・図（PDF と PNG）・使った設定を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。自分のモーターで使うときは「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。4 だけ Simulink を使う（なければ飛ばす）。ほかのツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.motor = struct(<span class="s">&quot;R&quot;</span>, <span class="n">1</span>, <span class="s">&quot;L&quot;</span>, <span class="n">0.05</span>, <span class="s">&quot;K&quot;</span>, <span class="n">0.1</span>, <span class="s">&quot;J&quot;</span>, <span class="n">0.01</span>, <span class="s">&quot;b&quot;</span>, <span class="n">0.01</span>);  <span class="c">% 抵抗・インダクタンス・係数・慣性モーメント・ブレーキ</span>
+</span><span class="ln hl">cfg.gains = struct(<span class="s">&quot;Kp&quot;</span>, <span class="n">10</span>, <span class="s">&quot;Ki&quot;</span>, <span class="n">50</span>, <span class="s">&quot;Kd&quot;</span>, <span class="n">0.2</span>);                       <span class="c">% 動画のゲイン</span>
+</span><span class="ln hl">cfg.target       = <span class="n">40</span>;         <span class="c">% 目標 [rad/s]（約 382 rpm）</span>
+</span><span class="ln hl">cfg.voltageLimit = <span class="n">24</span>;         <span class="c">% 電圧の上限 [V]（下限は、マイナスにした値）</span>
+</span><span class="ln hl">cfg.sampleTime   = <span class="n">1e-3</span>;       <span class="c">% 制御の間隔 [s]</span>
+</span><span class="ln hl">cfg.stopTime     = <span class="n">2</span>;          <span class="c">% 終了時間 [s]</span>
+</span><span class="ln hl">cfg.loadTorque   = <span class="n">0.2</span>;        <span class="c">% 負荷のトルク [N·m]</span>
+</span><span class="ln hl">cfg.discInertia  = <span class="n">0.02</span>;       <span class="c">% つける円板の慣性モーメント [kg·m²]</span>
+</span><span class="ln hl">cfg.noise        = <span class="n">0.2</span>;        <span class="c">% 速さを測るときのばらつき（標準偏差）[rad/s]</span>
+</span><span class="ln hl">cfg.inertiaScale = [<span class="n">0.7</span> <span class="n">1</span> <span class="n">1.5</span>];<span class="c">% ゲインを選ぶときに考える、モーターの重さの違い（倍）</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;  <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln">base = {<span class="s">&quot;SampleTime&quot;</span>, cfg.sampleTime, <span class="s">&quot;StopTime&quot;</span>, cfg.stopTime};
+</span><span class="ln">g    = cfg.gains;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 動画の順に、1つずつ足してくらべる</span>
+</span><span class="ln">Pgain  = struct(<span class="s">&quot;Kp&quot;</span>, g.Kp, <span class="s">&quot;Ki&quot;</span>, <span class="n">0</span>,    <span class="s">&quot;Kd&quot;</span>, <span class="n">0</span>);
+</span><span class="ln">PIgain = struct(<span class="s">&quot;Kp&quot;</span>, g.Kp, <span class="s">&quot;Ki&quot;</span>, g.Ki, <span class="s">&quot;Kd&quot;</span>, <span class="n">0</span>);
+</span><span class="ln">cases = {<span class="s">&quot;P（上限なし）&quot;</span>,             Pgain,  Inf,              <span class="s">&quot;none&quot;</span>
+</span><span class="ln">         <span class="s">&quot;PI（上限なし）&quot;</span>,            PIgain, Inf,              <span class="s">&quot;none&quot;</span>
+</span><span class="ln">         <span class="s">&quot;PID（上限なし）&quot;</span>,           g,      Inf,              <span class="s">&quot;none&quot;</span>
+</span><span class="ln">         <span class="s">&quot;PID・上限あり・対策なし&quot;</span>,   g,      cfg.voltageLimit, <span class="s">&quot;none&quot;</span>
+</span><span class="ln">         <span class="s">&quot;PID・上限あり・対策あり&quot;</span>,   g,      cfg.voltageLimit, <span class="s">&quot;conditional&quot;</span>};
+</span><span class="ln">n = height(cases);
+</span><span class="ln">runs = cell(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    runs{k} = simulatePid(cfg.motor, cases{k, <span class="n">2</span>}, base{:}, Reference=cfg.target, ...
+</span><span class="ln">        VoltageLimit=cases{k, <span class="n">3</span>}, AntiWindup=cases{k, <span class="n">4</span>}, MotorStep=<span class="s">&quot;euler&quot;</span>);
+</span><span class="ln">    row = struct2table(stepMetrics(runs{k}.t, runs{k}.w, cfg.target));
+</span><span class="ln">    row.maxVoltage_V = max(abs(runs{k}.V));
+</span><span class="ln">    <span class="k">if</span> k == <span class="n">1</span>, metricTable = row; <span class="k">else</span>, metricTable = [metricTable; row]; <span class="k">end</span> <span class="c">%#ok&lt;AGROW&gt;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">metricTable = addvars(metricTable, string(cases(:, <span class="n">1</span>)), Before=<span class="n">1</span>, NewVariableNames=<span class="s">&quot;case&quot;</span>);
+</span><span class="ln">disp(metricTable)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 目標の変化・負荷・重い円板</span>
+</span><span class="ln">limit   = {<span class="s">&quot;VoltageLimit&quot;</span>, cfg.voltageLimit, <span class="s">&quot;AntiWindup&quot;</span>, <span class="s">&quot;clamping&quot;</span>};
+</span><span class="ln">moving  = simulatePid(cfg.motor, g, limit{:}, Reference=[<span class="n">0</span> <span class="n">40</span>; <span class="n">1</span> <span class="n">60</span>; <span class="n">2</span> <span class="n">20</span>], StopTime=<span class="n">3</span>, SampleTime=cfg.sampleTime);
+</span><span class="ln">loaded  = simulatePid(cfg.motor, g, limit{:}, Reference=cfg.target, Load=[<span class="n">0</span> <span class="n">0</span>; <span class="n">2</span> cfg.loadTorque], StopTime=<span class="n">4</span>, SampleTime=cfg.sampleTime);
+</span><span class="ln">heavy   = cfg.motor;
+</span><span class="ln">heavy.J = cfg.motor.J + cfg.discInertia;
+</span><span class="ln">disc    = simulatePid(heavy, g, limit{:}, base{:}, Reference=cfg.target);
+</span><span class="ln">loadM   = stepMetrics(loaded.t, loaded.w, cfg.target, LoadTime=<span class="n">2</span>);
+</span><span class="ln">discM   = stepMetrics(disc.t, disc.w, cfg.target);
+</span><span class="ln">fprintf(<span class="s">&quot;負荷 %.1f N·m：いちばん下がった所 %.2f rad/s（%.2f%%）\n&quot;</span>, cfg.loadTorque, cfg.target*(<span class="n">1</span> - loadM.drop/<span class="n">100</span>), loadM.drop)
+</span><span class="ln">fprintf(<span class="s">&quot;円板つき（J = %.2f）：90%% に届くまでが %.2f 秒、行き過ぎ %.2f%%\n\n&quot;</span>, heavy.J, discM.rise, discM.overshoot)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% ゲインを自動で選ぶ（測定のばらつきと、重さの違いも入れる）</span>
+</span><span class="ln">rng(<span class="n">0</span>, <span class="s">&quot;twister&quot;</span>)                          <span class="c">% 測定のばらつきの乱数。毎回同じにする</span>
+</span><span class="ln">[tuned, costTable, converged] = tunePid(cfg.motor, g, Target=cfg.target, VoltageLimit=cfg.voltageLimit, ...
+</span><span class="ln">    SampleTime=cfg.sampleTime, Load=cfg.loadTorque, Noise=cfg.noise, InertiaScale=cfg.inertiaScale);
+</span><span class="ln">fprintf(<span class="s">&quot;選ばれたゲイン：Kp = %.3g、Ki = %.3g、Kd = %.3g\n&quot;</span>, tuned.Kp, tuned.Ki, tuned.Kd)
+</span><span class="ln"><span class="k">if</span> ~converged, disp(<span class="s">&quot;（回数の上限で止まったので、まだよくなるかもしれません）&quot;</span>), <span class="k">end</span>
+</span><span class="ln">disp(costTable)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% Simulink のモデルと同じ答えになるか</span>
+</span><span class="ln"><span class="k">if</span> ~isempty(ver(<span class="s">&quot;simulink&quot;</span>)) &amp;&amp; license(<span class="s">&quot;test&quot;</span>, <span class="s">&quot;SIMULINK&quot;</span>)
+</span><span class="ln">    <span class="k">if</span> ~isfolder(cfg.resultFolder), mkdir(cfg.resultFolder), <span class="k">end</span>
+</span><span class="ln">    buildPidModel(<span class="s">&quot;pid_motor_model&quot;</span>, Folder=cfg.resultFolder);
+</span><span class="ln">    checkTable = compareWithSimulink(<span class="s">&quot;pid_motor_model&quot;</span>, cfg.motor, g, cfg.sampleTime, cfg.voltageLimit);
+</span><span class="ln">    print(<span class="s">&quot;-spid_motor_model&quot;</span>, <span class="s">&quot;-dpng&quot;</span>, <span class="s">&quot;-r200&quot;</span>, fullfile(cfg.resultFolder, <span class="s">&quot;model_pid.png&quot;</span>))   <span class="c">% モデルの図</span>
+</span><span class="ln">    close_system(<span class="s">&quot;pid_motor_model&quot;</span>, <span class="n">0</span>)
+</span><span class="ln">    disp(checkTable)
+</span><span class="ln">    writetable(checkTable, fullfile(cfg.resultFolder, <span class="s">&quot;simulink_check.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    disp(<span class="s">&quot;Simulink がないので、モデルとの比較を飛ばしました。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図・表・設定を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder), mkdir(cfg.resultFolder), <span class="k">end</span>
+</span><span class="ln">noisy = [{<span class="s">&quot;Reference&quot;</span>, cfg.target, <span class="s">&quot;Load&quot;</span>, [<span class="n">0</span> <span class="n">0</span>; <span class="n">1</span> cfg.loadTorque], <span class="s">&quot;Noise&quot;</span>, cfg.noise}, base, limit];
+</span><span class="ln">rng(<span class="n">1</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">byHand = simulatePid(cfg.motor, g, noisy{:});
+</span><span class="ln">rng(<span class="n">1</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">byCode = simulatePid(cfg.motor, tuned, noisy{:}, DerivativeFilter=<span class="n">5e-3</span>);
+</span><span class="ln">fig = plotPid(runs(<span class="n">3</span>:<span class="n">5</span>), string(cases(<span class="n">3</span>:<span class="n">5</span>, <span class="n">1</span>)), {byHand; byCode}, [<span class="s">&quot;動画のゲイン&quot;</span> <span class="s">&quot;自動で選んだゲイン&quot;</span>], cfg.target);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;pid.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;pid.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">writetable(metricTable, fullfile(cfg.resultFolder, <span class="s">&quot;metrics.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(costTable,   fullfile(cfg.resultFolder, <span class="s">&quot;tuning.csv&quot;</span>),  Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(moving,      fullfile(cfg.resultFolder, <span class="s">&quot;moving_target.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">saveRunInfo(fullfile(cfg.resultFolder, <span class="s">&quot;run_info.json&quot;</span>), cfg, tuned)
+</span><span class="ln">fprintf(<span class="s">&quot;表・図・設定を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">1つずつ足したとき（表示は簡略化しています）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">                          rise [s]   overshoot [<span class="c">%]   settling [s]   finalError [rad/s]   maxVoltage [V]</span>
+</span><span class="ln">P（上限なし）                <span class="n">0.028</span>         <span class="n">47.8</span>           <span class="n">0.739</span>            <span class="n">0.78</span>               <span class="n">400</span>
+</span><span class="ln">PI（上限なし）               <span class="n">0.026</span>         <span class="n">63.3</span>           <span class="n">0.524</span>            <span class="n">0.00</span>               <span class="n">404</span>
+</span><span class="ln">PID（上限なし）              <span class="n">0.039</span>         <span class="n">18.3</span>           <span class="n">0.393</span>            <span class="n">0.00</span>               <span class="n">402</span>
+</span><span class="ln">PID・上限あり・対策なし      <span class="n">0.175</span>         <span class="n">49.8</span>           <span class="n">0.955</span>            <span class="n">0.00</span>                <span class="n">24</span>
+</span><span class="ln">PID・上限あり・対策あり      <span class="n">0.175</span>          <span class="n">0.5</span>           <span class="n">0.251</span>            <span class="n">0.00</span>                <span class="n">24</span>
+</span></code></pre></div>
+<ul><li>動画と同じオイラー法（1 ms）で計算しています。最大の速さは、PI が 65.3、電圧の上限なしの PID が 47.3、上限あり・対策なしが 59.9、対策ありが 40.2 rad/s で、動画と同じです。</li><li>負荷 0.2 N·m をかけると 39.7 rad/s まで下がって戻ります。円板をつけると、90%に届くまでが 0.48 秒に延びます。</li></ul>
+<h3>ゲインの自動選び</h3>
+<p>「目標までのずれ」「行き過ぎ」「電圧の細かいゆれ」「負荷をかけたあとのずれ」を1つの点数にして、<code>fminsearch</code> でいちばん小さくなるゲインを探します。モーターの重さが 0.7 倍・1.5 倍のときも、いっしょに点数に入れます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">手で決めたゲインと、自動で選んだゲイン（表示は簡略化しています）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">gains     Kp      Ki      Kd    tracking   overshoot   voltageMotion   total
+</span><span class="ln">初め     <span class="n">10</span>      <span class="n">50</span>      <span class="n">0.2</span>      <span class="n">2.42</span>        <span class="n">0.13</span>         <span class="n">17.16</span>        <span class="n">19.71</span>
+</span><span class="ln">選んだ    <span class="n">2.13</span>   <span class="n">12.2</span>    <span class="n">0</span>        <span class="n">3.35</span>        <span class="n">1.41</span>          <span class="n">0.84</span>         <span class="n">5.61</span>
+</span></code></pre></div>
+<ul><li>動画のゲインは、速さの測定にばらつき（標準偏差 0.2 rad/s）があると、電圧が1回の制御（1 ms）ごとに平均で約 8 V も動きます。選んだゲインでは約 0.4 V です。D はばらつきを大きくするので、この点数のつけ方では <code>Kd</code> は 0 が選ばれました。</li><li>点数のつけ方を変えると、選ばれるゲインも変わります。<code>tunePid</code> の <code>Weights</code> で、行き過ぎを嫌うか、電圧のゆれを嫌うかを決めてください。点数のつけ方と重みは、論文やレポートにも書きます。</li></ul>
+<h3>Simulink との答え合わせ</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">コードと Simulink の差（表示は簡略化しています）</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln"><span class="k">case</span>                       solver   wMax [rad/s]   速さの差の最大   電圧の差の最大
+</span><span class="ln">動画と同じ（オイラー法）    ode1        <span class="n">40.20</span>          <span class="n">2.8e-14</span>          <span class="n">1.7e-12</span>
+</span><span class="ln">細かく解く                  ode45       <span class="n">40.18</span>          <span class="n">3.8e-12</span>          <span class="n">2.2e-11</span>
+</span><span class="ln">目標 <span class="n">40</span>→<span class="n">60</span>→<span class="n">20</span>              ode45       <span class="n">60.28</span>          <span class="n">5.6e-12</span>          <span class="n">3.8e-11</span>
+</span><span class="ln"><span class="n">2</span> 秒で負荷 <span class="n">0.2</span> N·m          ode45       <span class="n">40.18</span>          <span class="n">3.8e-12</span>          <span class="n">2.2e-11</span>
+</span></code></pre></div>
+<p>Simulink の計算のしかたをオイラー法（<code>ode1</code>、1 ms）にすると、動画のコードと同じ答えになります。ワインドアップの対策は、PID Controller ブロックの <code>clamping</code>（張りつきを深める向きの積分だけを止める）です。動画の「制限した回は足さない」形とは決まりが少し違いますが、この条件では結果がほとんど同じになりました。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">simulatePid.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/simulatePid.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/matlab/simulatePid.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> data = simulatePid(motor, gains, options)
+</span><span class="ln"><span class="c">%SIMULATEPID 電圧の上限つきの PID制御で、DCモーターを回す</span>
+</span><span class="ln"><span class="c">%   data = simulatePid(motor, gains, Reference=40) は、時刻ごとの表</span>
+</span><span class="ln"><span class="c">%   （t [s]・r 目標・w 速さ [rad/s]・V 電圧 [V]・i 電流 [A]・load 負荷 [N·m]）を返す。</span>
+</span><span class="ln"><span class="c">%     motor は R・L・K・J・b、gains は Kp・Ki・Kd を入れた構造体。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   名前つきの設定（省くと、かっこの中の値）</span>
+</span><span class="ln"><span class="c">%     Reference, Load   目標（40）と負荷（0）。[時刻 値; 時刻 値; …] で途中から変えられる</span>
+</span><span class="ln"><span class="c">%     StopTime (2), SampleTime (1e-3)   終了時間と、制御の間隔 [s]</span>
+</span><span class="ln"><span class="c">%     VoltageLimit (24)   電圧の上限 [V]。Inf で上限なし</span>
+</span><span class="ln"><span class="c">%     AntiWindup (&quot;clamping&quot;)   積分のためすぎの対策</span>
+</span><span class="ln"><span class="c">%        &quot;none&quot;         何もしない</span>
+</span><span class="ln"><span class="c">%        &quot;conditional&quot;  電圧を切った回は、積分を足さない（動画の方法）</span>
+</span><span class="ln"><span class="c">%        &quot;clamping&quot;     切っていて、さらに外へ向かう分だけ足さない（Simulink の clamping と同じ考え方）</span>
+</span><span class="ln"><span class="c">%     DerivativeOn (&quot;error&quot;)   &quot;measurement&quot; にすると、目標を変えた瞬間に D がはねない</span>
+</span><span class="ln"><span class="c">%     DerivativeFilter (0)     微分をなめらかにする時定数 [s]</span>
+</span><span class="ln"><span class="c">%     Noise (0)                速さを測るときのばらつき（標準偏差）[rad/s]。乱数は rng で決める</span>
+</span><span class="ln"><span class="c">%     MotorStep (&quot;exact&quot;)      間隔の間のモーターの動き。&quot;euler&quot; は動画と同じ、粗い進め方</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    motor (<span class="n">1</span>,<span class="n">1</span>) struct {mustHaveFields(motor, [<span class="s">&quot;R&quot;</span> <span class="s">&quot;L&quot;</span> <span class="s">&quot;K&quot;</span> <span class="s">&quot;J&quot;</span> <span class="s">&quot;b&quot;</span>])}
+</span><span class="ln">    gains (<span class="n">1</span>,<span class="n">1</span>) struct {mustHaveFields(gains, [<span class="s">&quot;Kp&quot;</span> <span class="s">&quot;Ki&quot;</span> <span class="s">&quot;Kd&quot;</span>])}
+</span><span class="ln">    options.Reference double {mustBeScalarOrSteps} = <span class="n">40</span>
+</span><span class="ln">    options.Load double {mustBeScalarOrSteps} = <span class="n">0</span>
+</span><span class="ln">    options.StopTime (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite} = <span class="n">2</span>
+</span><span class="ln">    options.SampleTime (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite} = <span class="n">1e-3</span>
+</span><span class="ln">    options.VoltageLimit (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">24</span>
+</span><span class="ln">    options.AntiWindup (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.AntiWindup, [<span class="s">&quot;none&quot;</span> <span class="s">&quot;conditional&quot;</span> <span class="s">&quot;clamping&quot;</span>])} = <span class="s">&quot;clamping&quot;</span>
+</span><span class="ln">    options.DerivativeOn (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.DerivativeOn, [<span class="s">&quot;error&quot;</span> <span class="s">&quot;measurement&quot;</span>])} = <span class="s">&quot;error&quot;</span>
+</span><span class="ln">    options.DerivativeFilter (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln">    options.Noise (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln">    options.MotorStep (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(options.MotorStep, [<span class="s">&quot;exact&quot;</span> <span class="s">&quot;euler&quot;</span>])} = <span class="s">&quot;exact&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">dt = options.SampleTime;
+</span><span class="ln">n  = round(options.StopTime/dt);
+</span><span class="ln">t  = (<span class="n">0</span>:n)&#x27;*dt;
+</span><span class="ln">r  = stepSignal(options.Reference, t);
+</span><span class="ln">TL = stepSignal(options.Load, t);
+</span><span class="ln">noise = options.Noise*randn(n+<span class="n">1</span>, <span class="n">1</span>);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% モーター：x = [電流; 速さ]、次の x = Ad*x + Bd*[電圧; 負荷]</span>
+</span><span class="ln">A = [-motor.R/motor.L, -motor.K/motor.L; motor.K/motor.J, -motor.b/motor.J];
+</span><span class="ln">B = [<span class="n">1</span>/motor.L, <span class="n">0</span>; <span class="n">0</span>, -<span class="n">1</span>/motor.J];
+</span><span class="ln"><span class="k">if</span> options.MotorStep == <span class="s">&quot;euler&quot;</span>
+</span><span class="ln">    Ad = eye(<span class="n">2</span>) + A*dt;
+</span><span class="ln">    Bd = B*dt;
+</span><span class="ln"><span class="k">else</span>                                   <span class="c">% 間隔の間、電圧と負荷が一定なら、式どおりに進められる</span>
+</span><span class="ln">    M  = expm([A, B; zeros(<span class="n">2</span>, <span class="n">4</span>)]*dt);
+</span><span class="ln">    Ad = M(<span class="n">1</span>:<span class="n">2</span>, <span class="n">1</span>:<span class="n">2</span>);
+</span><span class="ln">    Bd = M(<span class="n">1</span>:<span class="n">2</span>, <span class="n">3</span>:<span class="n">4</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">Kp = gains.Kp;  Ki = gains.Ki;  Kd = gains.Kd;
+</span><span class="ln">Vmax = options.VoltageLimit;
+</span><span class="ln">stopAlways  = options.AntiWindup == <span class="s">&quot;conditional&quot;</span>;
+</span><span class="ln">stopOutward = options.AntiWindup == <span class="s">&quot;clamping&quot;</span>;
+</span><span class="ln">onError     = options.DerivativeOn == <span class="s">&quot;error&quot;</span>;
+</span><span class="ln">tf          = options.DerivativeFilter;
+</span><span class="ln"> 
+</span><span class="ln">[V, i, w] = deal(zeros(n+<span class="n">1</span>, <span class="n">1</span>));
+</span><span class="ln">x    = [<span class="n">0</span>; <span class="n">0</span>];
+</span><span class="ln">esum = <span class="n">0</span>;                              <span class="c">% ずれの積み重ね</span>
+</span><span class="ln">D    = <span class="n">0</span>;                              <span class="c">% 微分の項</span>
+</span><span class="ln">previous = [];                         <span class="c">% 前の回の値（最初の回は、差を 0 にする）</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n+<span class="n">1</span>
+</span><span class="ln">    i(k) = x(<span class="n">1</span>);
+</span><span class="ln">    w(k) = x(<span class="n">2</span>);
+</span><span class="ln">    y = w(k) + noise(k);               <span class="c">% 測った速さ</span>
+</span><span class="ln">    e = r(k) - y;
+</span><span class="ln">    <span class="k">if</span> onError, source = e; <span class="k">else</span>, source = -y; <span class="k">end</span>
+</span><span class="ln">    <span class="k">if</span> isempty(previous), previous = source; <span class="k">end</span>
+</span><span class="ln">    D = (tf*D + Kd*(source - previous))/(tf + dt);
+</span><span class="ln">    previous = source;
+</span><span class="ln"> 
+</span><span class="ln">    wanted = Kp*e + Ki*esum + D;       <span class="c">% ほしい電圧</span>
+</span><span class="ln">    V(k) = min(max(wanted, -Vmax), Vmax);
+</span><span class="ln">    cut = wanted ~= V(k);
+</span><span class="ln">    <span class="k">if</span> ~(cut &amp;&amp; (stopAlways || (stopOutward &amp;&amp; (wanted - V(k))*Ki*e &gt; <span class="n">0</span>)))
+</span><span class="ln">        esum = esum + e*dt;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    x = Ad*x + Bd*[V(k); TL(k)];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">data = table(t, r, w, V, i, TL, VariableNames=[<span class="s">&quot;t&quot;</span> <span class="s">&quot;r&quot;</span> <span class="s">&quot;w&quot;</span> <span class="s">&quot;V&quot;</span> <span class="s">&quot;i&quot;</span> <span class="s">&quot;load&quot;</span>]);
+</span><span class="ln">data.Properties.VariableUnits = [<span class="s">&quot;s&quot;</span> <span class="s">&quot;rad/s&quot;</span> <span class="s">&quot;rad/s&quot;</span> <span class="s">&quot;V&quot;</span> <span class="s">&quot;A&quot;</span> <span class="s">&quot;N*m&quot;</span>];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> y = stepSignal(steps, t)
+</span><span class="ln"><span class="c">% 数1つなら一定、[時刻 値; …] なら、その時刻から値を変える</span>
+</span><span class="ln"><span class="k">if</span> isscalar(steps)
+</span><span class="ln">    y = repmat(steps, size(t));
+</span><span class="ln">    <span class="k">return</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">y = zeros(size(t));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:height(steps)
+</span><span class="ln">    y(t &gt;= steps(k, <span class="n">1</span>) - <span class="n">1e-9</span>) = steps(k, <span class="n">2</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustHaveFields(s, names)
+</span><span class="ln">lost = setdiff(names, string(fieldnames(s)));
+</span><span class="ln"><span class="k">if</span> ~isempty(lost)
+</span><span class="ln">    error(<span class="s">&quot;simulatePid:missingField&quot;</span>, <span class="s">&quot;構造体に %s がありません。&quot;</span>, join(lost, <span class="s">&quot;・&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeScalarOrSteps(v)
+</span><span class="ln"><span class="k">if</span> isscalar(v) &amp;&amp; isfinite(v), <span class="k">return</span>, <span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> size(v, <span class="n">2</span>) ~= <span class="n">2</span> || any(~isfinite(v), <span class="s">&quot;all&quot;</span>) || any(diff(v(:, <span class="n">1</span>)) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;simulatePid:badSteps&quot;</span>, <span class="s">&quot;数1つか、[時刻 値; 時刻 値; …]（時刻は増えていく順）で書いてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">stepMetrics.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/stepMetrics.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/matlab/stepMetrics.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> m = stepMetrics(t, y, target, options)
+</span><span class="ln"><span class="c">%STEPMETRICS 目標を 0 から target に変えたときの応答を、いつも同じ決め方で数にする</span>
+</span><span class="ln"><span class="c">%   m = stepMetrics(t, y, 40) は、次の値の入った構造体を返す。</span>
+</span><span class="ln"><span class="c">%     rise        立ち上がり時間：目標の 10% から 90% まで [s]</span>
+</span><span class="ln"><span class="c">%     overshoot   行き過ぎ：目標を超えた分 [%]</span>
+</span><span class="ln"><span class="c">%     settling    整定時間：±Band に入って、もう出なくなるまで [s]</span>
+</span><span class="ln"><span class="c">%     finalError  最後（区間の終わり 5%）の平均のずれ [target と同じ単位]</span>
+</span><span class="ln"><span class="c">%     drop        負荷をかけたあとの落ち込み [%]（LoadTime を渡したとき）</span>
+</span><span class="ln"><span class="c">%     recovery    負荷をかけてから ±Band に戻るまで [s]</span>
+</span><span class="ln"><span class="c">%   届かない・戻らないときは NaN。StartTime は目標を変えた時刻、Band は 0.02（±2%）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    target (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    options.StartTime (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">0</span>
+</span><span class="ln">    options.LoadTime (<span class="n">1</span>,<span class="n">1</span>) double = NaN
+</span><span class="ln">    options.Band (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(options.Band, <span class="n">1</span>)} = <span class="n">0.02</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(t) ~= numel(y)
+</span><span class="ln">    error(<span class="s">&quot;stepMetrics:sizeMismatch&quot;</span>, <span class="s">&quot;時刻と値の数が違います（%d と %d）。&quot;</span>, numel(t), numel(y))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">loadTime = options.LoadTime;
+</span><span class="ln"><span class="k">if</span> isnan(loadTime), loadTime = Inf; <span class="k">end</span>
+</span><span class="ln">first  = t &gt;= options.StartTime &amp; t &lt; loadTime;
+</span><span class="ln">tt = t(first) - options.StartTime;
+</span><span class="ln">yy = y(first);
+</span><span class="ln"> 
+</span><span class="ln">k10 = find(yy &gt;= <span class="n">0.1</span>*target, <span class="n">1</span>);
+</span><span class="ln">k90 = find(yy &gt;= <span class="n">0.9</span>*target, <span class="n">1</span>);
+</span><span class="ln">m.rise = NaN;
+</span><span class="ln"><span class="k">if</span> ~isempty(k90)
+</span><span class="ln">    m.rise = tt(k90) - tt(k10);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">m.overshoot  = max(<span class="n">0</span>, max(yy)/target - <span class="n">1</span>)*<span class="n">100</span>;
+</span><span class="ln">m.settling   = lastOutside(tt, yy, target, options.Band);
+</span><span class="ln">tail = tt &gt;= tt(<span class="k">end</span>) - <span class="n">0.05</span>*(tt(<span class="k">end</span>) - tt(<span class="n">1</span>));
+</span><span class="ln">m.finalError = target - mean(yy(tail));
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> isfinite(loadTime)
+</span><span class="ln">    after = t &gt;= loadTime;
+</span><span class="ln">    m.drop     = max(<span class="n">0</span>, <span class="n">1</span> - min(y(after))/target)*<span class="n">100</span>;
+</span><span class="ln">    m.recovery = lastOutside(t(after) - loadTime, y(after), target, options.Band);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> time = lastOutside(t, y, target, band)
+</span><span class="ln"><span class="c">% 最後に帯の外にいた点の、次の点の時刻</span>
+</span><span class="ln">k = find(abs(y - target) &gt; band*target, <span class="n">1</span>, <span class="s">&quot;last&quot;</span>);
+</span><span class="ln"><span class="k">if</span> isempty(k)
+</span><span class="ln">    time = <span class="n">0</span>;
+</span><span class="ln"><span class="k">elseif</span> k == numel(t)
+</span><span class="ln">    time = NaN;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    time = t(k+<span class="n">1</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">tunePid.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/tunePid.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/matlab/tunePid.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> [best, summary, converged] = tunePid(motor, start, options)
+</span><span class="ln"><span class="c">%TUNEPID 目的の式がいちばん小さくなる PID のゲインを探す</span>
+</span><span class="ln"><span class="c">%   [best, summary] = tunePid(motor, start) は、start のゲインとその 1/10 から始めて探す。</span>
+</span><span class="ln"><span class="c">%   summary は、初めのゲインと選んだゲインの点数の内わけ。</span>
+</span><span class="ln"><span class="c">%   converged は、探し終わったかどうか（回数の上限で止まったら false）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   目的の式は、次の3つを「このくらいなら 1 点」の大きさで割って足したもの。</span>
+</span><span class="ln"><span class="c">%     追いつき    目標を変えたあとと、負荷をかけたあとの、時間の重みつきのずれ</span>
+</span><span class="ln"><span class="c">%     行き過ぎ    目標を超えた分</span>
+</span><span class="ln"><span class="c">%     電圧の動き  1回の制御で電圧が動く量の平均</span>
+</span><span class="ln"><span class="c">%   3つ目を入れないと、測ったばらつきで電圧がはげしくゆれる、大きすぎるゲインが選ばれる。</span>
+</span><span class="ln"><span class="c">%   モーターの重さを InertiaScale 倍にした場合も計算して、平均の点数で選ぶ。</span>
+</span><span class="ln"><span class="c">%   重みを変えると答えも変わる。どの重みで選んだかを、必ず記録しておく。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    motor (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    start (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    options.Target (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">40</span>
+</span><span class="ln">    options.VoltageLimit (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">24</span>
+</span><span class="ln">    options.SampleTime (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">1e-3</span>
+</span><span class="ln">    options.Load (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">0.2</span>
+</span><span class="ln">    options.Noise (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0.2</span>
+</span><span class="ln">    options.InertiaScale (<span class="n">1</span>,:) double {mustBePositive} = [<span class="n">0.7</span> <span class="n">1</span> <span class="n">1.5</span>]
+</span><span class="ln">    options.Weights (<span class="n">1</span>,<span class="n">3</span>) double {mustBeNonnegative} = [<span class="n">1</span> <span class="n">1</span> <span class="n">1</span>]   <span class="c">% 追いつき・行き過ぎ・電圧の動き</span>
+</span><span class="ln">    options.MaxEvaluations (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive} = <span class="n">300</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">saved = rng;                                  <span class="c">% 毎回同じばらつきでくらべるため、乱数の状態を戻しながら使う</span>
+</span><span class="ln">restore = onCleanup(@() rng(saved));
+</span><span class="ln">asGains = @(q) struct(<span class="s">&quot;Kp&quot;</span>, <span class="n">10</span>^q(<span class="n">1</span>), <span class="s">&quot;Ki&quot;</span>, <span class="n">10</span>^q(<span class="n">2</span>), <span class="s">&quot;Kd&quot;</span>, <span class="n">10</span>^q(<span class="n">3</span>)*(q(<span class="n">3</span>) &gt; -<span class="n">3</span>));   <span class="c">% けたで探す。Kd は 0.001 以下なら 0</span>
+</span><span class="ln">cost = @(q) score(asGains(q), motor, options, saved);
+</span><span class="ln">setup = optimset(TolX=<span class="n">1e-2</span>, TolFun=<span class="n">1e-3</span>, MaxFunEvals=options.MaxEvaluations, Display=<span class="s">&quot;off&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">q0 = log10(max([start.Kp start.Ki start.Kd], <span class="n">1e-4</span>));
+</span><span class="ln">bestCost = Inf;
+</span><span class="ln"><span class="k">for</span> shift = [<span class="n">0</span> -<span class="n">1</span>]                            <span class="c">% 初めの値を2通り（たまたまの答えを避ける）</span>
+</span><span class="ln">    [q, value, flag] = fminsearch(cost, q0 + shift, setup);
+</span><span class="ln">    <span class="k">if</span> value &lt; bestCost
+</span><span class="ln">        bestCost = value;
+</span><span class="ln">        best = asGains(q);
+</span><span class="ln">        converged = flag == <span class="n">1</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">[totals, parts] = deal(zeros(<span class="n">2</span>, <span class="n">1</span>), zeros(<span class="n">2</span>, <span class="n">3</span>));
+</span><span class="ln">[totals(<span class="n">1</span>), parts(<span class="n">1</span>, :)] = score(start, motor, options, saved);
+</span><span class="ln">[totals(<span class="n">2</span>), parts(<span class="n">2</span>, :)] = score(best,  motor, options, saved);
+</span><span class="ln">summary = table([<span class="s">&quot;初め&quot;</span>; <span class="s">&quot;選んだ&quot;</span>], [start.Kp; best.Kp], [start.Ki; best.Ki], [start.Kd; best.Kd], ...
+</span><span class="ln">    parts(:, <span class="n">1</span>), parts(:, <span class="n">2</span>), parts(:, <span class="n">3</span>), totals, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;gains&quot;</span> <span class="s">&quot;Kp&quot;</span> <span class="s">&quot;Ki&quot;</span> <span class="s">&quot;Kd&quot;</span> <span class="s">&quot;tracking&quot;</span> <span class="s">&quot;overshoot&quot;</span> <span class="s">&quot;voltageMotion&quot;</span> <span class="s">&quot;total&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> [total, parts] = score(gains, motor, o, seed)
+</span><span class="ln"><span class="c">% 1点の大きさ：ずれ 0.01 s²（負荷のあとは 0.0005 s²）、行き過ぎ 2%、電圧の動き 上限の 2%</span>
+</span><span class="ln">loadTime = <span class="n">0.8</span>;
+</span><span class="ln">parts = zeros(<span class="n">1</span>, <span class="n">3</span>);
+</span><span class="ln"><span class="k">for</span> scale = o.InertiaScale
+</span><span class="ln">    m = motor;
+</span><span class="ln">    m.J = motor.J*scale;
+</span><span class="ln">    rng(seed)
+</span><span class="ln">    d = simulatePid(m, gains, Reference=o.Target, Load=[<span class="n">0</span> <span class="n">0</span>; loadTime o.Load], StopTime=<span class="n">2</span>*loadTime, ...
+</span><span class="ln">        SampleTime=o.SampleTime, VoltageLimit=o.VoltageLimit, Noise=o.Noise, DerivativeFilter=<span class="n">5e-3</span>);
+</span><span class="ln">    gap    = abs(d.r - d.w)/o.Target;
+</span><span class="ln">    before = d.t &lt; loadTime;
+</span><span class="ln">    after  = ~before;
+</span><span class="ln">    track  = sum(d.t(before).*gap(before))*o.SampleTime/<span class="n">0.01</span> ...
+</span><span class="ln">           + sum((d.t(after) - loadTime).*gap(after))*o.SampleTime/<span class="n">0.0005</span>;
+</span><span class="ln">    over   = max(<span class="n">0</span>, max(d.w)/o.Target - <span class="n">1</span>)/<span class="n">0.02</span>;
+</span><span class="ln">    motion = mean(abs(diff(d.V)))/o.VoltageLimit/<span class="n">0.02</span>;
+</span><span class="ln">    parts  = parts + [track over motion].*o.Weights/numel(o.InertiaScale);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">total = sum(parts);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">buildPidModel.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/buildPidModel.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/matlab/buildPidModel.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> file = buildPidModel(name, options)
+</span><span class="ln"><span class="c">%BUILDPIDMODEL PID制御とモーターの Simulink モデルを、プログラムで組み立てて保存する</span>
+</span><span class="ln"><span class="c">%   file = buildPidModel(&quot;pid_motor_model&quot;) は、次の形のモデルを results に保存する。</span>
+</span><span class="ln"><span class="c">%       目標 → 引き算 → Discrete PID Controller（上限つき）→ モーター → 速さ</span>
+</span><span class="ln"><span class="c">%       速さ → Zero-Order Hold（dt ごとに測る）→ 引き算へ戻す</span>
+</span><span class="ln"><span class="c">%   数は変数（R・L・K・J・b・Kp・Ki・Kd・Vmax・dt・ref・load_t）で書いてあり、</span>
+</span><span class="ln"><span class="c">%   動かすときに compareWithSimulink が渡す。モデルは読み込んだままにする。</span>
+</span><span class="ln"><span class="c">%   保存していない変更のある同じ名前のモデルが開いているときは、エラーにする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    name (<span class="n">1</span>,<span class="n">1</span>) string {mustBeValidVariableName}
+</span><span class="ln">    options.Folder (<span class="n">1</span>,<span class="n">1</span>) string {mustBeFolder} = <span class="s">&quot;results&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">file = fullfile(options.Folder, name + <span class="s">&quot;.slx&quot;</span>);
+</span><span class="ln">prepareName(name, file)
+</span><span class="ln">new_system(name, <span class="s">&quot;Model&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- モーター（サブシステム）：電圧と負荷を入れると、速さが出る ----</span>
+</span><span class="ln">motor = name + <span class="s">&quot;/Motor&quot;</span>;
+</span><span class="ln">add_block(<span class="s">&quot;simulink/Ports &amp; Subsystems/Subsystem&quot;</span>, motor)
+</span><span class="ln">delete_line(motor, <span class="s">&quot;In1/1&quot;</span>, <span class="s">&quot;Out1/1&quot;</span>)
+</span><span class="ln">set_param(motor + <span class="s">&quot;/In1&quot;</span>,  <span class="s">&quot;Name&quot;</span>, <span class="s">&quot;V&quot;</span>)
+</span><span class="ln">set_param(motor + <span class="s">&quot;/Out1&quot;</span>, <span class="s">&quot;Name&quot;</span>, <span class="s">&quot;w&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Sources/In1&quot;</span>,               <span class="s">&quot;load&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Math Operations/Sum&quot;</span>,       <span class="s">&quot;Voltage sum&quot;</span>, <span class="s">&quot;Inputs&quot;</span>, <span class="s">&quot;+--&quot;</span>, <span class="s">&quot;IconShape&quot;</span>, <span class="s">&quot;rectangular&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Math Operations/Gain&quot;</span>,      <span class="s">&quot;1 over L&quot;</span>,    <span class="s">&quot;Gain&quot;</span>, <span class="s">&quot;1/L&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Continuous/Integrator&quot;</span>,     <span class="s">&quot;Current&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Math Operations/Gain&quot;</span>,      <span class="s">&quot;Torque&quot;</span>,      <span class="s">&quot;Gain&quot;</span>, <span class="s">&quot;K&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Math Operations/Sum&quot;</span>,       <span class="s">&quot;Torque sum&quot;</span>,  <span class="s">&quot;Inputs&quot;</span>, <span class="s">&quot;+--&quot;</span>, <span class="s">&quot;IconShape&quot;</span>, <span class="s">&quot;rectangular&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Math Operations/Gain&quot;</span>,      <span class="s">&quot;1 over J&quot;</span>,    <span class="s">&quot;Gain&quot;</span>, <span class="s">&quot;1/J&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Continuous/Integrator&quot;</span>,     <span class="s">&quot;Speed&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Math Operations/Gain&quot;</span>,      <span class="s">&quot;Resistance&quot;</span>,  <span class="s">&quot;Gain&quot;</span>, <span class="s">&quot;R&quot;</span>, <span class="s">&quot;Orientation&quot;</span>, <span class="s">&quot;left&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Math Operations/Gain&quot;</span>,      <span class="s">&quot;Back EMF&quot;</span>,    <span class="s">&quot;Gain&quot;</span>, <span class="s">&quot;K&quot;</span>, <span class="s">&quot;Orientation&quot;</span>, <span class="s">&quot;left&quot;</span>)
+</span><span class="ln">put(motor, <span class="s">&quot;Math Operations/Gain&quot;</span>,      <span class="s">&quot;Brake&quot;</span>,       <span class="s">&quot;Gain&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;Orientation&quot;</span>, <span class="s">&quot;left&quot;</span>)
+</span><span class="ln">wire(motor, [<span class="s">&quot;V/1&quot;</span> <span class="s">&quot;Voltage sum/1&quot;</span>; <span class="s">&quot;Voltage sum/1&quot;</span> <span class="s">&quot;1 over L/1&quot;</span>; <span class="s">&quot;1 over L/1&quot;</span> <span class="s">&quot;Current/1&quot;</span>
+</span><span class="ln">             <span class="s">&quot;Current/1&quot;</span> <span class="s">&quot;Torque/1&quot;</span>; <span class="s">&quot;Torque/1&quot;</span> <span class="s">&quot;Torque sum/1&quot;</span>; <span class="s">&quot;Torque sum/1&quot;</span> <span class="s">&quot;1 over J/1&quot;</span>
+</span><span class="ln">             <span class="s">&quot;1 over J/1&quot;</span> <span class="s">&quot;Speed/1&quot;</span>; <span class="s">&quot;Speed/1&quot;</span> <span class="s">&quot;w/1&quot;</span>
+</span><span class="ln">             <span class="s">&quot;Current/1&quot;</span> <span class="s">&quot;Resistance/1&quot;</span>; <span class="s">&quot;Resistance/1&quot;</span> <span class="s">&quot;Voltage sum/2&quot;</span>
+</span><span class="ln">             <span class="s">&quot;Speed/1&quot;</span> <span class="s">&quot;Back EMF/1&quot;</span>; <span class="s">&quot;Back EMF/1&quot;</span> <span class="s">&quot;Voltage sum/3&quot;</span>
+</span><span class="ln">             <span class="s">&quot;Speed/1&quot;</span> <span class="s">&quot;Brake/1&quot;</span>; <span class="s">&quot;Brake/1&quot;</span> <span class="s">&quot;Torque sum/2&quot;</span>; <span class="s">&quot;load/1&quot;</span> <span class="s">&quot;Torque sum/3&quot;</span>])
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 制御 ----</span>
+</span><span class="ln">hold = {<span class="s">&quot;Interpolate&quot;</span>, <span class="s">&quot;off&quot;</span>, <span class="s">&quot;OutputAfterFinalValue&quot;</span>, <span class="s">&quot;Holding final value&quot;</span>, <span class="s">&quot;SampleTime&quot;</span>, <span class="s">&quot;dt&quot;</span>};
+</span><span class="ln">put(name, <span class="s">&quot;Sources/From Workspace&quot;</span>,     <span class="s">&quot;Target&quot;</span>,    <span class="s">&quot;VariableName&quot;</span>, <span class="s">&quot;ref&quot;</span>, hold{:})
+</span><span class="ln">put(name, <span class="s">&quot;Sources/From Workspace&quot;</span>,     <span class="s">&quot;Load&quot;</span>,      <span class="s">&quot;VariableName&quot;</span>, <span class="s">&quot;load_t&quot;</span>, hold{:})
+</span><span class="ln">put(name, <span class="s">&quot;Math Operations/Sum&quot;</span>,        <span class="s">&quot;Error&quot;</span>,     <span class="s">&quot;Inputs&quot;</span>, <span class="s">&quot;|+-&quot;</span>, <span class="s">&quot;ShowName&quot;</span>, <span class="s">&quot;off&quot;</span>)
+</span><span class="ln">put(name, <span class="s">&quot;Discrete/Discrete PID Controller&quot;</span>, <span class="s">&quot;PID&quot;</span>, <span class="s">&quot;Controller&quot;</span>, <span class="s">&quot;PID&quot;</span>, <span class="s">&quot;Form&quot;</span>, <span class="s">&quot;Parallel&quot;</span>, ...
+</span><span class="ln">    <span class="s">&quot;SampleTime&quot;</span>, <span class="s">&quot;dt&quot;</span>, <span class="s">&quot;P&quot;</span>, <span class="s">&quot;Kp&quot;</span>, <span class="s">&quot;I&quot;</span>, <span class="s">&quot;Ki&quot;</span>, <span class="s">&quot;D&quot;</span>, <span class="s">&quot;Kd&quot;</span>, <span class="s">&quot;IntegratorMethod&quot;</span>, <span class="s">&quot;Forward Euler&quot;</span>, ...
+</span><span class="ln">    <span class="s">&quot;UseFilter&quot;</span>, <span class="s">&quot;off&quot;</span>, <span class="s">&quot;LimitOutput&quot;</span>, <span class="s">&quot;on&quot;</span>, <span class="s">&quot;UpperSaturationLimit&quot;</span>, <span class="s">&quot;Vmax&quot;</span>, <span class="s">&quot;LowerSaturationLimit&quot;</span>, <span class="s">&quot;-Vmax&quot;</span>, ...
+</span><span class="ln">    <span class="s">&quot;AntiWindupMode&quot;</span>, <span class="s">&quot;clamping&quot;</span>)
+</span><span class="ln">put(name, <span class="s">&quot;Discrete/Zero-Order Hold&quot;</span>,   <span class="s">&quot;Sensor&quot;</span>,    <span class="s">&quot;SampleTime&quot;</span>, <span class="s">&quot;dt&quot;</span>, <span class="s">&quot;Orientation&quot;</span>, <span class="s">&quot;left&quot;</span>)
+</span><span class="ln">put(name, <span class="s">&quot;Sinks/Scope&quot;</span>,                <span class="s">&quot;Scope&quot;</span>)
+</span><span class="ln">wire(name, [<span class="s">&quot;Target/1&quot;</span> <span class="s">&quot;Error/1&quot;</span>; <span class="s">&quot;Error/1&quot;</span> <span class="s">&quot;PID/1&quot;</span>; <span class="s">&quot;PID/1&quot;</span> <span class="s">&quot;Motor/1&quot;</span>; <span class="s">&quot;Load/1&quot;</span> <span class="s">&quot;Motor/2&quot;</span>
+</span><span class="ln">            <span class="s">&quot;Motor/1&quot;</span> <span class="s">&quot;Scope/1&quot;</span>; <span class="s">&quot;Motor/1&quot;</span> <span class="s">&quot;Sensor/1&quot;</span>; <span class="s">&quot;Sensor/1&quot;</span> <span class="s">&quot;Error/2&quot;</span>])
+</span><span class="ln"> 
+</span><span class="ln">Simulink.BlockDiagram.arrangeSystem(motor)
+</span><span class="ln">Simulink.BlockDiagram.arrangeSystem(name)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 記録するブロックは、戻る線と重ならないように、上に置いてからつなぐ ----</span>
+</span><span class="ln">record = {<span class="s">&quot;SaveFormat&quot;</span>, <span class="s">&quot;Timeseries&quot;</span>, <span class="s">&quot;SampleTime&quot;</span>, <span class="s">&quot;dt&quot;</span>, <span class="s">&quot;Position&quot;</span>};
+</span><span class="ln">scope  = get_param(name + <span class="s">&quot;/Scope&quot;</span>, <span class="s">&quot;Position&quot;</span>);        <span class="c">% [左 上 右 下]</span>
+</span><span class="ln">box    = get_param(motor, <span class="s">&quot;Position&quot;</span>);
+</span><span class="ln">put(name, <span class="s">&quot;Sinks/To Workspace&quot;</span>, <span class="s">&quot;Speed log&quot;</span>,   <span class="s">&quot;VariableName&quot;</span>, <span class="s">&quot;w_sim&quot;</span>, record{:}, [scope(<span class="n">1</span>), scope(<span class="n">2</span>)-<span class="n">75</span>, scope(<span class="n">1</span>)+<span class="n">80</span>, scope(<span class="n">2</span>)-<span class="n">45</span>])
+</span><span class="ln">put(name, <span class="s">&quot;Sinks/To Workspace&quot;</span>, <span class="s">&quot;Voltage log&quot;</span>, <span class="s">&quot;VariableName&quot;</span>, <span class="s">&quot;u_sim&quot;</span>, record{:}, [box(<span class="n">1</span>), box(<span class="n">2</span>)-<span class="n">75</span>, box(<span class="n">1</span>)+<span class="n">80</span>, box(<span class="n">2</span>)-<span class="n">45</span>])
+</span><span class="ln">wire(name, [<span class="s">&quot;Motor/1&quot;</span> <span class="s">&quot;Speed log/1&quot;</span>; <span class="s">&quot;PID/1&quot;</span> <span class="s">&quot;Voltage log/1&quot;</span>])
+</span><span class="ln">save_system(name, file, <span class="s">&quot;OverwriteIfChangedOnDisk&quot;</span>, true)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> put(system, source, block, varargin)
+</span><span class="ln">add_block(<span class="s">&quot;simulink/&quot;</span> + source, system + <span class="s">&quot;/&quot;</span> + block, varargin{:})
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> wire(system, pairs)
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:height(pairs)
+</span><span class="ln">    add_line(system, pairs(k, <span class="n">1</span>), pairs(k, <span class="n">2</span>), <span class="s">&quot;autorouting&quot;</span>, <span class="s">&quot;smart&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> prepareName(name, file)
+</span><span class="ln"><span class="c">% 同じ名前のモデルやファイルとぶつからないかを、作る前に確かめる</span>
+</span><span class="ln"><span class="k">if</span> bdIsLoaded(name)
+</span><span class="ln">    <span class="k">if</span> get_param(name, <span class="s">&quot;Dirty&quot;</span>) == <span class="s">&quot;on&quot;</span>
+</span><span class="ln">        error(<span class="s">&quot;buildPidModel:unsavedChanges&quot;</span>, ...
+</span><span class="ln">            <span class="s">&quot;モデル %s に、保存していない変更があります。別の名前で保存するか、close_system(&quot;&quot;%s&quot;&quot;, 0) で閉じてください。&quot;</span>, name, name)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    close_system(name)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">found = string(which(name));
+</span><span class="ln"><span class="k">if</span> strlength(found) &gt; <span class="n">0</span> &amp;&amp; ~endsWith(found, name + <span class="s">&quot;.slx&quot;</span>)
+</span><span class="ln">    error(<span class="s">&quot;buildPidModel:nameInUse&quot;</span>, <span class="s">&quot;%s という名前は、もう使われています（%s）。別の名前にしてください。&quot;</span>, name, found)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> isfile(file)
+</span><span class="ln">    delete(file)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">compareWithSimulink.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/compareWithSimulink.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/matlab/compareWithSimulink.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> T = compareWithSimulink(name, motor, gains, dt, Vmax)
+</span><span class="ln"><span class="c">%COMPAREWITHSIMULINK 同じ条件を simulatePid と Simulink で動かして、答えの差を表にする</span>
+</span><span class="ln"><span class="c">%   Simulink の計算のしかたを ode1（固定ステップ dt）にすると、動画と同じオイラー法になり、</span>
+</span><span class="ln"><span class="c">%   ode45 で細かく解くと、MotorStep=&quot;exact&quot; と同じ考え方になる。</span>
+</span><span class="ln"><span class="c">%   どちらも差が小さければ、コードとモデルの両方が、同じ式・同じ制御を表している。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    name (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    motor (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    gains (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    dt (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    Vmax (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 名前・目標・負荷・終了時間・ソルバー・コードの側のモーターの進め方</span>
+</span><span class="ln">cases = {<span class="s">&quot;動画と同じ（オイラー法）&quot;</span>, [<span class="n">0</span> <span class="n">40</span>],             [<span class="n">0</span> <span class="n">0</span>],        <span class="n">2</span>, <span class="s">&quot;ode1&quot;</span>,  <span class="s">&quot;euler&quot;</span>
+</span><span class="ln">         <span class="s">&quot;細かく解く&quot;</span>,               [<span class="n">0</span> <span class="n">40</span>],             [<span class="n">0</span> <span class="n">0</span>],        <span class="n">2</span>, <span class="s">&quot;ode45&quot;</span>, <span class="s">&quot;exact&quot;</span>
+</span><span class="ln">         <span class="s">&quot;目標 40→60→20&quot;</span>,            [<span class="n">0</span> <span class="n">40</span>; <span class="n">1</span> <span class="n">60</span>; <span class="n">2</span> <span class="n">20</span>], [<span class="n">0</span> <span class="n">0</span>],        <span class="n">3</span>, <span class="s">&quot;ode45&quot;</span>, <span class="s">&quot;exact&quot;</span>
+</span><span class="ln">         <span class="s">&quot;2 秒で負荷 0.2 N·m&quot;</span>,       [<span class="n">0</span> <span class="n">40</span>],             [<span class="n">0</span> <span class="n">0</span>; <span class="n">2</span> <span class="n">0.2</span>], <span class="n">4</span>, <span class="s">&quot;ode45&quot;</span>, <span class="s">&quot;exact&quot;</span>};
+</span><span class="ln">n = height(cases);
+</span><span class="ln">[speedGap, voltageGap, wMax] = deal(zeros(n, <span class="n">1</span>));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    [~, ref, load_t, stopTime, solver, motorStep] = cases{k, :};
+</span><span class="ln">    code = simulatePid(motor, gains, Reference=ref, Load=load_t, StopTime=stopTime, ...
+</span><span class="ln">        SampleTime=dt, VoltageLimit=Vmax, AntiWindup=<span class="s">&quot;clamping&quot;</span>, MotorStep=motorStep);
+</span><span class="ln"> 
+</span><span class="ln">    in = Simulink.SimulationInput(name);
+</span><span class="ln">    values = {<span class="s">&quot;R&quot;</span>, motor.R, <span class="s">&quot;L&quot;</span>, motor.L, <span class="s">&quot;K&quot;</span>, motor.K, <span class="s">&quot;J&quot;</span>, motor.J, <span class="s">&quot;b&quot;</span>, motor.b, <span class="s">&quot;dt&quot;</span>, dt, <span class="s">&quot;Vmax&quot;</span>, Vmax, ...
+</span><span class="ln">              <span class="s">&quot;Kp&quot;</span>, gains.Kp, <span class="s">&quot;Ki&quot;</span>, gains.Ki, <span class="s">&quot;Kd&quot;</span>, gains.Kd, <span class="s">&quot;ref&quot;</span>, ref, <span class="s">&quot;load_t&quot;</span>, load_t};
+</span><span class="ln">    <span class="k">for</span> j = <span class="n">1</span>:<span class="n">2</span>:numel(values)
+</span><span class="ln">        in = setVariable(in, values{j}, values{j+<span class="n">1</span>});
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    in = setModelParameter(in, <span class="s">&quot;StopTime&quot;</span>, sprintf(<span class="s">&quot;%.15g&quot;</span>, stopTime));
+</span><span class="ln">    <span class="k">if</span> solver == <span class="s">&quot;ode1&quot;</span>
+</span><span class="ln">        in = setModelParameter(in, <span class="s">&quot;SolverType&quot;</span>, <span class="s">&quot;Fixed-step&quot;</span>, <span class="s">&quot;Solver&quot;</span>, <span class="s">&quot;ode1&quot;</span>, <span class="s">&quot;FixedStep&quot;</span>, sprintf(<span class="s">&quot;%.15g&quot;</span>, dt));
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        in = setModelParameter(in, <span class="s">&quot;SolverType&quot;</span>, <span class="s">&quot;Variable-step&quot;</span>, <span class="s">&quot;Solver&quot;</span>, solver, <span class="s">&quot;RelTol&quot;</span>, <span class="s">&quot;1e-8&quot;</span>, <span class="s">&quot;AbsTol&quot;</span>, <span class="s">&quot;1e-9&quot;</span>);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    out = sim(in);
+</span><span class="ln"> 
+</span><span class="ln">    speedGap(k)   = max(abs(squeeze(out.w_sim.Data) - code.w));
+</span><span class="ln">    voltageGap(k) = max(abs(squeeze(out.u_sim.Data) - code.V));
+</span><span class="ln">    wMax(k)       = max(code.w);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T = table(string(cases(:, <span class="n">1</span>)), string(cases(:, <span class="n">5</span>)), wMax, speedGap, voltageGap, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;case&quot;</span> <span class="s">&quot;solver&quot;</span> <span class="s">&quot;wMax_rad_s&quot;</span> <span class="s">&quot;maxSpeedGap_rad_s&quot;</span> <span class="s">&quot;maxVoltageGap_V&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotPid.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/plotPid.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/matlab/plotPid.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> fig = plotPid(videoRuns, videoNames, tunedRuns, tunedNames, target)
+</span><span class="ln"><span class="c">%PLOTPID 左：動画の順にくらべた応答、右：ばらつきのある測定で、動画のゲインと選んだゲイン（上：速さ、下：電圧）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    videoRuns (:,<span class="n">1</span>) cell
+</span><span class="ln">    videoNames (:,<span class="n">1</span>) string
+</span><span class="ln">    tunedRuns (:,<span class="n">1</span>) cell
+</span><span class="ln">    tunedNames (:,<span class="n">1</span>) string
+</span><span class="ln">    target (<span class="n">1</span>,<span class="n">1</span>) double
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">18</span> <span class="n">13</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">2</span>, <span class="n">2</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">groups = {videoRuns, videoNames, <span class="s">&quot;ばらつきなし（動画の順）&quot;</span>; tunedRuns, tunedNames, <span class="s">&quot;測定のばらつきと負荷あり&quot;</span>};
+</span><span class="ln">styles = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;-&quot;</span>];
+</span><span class="ln">colors = lines(<span class="n">5</span>);
+</span><span class="ln"><span class="k">for</span> c = <span class="n">1</span>:<span class="n">2</span>
+</span><span class="ln">    [runs, names, label] = groups{c, :};
+</span><span class="ln">    top = nexttile(layout, c);
+</span><span class="ln">    bottom = nexttile(layout, c + <span class="n">2</span>);
+</span><span class="ln">    hold([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    <span class="k">for</span> k = <span class="n">1</span>:numel(runs)
+</span><span class="ln">        look = {<span class="s">&quot;Color&quot;</span>, colors(k + <span class="n">3</span>*(c-<span class="n">1</span>), :), <span class="s">&quot;LineStyle&quot;</span>, styles(k), <span class="s">&quot;LineWidth&quot;</span>, <span class="n">1.2</span>, <span class="s">&quot;DisplayName&quot;</span>, names(k)};
+</span><span class="ln">        plot(top, runs{k}.t, runs{k}.w, look{:})
+</span><span class="ln">        plot(bottom, runs{k}.t, runs{k}.V, look{:})
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    yline(top, target, <span class="s">&quot;:&quot;</span>, HandleVisibility=<span class="s">&quot;off&quot;</span>, Color=[<span class="n">0.3</span> <span class="n">0.3</span> <span class="n">0.3</span>])
+</span><span class="ln">    title(top, label, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">    legend(top, Location=<span class="s">&quot;southeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">    ylim(top, [<span class="n">0</span> <span class="n">1.6</span>*target])
+</span><span class="ln">    ylim(bottom, [-<span class="n">30</span> <span class="n">60</span>])
+</span><span class="ln">    xlabel(bottom, <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">    ylabel(top, <span class="s">&quot;速さ [rad/s]&quot;</span>)
+</span><span class="ln">    ylabel(bottom, <span class="s">&quot;電圧 [V]&quot;</span>)
+</span><span class="ln">    linkaxes([top bottom], <span class="s">&quot;x&quot;</span>)
+</span><span class="ln">    grid([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    box([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    set([top bottom], FontSize=<span class="n">9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">saveRunInfo.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="matlab/saveRunInfo.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/matlab/saveRunInfo.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="k">function</span> saveRunInfo(file, cfg, tuned)
+</span><span class="ln"><span class="c">%SAVERUNINFO いつ・どの版で・どの設定とゲインで計算したかを JSON に残す</span>
+</span><span class="ln"><span class="c">%   あとで「この図は、どの設定で作ったのか」をたどれるようにする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    cfg (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    tuned (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">info.date     = string(datetime(<span class="s">&quot;now&quot;</span>, Format=<span class="s">&quot;yyyy-MM-dd HH:mm:ss&quot;</span>));
+</span><span class="ln">info.matlab   = string(version);
+</span><span class="ln">info.settings = cfg;
+</span><span class="ln">info.tunedGains = tuned;
+</span><span class="ln"> 
+</span><span class="ln">fid = fopen(file, <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln"><span class="k">if</span> fid &lt; <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;saveRunInfo:cannotOpen&quot;</span>, <span class="s">&quot;%s に書けません。&quot;</span>, file)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">closeFile = onCleanup(@() fclose(fid));
+</span><span class="ln">fprintf(fid, <span class="s">&quot;%s\n&quot;</span>, jsonencode(info, PrettyPrint=true));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数がもう一度出るか、わざと変な設定を入れたときに止まるか、などを確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testPid.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="matlab/tests/testPid.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/matlab/tests/testPid.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code12"><span class="ln"><span class="k">function</span> tests = testPid
+</span><span class="ln"><span class="c">%TESTPID 関数とモデルが正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">import matlab.unittest.fixtures.PathFixture
+</span><span class="ln">import matlab.unittest.fixtures.WorkingFolderFixture
+</span><span class="ln">testCase.applyFixture(PathFixture(fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)))));
+</span><span class="ln">testCase.applyFixture(WorkingFolderFixture);
+</span><span class="ln">testCase.TestData.motor = struct(<span class="s">&quot;R&quot;</span>, <span class="n">1</span>, <span class="s">&quot;L&quot;</span>, <span class="n">0.05</span>, <span class="s">&quot;K&quot;</span>, <span class="n">0.1</span>, <span class="s">&quot;J&quot;</span>, <span class="n">0.01</span>, <span class="s">&quot;b&quot;</span>, <span class="n">0.01</span>);
+</span><span class="ln">testCase.TestData.gains = struct(<span class="s">&quot;Kp&quot;</span>, <span class="n">10</span>, <span class="s">&quot;Ki&quot;</span>, <span class="n">50</span>, <span class="s">&quot;Kd&quot;</span>, <span class="n">0.2</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数（オイラー法・1 ms） ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoProportionalOnly(testCase)
+</span><span class="ln">g = struct(<span class="s">&quot;Kp&quot;</span>, <span class="n">10</span>, <span class="s">&quot;Ki&quot;</span>, <span class="n">0</span>, <span class="s">&quot;Kd&quot;</span>, <span class="n">0</span>);
+</span><span class="ln">d = simulatePid(testCase.TestData.motor, g, VoltageLimit=Inf, MotorStep=<span class="s">&quot;euler&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, d.w(<span class="k">end</span>), <span class="n">39.2</span>, AbsTol=<span class="n">0.05</span>)                 <span class="c">% 定常偏差が残る</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoPeaks(testCase)
+</span><span class="ln">m = testCase.TestData.motor;
+</span><span class="ln">g = testCase.TestData.gains;
+</span><span class="ln">a = simulatePid(m, g, VoltageLimit=Inf, AntiWindup=<span class="s">&quot;none&quot;</span>, MotorStep=<span class="s">&quot;euler&quot;</span>);
+</span><span class="ln">b = simulatePid(m, g, AntiWindup=<span class="s">&quot;none&quot;</span>, MotorStep=<span class="s">&quot;euler&quot;</span>);
+</span><span class="ln">c = simulatePid(m, g, AntiWindup=<span class="s">&quot;conditional&quot;</span>, MotorStep=<span class="s">&quot;euler&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, max(a.w), <span class="n">47.3</span>, AbsTol=<span class="n">0.05</span>)
+</span><span class="ln">verifyEqual(testCase, max(b.w), <span class="n">59.9</span>, AbsTol=<span class="n">0.05</span>)                 <span class="c">% ワインドアップ</span>
+</span><span class="ln">verifyEqual(testCase, max(c.w), <span class="n">40.2</span>, AbsTol=<span class="n">0.05</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoLoadDip(testCase)
+</span><span class="ln">d = simulatePid(testCase.TestData.motor, testCase.TestData.gains, Load=[<span class="n">0</span> <span class="n">0</span>; <span class="n">2</span> <span class="n">0.2</span>], StopTime=<span class="n">4</span>, ...
+</span><span class="ln">    AntiWindup=<span class="s">&quot;conditional&quot;</span>, MotorStep=<span class="s">&quot;euler&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, min(d.w(d.t &gt;= <span class="n">2</span>)), <span class="n">39.7</span>, AbsTol=<span class="n">0.05</span>)
+</span><span class="ln">verifyEqual(testCase, d.w(<span class="k">end</span>), <span class="n">40</span>, AbsTol=<span class="n">0.01</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 答えがわかっている例 ----</span>
+</span><span class="ln"><span class="k">function</span> testOpenLoopMatchesSteadyState(testCase)
+</span><span class="ln"><span class="c">% ゲインを Kp だけにして落ち着かせた速さは、つり合いの式で書ける</span>
+</span><span class="ln">m = testCase.TestData.motor;
+</span><span class="ln">d = simulatePid(m, struct(<span class="s">&quot;Kp&quot;</span>, <span class="n">1</span>, <span class="s">&quot;Ki&quot;</span>, <span class="n">0</span>, <span class="s">&quot;Kd&quot;</span>, <span class="n">0</span>), VoltageLimit=Inf, StopTime=<span class="n">5</span>);
+</span><span class="ln">gain = m.K/(m.R*m.b + m.K^<span class="n">2</span>);
+</span><span class="ln">verifyEqual(testCase, d.w(<span class="k">end</span>), <span class="n">40</span>*gain/(<span class="n">1</span> + gain), RelTol=<span class="n">1e-4</span>)   <span class="c">% 33.3 rad/s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSmallerStepApproachesExact(testCase)
+</span><span class="ln">m = testCase.TestData.motor;
+</span><span class="ln">g = struct(<span class="s">&quot;Kp&quot;</span>, <span class="n">1</span>, <span class="s">&quot;Ki&quot;</span>, <span class="n">0</span>, <span class="s">&quot;Kd&quot;</span>, <span class="n">0</span>);
+</span><span class="ln">fine  = simulatePid(m, g, SampleTime=<span class="n">1e-4</span>, StopTime=<span class="n">0.5</span>, MotorStep=<span class="s">&quot;euler&quot;</span>);
+</span><span class="ln">exact = simulatePid(m, g, SampleTime=<span class="n">1e-4</span>, StopTime=<span class="n">0.5</span>);
+</span><span class="ln">verifyEqual(testCase, fine.w(<span class="k">end</span>), exact.w(<span class="k">end</span>), RelTol=<span class="n">1e-3</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testMetricsOfFirstOrder(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">1e-4</span>:<span class="n">1</span>)&#x27;;
+</span><span class="ln">m = stepMetrics(t, <span class="n">40</span>*(<span class="n">1</span> - exp(-t/<span class="n">0.05</span>)), <span class="n">40</span>);
+</span><span class="ln">verifyEqual(testCase, m.rise, <span class="n">0.05</span>*log(<span class="n">9</span>), AbsTol=<span class="n">2e-4</span>)            <span class="c">% 1次遅れは 2.2 × 時定数</span>
+</span><span class="ln">verifyEqual(testCase, m.settling, <span class="n">0.05</span>*log(<span class="n">50</span>), AbsTol=<span class="n">2e-4</span>)
+</span><span class="ln">verifyEqual(testCase, m.overshoot, <span class="n">0</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testMetricsNeverReached(testCase)
+</span><span class="ln">m = stepMetrics((<span class="n">0</span>:<span class="n">9</span>)&#x27;, zeros(<span class="n">10</span>, <span class="n">1</span>), <span class="n">40</span>);
+</span><span class="ln">verifyTrue(testCase, isnan(m.rise) &amp;&amp; isnan(m.settling))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testDerivativeOnMeasurementHasNoKick(testCase)
+</span><span class="ln">m = testCase.TestData.motor;
+</span><span class="ln">g = struct(<span class="s">&quot;Kp&quot;</span>, <span class="n">1</span>, <span class="s">&quot;Ki&quot;</span>, <span class="n">0</span>, <span class="s">&quot;Kd&quot;</span>, <span class="n">0.05</span>);
+</span><span class="ln">a = simulatePid(m, g, Reference=[<span class="n">0</span> <span class="n">40</span>; <span class="n">1</span> <span class="n">60</span>], VoltageLimit=Inf);
+</span><span class="ln">b = simulatePid(m, g, Reference=[<span class="n">0</span> <span class="n">40</span>; <span class="n">1</span> <span class="n">60</span>], VoltageLimit=Inf, DerivativeOn=<span class="s">&quot;measurement&quot;</span>);
+</span><span class="ln">k = find(a.t &gt;= <span class="n">1</span> - <span class="n">1e-9</span>, <span class="n">1</span>);
+</span><span class="ln">verifyGreaterThan(testCase, a.V(k), <span class="n">900</span>)                           <span class="c">% 目標を変えた瞬間に、はねる</span>
+</span><span class="ln">verifyLessThan(testCase, b.V(k), <span class="n">60</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTunedGainsMoveVoltageLess(testCase)
+</span><span class="ln">rng(<span class="n">0</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">[~, s] = tunePid(testCase.TestData.motor, testCase.TestData.gains, InertiaScale=<span class="n">1</span>, MaxEvaluations=<span class="n">60</span>);
+</span><span class="ln">verifyLessThan(testCase, s.total(<span class="n">2</span>), s.total(<span class="n">1</span>))
+</span><span class="ln">verifyLessThan(testCase, s.voltageMotion(<span class="n">2</span>), s.voltageMotion(<span class="n">1</span>)/<span class="n">5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- Simulink のモデルと同じ答えになるか ----</span>
+</span><span class="ln"><span class="k">function</span> testAgainstSimulink(testCase)
+</span><span class="ln">testCase.assumeNotEmpty(ver(<span class="s">&quot;simulink&quot;</span>), <span class="s">&quot;Simulink が必要なテスト&quot;</span>)
+</span><span class="ln">buildPidModel(<span class="s">&quot;test_pid_model&quot;</span>, Folder=<span class="s">&quot;.&quot;</span>);
+</span><span class="ln">cleaner = onCleanup(@() close_system(<span class="s">&quot;test_pid_model&quot;</span>, <span class="n">0</span>));
+</span><span class="ln">T = compareWithSimulink(<span class="s">&quot;test_pid_model&quot;</span>, testCase.TestData.motor, testCase.TestData.gains, <span class="n">1e-3</span>, <span class="n">24</span>);
+</span><span class="ln">verifyLessThan(testCase, T.maxSpeedGap_rad_s(<span class="n">1</span>), <span class="n">1e-9</span>)             <span class="c">% 同じ計算（オイラー法）</span>
+</span><span class="ln">verifyLessThan(testCase, T.maxSpeedGap_rad_s(<span class="n">2</span>:<span class="k">end</span>), <span class="n">1e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testMissingGain(testCase)
+</span><span class="ln">verifyError(testCase, @() simulatePid(testCase.TestData.motor, struct(<span class="s">&quot;Kp&quot;</span>, <span class="n">1</span>)), <span class="s">&quot;simulatePid:missingField&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testStepsInWrongOrder(testCase)
+</span><span class="ln">verifyError(testCase, @() simulatePid(testCase.TestData.motor, testCase.TestData.gains, ...
+</span><span class="ln">    Reference=[<span class="n">1</span> <span class="n">40</span>; <span class="n">0</span> <span class="n">20</span>]), <span class="s">&quot;simulatePid:badSteps&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>MATLAB R2026b（Simulink つき）で、<code>main</code> と自動テスト12個が全部通ることを確かめました。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="34_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>動画と同じ短いスクリプトです。無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> 11.3 で動かして確かめました。MATLAB でもそのまま動きます。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_34_octave</code> を現在のフォルダーにして、コマンドウィンドウで <code>pid_motor</code> と打つ。</li><li>読み込むデータのファイルはありません（モーターの式から計算します）。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/pid_motor.m" download><code>pid_motor.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。回転の速さと電圧のグラフが出ます。</td></tr><tr><td><a href="octave/pid_motor_target.m" download><code>pid_motor_target.m</code></a></td><td>目標を 40 → 60 → 20 rad/s に変える版</td></tr><tr><td><a href="octave/pid_motor_load.m" download><code>pid_motor_load.m</code></a></td><td>2 秒で負荷 0.2 N·m をかける版</td></tr></tbody></table>
+<h3>動画の最後の形（<code>pid_motor.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/hnCr8ulbPMA?t=1287" target="_blank" rel="noopener">▶ 動画の 21:27〜「スクリプトにまとめる」</a></p>
-<p>現在のフォルダーに <code>pid_motor.m</code> の名前で保存して、コマンドウィンドウで <code>pid_motor</code> と打つと動きます。グラフが2つ（回転の速さと電圧）出ます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">pid_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="pid_motor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/pid_motor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% PID制御でモーターを回す（説明用の例）</span>
+<p>グラフが2つ（回転の速さと電圧）出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">pid_motor.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/pid_motor.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% PID制御でモーターを回す（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」</span>
 </span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>;    <span class="c">% モーター（9本目と同じ）</span>
 </span><span class="ln">J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
@@ -62,15 +773,10 @@
 </span><span class="ln">rpm = w * <span class="n">60</span> / (<span class="n">2</span>*pi);       <span class="c">% rpm で見るとき</span>
 </span></code></pre></div>
 <p>このとおりに動かすと、約 0.29 秒で 40.2 rad/s まで少し行き過ぎてから、40 rad/s に落ち着きます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>P制御・I制御・D制御（電圧の上限なし）</h3>
-<p class="time"><a href="https://youtu.be/hnCr8ulbPMA?t=509" target="_blank" rel="noopener">▶ 動画の 8:29〜「P制御」</a></p>
-<p><code>Vmax = 24;</code> を <code>Vmax = Inf;</code> にすると、電圧を切らない形になります。そのうえで、ゲインを次のように変えます。</p>
-<ul><li>P だけ：<code>Ki = 0; Kd = 0;</code>（<code>Kp = 1</code> や <code>Kp = 3</code> にも変えて試してください）</li><li>PI：<code>Kd = 0;</code></li><li>PID：そのまま（<code>Kp = 10; Ki = 50; Kd = 0.2;</code>）</li></ul>
 <h3>目標の回転数を変える（40 → 60 → 20）</h3>
 <p class="time"><a href="https://youtu.be/hnCr8ulbPMA?t=1099" target="_blank" rel="noopener">▶ 動画の 18:19〜「目標の回転数を変える」</a></p>
 <p>計算を 3 秒にして、ループの中で時刻を見て <code>r</code> を書きかえます。黄色の行が、上のスクリプトから変えた所です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">pid_motor_target.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="pid_motor_target.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/pid_motor_target.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln hl"><span class="c">% PID制御でモーターを回す：目標を 40 → 60 → 20 に変える（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">pid_motor_target.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/pid_motor_target.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln hl"><span class="c">% PID制御でモーターを回す：目標を 40 → 60 → 20 に変える（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」</span>
 </span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>;    <span class="c">% モーター（9本目と同じ）</span>
 </span><span class="ln">J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
@@ -112,7 +818,7 @@
 <h3>負荷をかける</h3>
 <p class="time"><a href="https://youtu.be/hnCr8ulbPMA?t=1180" target="_blank" rel="noopener">▶ 動画の 19:40〜「負荷や重さが変わっても」</a></p>
 <p>計算を 4 秒にして、2 秒から負荷のトルク 0.2 N·m をかけます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">pid_motor_load.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="pid_motor_load.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=34/pid_motor_load.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln hl"><span class="c">% PID制御でモーターを回す：2秒で負荷 0.2 N·m をかける（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">pid_motor_load.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/pid_motor_load.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln hl"><span class="c">% PID制御でモーターを回す：2秒で負荷 0.2 N·m をかける（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 34本目「PID制御でモーターの回転数を合わせる」</span>
 </span><span class="ln">R = <span class="n">1</span>; L = <span class="n">0.05</span>; K = <span class="n">0.1</span>;    <span class="c">% モーター（9本目と同じ）</span>
 </span><span class="ln">J = <span class="n">0.01</span>; b = <span class="n">0.01</span>;
@@ -151,16 +857,18 @@
 </span><span class="ln">rpm = w * <span class="n">60</span> / (<span class="n">2</span>*pi);       <span class="c">% rpm で見るとき</span>
 </span></code></pre></div>
 <p>負荷をかけた直後に 39.7 rad/s まで下がりますが、すぐに 40 rad/s に戻ります。</p>
-<h3>重さ（慣性モーメント）を変える</h3>
-<p>円板をつけたときは、<code>J = 0.01;</code> を <code>J = 0.03;</code> に変えます（モーターの 0.01 ＋ 円板の 0.02）。</p>
-<h2 id="s4">ポイント</h2>
-<ul><li>ずれ <code>e = r - w(k)</code> は「目標 − 測った値」。引き算を逆にすると、直すほどずれが大きくなります。</li><li><strong>P</strong>（<code>V = Kp*e</code>）：このモデルでは回り続けるのに電圧が要るので、ずれ（定常偏差）が残ります（落ち着く速さは <code>Kp = 1</code> で 33.3、<code>Kp = 10</code> で 39.2 rad/s）。<code>Kp</code> を大きくすると、振動的になることがあります。</li><li><strong>I</strong>：<code>esum</code> に <code>e*dt</code> を足していきます。ずれがプラスなら増え、マイナスなら減ります。必要な電圧を出せて安定に落ち着けば、定常偏差をなくせます。たまった分で行き過ぎやすくなります。</li><li><strong>D</strong>：<code>de = (e - eprev) / dt</code>。目標が一定で下から近づくと <code>de</code> はマイナスになり、早めにブレーキがかかります。<code>eprev</code> を最初のずれ <code>r - w(1)</code> にしておくので、最初の回は <code>de = 0</code> です。目標を急に変えた瞬間や、測定のノイズでは大きく跳ねます（<code>Kd</code> を小さめにする、なめらかにしてから使う）。</li><li><strong>電圧の上限</strong>：<code>min</code> と <code>max</code> で −24〜＋24 V に制限します。制限している間も <code>esum</code> をため続けると、約 59.9 rad/s まで行き過ぎます（ワインドアップ）。このコードでは、制限した回は <code>esum</code> を足さない簡単な対策にしました（行き過ぎは約 40.2 rad/s）。</li><li><code>dt</code> は、制御の間隔とモーターの計算の刻みを兼ねています。<code>dt</code> を半分にしても結果がほとんど変わらないか確かめましょう。</li><li>rpm = rad/s × 60 ÷ 2π（40 rad/s ≈ 382 rpm）。制御のずれを rpm で計算するなら、同じ動きにするには P・I・D のゲインを 2π/60 倍にします。rpm でグラフを見るだけなら、ゲインはそのままです。</li><li>一様な円板を中心の軸のまわりに回すときの慣性モーメントは J = ½ m r²（1 kg、0.2 m で 0.02 kg·m²）。</li><li>Simulink の PID Controller ブロックには、出力の制限と、ワインドアップの対策（back-calculation、clamping）、微分のフィルターの設定があります。clamping は、張りつきを深める向きの積分だけを止めます（このコードは一律に止める形）。計算のしかたも選べるので、同じゲインでも、このコードと同じ動きになるとは限りません。</li><li><code>pidtune</code>（Control System Toolbox）は、線形のモデルと制御器の種類を指定して、PID のゲインを求める関数です。±24 V の制限を入れた動きは、シミュレーションで確かめます。</li></ul>
-<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
-<ul><li><a href="../33/index.html">33本目「mod と floor で時刻を分ける」</a>：前回</li><li><a href="../04/index.html">4本目「Simulinkってなに？」</a>：DCモーターのブロック線図</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：DCモーターの式、オイラー法</li><li><a href="../11/index.html">11本目「測定データのノイズを減らす」</a>：移動平均</li><li><a href="../12/index.html">12本目「測定データを積分・微分する」</a>：測定データの積分と微分</li><li><a href="../27/index.html">27本目「式を integral で積分する」</a>：積分は面積</li></ul>
-<h2 id="s6">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s7">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/simulink/slref/pidcontroller.html" target="_blank" rel="noopener">PID Controller ブロック（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/dynamicsystem.pidtune.html" target="_blank" rel="noopener">pidtune（Control System Toolbox ドキュメント）</a></li></ul></main>
+<h3>動画の途中と同じにするには</h3>
+<p class="time"><a href="https://youtu.be/hnCr8ulbPMA?t=509" target="_blank" rel="noopener">▶ 動画の 8:29〜「P制御」</a></p>
+<p><code>Vmax = 24;</code> を <code>Vmax = Inf;</code> にすると、電圧を切らない形になります。そのうえで、ゲインを次のように変えます。</p>
+<ul><li>P だけ：<code>Ki = 0; Kd = 0;</code>（<code>Kp = 1</code> や <code>Kp = 3</code> にも変えて試してください）</li><li>PI：<code>Kd = 0;</code></li><li>PID：そのまま（<code>Kp = 10; Ki = 50; Kd = 0.2;</code>）</li><li>円板をつけたとき：<code>J = 0.01;</code> を <code>J = 0.03;</code> に変える（モーターの 0.01 ＋ 円板の 0.02）</li></ul>
+<p>MATLAB は、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）でも、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">ポイント</h2>
+<ul><li>ずれ <code>e = r - w(k)</code> は「目標 − 測った値」。引き算を逆にすると、直すほどずれが大きくなります。</li><li><strong>P</strong>（<code>V = Kp*e</code>）：このモデルでは回り続けるのに電圧が要るので、ずれ（定常偏差）が残ります（落ち着く速さは <code>Kp = 1</code> で 33.3、<code>Kp = 10</code> で 39.2 rad/s）。<code>Kp</code> を大きくすると、振動的になることがあります。</li><li><strong>I</strong>：<code>esum</code> に <code>e*dt</code> を足していきます。ずれがプラスなら増え、マイナスなら減ります。必要な電圧を出せて安定に落ち着けば、定常偏差をなくせます。たまった分で行き過ぎやすくなります。</li><li><strong>D</strong>：<code>de = (e - eprev) / dt</code>。目標が一定で下から近づくと <code>de</code> はマイナスになり、早めにブレーキがかかります。<code>eprev</code> を最初のずれ <code>r - w(1)</code> にしておくので、最初の回は <code>de = 0</code> です。目標を急に変えた瞬間や、測定のノイズでは大きく跳ねます（<code>Kd</code> を小さめにする、なめらかにしてから使う）。</li><li><strong>電圧の上限</strong>：<code>min</code> と <code>max</code> で −24〜＋24 V に制限します。制限している間も <code>esum</code> をため続けると、約 59.9 rad/s まで行き過ぎます（ワインドアップ）。このコードでは、制限した回は <code>esum</code> を足さない簡単な対策にしました（行き過ぎは約 40.2 rad/s）。</li><li><code>dt</code> は、制御の間隔とモーターの計算の刻みを兼ねています。<code>dt</code> を半分にしても結果がほとんど変わらないか確かめましょう。</li><li>rpm = rad/s × 60 ÷ 2π（40 rad/s ≈ 382 rpm）。制御のずれを rpm で計算するなら、同じ動きにするには P・I・D のゲインを 2π/60 倍にします。rpm でグラフを見るだけなら、ゲインはそのままです。</li><li>一様な円板を中心の軸のまわりに回すときの慣性モーメントは J = ½ m r²（1 kg、0.2 m で 0.02 kg·m²）。</li><li>Simulink の PID Controller ブロックには、出力の制限と、ワインドアップの対策（back-calculation、clamping）、微分のフィルターの設定があります。計算のしかたも選べるので、同じゲインでも、設定によって動きが変わります。</li><li><code>pidtune</code>（Control System Toolbox）は、線形のモデルと制御器の種類を指定して、PID のゲインを求める関数です。±24 V の制限を入れた動きは、シミュレーションで確かめます。</li></ul>
+<h2 id="s3">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../33/index.html">33本目「mod と floor で時刻を分ける」</a>：前回</li><li><a href="../04/index.html">4本目「Simulinkってなに？」</a>：DCモーターのブロック線図</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：DCモーターの式、オイラー法</li><li><a href="../11/index.html">11本目「測定データのノイズを減らす」</a>：移動平均</li><li><a href="../12/index.html">12本目「測定データを積分・微分する」</a>：測定データの積分と微分</li><li><a href="../18/index.html">18本目「データに式を当てはめる」</a>：<code>fminsearch</code>（自動選びで使っています）</li><li><a href="../27/index.html">27本目「式を integral で積分する」</a>：積分は面積</li><li><a href="../35/index.html">35本目「DCモーターの速度制御を要求仕様から論文の図まで」</a>：研究実践編。データからモーターの数を決めて、PI 制御を設計します</li></ul>
+<h2 id="s4">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/simulink/slref/pidcontroller.html" target="_blank" rel="noopener">PID Controller ブロック（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/simulink.simulationinput.html" target="_blank" rel="noopener">Simulink.SimulationInput（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fminsearch.html" target="_blank" rel="noopener">fminsearch（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/control/ref/dynamicsystem.pidtune.html" target="_blank" rel="noopener">pidtune（Control System Toolbox ドキュメント）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

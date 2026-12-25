@@ -15,17 +15,398 @@
 <h1>方程式を fzero で解く</h1>
 <div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
 <p class="lead">5 V の電源・1 kΩ の抵抗・ダイオードを直列につないだ回路で、ダイオードの電圧と電流（動作点）を、fzero で数値的に求めます。初期値と区間の渡し方、答えが2つある式、roots、条件を変えて解く方法も扱います。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/XiWP2SR4zeY" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="19_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">回路の値とダイオードの式（ショックレーの式を簡単にしたモデル）は、説明のために選んだ・簡単にしたものです。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>diode_point.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と GNU Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_19</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>diode_point</code> と打てば、そのまま動きます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="diode_point.m" download><code>diode_point.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。動作点の電圧と電流を表示して、2本の電流の線と動作点を描きます。</td></tr><tr><td><a href="diode_steps.m" download><code>diode_steps.m</code></a></td><td>動画と同じ順番で、初期値で解く → 区間で解く → 答えが2つある式（<code>fzero</code> と <code>roots</code>）を1つずつ確かめる</td></tr><tr><td><a href="diode_sweep.m" download><code>diode_sweep.m</code></a></td><td>電源を 1〜10 V に変えて、そのたびに解く（<code>for</code> ループ）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（回路の式から計算します）。</p>
-<h2 id="s2">動画の最後の形（<code>diode_point.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/XiWP2SR4zeY" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">回路の値とダイオードの式（ショックレーの式を簡単にしたモデル）は、説明のために選んだ・簡単にしたものです。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">ポイント</a></li><li><a href="#s3">この回で使う内容をくわしく説明した回</a></li><li><a href="#s4">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="19_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>区間の中の答えを<strong>全部</strong>探す関数と、ダイオードの回路を条件ごとにまとめて解く関数に広げた版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト10個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li><code>fzero</code> は1回に1つの答えしか返さない。<code>findAllRoots</code> は、区間を細かく見て、答えを全部、表にして返す</li><li>(x − 1)² のように 0 に触れるだけの答えも探す（<code>fzero</code> に区間を渡す方法では見つからない）</li><li>tan x のように、無限大へ飛んで符号が変わるだけの所は、<strong>答えに入れない</strong>で、別に知らせる</li><li>ダイオードの回路は、必ず答えが1つ入る区間を式から決めるので、初期値を考えなくてよい</li><li>電源・抵抗・温度を変えて、動作点を表と図にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_19_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の式を解くときは、<code>main.m</code> の <code>equations</code> に、名前・式・区間を1行足す。<code>findAllRoots(@(x) cos(x) - x, [0 2])</code> のように、関数だけでも使える。</li><li>回路の値は「設定：回路」（どちらも黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/findAllRoots.m" download><code>findAllRoots.m</code></a></td><td>区間の中で f(x) = 0 になる x を全部探す関数</td></tr><tr><td><a href="matlab/diodeOperatingPoint.m" download><code>diodeOperatingPoint.m</code></a></td><td>電源・抵抗・ダイオードの回路の動作点を求める関数</td></tr><tr><td><a href="matlab/diodeAtTemperature.m" download><code>diodeAtTemperature.m</code></a></td><td>ダイオードの2つの値（Is と Vt）を、温度に合わせて換算する関数</td></tr><tr><td><a href="matlab/plotDiodeStudy.m" download><code>plotDiodeStudy.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testRoots.m" download><code>tests/testRoots.m</code></a></td><td>自動テスト（10個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=19/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 方程式の答えを全部探す・回路の動作点を条件を変えて求める（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 19本目「方程式を fzero で解く」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 区間を刻んで、f(x) = 0 の答えを全部探す（無限大へ飛ぶ所は、答えに入れない）</span>
+</span><span class="ln"><span class="c">%   2. 電源・抵抗・ダイオードの回路の動作点を求める</span>
+</span><span class="ln"><span class="c">%   3. 電源の電圧・抵抗・温度を変えて、動作点の動き方を調べる</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の式で使うときは、下の「設定」の equations と区間を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定：答えを全部探す式（名前・式・探す区間）</span>
+</span><span class="ln">equations = {
+</span><span class="ln hl">    <span class="s">&quot;x^2 - 2&quot;</span>,    @(x) x^<span class="n">2</span> - <span class="n">2</span>,    [-<span class="n">3</span> <span class="n">3</span>]
+</span><span class="ln hl">    <span class="s">&quot;(x - 1)^2&quot;</span>,  @(x) (x - <span class="n">1</span>)^<span class="n">2</span>,  [-<span class="n">3</span> <span class="n">3</span>]
+</span><span class="ln hl">    <span class="s">&quot;tan(x) - x&quot;</span>, @(x) tan(x) - x, [<span class="n">0.5</span> <span class="n">12</span>]
+</span><span class="ln">    };
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定：回路</span>
+</span><span class="ln hl">cfg.supply     = <span class="n">5</span>;             <span class="c">% 電源の電圧 [V]</span>
+</span><span class="ln hl">cfg.resistance = <span class="n">1000</span>;          <span class="c">% 抵抗 [Ω]</span>
+</span><span class="ln hl">cfg.Is         = <span class="n">1e-12</span>;         <span class="c">% 逆方向飽和電流 [A]（300 K でのモデルの値）</span>
+</span><span class="ln hl">cfg.Vt         = <span class="n">0.02585</span>;       <span class="c">% 熱電圧 [V]（300 K）</span>
+</span><span class="ln hl">cfg.supplies    = (<span class="n">1</span>:<span class="n">10</span>)&#x27;;                  <span class="c">% 変えてみる電源の電圧 [V]</span>
+</span><span class="ln hl">cfg.resistances = logspace(<span class="n">2</span>, <span class="n">5</span>, <span class="n">13</span>)&#x27;;      <span class="c">% 変えてみる抵抗 [Ω]（100 Ω 〜 100 kΩ）</span>
+</span><span class="ln hl">cfg.temperatures = (-<span class="n">20</span>:<span class="n">10</span>:<span class="n">100</span>)&#x27;;           <span class="c">% 変えてみる温度 [℃]</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 答えを全部探す</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:size(equations, <span class="n">1</span>)
+</span><span class="ln">    [roots, jumps] = findAllRoots(equations{k, <span class="n">2</span>}, equations{k, <span class="n">3</span>});
+</span><span class="ln">    fprintf(<span class="s">&quot;\n%s = 0（%g から %g まで）\n&quot;</span>, equations{k, <span class="n">1</span>}, equations{k, <span class="n">3</span>})
+</span><span class="ln">    disp(roots)
+</span><span class="ln">    <span class="k">if</span> ~isempty(jumps)
+</span><span class="ln">        fprintf(<span class="s">&quot;  答えに入れなかった所（飛んでいる）：%s\n&quot;</span>, join(compose(<span class="s">&quot;%.4f&quot;</span>, jumps), <span class="s">&quot;、&quot;</span>))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 動作点</span>
+</span><span class="ln">[V, I] = diodeOperatingPoint(cfg.supply, cfg.resistance, cfg.Is, cfg.Vt);
+</span><span class="ln">fprintf(<span class="s">&quot;\n動作点：V = %.4f V、I = %.4f mA\n&quot;</span>, V, I*<span class="n">1e3</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 条件を変える</span>
+</span><span class="ln">[V, I] = diodeOperatingPoint(cfg.supplies, cfg.resistance, cfg.Is, cfg.Vt);
+</span><span class="ln">bySupply = table(cfg.supplies, V, I*<span class="n">1e3</span>, VariableNames=[<span class="s">&quot;supply_V&quot;</span> <span class="s">&quot;V_V&quot;</span> <span class="s">&quot;I_mA&quot;</span>]);
+</span><span class="ln"> 
+</span><span class="ln">[V, I] = diodeOperatingPoint(cfg.supply, cfg.resistances, cfg.Is, cfg.Vt);
+</span><span class="ln">byResistance = table(cfg.resistances, V, I*<span class="n">1e3</span>, VariableNames=[<span class="s">&quot;resistance_ohm&quot;</span> <span class="s">&quot;V_V&quot;</span> <span class="s">&quot;I_mA&quot;</span>]);
+</span><span class="ln"> 
+</span><span class="ln">[Is, Vt] = diodeAtTemperature(cfg.temperatures, Is0=cfg.Is, Vt0=cfg.Vt);
+</span><span class="ln">[V, I] = diodeOperatingPoint(cfg.supply, cfg.resistance, Is, Vt);
+</span><span class="ln">byTemperature = table(cfg.temperatures, V, I*<span class="n">1e3</span>, Is, VariableNames=[<span class="s">&quot;temperature_degC&quot;</span> <span class="s">&quot;V_V&quot;</span> <span class="s">&quot;I_mA&quot;</span> <span class="s">&quot;Is_A&quot;</span>]);
+</span><span class="ln"> 
+</span><span class="ln">disp(bySupply)
+</span><span class="ln">disp(byResistance)
+</span><span class="ln">disp(byTemperature)
+</span><span class="ln">p = polyfit(cfg.temperatures, V, <span class="n">1</span>);
+</span><span class="ln">fprintf(<span class="s">&quot;温度が 1 ℃上がると、ダイオードの電圧は約 %.2f mV 変わります。\n&quot;</span>, p(<span class="n">1</span>)*<span class="n">1e3</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 残す</span>
+</span><span class="ln">writetable(bySupply, fullfile(cfg.resultFolder, <span class="s">&quot;by_supply.csv&quot;</span>))
+</span><span class="ln">writetable(byResistance, fullfile(cfg.resultFolder, <span class="s">&quot;by_resistance.csv&quot;</span>))
+</span><span class="ln">writetable(byTemperature, fullfile(cfg.resultFolder, <span class="s">&quot;by_temperature.csv&quot;</span>))
+</span><span class="ln">fig = plotDiodeStudy(cfg, bySupply, byResistance, byTemperature);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;diode.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;diode.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;%s に表と図を保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">答えが3つある式</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">tan(x) - x = 0（0.5 から 12 まで）
+</span><span class="ln">      x           fx         kind
+</span><span class="ln">    4.4934     8.8818e-16    cross
+</span><span class="ln">    7.7253    -2.3093e-14    cross
+</span><span class="ln">    10.904    -9.9476e-14    cross
+</span><span class="ln">  答えに入れなかった所（飛んでいる）：1.5708、4.7124、7.8540、10.9956
+</span></code></pre></div>
+<ul><li><code>kind</code> は、<code>cross</code> が符号の変わる答え、<code>touch</code> が 0 に触れるだけの答えです。x² − 2 では −1.4142 と 1.4142（どちらも <code>cross</code>）、(x − 1)² では 1（<code>touch</code>）が出ます。</li><li>tan x は、1.5708（π/2）などで無限大へ飛びます。符号は変わりますが、0 にはならないので、答えから外しています。</li><li>刻み（はじめは 500 点）より近い2つの答えは、見のがすことがあります。<code>Points=2000</code> のように増やしても、答えの数が変わらないか確かめてください。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">条件を変えたときの、ダイオードの電圧（一部をぬき出したもの）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">電源 [V]   電圧 [V]   電流 [mA]      抵抗 [Ω]   電圧 [V]      温度 [℃]   電圧 [V]
+</span><span class="ln">    1       0.51689    0.48311           100    0.63332          -20    0.66847
+</span><span class="ln">    2       0.54538     1.4546          1000    0.57415            0    0.62844
+</span><span class="ln">    5       0.57415     4.4259         10000    0.51497           50    0.52688
+</span><span class="ln">   10       0.59364     9.4064        100000    0.45579          100    0.42352
+</span></code></pre></div>
+<ul><li>5 V・1 kΩ での動作点は 0.5741 V・4.4259 mA で、動画と同じです。</li><li>抵抗を 10 倍にすると、電流は約 10 分の 1 になりますが、ダイオードの電圧は約 0.06 V しか下がりません。</li><li>温度が 1 ℃上がると、電圧は約 2.04 mV 下がります。ダイオードを温度計として使えるのは、この性質があるからです。</li><li>温度の換算には、回路シミュレーター SPICE のダイオードのモデルと同じ形の式と、その初期値（Eg = 1.11、Xti = 3）を使いました。本物の部品では、データシートの値か、測った値に合わせてください。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">findAllRoots.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/findAllRoots.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=19/matlab/findAllRoots.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> [roots, jumps] = findAllRoots(f, interval, options)
+</span><span class="ln"><span class="c">%FINDALLROOTS 区間の中で、f(x) = 0 になる x を全部探す</span>
+</span><span class="ln"><span class="c">%   roots = findAllRoots(f, [a b]) は、区間を細かく刻んで符号の変わる所を探し、</span>
+</span><span class="ln"><span class="c">%   1 か所ずつ fzero で求めて、次の列をもつ表を返す（x の小さい順）。</span>
+</span><span class="ln"><span class="c">%     x      答え</span>
+</span><span class="ln"><span class="c">%     fx     その x での f の値（0 に近いはず）</span>
+</span><span class="ln"><span class="c">%     kind   &quot;cross&quot;：符号が変わる、&quot;touch&quot;：0 に触れるだけ（x^2 など）、</span>
+</span><span class="ln"><span class="c">%            &quot;edge&quot;：区間のはしで、ちょうど 0</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   [roots, jumps] = findAllRoots(...) の jumps は、符号が変わるのに 0 を通らない所</span>
+</span><span class="ln"><span class="c">%   （tan(x) や 1/x のように無限大へ飛ぶ所、段差）の x。答えには入れない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   findAllRoots(..., Points=2000) で、刻む点の数を変える（はじめは 500）。</span>
+</span><span class="ln"><span class="c">%   刻みより近い 2 つの答えは、見のがすことがある。点の数を増やしても答えの数が</span>
+</span><span class="ln"><span class="c">%   変わらないことを確かめるとよい。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 19本目「方程式を fzero で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    f (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    interval (<span class="n">1</span>,<span class="n">2</span>) double {mustBeFinite}
+</span><span class="ln">    options.Points (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeGreaterThanOrEqual(options.Points, <span class="n">3</span>)} = <span class="n">500</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">a = interval(<span class="n">1</span>);
+</span><span class="ln">b = interval(<span class="n">2</span>);
+</span><span class="ln"><span class="k">if</span> a &gt;= b
+</span><span class="ln">    error(<span class="s">&quot;findAllRoots:badInterval&quot;</span>, <span class="s">&quot;区間は [小さい数 大きい数] の順に書きます。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">x = linspace(a, b, options.Points)&#x27;;
+</span><span class="ln">y = arrayfun(f, x);                       <span class="c">% 1 つずつ渡すので、f に .^ がなくても動く</span>
+</span><span class="ln"><span class="k">if</span> ~isreal(y)
+</span><span class="ln">    error(<span class="s">&quot;findAllRoots:complex&quot;</span>, <span class="s">&quot;f の値が複素数になりました。区間を見直してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">ok = isfinite(y);
+</span><span class="ln"><span class="k">if</span> ~all(ok)
+</span><span class="ln">    warning(<span class="s">&quot;findAllRoots:notFinite&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;%d 個の点で f が NaN か Inf になりました。その点の両どなりは調べていません。&quot;</span>, nnz(~ok))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">s = sign(y);
+</span><span class="ln">h = x(<span class="n">2</span>) - x(<span class="n">1</span>);
+</span><span class="ln"> 
+</span><span class="ln">found = zeros(<span class="n">0</span>, <span class="n">1</span>);
+</span><span class="ln">kind  = strings(<span class="n">0</span>, <span class="n">1</span>);
+</span><span class="ln">jumps = zeros(<span class="n">0</span>, <span class="n">1</span>);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- ちょうど 0 の点 ----</span>
+</span><span class="ln"><span class="k">for</span> k = find(ok &amp; s == <span class="n">0</span>)&#x27;
+</span><span class="ln">    found(<span class="k">end</span>+<span class="n">1</span>, <span class="n">1</span>) = x(k); <span class="c">%#ok&lt;*AGROW&gt;  答えの数は、探すまでわからない</span>
+</span><span class="ln">    <span class="k">if</span> k == <span class="n">1</span> || k == numel(x)
+</span><span class="ln">        kind(<span class="k">end</span>+<span class="n">1</span>, <span class="n">1</span>) = <span class="s">&quot;edge&quot;</span>;
+</span><span class="ln">    <span class="k">elseif</span> s(k-<span class="n">1</span>)*s(k+<span class="n">1</span>) &lt; <span class="n">0</span>
+</span><span class="ln">        kind(<span class="k">end</span>+<span class="n">1</span>, <span class="n">1</span>) = <span class="s">&quot;cross&quot;</span>;
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        kind(<span class="k">end</span>+<span class="n">1</span>, <span class="n">1</span>) = <span class="s">&quot;touch&quot;</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- となりと符号が変わる所 ----</span>
+</span><span class="ln"><span class="k">for</span> k = find(ok(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>) &amp; ok(<span class="n">2</span>:<span class="k">end</span>) &amp; s(<span class="n">1</span>:<span class="k">end</span>-<span class="n">1</span>).*s(<span class="n">2</span>:<span class="k">end</span>) &lt; <span class="n">0</span>)&#x27;
+</span><span class="ln">    r = fzero(f, [x(k) x(k+<span class="n">1</span>)]);
+</span><span class="ln">    <span class="k">if</span> goesToZero(f, r, h, [a b])
+</span><span class="ln">        found(<span class="k">end</span>+<span class="n">1</span>, <span class="n">1</span>) = r;
+</span><span class="ln">        kind(<span class="k">end</span>+<span class="n">1</span>, <span class="n">1</span>) = <span class="s">&quot;cross&quot;</span>;
+</span><span class="ln">    <span class="k">else</span>
+</span><span class="ln">        jumps(<span class="k">end</span>+<span class="n">1</span>, <span class="n">1</span>) = r;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 符号は変わらないが、0 に触れていそうな所（|f| の谷） ----</span>
+</span><span class="ln">v = abs(y);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">2</span>:numel(x)-<span class="n">1</span>
+</span><span class="ln">    <span class="k">if</span> all(ok(k-<span class="n">1</span>:k+<span class="n">1</span>)) &amp;&amp; s(k) ~= <span class="n">0</span> &amp;&amp; s(k-<span class="n">1</span>) == s(k) &amp;&amp; s(k) == s(k+<span class="n">1</span>) ...
+</span><span class="ln">            &amp;&amp; v(k) &lt;= v(k-<span class="n">1</span>) &amp;&amp; v(k) &lt;= v(k+<span class="n">1</span>)
+</span><span class="ln">        [r, low] = fminbnd(@(t) abs(f(t)), x(k-<span class="n">1</span>), x(k+<span class="n">1</span>), optimset(<span class="s">&quot;TolX&quot;</span>, <span class="n">1e-10</span>*h));
+</span><span class="ln">        <span class="k">if</span> low &lt;= <span class="n">1e-6</span>*max(v(k-<span class="n">1</span>), v(k+<span class="n">1</span>))
+</span><span class="ln">            found(<span class="k">end</span>+<span class="n">1</span>, <span class="n">1</span>) = r;
+</span><span class="ln">            kind(<span class="k">end</span>+<span class="n">1</span>, <span class="n">1</span>) = <span class="s">&quot;touch&quot;</span>;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fx = arrayfun(f, found);
+</span><span class="ln">roots = sortrows(table(found, fx, kind, VariableNames=[<span class="s">&quot;x&quot;</span> <span class="s">&quot;fx&quot;</span> <span class="s">&quot;kind&quot;</span>]), <span class="s">&quot;x&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> tf = goesToZero(f, r, h, limits)
+</span><span class="ln"><span class="c">% 本当の答えなら、r に近づくほど |f| は小さくなる。飛んでいる所では小さくならない</span>
+</span><span class="ln">size1 = around(<span class="n">1e-2</span>*h);
+</span><span class="ln">size2 = around(max(<span class="n">1e-5</span>*h, <span class="n">100</span>*eps(r)));
+</span><span class="ln">tf = size2 &lt; <span class="n">0.5</span>*size1 || size1 == <span class="n">0</span>;
+</span><span class="ln">    <span class="k">function</span> m = around(d)
+</span><span class="ln">        m = max(abs([f(max(r-d, limits(<span class="n">1</span>))), f(min(r+d, limits(<span class="n">2</span>)))]));
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">diodeOperatingPoint.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/diodeOperatingPoint.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=19/matlab/diodeOperatingPoint.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> [V, I] = diodeOperatingPoint(Vs, R, Is, Vt)
+</span><span class="ln"><span class="c">%DIODEOPERATINGPOINT 電源・抵抗・ダイオードの直列回路の動作点を求める</span>
+</span><span class="ln"><span class="c">%   [V, I] = diodeOperatingPoint(Vs, R, Is, Vt)</span>
+</span><span class="ln"><span class="c">%     Vs 電源の電圧 [V]        R  抵抗 [Ω]</span>
+</span><span class="ln"><span class="c">%     Is 逆方向飽和電流 [A]    Vt 熱電圧 [V]</span>
+</span><span class="ln"><span class="c">%     V  ダイオードの電圧 [V]  I  電流 [A]</span>
+</span><span class="ln"><span class="c">%   どれか（または全部）を同じ大きさの並びにすると、1 つずつ解いて並びで返す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   解く式は 抵抗の電流 − ダイオードの電流 = 0。</span>
+</span><span class="ln"><span class="c">%       (Vs - V)/R - Is*(exp(V/Vt) - 1) = 0</span>
+</span><span class="ln"><span class="c">%   区間 [0, 上のはし] の両はしで必ず符号が変わるように、上のはしを式から決める。</span>
+</span><span class="ln"><span class="c">%   電流は Vs/R より大きくならないので、V も「その電流が流れるときの電圧」より下になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 19本目「方程式を fzero で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    Vs double {mustBePositive, mustBeFinite}
+</span><span class="ln">    R  double {mustBePositive, mustBeFinite}
+</span><span class="ln">    Is double {mustBePositive, mustBeFinite} = <span class="n">1e-12</span>
+</span><span class="ln">    Vt double {mustBePositive, mustBeFinite} = <span class="n">0.02585</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">V = <span class="n">0</span>*(Vs + R + Is + Vt);                   <span class="c">% 1 つの数と並びをまぜて渡せるように、大きさをそろえる</span>
+</span><span class="ln">Vs = Vs + V;
+</span><span class="ln">R  = R + V;
+</span><span class="ln">Is = Is + V;
+</span><span class="ln">Vt = Vt + V;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(V)
+</span><span class="ln">    f = @(v) (Vs(k) - v)/R(k) - Is(k)*expm1(v/Vt(k));   <span class="c">% expm1(x) は exp(x) - 1 を正確に計算する</span>
+</span><span class="ln">    upper = Vt(k)*log1p(Vs(k)/(R(k)*Is(k)));
+</span><span class="ln">    V(k) = fzero(f, [<span class="n">0</span> upper]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">I = (Vs - V)./R;
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">diodeAtTemperature.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/diodeAtTemperature.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=19/matlab/diodeAtTemperature.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> [Is, Vt] = diodeAtTemperature(T, options)
+</span><span class="ln"><span class="c">%DIODEATTEMPERATURE 温度 T [℃] での、逆方向飽和電流と熱電圧</span>
+</span><span class="ln"><span class="c">%   基準の温度での値から、回路シミュレーター SPICE のダイオードのモデルと同じ形の式で換算する。</span>
+</span><span class="ln"><span class="c">%     Vt = Vt0 * (T/T0)</span>
+</span><span class="ln"><span class="c">%     Is = Is0 * (T/T0)^Xti * exp(Eg/Vt0 * (1 - T0/T))    （T・T0 は絶対温度 [K]）</span>
+</span><span class="ln"><span class="c">%   Eg = 1.11 と Xti = 3 は、SPICE の初期値（シリコンの pn 接合）。</span>
+</span><span class="ln"><span class="c">%   本物の部品で使うときは、データシートの値か、測った値に合わせる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 19本目「方程式を fzero で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    T double {mustBeGreaterThan(T, -<span class="n">273.15</span>)}
+</span><span class="ln">    options.Is0 (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">1e-12</span>     <span class="c">% 基準の温度での値 [A]</span>
+</span><span class="ln">    options.Vt0 (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">0.02585</span>   <span class="c">% 基準の温度での値 [V]</span>
+</span><span class="ln">    options.T0  (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">26.85</span>                      <span class="c">% 基準の温度 [℃]（300 K）</span>
+</span><span class="ln">    options.Eg  (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">1.11</span>                       <span class="c">% バンドギャップ [eV]</span>
+</span><span class="ln">    options.Xti (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">3</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">ratio = (T + <span class="n">273.15</span>)/(options.T0 + <span class="n">273.15</span>);
+</span><span class="ln">Vt = options.Vt0*ratio;
+</span><span class="ln">Is = options.Is0*ratio.^options.Xti.*exp(options.Eg/options.Vt0*(<span class="n">1</span> - <span class="n">1.</span>/ratio));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotDiodeStudy.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotDiodeStudy.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=19/matlab/plotDiodeStudy.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotDiodeStudy(cfg, bySupply, byResistance, byTemperature)
+</span><span class="ln"><span class="c">%PLOTDIODESTUDY 動作点の図（左上）と、電源・抵抗・温度を変えた結果を描く</span>
+</span><span class="ln"><span class="c">%   表は main.m が作る。どれも 1 列目が変えた値で、V_V・I_mA の列をもつ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 19本目「方程式を fzero で解く」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    cfg (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    bySupply table
+</span><span class="ln">    byResistance table
+</span><span class="ln">    byTemperature table
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">17</span> <span class="n">13</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">2</span>, <span class="n">2</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">[V, I] = diodeOperatingPoint(cfg.supply, cfg.resistance, cfg.Is, cfg.Vt);
+</span><span class="ln">v = linspace(<span class="n">0</span>, <span class="n">1.15</span>*V, <span class="n">400</span>);
+</span><span class="ln">plot(ax, v, (cfg.supply - v)/cfg.resistance*<span class="n">1e3</span>, <span class="s">&quot;--&quot;</span>, ...
+</span><span class="ln">    v, cfg.Is*expm1(v/cfg.Vt)*<span class="n">1e3</span>, <span class="s">&quot;-&quot;</span>, V, I*<span class="n">1e3</span>, <span class="s">&quot;o&quot;</span>, LineWidth=<span class="n">1.4</span>, MarkerFaceColor=<span class="s">&quot;w&quot;</span>)
+</span><span class="ln">ylim(ax, [<span class="n">0</span> <span class="n">2</span>*I*<span class="n">1e3</span>])
+</span><span class="ln">xlabel(ax, <span class="s">&quot;ダイオードの電圧 [V]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;電流 [mA]&quot;</span>)
+</span><span class="ln">legend(ax, [<span class="s">&quot;抵抗の電流&quot;</span> <span class="s">&quot;ダイオードの電流&quot;</span> <span class="s">&quot;動作点&quot;</span>], Location=<span class="s">&quot;northwest&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">curve(nexttile(layout), bySupply, <span class="s">&quot;電源の電圧 [V]&quot;</span>);
+</span><span class="ln">ax = curve(nexttile(layout), byResistance, <span class="s">&quot;抵抗 [Ω]&quot;</span>);
+</span><span class="ln">ax.XScale = <span class="s">&quot;log&quot;</span>;
+</span><span class="ln">curve(nexttile(layout), byTemperature, <span class="s">&quot;温度 [℃]&quot;</span>);
+</span><span class="ln">grid(findobj(fig, Type=<span class="s">&quot;axes&quot;</span>), <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> ax = curve(ax, T, name)
+</span><span class="ln">plot(ax, T{:, <span class="n">1</span>}, T.V_V, <span class="s">&quot;o-&quot;</span>, MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.4</span>)
+</span><span class="ln">xlabel(ax, name)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;ダイオードの電圧 [V]&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>答えのわかっている式、答えではない所で符号が変わる式、動画の動作点、とても大きい・小さい値で、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testRoots.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/tests/testRoots.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=19/matlab/tests/testRoots.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> tests = testRoots
+</span><span class="ln"><span class="c">%TESTROOTS 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 19本目「方程式を fzero で解く」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 答えを全部探す ----</span>
+</span><span class="ln"><span class="k">function</span> testTwoRoots(testCase)
+</span><span class="ln">r = findAllRoots(@(x) x^<span class="n">2</span> - <span class="n">2</span>, [-<span class="n">3</span> <span class="n">3</span>]);
+</span><span class="ln">verifyEqual(testCase, r.x, [-<span class="n">1</span>; <span class="n">1</span>]*sqrt(<span class="n">2</span>), AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, r.kind, [<span class="s">&quot;cross&quot;</span>; <span class="s">&quot;cross&quot;</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTouchingRoot(testCase)
+</span><span class="ln">r = findAllRoots(@(x) (x - <span class="n">1</span>)^<span class="n">2</span>, [-<span class="n">3</span> <span class="n">3</span>]);
+</span><span class="ln">verifyEqual(testCase, r.x, <span class="n">1</span>, AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, r.kind, <span class="s">&quot;touch&quot;</span>)
+</span><span class="ln">r = findAllRoots(@(x) x^<span class="n">2</span> + <span class="n">0.01</span>, [-<span class="n">3</span> <span class="n">3</span>]);          <span class="c">% 0 に届かない谷は、答えではない</span>
+</span><span class="ln">verifyEmpty(testCase, r)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testPolesAreNotRoots(testCase)
+</span><span class="ln">[r, jumps] = findAllRoots(@(x) tan(x) - x, [<span class="n">0.5</span> <span class="n">12</span>]);
+</span><span class="ln"><span class="c">% 答えは SciPy の brentq で、sin(x) - x*cos(x) = 0 として求めた値</span>
+</span><span class="ln">verifyEqual(testCase, r.x, [<span class="n">4.493409457909064</span>; <span class="n">7.725251836937707</span>; <span class="n">10.904121659428903</span>], AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln">verifyEqual(testCase, jumps, (<span class="n">1</span>:<span class="n">2</span>:<span class="n">7</span>)&#x27;*pi/<span class="n">2</span>, AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">[r, jumps] = findAllRoots(@(x) sign(x - <span class="n">0.3</span>), [<span class="n">0</span> <span class="n">1</span>]); <span class="c">% 段差</span>
+</span><span class="ln">verifyEmpty(testCase, r)
+</span><span class="ln">verifyEqual(testCase, jumps, <span class="n">0.3</span>, AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testRootOnGridIsCountedOnce(testCase)
+</span><span class="ln">r = findAllRoots(@(x) x, [-<span class="n">1</span> <span class="n">1</span>], Points=<span class="n">5</span>);         <span class="c">% x = 0 が、ちょうど刻みの点になる</span>
+</span><span class="ln">verifyEqual(testCase, r.x, <span class="n">0</span>)
+</span><span class="ln">r = findAllRoots(@(x) x, [<span class="n">0</span> <span class="n">1</span>]);
+</span><span class="ln">verifyEqual(testCase, r.kind, <span class="s">&quot;edge&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNotFiniteIsReported(testCase)
+</span><span class="ln">r = verifyWarning(testCase, @() findAllRoots(@(x) log(x) - <span class="n">1</span>, [<span class="n">0</span> <span class="n">5</span>]), <span class="s">&quot;findAllRoots:notFinite&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, r.x, exp(<span class="n">1</span>), AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBadInterval(testCase)
+</span><span class="ln">verifyError(testCase, @() findAllRoots(@(x) x, [<span class="n">1</span> <span class="n">0</span>]), <span class="s">&quot;findAllRoots:badInterval&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 回路の動作点 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoOperatingPoint(testCase)
+</span><span class="ln">[V, I] = diodeOperatingPoint(<span class="n">5</span>, <span class="n">1000</span>);
+</span><span class="ln">verifyEqual(testCase, V, <span class="n">0.5741473391899135</span>, AbsTol=<span class="n">1e-12</span>)   <span class="c">% ランベルトの W 関数で解いた値（SciPy）</span>
+</span><span class="ln">verifyEqual(testCase, I*<span class="n">1e3</span>, <span class="n">4.4259</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoSweep(testCase)
+</span><span class="ln">[V, I] = diodeOperatingPoint(<span class="n">1</span>:<span class="n">10</span>, <span class="n">1000</span>);
+</span><span class="ln">verifySize(testCase, V, [<span class="n">1</span> <span class="n">10</span>])
+</span><span class="ln">verifyEqual(testCase, V([<span class="n">1</span> <span class="n">10</span>]), [<span class="n">0.5169</span> <span class="n">0.5936</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">verifyEqual(testCase, I([<span class="n">1</span> <span class="n">10</span>])*<span class="n">1e3</span>, [<span class="n">0.4831</span> <span class="n">9.4064</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testExtremeValues(testCase)
+</span><span class="ln">V = diodeOperatingPoint([<span class="n">100</span>; <span class="n">0.01</span>], [<span class="n">0.1</span>; <span class="n">1e6</span>]);
+</span><span class="ln">verifyEqual(testCase, V, [<span class="n">0.8925955979077598</span>; <span class="n">0.009999527695405679</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyError(testCase, @() diodeOperatingPoint(-<span class="n">5</span>, <span class="n">1000</span>), <span class="s">&quot;MATLAB:validators:mustBePositive&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testTemperature(testCase)
+</span><span class="ln">[Is, Vt] = diodeAtTemperature([<span class="n">26.85</span> <span class="n">50</span> <span class="n">100</span>]);
+</span><span class="ln">verifyEqual(testCase, Is, [<span class="n">1e-12</span> <span class="n">2.709000554116964e-11</span> <span class="n">8.71056161670352e-09</span>], RelTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, Vt(<span class="n">1</span>), <span class="n">0.02585</span>, RelTol=<span class="n">1e-12</span>)
+</span><span class="ln">V = diodeOperatingPoint(<span class="n">5</span>, <span class="n">1000</span>, Is, Vt);
+</span><span class="ln">verifyEqual(testCase, V(<span class="n">2</span>:<span class="n">3</span>), [<span class="n">0.526884</span> <span class="n">0.423518</span>], AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（MATLAB R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="19_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_19_octave</code> を現在のフォルダーにして、<code>diode_point</code> と打つ。読み込むデータはありません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/diode_point.m" download><code>diode_point.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。動作点の電圧と電流を表示して、2本の電流の線と動作点を描きます。</td></tr><tr><td><a href="octave/diode_steps.m" download><code>diode_steps.m</code></a></td><td>動画と同じ順番で、初期値で解く → 区間で解く → 答えが2つある式（<code>fzero</code> と <code>roots</code>）を1つずつ確かめる</td></tr><tr><td><a href="octave/diode_sweep.m" download><code>diode_sweep.m</code></a></td><td>電源を 1〜10 V に変えて、そのたびに解く（<code>for</code> ループ）</td></tr></tbody></table>
+<h3>動画の最後の形（<code>diode_point.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/XiWP2SR4zeY?t=501" target="_blank" rel="noopener">▶ 動画の 8:21〜「スクリプトにまとめる」</a></p>
 <p>現在のフォルダーに <code>diode_point.m</code> の名前で保存して、コマンドウィンドウで <code>diode_point</code> と打つと動きます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">diode_point.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="diode_point.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=19/diode_point.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% ダイオードと抵抗の回路の動作点を求める（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">diode_point.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/diode_point.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% ダイオードと抵抗の回路の動作点を求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 19本目「方程式を fzero で解く」</span>
 </span><span class="ln">Is = <span class="n">1e-12</span>;     <span class="c">% 逆方向飽和電流（モデルの値）[A]</span>
 </span><span class="ln">Vt = <span class="n">0.02585</span>;   <span class="c">% 熱電圧 [V]（約 27 ℃）</span>
@@ -48,7 +429,6 @@
 </span></code></pre></div>
 <p>コマンドウィンドウに <code>f(a) = 0.005, f(b) = -27.5665</code> と <code>V = 0.5741 V, I = 4.43 mA</code> が出ます。両はしの f の符号がプラスとマイナスに分かれているので、この区間で解けます。グラフでは、抵抗の電流とダイオードの電流の線が交わる所に、動作点の丸が描かれます（動画の 3:38〜「グラフで答えのあたりを見る」と同じ線）。</p>
 <p>抵抗や電源の値を変えたら、先頭から実行します。<code>f</code> も新しい値で作り直されます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
 <h3>初期値で解く・区間で解く・答えが2つある式（<code>diode_steps.m</code>）</h3>
 <p>動画では、コマンドウィンドウに1行ずつ打っていきました。同じ順番で並べたのが <code>diode_steps.m</code> です。セミコロン（<code>;</code>）のない行は、結果がコマンドウィンドウに出ます。</p>
 <p class="time"><a href="https://youtu.be/XiWP2SR4zeY?t=61" target="_blank" rel="noopener">▶ 動画の 1:01〜「回路と式」</a></p>
@@ -56,7 +436,7 @@
 <p class="time"><a href="https://youtu.be/XiWP2SR4zeY?t=265" target="_blank" rel="noopener">▶ 動画の 4:25〜「fzeroで答えを求める」</a></p>
 <p class="time"><a href="https://youtu.be/XiWP2SR4zeY?t=330" target="_blank" rel="noopener">▶ 動画の 5:30〜「区間で渡す」</a></p>
 <p class="time"><a href="https://youtu.be/XiWP2SR4zeY?t=384" target="_blank" rel="noopener">▶ 動画の 6:24〜「答えが2つある式」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">diode_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="diode_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=19/diode_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 方程式を fzero で解く手順を、1つずつ確かめる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">diode_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/diode_steps.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 方程式を fzero で解く手順を、1つずつ確かめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 19本目「方程式を fzero で解く」</span>
 </span><span class="ln"><span class="c">% 動画の 1:01〜7:33 と同じ順番。セミコロン（;）のない行は、結果がコマンドウィンドウに出る</span>
 </span><span class="ln">Is = <span class="n">1e-12</span>;     <span class="c">% 逆方向飽和電流（モデルの値）[A]。1e-12 は 10 の −12 乗</span>
@@ -82,12 +462,12 @@
 </span></code></pre></div>
 <ul><li><code>fzero(f, 0.6)</code> は 0.5741 V、電流は 4.4259 mA です。保存した <code>V</code> で <code>f(V)</code> を計算すると、<code>1.5613e-17</code> のように 0 にとても近い値になります（最後の桁は環境で違うことがあります）。</li><li><code>f(0)</code> は 0.005（プラス）、<code>f(0.8)</code> は −27.567（マイナス）。符号が分かれるので、<code>fzero(f, [0 0.8])</code> でも同じ 0.5741 が出ます。</li><li><code>g = @(x) x.^2 - 2</code> の答えは、区間 <code>[-2 0]</code> で −1.4142、<code>[0 2]</code> で 1.4142。<code>roots([1 0 -2])</code> は2つをまとめて返します。</li></ul>
 <p>両はしで f の符号が同じ区間を渡すと、エラーになります（わざとエラーを見る例なので、ファイルには入れていません）。<code>diode_steps.m</code> を実行したあとで、次の1行を試してください。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">エラーを確かめる例</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">fzero(f, [<span class="n">0.7</span> <span class="n">0.8</span>])   <span class="c">% f(0.7) も f(0.8) もマイナスなので、エラーになる</span>
+<div class="codebox"><div class="code-head"><div class="code-title">エラーを確かめる例</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button></div></div><pre><code id="code11"><span class="ln">fzero(f, [<span class="n">0.7</span> <span class="n">0.8</span>])   <span class="c">% f(0.7) も f(0.8) もマイナスなので、エラーになる</span>
 </span></code></pre></div>
 <h3>電源を 1〜10 V に変えて解く（<code>diode_sweep.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/XiWP2SR4zeY?t=453" target="_blank" rel="noopener">▶ 動画の 7:33〜「条件を変えて繰り返す」</a></p>
 <p>電源を変えるたびに、新しい値で関数 <code>h</code> を作り直し、両はしの符号を表示してから解きます。黄色の行は、動画の図と同じグラフを描くために、説明欄のコードに足した行です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">diode_sweep.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="diode_sweep.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=19/diode_sweep.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 電源の電圧を 1〜10 V に変えて、ダイオードの電圧と電流を求める（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">diode_sweep.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/diode_sweep.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% 電源の電圧を 1〜10 V に変えて、ダイオードの電圧と電流を求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 19本目「方程式を fzero で解く」</span>
 </span><span class="ln">Is = <span class="n">1e-12</span>;     <span class="c">% 逆方向飽和電流（モデルの値）[A]</span>
 </span><span class="ln">Vt = <span class="n">0.02585</span>;   <span class="c">% 熱電圧 [V]（約 27 ℃）</span>
@@ -108,16 +488,16 @@
 </span><span class="ln hl">ylabel(<span class="s">&#x27;ダイオードの電圧 [V]&#x27;</span>)
 </span></code></pre></div>
 <p>ダイオードの電圧は約 0.52〜0.59 V（<code>Vd</code> = 0.5169〜0.5936）、電流は約 0.48〜9.4 mA になります。電流は約 20 倍になりますが、ダイオードの電圧は少ししか変わりません。</p>
-<h2 id="s4">MATLAB と GNU Octave の違い</h2>
-<p>GNU Octave 11.3 でも、この回のコードとスクリプトはそのまま動きました（2026年11月に確認）。<code>f(V)</code> のようなとても小さな値の最後の桁、エラーの文、<code>roots</code> の答えの並ぶ順は、MATLAB と違うことがあります。<code>1.5613e-17</code> は Octave での表示例です。</p>
-<h2 id="s5">ポイント</h2>
+<h3>MATLAB との違い</h3>
+<p>同じファイルが MATLAB でも動きます。違ったのは次の所だけでした。<code>f(V)</code> は、GNU Octave では <code>1.5613e-17</code>、MATLAB R2026b では <code>-8.6736e-19</code>（どちらもほぼ 0）。<code>roots([1 0 -2])</code> の並ぶ順は、GNU Octave では −1.4142・1.4142、MATLAB R2026b では 1.4142・−1.4142。両はしが同じ符号のときのエラーの文も違います。</p>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">ポイント</h2>
 <ul><li>ダイオードの電流は、理想係数を 1 としたショックレーの式 I = Is × (exp(V / Vt) − 1) で表しました。V はダイオードの両はしの電圧、Is はモデルの逆方向飽和電流（この例では 1 pA）、Vt は熱電圧（約 300 K、約 27 ℃ で約 0.02585 V）です。本物のダイオードの値は、部品や温度で変わります。</li><li>直列なので、抵抗とダイオードに同じ電流が流れます。抵抗の電流 − ダイオードの電流 = f(V)［A］とし、f(V) = 0 を満たす V を根（解）と呼びます。2本の電流のグラフの交点（このモデルでの動作点）と同じ V です。</li><li>単位はそろえます（電圧は V、抵抗は Ω、電流は A）。1 kΩ なら <code>R = 1000</code> です。</li><li><code>fzero</code> は、関数の値の符号が変わる所を探します。x^2 のように、0 に触れるだけの根は、符号の変化を手がかりに探せません。</li><li>初期値（<code>fzero(f, 0.6)</code>）は探し始める値で、<code>fzero</code> はその周りから符号が変わる区間を探します。区間（<code>fzero(f, [0 0.8])</code>）を渡すときは、とぎれない関数で、両はしの値がプラスとマイナスに分かれる区間を選びます。両はしが同じ符号だとエラーですが、間に根がないとは限りません（x.^2 − 2 の [-2 2] には根が2つ）。</li><li>確かめるときは、表示された小数を打ち直さず、保存した <code>V</code> で <code>f(V)</code> を計算し、0 A に十分近いことと、グラフの交点に合うことを見ます（0.5741 を打ち直すと、丸めで約 8.1e-6 A 残ります）。</li><li>答えが複数あるときは、グラフで場所を見て、区間で選びます。多項式なら <code>roots</code> で全部の根を求められます（係数は次数の高い順。<code>roots([1 0 -2])</code> の真ん中の 0 は、x の項がないことを表します）。</li><li>今回の条件では、電源を 1〜10 V に変えると、電流は約 20 倍になりますが、ダイオードの電圧は約 0.52〜0.59 V の変化にとどまりました。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s3">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../18/index.html">18本目「データに式を当てはめる」</a>：前回（無名関数、初期値）</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：<code>1e-12</code> のような数の書き方</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：多項式の係数の並べ方</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：<code>for</code></li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/fzero.html" target="_blank" rel="noopener">fzero（MATLAB ドキュメント。符号が変わる所、区間、x^2 のような根）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/roots.html" target="_blank" rel="noopener">roots（MATLAB ドキュメント）</a></li></ul></main>
+<h2 id="s4">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/fzero.html" target="_blank" rel="noopener">fzero（MATLAB ドキュメント。符号が変わる所、区間、x^2 のような根）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/roots.html" target="_blank" rel="noopener">roots（MATLAB ドキュメント）</a></li><li><a href="https://www.allaboutcircuits.com/textbook/semiconductors/chpt-3/spice-models" target="_blank" rel="noopener">SPICE Models（All About Circuits の教科書。ダイオードのモデルの値と、温度の換算の式）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

@@ -16,6 +16,21 @@ document.querySelectorAll('button.copy').forEach(function (b) {
     }
   });
 });
+// 「MATLAB を持っている人」「無料で試したい人」の切り替え（選んだ方を、ほかの回でも最初に出す）
+(function () {
+  var picks = document.querySelectorAll('.pick');
+  if (!picks.length) return;
+  document.documentElement.classList.add('js');
+  function show(name, save) {
+    picks.forEach(function (b) { b.setAttribute('aria-selected', b.dataset.panel === name ? 'true' : 'false'); });
+    document.querySelectorAll('.panel').forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (save) { try { localStorage.setItem('panel', name); } catch (e) {} }
+  }
+  var first = location.hash.replace('#', '');
+  if (first !== 'matlab' && first !== 'octave') { try { first = localStorage.getItem('panel'); } catch (e) { first = ''; } }
+  show(first === 'octave' ? 'octave' : 'matlab', false);
+  picks.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.panel, true); }); });
+})();
 // 一覧の検索と、目的で絞り込み
 (function () {
   var q = document.getElementById('q');

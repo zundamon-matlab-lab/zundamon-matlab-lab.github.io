@@ -1,0 +1,4 @@
+item,label,lower,upper,unit
+diameter,直径,9.95,10.05,mm
+resistance,抵抗,98,102,Ω
+mass,質量,,25.0,g

@@ -15,17 +15,457 @@
 <h1>散布図と相関係数</h1>
 <div class="tags"><span class="tag tC">論文・発表のグラフ</span><span class="tag tD">ばらつきと誤差</span></div>
 <p class="lead">太陽電池パネルの日射の強さと発電電力（15組）で、散布図を描き、<code>corrcoef</code> で相関係数を求める回のコードです。外れた点・曲がった関係・相関と原因の違い、<code>polyfit</code> と決定係数の関係も、同じデータで確かめます。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/PRc1VOUvW10" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="22_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">日射の強さ・発電電力・気温の数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>solar_corr.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには（<code>solar_corr_steps.m</code>）</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">無料で試すには</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_22</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>solar_corr</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="solar_corr.m" download><code>solar_corr.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。散布図が出て、相関係数を表示します。</td></tr><tr><td><a href="solar_corr_steps.m" download><code>solar_corr_steps.m</code></a></td><td>動画の手順を上から順に並べたもの（外れた点・U 字・気温・直線の当てはめまで）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（15組の値はスクリプトの中に書いています）。</p>
-<h2 id="s2">動画の最後の形（<code>solar_corr.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/PRc1VOUvW10" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">日射の強さ・発電電力・気温の数字は、説明のために作った例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには（<code>solar_corr_steps.m</code>）</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="22_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の内容を、研究のデータでそのまま使える形に広げた版です。相関係数を出すだけでなく、<strong>その数がどれくらい確かか</strong>と<strong>別の量のせいではないか</strong>まで調べます。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト12個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>CSV の列のすべての組について、相関係数・95% 信頼区間・p 値を表にする（欠けた値は、組ごとに除く）</li><li>外れた点や曲がった関係に強い、スピアマンの順位相関も並べる</li><li>別の量の影響を取り除いた「偏相関」を求める（動画の「相関と原因は違う」を数で確かめる）</li><li>1点ずつ外して計算し直し、結果を引っぱっている点を見つける</li><li>測った回を選び直して、相関係数のぶれを見る（ブートストラップ）</li><li>全部の組の散布図を、1枚の図（PDF・PNG）にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_22_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV を <code>data</code> に入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえる（1行が1回の測定）。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/correlationTable.m" download><code>correlationTable.m</code></a></td><td>すべての組の相関係数・信頼区間・p 値・順位相関を表にする関数</td></tr><tr><td><a href="matlab/partialCorrelation.m" download><code>partialCorrelation.m</code></a></td><td>別の量の影響を取り除いた、偏相関を求める関数</td></tr><tr><td><a href="matlab/leaveOneOut.m" download><code>leaveOneOut.m</code></a></td><td>1点ずつ外して、結果を引っぱっている点を見つける関数</td></tr><tr><td><a href="matlab/bootstrapCorrelation.m" download><code>bootstrapCorrelation.m</code></a></td><td>測った回を選び直して、相関係数のぶれを見る関数</td></tr><tr><td><a href="matlab/plotScatterMatrix.m" download><code>plotScatterMatrix.m</code></a></td><td>全部の組の散布図を並べる関数</td></tr><tr><td><a href="matlab/tests/testCorrelation.m" download><code>tests/testCorrelation.m</code></a></td><td>自動テスト（12個）</td></tr><tr><td><a href="matlab/data/solar.csv" download><code>data/solar.csv</code></a></td><td>15回の測定（irradiance：日射の強さ [W/m²]、power：発電電力 [W]、temperature：気温 [℃]）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 相関係数を、確からしさ・外れた点・ほかの量の影響まで調べる（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% data/solar.csv（日射の強さ・発電電力・気温を 15 回測った例）で、次のことをする。</span>
+</span><span class="ln"><span class="c">%   1. 全部の組の相関係数を、信頼区間・p 値・順位相関と一緒に表にする</span>
+</span><span class="ln"><span class="c">%   2. 気温と発電電力の相関から、日射の強さの影響を取り除く（偏相関）</span>
+</span><span class="ln"><span class="c">%   3. 1 点だけ外れた値があると、相関係数がどれだけ変わるかを調べる</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.file         = fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;solar.csv&quot;</span>);
+</span><span class="ln hl">cfg.columns      = [<span class="s">&quot;irradiance&quot;</span> <span class="s">&quot;power&quot;</span> <span class="s">&quot;temperature&quot;</span>];           <span class="c">% 調べる列</span>
+</span><span class="ln hl">cfg.labels       = [<span class="s">&quot;日射の強さ [W/m^2]&quot;</span> <span class="s">&quot;発電電力 [W]&quot;</span> <span class="s">&quot;気温 [℃]&quot;</span>];  <span class="c">% 図に出す名前</span>
+</span><span class="ln hl">cfg.confidence   = <span class="n">0.95</span>;
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 読む</span>
+</span><span class="ln">D = readtable(cfg.file);
+</span><span class="ln">D = D(:, cfg.columns);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 全部の組の相関係数</span>
+</span><span class="ln">C = correlationTable(D, Confidence=cfg.confidence);
+</span><span class="ln">fprintf(<span class="s">&quot;相関係数の表（low・high は r の %g%% 信頼区間、rho は順位相関）\n&quot;</span>, <span class="n">100</span>*cfg.confidence)
+</span><span class="ln">disp(C)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 日射の強さの影響を取り除く</span>
+</span><span class="ln">G = D.irradiance;
+</span><span class="ln">P = D.power;
+</span><span class="ln">T = D.temperature;
+</span><span class="ln">[rPartial, pPartial] = partialCorrelation(P, T, G);
+</span><span class="ln">rRaw = C.r(C.var1 == <span class="s">&quot;power&quot;</span> &amp; C.var2 == <span class="s">&quot;temperature&quot;</span>);
+</span><span class="ln">fprintf(<span class="s">&quot;発電電力と気温の相関係数                 %.4f\n&quot;</span>, rRaw)
+</span><span class="ln">fprintf(<span class="s">&quot;日射の強さの影響を取り除いた偏相関       %.4f（p = %.2f）\n\n&quot;</span>, rPartial, pPartial)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 外れた点の影響：8 回目だけ影がかかって 40 W になったとする</span>
+</span><span class="ln">shaded = P;
+</span><span class="ln">shaded(<span class="n">8</span>) = <span class="n">40</span>;
+</span><span class="ln">data = {P, shaded};
+</span><span class="ln">label = [<span class="s">&quot;もとのデータ&quot;</span>; <span class="s">&quot;8 回目が 40 W&quot;</span>];
+</span><span class="ln">[r, low, high, rho] = deal(zeros(<span class="n">2</span>, <span class="n">1</span>));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">2</span>
+</span><span class="ln">    c = correlationTable(table(G, data{k}));
+</span><span class="ln">    r(k) = c.r;
+</span><span class="ln">    rho(k) = c.rho;
+</span><span class="ln">    [low(k), high(k)] = bootstrapCorrelation(G, data{k}, Confidence=cfg.confidence);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fprintf(<span class="s">&quot;外れた点があるとき（low・high はブートストラップの区間）\n&quot;</span>)
+</span><span class="ln">disp(table(r, low, high, rho, RowNames=label))
+</span><span class="ln">L = leaveOneOut(G, shaded);
+</span><span class="ln">fprintf(<span class="s">&quot;点を 1 つずつ外したときの変わり方（大きい順に 3 つ）\n&quot;</span>)
+</span><span class="ln">disp(L(<span class="n">1</span>:<span class="n">3</span>, :))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 表と図を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(C, fullfile(cfg.resultFolder, <span class="s">&quot;correlation.csv&quot;</span>))
+</span><span class="ln">writetable(L, fullfile(cfg.resultFolder, <span class="s">&quot;leave_one_out.csv&quot;</span>))
+</span><span class="ln">fig = plotScatterMatrix(D, cfg.labels);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;scatter_matrix.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;scatter_matrix.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">main を実行したときのコマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">相関係数の表（low・high は r の 95% 信頼区間、rho は順位相関）
+</span><span class="ln">        var1            var2         n        r         low       high          p           rho         pRho
+</span><span class="ln">    ____________    _____________    __    _______    _______    _______    __________    _______    __________
+</span><span class="ln"> 
+</span><span class="ln">    &quot;irradiance&quot;    &quot;power&quot;          15     0.9972    0.99134     0.9991    4.9887e-16          1             0
+</span><span class="ln">    &quot;irradiance&quot;    &quot;temperature&quot;    15    0.97717    0.93088    0.99258    3.9777e-10    0.97762    3.4984e-10
+</span><span class="ln">    &quot;power&quot;         &quot;temperature&quot;    15    0.97927    0.93708    0.99327    2.1386e-10    0.97762    3.4984e-10
+</span><span class="ln"> 
+</span><span class="ln">発電電力と気温の相関係数                 0.9793
+</span><span class="ln">日射の強さの影響を取り除いた偏相関       0.3041（p = 0.29）
+</span><span class="ln"> 
+</span><span class="ln">外れた点があるとき（low・high はブートストラップの区間）
+</span><span class="ln">                       r         low       high      rho
+</span><span class="ln">                    _______    _______    _______    ___
+</span><span class="ln"> 
+</span><span class="ln">    もとのデータ       0.9972    0.99506    0.99897      1
+</span><span class="ln">    8 回目が 40 W    0.90483    0.72074    0.99853    0.9
+</span><span class="ln"> 
+</span><span class="ln">点を 1 つずつ外したときの変わり方（大きい順に 3 つ）
+</span><span class="ln">    index    rWithout     change
+</span><span class="ln">    _____    ________    _________
+</span><span class="ln"> 
+</span><span class="ln">      8      0.99722      0.092391
+</span><span class="ln">     15      0.87971     -0.025117
+</span><span class="ln">      1      0.89162     -0.013212
+</span></code></pre></div>
+<ul><li>気温と発電電力の相関係数は 0.979 ととても大きいのに、日射の強さの影響を取り除いた<strong>偏相関</strong>は 0.30 で、p 値は 0.29 です。この15回だけでは、「気温そのものが発電電力を増やす」とは言えません。日射が強い日は、気温も発電電力も高い、というだけかもしれないのです。</li><li>8回目だけを 40 W に変えると、相関係数は 0.9048 に下がります。「外したときに一番変わる回」の表で、8回目が見つかります。</li><li>影がかかった1点だけで、ブートストラップの区間は下の端が大きく下がります。<strong>点が少ないとき、1点の重みはとても大きい</strong>のです。</li><li>表の <code>4.9887e-16</code> は 4.9887 × 10 の −16 乗で、ほとんど 0 という意味です。<code>pRho</code> が 0 と出るのは近似の計算のためなので、報告では「p &lt; 0.001」のように書きます。</li><li>p 値が小さくても、原因とは限りません。また、列が多いと組も増えて、偶然 p 値が小さくなる組が出やすくなります。</li></ul>
+<p>信頼区間と p 値は、2つの量が正規分布に近い、まっすぐな関係のときの計算です。散布図がそう見えないときは、順位相関とブートストラップの方を見ます。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">correlationTable.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/correlationTable.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/matlab/correlationTable.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> C = correlationTable(T, options)
+</span><span class="ln"><span class="c">%CORRELATIONTABLE 表の列どうしの相関係数を、全部の組について求める</span>
+</span><span class="ln"><span class="c">%   C = correlationTable(T) の列：</span>
+</span><span class="ln"><span class="c">%     var1, var2   組にした列の名前</span>
+</span><span class="ln"><span class="c">%     n            使った組の数（どちらかが NaN の行は、その組だけから除く）</span>
+</span><span class="ln"><span class="c">%     r            ピアソンの相関係数：直線に近く並ぶ度合い（corrcoef と同じ）</span>
+</span><span class="ln"><span class="c">%     low, high    r の信頼区間（フィッシャーの z 変換）</span>
+</span><span class="ln"><span class="c">%     p            p 値：本当は相関がないのに、偶然これ以上 0 から離れる確率</span>
+</span><span class="ln"><span class="c">%     rho, pRho    スピアマンの順位相関と p 値：値を順位に直してから r を求める。</span>
+</span><span class="ln"><span class="c">%                  曲がっていても、ずっと上がる関係なら 1 に近く、飛び離れた値にも強い</span>
+</span><span class="ln"><span class="c">%                  （pRho は近似。順位がぴったりそろうと 0 と出るので、「p &lt; 0.001」のように書く）</span>
+</span><span class="ln"><span class="c">%   名前つきの指定：Confidence=0.95</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   low・high・p は、組どうしが互いに関係なく測られ、正規分布に近いときの値。</span>
+</span><span class="ln"><span class="c">%   組が多いと、偶然だけで p が小さくなる組も出てくるので、p だけで決めない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    T table
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(options.Confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">names = string(T.Properties.VariableNames);
+</span><span class="ln"><span class="k">if</span> numel(names) &lt; <span class="n">2</span> || ~all(varfun(@isnumeric, T, OutputFormat=<span class="s">&quot;uniform&quot;</span>))
+</span><span class="ln">    error(<span class="s">&quot;correlationTable:notNumeric&quot;</span>, <span class="s">&quot;数の列が 2 つ以上ある表を渡してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">pairs = nchoosek(<span class="n">1</span>:numel(names), <span class="n">2</span>);
+</span><span class="ln">m = size(pairs, <span class="n">1</span>);
+</span><span class="ln">var1 = names(pairs(:, <span class="n">1</span>))&#x27;;
+</span><span class="ln">var2 = names(pairs(:, <span class="n">2</span>))&#x27;;
+</span><span class="ln">[n, r, low, high, p, rho, pRho] = deal(nan(m, <span class="n">1</span>));
+</span><span class="ln">z = sqrt(<span class="n">2</span>)*erfinv(options.Confidence);      <span class="c">% 95% なら 1.96</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:m
+</span><span class="ln">    x = double(T{:, pairs(k, <span class="n">1</span>)});
+</span><span class="ln">    y = double(T{:, pairs(k, <span class="n">2</span>)});
+</span><span class="ln">    keep = ~isnan(x) &amp; ~isnan(y);
+</span><span class="ln">    x = x(keep);
+</span><span class="ln">    y = y(keep);
+</span><span class="ln">    n(k) = numel(x);
+</span><span class="ln">    <span class="k">if</span> n(k) &lt; <span class="n">4</span>
+</span><span class="ln">        error(<span class="s">&quot;correlationTable:tooFewPairs&quot;</span>, <span class="s">&quot;%s と %s の組が %d 個しかありません（4 個以上必要です）。&quot;</span>, ...
+</span><span class="ln">            var1(k), var2(k), n(k))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    [r(k), p(k)] = pearson(x, y);
+</span><span class="ln">    [rho(k), pRho(k)] = pearson(averageRank(x), averageRank(y));
+</span><span class="ln">    half = z/sqrt(n(k) - <span class="n">3</span>);                 <span class="c">% atanh(r) のばらつきは、およそ 1/√(n-3)</span>
+</span><span class="ln">    low(k)  = tanh(atanh(r(k)) - half);
+</span><span class="ln">    high(k) = tanh(atanh(r(k)) + half);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">C = table(var1, var2, n, r, low, high, p, rho, pRho);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> [r, p] = pearson(x, y)
+</span><span class="ln">R = corrcoef(x, y);
+</span><span class="ln">r = R(<span class="n">1</span>, <span class="n">2</span>);
+</span><span class="ln">df = numel(x) - <span class="n">2</span>;
+</span><span class="ln">p = betainc(max(<span class="n">1</span> - r^<span class="n">2</span>, <span class="n">0</span>), df/<span class="n">2</span>, <span class="n">1</span>/<span class="n">2</span>);     <span class="c">% t = r√(df/(1-r²)) の両側の確率と同じ</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> rank = averageRank(x)
+</span><span class="ln"><span class="c">% 小さい順の順位。同じ値には、順位の平均を付ける（例：2 位と 3 位が同じなら、どちらも 2.5）</span>
+</span><span class="ln">[~, ~, group] = unique(x);
+</span><span class="ln">count = accumarray(group, <span class="n">1</span>);
+</span><span class="ln">last = cumsum(count);
+</span><span class="ln">middle = last - (count - <span class="n">1</span>)/<span class="n">2</span>;
+</span><span class="ln">rank = middle(group);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">partialCorrelation.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/partialCorrelation.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/matlab/partialCorrelation.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> [r, p] = partialCorrelation(x, y, control)
+</span><span class="ln"><span class="c">%PARTIALCORRELATION ほかの量の影響を取り除いた相関係数（偏相関）</span>
+</span><span class="ln"><span class="c">%   [r, p] = partialCorrelation(x, y, control) は、x と y のそれぞれから</span>
+</span><span class="ln"><span class="c">%   「control の 1 次式で説明できる分」を引き、残りどうしの相関係数を求める。</span>
+</span><span class="ln"><span class="c">%   control は 1 列でも、何列でもよい。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   x と y が、どちらも control と一緒に動いているだけなら、r は 0 に近くなる。</span>
+</span><span class="ln"><span class="c">%   ただし、測っていない別の量の影響は取り除けない。これも原因の証明ではない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    control (:,:) double {mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(x);
+</span><span class="ln">df = n - <span class="n">2</span> - size(control, <span class="n">2</span>);
+</span><span class="ln"><span class="k">if</span> numel(y) ~= n || size(control, <span class="n">1</span>) ~= n
+</span><span class="ln">    error(<span class="s">&quot;partialCorrelation:size&quot;</span>, <span class="s">&quot;x・y・control の行の数をそろえてください。&quot;</span>)
+</span><span class="ln"><span class="k">elseif</span> df &lt; <span class="n">1</span>
+</span><span class="ln">    error(<span class="s">&quot;partialCorrelation:tooFewPoints&quot;</span>, <span class="s">&quot;点の数が足りません（%d 個）。&quot;</span>, n)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">A = [ones(n, <span class="n">1</span>) control];
+</span><span class="ln">R = corrcoef(x - A*(A \ x), y - A*(A \ y));      <span class="c">% 直線で説明した残りどうし</span>
+</span><span class="ln">r = R(<span class="n">1</span>, <span class="n">2</span>);
+</span><span class="ln">p = betainc(max(<span class="n">1</span> - r^<span class="n">2</span>, <span class="n">0</span>), df/<span class="n">2</span>, <span class="n">1</span>/<span class="n">2</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">leaveOneOut.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/leaveOneOut.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/matlab/leaveOneOut.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> L = leaveOneOut(x, y)
+</span><span class="ln"><span class="c">%LEAVEONEOUT 点を 1 つずつ外したとき、相関係数がどれだけ変わるか</span>
+</span><span class="ln"><span class="c">%   L = leaveOneOut(x, y) は、変わり方の大きい順に並べた表を返す。</span>
+</span><span class="ln"><span class="c">%     index      外した点の番号</span>
+</span><span class="ln"><span class="c">%     rWithout   その点を外したときの相関係数</span>
+</span><span class="ln"><span class="c">%     change     全部の点を使ったときとの差</span>
+</span><span class="ln"><span class="c">%   1 番上の点だけ change が飛び抜けて大きければ、その点に引っぱられている。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(x);
+</span><span class="ln"><span class="k">if</span> numel(y) ~= n || n &lt; <span class="n">4</span>
+</span><span class="ln">    error(<span class="s">&quot;leaveOneOut:size&quot;</span>, <span class="s">&quot;x と y は同じ数で、4 個以上にしてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">index = (<span class="n">1</span>:n)&#x27;;
+</span><span class="ln">rWithout = zeros(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    keep = index ~= k;
+</span><span class="ln">    R = corrcoef(x(keep), y(keep));
+</span><span class="ln">    rWithout(k) = R(<span class="n">1</span>, <span class="n">2</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">R = corrcoef(x, y);
+</span><span class="ln">change = rWithout - R(<span class="n">1</span>, <span class="n">2</span>);
+</span><span class="ln">L = sortrows(table(index, rWithout, change), <span class="s">&quot;change&quot;</span>, <span class="s">&quot;descend&quot;</span>, ComparisonMethod=<span class="s">&quot;abs&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">bootstrapCorrelation.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/bootstrapCorrelation.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/matlab/bootstrapCorrelation.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> [low, high, values] = bootstrapCorrelation(x, y, options)
+</span><span class="ln"><span class="c">%BOOTSTRAPCORRELATION 相関係数の区間を、選び直しをくり返して求める</span>
+</span><span class="ln"><span class="c">%   [low, high] = bootstrapCorrelation(x, y) は、測った組の中から、同じ数だけ</span>
+</span><span class="ln"><span class="c">%   「重なりを許して」選び直して相関係数を求めることを Samples 回くり返し、</span>
+</span><span class="ln"><span class="c">%   真ん中の 95% が入る範囲を返す。3 番目の答えは、くり返しで出た全部の値。</span>
+</span><span class="ln"><span class="c">%   名前つきの指定：Samples=10000、Confidence=0.95、Seed=0</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1 つの点に引っぱられているデータでは、その点が選ばれた回と選ばれなかった回で</span>
+</span><span class="ln"><span class="c">%   値が大きく変わるので、区間がとても広くなる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    options.Samples (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive} = <span class="n">10000</span>
+</span><span class="ln">    options.Confidence (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeLessThan(options.Confidence, <span class="n">1</span>)} = <span class="n">0.95</span>
+</span><span class="ln">    options.Seed (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(x);
+</span><span class="ln"><span class="k">if</span> numel(y) ~= n || n &lt; <span class="n">4</span>
+</span><span class="ln">    error(<span class="s">&quot;bootstrapCorrelation:size&quot;</span>, <span class="s">&quot;x と y は同じ数で、4 個以上にしてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">stream = RandStream(<span class="s">&quot;twister&quot;</span>, Seed=options.Seed);
+</span><span class="ln">pick = randi(stream, n, n, options.Samples);     <span class="c">% 1 列が 1 回ぶんの選び直し（組のまま選ぶ）</span>
+</span><span class="ln">dx = x(pick) - mean(x(pick), <span class="n">1</span>);
+</span><span class="ln">dy = y(pick) - mean(y(pick), <span class="n">1</span>);
+</span><span class="ln">values = sum(dx.*dy, <span class="n">1</span>)./sqrt(sum(dx.^<span class="n">2</span>, <span class="n">1</span>).*sum(dy.^<span class="n">2</span>, <span class="n">1</span>));
+</span><span class="ln">values = sort(values(~isnan(values)));           <span class="c">% 同じ点ばかり選ばれた回は計算できないので除く</span>
+</span><span class="ln">tail = (<span class="n">1</span> - options.Confidence)/<span class="n">2</span>;
+</span><span class="ln">limits = interp1(linspace(<span class="n">0</span>, <span class="n">1</span>, numel(values)), values, [tail, <span class="n">1</span> - tail]);
+</span><span class="ln">low = limits(<span class="n">1</span>);
+</span><span class="ln">high = limits(<span class="n">2</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotScatterMatrix.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotScatterMatrix.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/matlab/plotScatterMatrix.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotScatterMatrix(T, labels)
+</span><span class="ln"><span class="c">%PLOTSCATTERMATRIX 全部の組の散布図（左下）と相関係数（右上）を 1 枚に並べる</span>
+</span><span class="ln"><span class="c">%   相関係数だけを見ると、外れた点や曲がった関係を見落とすので、必ず図と一緒に見る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    T table
+</span><span class="ln">    labels (<span class="n">1</span>,:) string = string(T.Properties.VariableNames)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">k = width(T);
+</span><span class="ln">C = correlationTable(T);
+</span><span class="ln">names = string(T.Properties.VariableNames);
+</span><span class="ln">limits = zeros(k, <span class="n">2</span>);
+</span><span class="ln">edges = cell(<span class="n">1</span>, k);
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:k                                              <span class="c">% 列ごとに、目盛りの範囲と棒の区切りを決める</span>
+</span><span class="ln">    x = T{~isnan(T{:, i}), i};
+</span><span class="ln">    limits(i, :) = [min(x) max(x)] + <span class="n">0.1</span>*(max(x) - min(x))*[-<span class="n">1</span> <span class="n">1</span>];
+</span><span class="ln">    edges{i} = linspace(min(x), max(x), max(<span class="n">5</span>, ceil(sqrt(numel(x)))) + <span class="n">1</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">5</span>*k <span class="n">5</span>*k], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, k, k, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:k
+</span><span class="ln">    <span class="k">for</span> j = <span class="n">1</span>:k
+</span><span class="ln">        ax = nexttile(layout);
+</span><span class="ln">        <span class="k">if</span> i == j
+</span><span class="ln">            count = histcounts(T{:, i}, edges{i});
+</span><span class="ln">            histogram(ax, BinEdges=edges{i}, BinCounts=count, FaceColor=[<span class="n">0.66</span> <span class="n">0.79</span> <span class="n">0.95</span>], ...
+</span><span class="ln">                EdgeColor=[<span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>])
+</span><span class="ln">            set(ax, XLim=limits(i, :), YLim=[<span class="n">0</span> max(count) + <span class="n">1</span>])
+</span><span class="ln">        <span class="k">elseif</span> i &gt; j
+</span><span class="ln">            x = T{:, j};
+</span><span class="ln">            y = T{:, i};
+</span><span class="ln">            plot(ax, x, y, <span class="s">&quot;o&quot;</span>, Color=[<span class="n">0.80</span> <span class="n">0.30</span> <span class="n">0.10</span>], MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.2</span>)
+</span><span class="ln">            set(ax, XLim=limits(j, :), YLim=limits(i, :))
+</span><span class="ln">        <span class="k">else</span>
+</span><span class="ln">            row = C(C.var1 == names(i) &amp; C.var2 == names(j), :);
+</span><span class="ln">            tint = [<span class="n">0.66</span> <span class="n">0.79</span> <span class="n">0.95</span>];                     <span class="c">% 正は青、負は赤。0 から離れるほど濃い</span>
+</span><span class="ln">            <span class="k">if</span> row.r &lt; <span class="n">0</span>
+</span><span class="ln">                tint = [<span class="n">0.97</span> <span class="n">0.75</span> <span class="n">0.70</span>];
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            tint = <span class="n">1</span> - abs(row.r)*(<span class="n">1</span> - tint);
+</span><span class="ln">            set(ax, Color=tint, XLim=[<span class="n">0</span> <span class="n">1</span>], YLim=[<span class="n">0</span> <span class="n">1</span>])
+</span><span class="ln">            text(ax, <span class="n">0.5</span>, <span class="n">0.58</span>, compose(<span class="s">&quot;%.3f&quot;</span>, row.r), FontSize=<span class="n">15</span>, HorizontalAlignment=<span class="s">&quot;center&quot;</span>)
+</span><span class="ln">            text(ax, <span class="n">0.5</span>, <span class="n">0.34</span>, compose(<span class="s">&quot;%.3f〜%.3f&quot;</span>, row.low, row.high), FontSize=<span class="n">9</span>, ...
+</span><span class="ln">                HorizontalAlignment=<span class="s">&quot;center&quot;</span>)
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        set(ax, FontSize=<span class="n">9</span>, Box=<span class="s">&quot;on&quot;</span>)
+</span><span class="ln">        <span class="k">if</span> i &lt; j
+</span><span class="ln">            set(ax, XTick=[], YTick=[])
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        <span class="k">if</span> i == k
+</span><span class="ln">            xlabel(ax, labels(j))
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        <span class="k">if</span> j == <span class="n">1</span>
+</span><span class="ln">            ylabel(ax, labels(i))
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">title(layout, <span class="s">&quot;左下：散布図　対角：回数　右上：相関係数と 95% 信頼区間&quot;</span>, FontSize=<span class="n">10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数、別の計算（Python の SciPy）で求めた信頼区間・p 値・順位相関、欠けた値の入った表、わざとまちがえた入力で、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testCorrelation.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/tests/testCorrelation.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/matlab/tests/testCorrelation.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> tests = testCorrelation
+</span><span class="ln"><span class="c">%TESTCORRELATION 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.D = readtable(fullfile(root, <span class="s">&quot;data&quot;</span>, <span class="s">&quot;solar.csv&quot;</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoNumbers(testCase)
+</span><span class="ln">C = correlationTable(testCase.TestData.D);
+</span><span class="ln">verifyEqual(testCase, C.r, [<span class="n">0.9972</span>; <span class="n">0.9772</span>; <span class="n">0.9793</span>], AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoOutlier(testCase)
+</span><span class="ln">D = testCase.TestData.D;
+</span><span class="ln">D.power(<span class="n">8</span>) = <span class="n">40</span>;
+</span><span class="ln">verifyEqual(testCase, correlationTable(D).r(<span class="n">1</span>), <span class="n">0.9048</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln">L = leaveOneOut(D.irradiance, D.power);
+</span><span class="ln">verifyEqual(testCase, L.index(<span class="n">1</span>), <span class="n">8</span>)
+</span><span class="ln">verifyEqual(testCase, L.rWithout(<span class="n">1</span>), <span class="n">0.9972208138</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 別の計算（Python の SciPy）で求めた値と比べる ----</span>
+</span><span class="ln"><span class="k">function</span> testIntervalAndP(testCase)
+</span><span class="ln">C = correlationTable(testCase.TestData.D);
+</span><span class="ln">verifyEqual(testCase, C.low,  [<span class="n">0.991340686829</span>; <span class="n">0.930877305558</span>; <span class="n">0.937084738993</span>], AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln">verifyEqual(testCase, C.high, [<span class="n">0.999095749839</span>; <span class="n">0.992580085753</span>; <span class="n">0.993265742702</span>], AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln">verifyEqual(testCase, C.p, [<span class="n">4.988665e-16</span>; <span class="n">3.977696e-10</span>; <span class="n">2.138587e-10</span>], RelTol=<span class="n">1e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSpearman(testCase)
+</span><span class="ln">C = correlationTable(testCase.TestData.D);           <span class="c">% 気温には同じ値があるので、順位の平均も確かめられる</span>
+</span><span class="ln">verifyEqual(testCase, C.rho, [<span class="n">1</span>; <span class="n">0.977622147195</span>; <span class="n">0.977622147195</span>], AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln">verifyEqual(testCase, C.pRho, [<span class="n">0</span>; <span class="n">3.498429e-10</span>; <span class="n">3.498429e-10</span>], AbsTol=<span class="n">1e-15</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testPartial(testCase)
+</span><span class="ln">D = testCase.TestData.D;
+</span><span class="ln">[r, p] = partialCorrelation(D.power, D.temperature, D.irradiance);
+</span><span class="ln">verifyEqual(testCase, [r p], [<span class="n">0.304073876735</span> <span class="n">0.290531807190</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBootstrap(testCase)
+</span><span class="ln">D = testCase.TestData.D;
+</span><span class="ln">[low, high] = bootstrapCorrelation(D.irradiance, D.power);
+</span><span class="ln">verifyEqual(testCase, [low high], [<span class="n">0.9950</span> <span class="n">0.9990</span>], AbsTol=<span class="n">5e-4</span>)
+</span><span class="ln">[a, b] = bootstrapCorrelation(D.irradiance, D.power);    <span class="c">% 同じ Seed なら同じ答え</span>
+</span><span class="ln">verifyEqual(testCase, [a b], [low high])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 答えがわかっている例 ----</span>
+</span><span class="ln"><span class="k">function</span> testPerfectLine(testCase)
+</span><span class="ln">x = (<span class="n">1</span>:<span class="n">6</span>)&#x27;;
+</span><span class="ln">C = correlationTable(table(x, -<span class="n">2</span>*x + <span class="n">1</span>, VariableNames=[<span class="s">&quot;x&quot;</span> <span class="s">&quot;y&quot;</span>]));
+</span><span class="ln">verifyEqual(testCase, [C.r C.low C.high C.rho], [-<span class="n">1</span> -<span class="n">1</span> -<span class="n">1</span> -<span class="n">1</span>], AbsTol=<span class="n">1e-7</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testUShape(testCase)
+</span><span class="ln">x = (-<span class="n">5</span>:<span class="n">5</span>)&#x27;;
+</span><span class="ln">C = correlationTable(table(x, x.^<span class="n">2</span>, VariableNames=[<span class="s">&quot;x&quot;</span> <span class="s">&quot;y&quot;</span>]));
+</span><span class="ln">verifyEqual(testCase, [C.r C.rho C.p], [<span class="n">0</span> <span class="n">0</span> <span class="n">1</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testCurvedButRising(testCase)
+</span><span class="ln"><span class="c">% 曲がっていても、ずっと上がる関係なら順位相関は 1</span>
+</span><span class="ln">x = (<span class="n">1</span>:<span class="n">10</span>)&#x27;;
+</span><span class="ln">C = correlationTable(table(x, exp(x), VariableNames=[<span class="s">&quot;x&quot;</span> <span class="s">&quot;y&quot;</span>]));
+</span><span class="ln">verifyEqual(testCase, C.rho, <span class="n">1</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyLessThan(testCase, C.r, <span class="n">0.8</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testUnitDoesNotMatter(testCase)
+</span><span class="ln">D = testCase.TestData.D;
+</span><span class="ln">E = D;
+</span><span class="ln">E.power = E.power/<span class="n">1000</span>;                              <span class="c">% W → kW</span>
+</span><span class="ln">verifyEqual(testCase, correlationTable(E).r, correlationTable(D).r, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 欠けた値と、まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testMissingPairs(testCase)
+</span><span class="ln">D = testCase.TestData.D;
+</span><span class="ln">D.temperature(<span class="n">3</span>) = NaN;
+</span><span class="ln">C = correlationTable(D);
+</span><span class="ln">verifyEqual(testCase, C.n, [<span class="n">15</span>; <span class="n">14</span>; <span class="n">14</span>])             <span class="c">% 気温の入る組だけ 1 つ減る</span>
+</span><span class="ln">verifyEqual(testCase, C.r(<span class="n">1</span>), <span class="n">0.9972</span>, AbsTol=<span class="n">5e-5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testErrors(testCase)
+</span><span class="ln">verifyError(testCase, @() correlationTable(table((<span class="n">1</span>:<span class="n">3</span>)&#x27;, (<span class="n">2</span>:<span class="n">4</span>)&#x27;)), <span class="s">&quot;correlationTable:tooFewPairs&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() correlationTable(table((<span class="n">1</span>:<span class="n">5</span>)&#x27;)), <span class="s">&quot;correlationTable:notNumeric&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() leaveOneOut(<span class="n">1</span>:<span class="n">5</span>, <span class="n">1</span>:<span class="n">4</span>), <span class="s">&quot;leaveOneOut:size&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() partialCorrelation(<span class="n">1</span>:<span class="n">5</span>, <span class="n">1</span>:<span class="n">5</span>, (<span class="n">1</span>:<span class="n">4</span>)&#x27;), <span class="s">&quot;partialCorrelation:size&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコード（<code>solar_corr.m</code>・<code>solar_corr_steps.m</code>）は「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="22_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。15組の値はスクリプトの中に書いてあるので、データのファイルはありません。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_22_octave</code> を現在のフォルダーにして、<code>solar_corr</code> と打つ。</li><li>ほかの2つの量で使うときは、<code>G</code> と <code>P</code> の中身を入れかえ（測定の組をそろえる）、軸の名前と単位も変えます。散布図で、飛び離れた点や曲がった関係がないかも確かめましょう。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/solar_corr.m" download><code>solar_corr.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。散布図が出て、相関係数を表示します。</td></tr><tr><td><a href="octave/solar_corr_steps.m" download><code>solar_corr_steps.m</code></a></td><td>動画の手順を上から順に並べたもの（外れた点・U 字・気温・直線の当てはめまで）</td></tr></tbody></table>
 <p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=510" target="_blank" rel="noopener">▶ 動画の 8:30〜「スクリプトにまとめる」</a></p>
-<p>データを入れて、まず散布図を描き、それから相関係数を求めて表示します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">solar_corr.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="solar_corr.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/solar_corr.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 日射の強さと発電電力の関係を調べる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">solar_corr.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/solar_corr.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 日射の強さと発電電力の関係を調べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」</span>
 </span><span class="ln"><span class="c">% G：日射の強さ [W/m^2]、P：発電電力 [W]</span>
 </span><span class="ln">G = [<span class="n">210</span> <span class="n">260</span> <span class="n">320</span> <span class="n">350</span> <span class="n">410</span> <span class="n">450</span> <span class="n">500</span> <span class="n">540</span> <span class="n">600</span> <span class="n">640</span> ...
@@ -41,10 +481,8 @@
 </span><span class="ln">r = R(<span class="n">1</span>, <span class="n">2</span>);
 </span><span class="ln">fprintf(<span class="s">&#x27;r = %.4f (n = %d)\n&#x27;</span>, r, numel(G));
 </span></code></pre></div>
-<p>動かすと、散布図が出て、コマンドウィンドウに <code>r = 0.9972 (n = 15)</code> と表示されます。ほかの2つの量で使うときは、<code>G</code> と <code>P</code> の中身を入れかえ（測定の組をそろえる）、軸の名前と単位も変えます。散布図で、飛び離れた点や曲がった関係がないかも確かめましょう。</p>
-<h2 id="s3">動画の各章と同じにするには（<code>solar_corr_steps.m</code>）</h2>
-<p>動画の章と同じ順に、<code>%%</code> で区切って並べています。上から順に実行すると、動画と同じ数が出ます（MATLAB のエディターでは、<code>%%</code> で区切った部分ごとに実行することもできます）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">solar_corr_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="solar_corr_steps.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=22/solar_corr_steps.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 散布図と相関係数：動画の手順を上から順に（説明用の例）</span>
+<p>動かすと、散布図が出て、コマンドウィンドウに <code>r = 0.9972 (n = 15)</code> と表示されます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">solar_corr_steps.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/solar_corr_steps.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 散布図と相関係数：動画の手順を上から順に（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 22本目「散布図と相関係数」</span>
 </span><span class="ln"><span class="c">% G：日射の強さ [W/m^2]、P：発電電力 [W]、T：気温 [℃]（どれも同じ15回の測定、同じ順）</span>
 </span><span class="ln"> 
@@ -96,6 +534,12 @@
 </span><span class="ln">c = polyfit(G, P, <span class="n">1</span>)
 </span><span class="ln">r^<span class="n">2</span>   <span class="c">% 最初に求めた G と P の相関係数を使う</span>
 </span></code></pre></div>
+<h3>動画の MATLAB のコードとの違い</h3>
+<p>違いはありません。この2つは、動画のコードがそのまま GNU Octave 11.3 で動きました（グラフの見た目や日本語の軸ラベルの表示は、環境によって変わることがあります）。</p>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには（<code>solar_corr_steps.m</code>）</h2>
+<p>「無料で試したい人」の方の <code>solar_corr_steps.m</code> は、動画の章と同じ順に、<code>%%</code> で区切って並べています。上から順に実行すると、動画と同じ数が出ます（MATLAB のエディターでは、<code>%%</code> で区切った部分ごとに実行することもできます）。</p>
 <h3>散布図と相関係数</h3>
 <p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=105" target="_blank" rel="noopener">▶ 動画の 1:45〜「散布図を描く」</a></p>
 <p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=150" target="_blank" rel="noopener">▶ 動画の 2:30〜「corrcoefで相関係数を求める」</a></p>
@@ -114,13 +558,11 @@
 <p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=401" target="_blank" rel="noopener">▶ 動画の 6:41〜「相関と原因は違う」</a></p>
 <p class="time"><a href="https://youtu.be/PRc1VOUvW10?t=454" target="_blank" rel="noopener">▶ 動画の 7:34〜「直線を当てはめる」</a></p>
 <p>気温と発電電力は 0.9793、気温と日射の強さは 0.9772 です。<code>polyfit(G, P, 1)</code> は傾き 0.2717・切片 4.7981、<code>r^2</code> は 0.9944 で、決定係数と同じになります。</p>
-<h2 id="s4">ポイント</h2>
+<h2 id="s3">ポイント</h2>
 <ul><li>散布図は、2つの量の組ごとに1つの点を打つグラフです。<code>G</code> と <code>P</code> は同じ順番で組になっている必要があります。</li><li><code>R = corrcoef(G, P)</code> は 2×2 の行列です。行も列も、1番が <code>G</code>、2番が <code>P</code>。<code>G</code> と <code>P</code> の相関係数は右上の <code>R(1, 2)</code>（左下も同じ値）。片方の値が全部同じだと、標準偏差が 0 なので <code>NaN</code> になります。欠けた値（<code>NaN</code>）がある測定回を除くときは <code>corrcoef(G, P, &#x27;Rows&#x27;, &#x27;complete&#x27;)</code> と書きます。</li><li>ピアソンの相関係数は、<code>G</code> と <code>P</code> それぞれの平均からの差を、それぞれの標本標準偏差（<code>std</code> の既定）で割り、同じ測定回どうしでかけて足し、（組の数 − 1）で割った値です（この例では 14）。単位がなく、−1 から 1 の範囲になります。正なら右上がり、負なら右下がりで、絶対値が 1 に近いほど点が直線に近く並びます。傾きの大きさではないので、W を kW にしても値は同じで、片方だけに −1 をかけると符号が反対になります。</li><li>どこから「強い相関」と呼ぶかは、分野や目的で違います。</li><li>飛び離れた点に引っぱられやすく、この例では、影がかかった回を想定して 8 回目だけ 150 W から 40 W に変えると、0.9972 から 0.9048 に下がりました（点の位置によっては、逆に強く見えることもあります）。消す前に測定の記録を確かめます。</li><li>曲がった関係では 0 に近くなることがあります（この例では <code>x</code> を左右対称に取っているため、左右の寄与が打ち消しあって 0）。0 に近くても「関係がない」とは限りません。</li><li>相関があっても、原因とは限りません。この例では、気温と発電電力、気温と日射の強さの相関係数が、どちらも約 0.98 です。日射の影響が、気温と発電電力の関係に混じっている可能性があります（交絡）。パネルの温度そのものの影響を調べるには、日射をそろえてパネルの温度を変える実験が考えられます。</li><li><code>polyfit(G, P, 1)</code> で、傾き約 0.272、切片約 4.80 W の直線になります。日射の強さが 1 W/m² 増えると、直線上の予測値は約 0.272 W 増えます（測った範囲の中で読む）。同じ測定の組で、日射の強さ1つから発電電力を予測する切片つきの最小二乗直線を当てはめると、決定係数は相関係数の2乗（0.9972² ≒ 0.9944）になります。</li></ul>
-<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../21/index.html">21本目「2次元のデータをグラフに」</a>：前回</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：平均、標準偏差</li><li><a href="../07/index.html">7本目「近似直線と近似曲線」</a>：polyfit、決定係数</li></ul>
-<h2 id="s6">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 でもそのまま動きました（グラフの見た目や日本語の軸ラベルの表示は、環境によって変わることがあります）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s7">出典・参考</h2>
+<h2 id="s5">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/ref/corrcoef.html" target="_blank" rel="noopener">corrcoef（MATLAB ドキュメント。相関係数、ピアソンの相関係数の式）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/scatter.html" target="_blank" rel="noopener">scatter（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/polyfit.html" target="_blank" rel="noopener">polyfit（MATLAB ドキュメント）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

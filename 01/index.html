@@ -14,18 +14,425 @@
 <p class="badge">MATLAB入門 1本目</p>
 <h1>MATLABってそもそも何？</h1>
 <div class="tags"><span class="tag tA">プログラムの書き方</span></div>
-<p class="lead">MATLAB の3つの特徴（何でも行列／番号は 1 から／グラフがすぐ描ける）を説明したときに、画面に出したコードです。どれも数行で、コマンドウィンドウに1行ずつ打っても同じ結果になります。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/Lgw5neGhXZ0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="01_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">この回は MATLAB の紹介が中心なので、コードは短い例だけです。結果の数は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">特徴その1 何でも行列（<code>matrix_ops.m</code>）</a></li><li><a href="#s3">特徴その2 番号は 1 から（<code>matrix_index.m</code>）</a></li><li><a href="#s4">特徴その3 グラフがすぐ描ける（<code>sine_plot.m</code>）</a></li><li><a href="#s5">おまけ：MATLAB の読み方のお手本（MATLAB だけ）</a></li><li><a href="#s6">続きの回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_01</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>matrix_ops</code> など。最後の <code>.m</code> は付けない）を打つと動きます。どのファイルからでも試せます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matrix_ops.m" download><code>matrix_ops.m</code></a></td><td>行列を作る・転置・2通りの掛け算（特徴その1 何でも行列）</td></tr><tr><td><a href="matrix_index.m" download><code>matrix_index.m</code></a></td><td>行と列の番号で数を取り出す（特徴その2 番号は 1 から）</td></tr><tr><td><a href="sine_plot.m" download><code>sine_plot.m</code></a></td><td>サインのグラフを2行で描く（特徴その3 グラフがすぐ描ける）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません。</p>
-<h2 id="s2">特徴その1 何でも行列（<code>matrix_ops.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=330" target="_blank" rel="noopener">▶ 動画の 5:30〜「特徴その1 何でも行列」</a></p>
-<p>角かっこの中に数を並べると行列ができます。スペースで横に区切り、<code>;</code> で次の行に移ります。<code>&#x27;</code> を付けると、縦と横を入れ替える「転置」になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">matrix_ops.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matrix_ops.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matrix_ops.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 行列を作って、掛け算を2通りでする（説明用の例）</span>
+<p class="lead">MATLAB の3つの特徴（何でも行列／番号は 1 から／グラフがすぐ描ける）を説明したときに、画面に出したコードです。MATLAB を持っている人向けには、同じ3つの特徴を自分の作業で使う道具と、この PC で動画のどの回が動くかを調べる関数を用意しました。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/Lgw5neGhXZ0" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">行列や数は、説明のために作った例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">特徴その1 何でも行列</a></li><li><a href="#s3">特徴その2 番号は 1 から</a></li><li><a href="#s4">特徴その3 グラフがすぐ描ける</a></li><li><a href="#s5">おまけ：MATLAB の読み方のお手本（MATLAB だけ）</a></li><li><a href="#s6">続きの回</a></li><li><a href="#s7">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="01_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画で紹介した3つの特徴を、自分の作業で使える関数にした版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+<h3>できること</h3>
+<ul><li>この PC の MATLAB の版と、入っている製品を表にする（レポートに「使った版」を書くときにも使えます）</li><li>動画の1〜40本目のうち、<strong>どの回のコードがこの PC で動くか</strong>を調べる</li><li>2つの行列で、どの掛け算ができるかを大きさから調べ、できない理由を文で出す</li><li>行列の中で、最大・最小・ある数に近い値が、何行目・何列目にあるかを調べる</li><li>何本もの線を1回の計算で作り、論文に貼る大きさ（幅 85 mm など）の図を PDF と PNG で残す</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_01_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の行列で試すときは、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>行列の掛け算でエラーが出たときは、<code>whichProducts(A, B)</code> と打つと、できる掛け算とその理由が表で出る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/checkEnvironment.m" download><code>checkEnvironment.m</code></a></td><td>MATLAB の版と、入っている製品を調べる関数</td></tr><tr><td><a href="matlab/checkEpisodes.m" download><code>checkEpisodes.m</code></a></td><td>動画のどの回のコードが動くかを表にする関数</td></tr><tr><td><a href="matlab/whichProducts.m" download><code>whichProducts.m</code></a></td><td>2つの行列で、どの掛け算ができるかを調べる関数</td></tr><tr><td><a href="matlab/locateValue.m" download><code>locateValue.m</code></a></td><td>最大・最小・近い値の、行と列の番号を探す関数</td></tr><tr><td><a href="matlab/plotWaves.m" download><code>plotWaves.m</code></a></td><td>行列の列ごとに1本の線を、論文の大きさで描く関数</td></tr><tr><td><a href="matlab/tests/testBasics.m" download><code>tests/testBasics.m</code></a></td><td>自動テスト（10個）</td></tr><tr><td><a href="matlab/data/episodes.csv" download><code>data/episodes.csv</code></a></td><td>回ごとの題と、動画のコードで使う製品</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% MATLAB の環境を調べて、行列の道具とグラフを試す（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 動画で紹介した MATLAB の 3 つの特徴を、自分の作業で使える形にしてある。</span>
+</span><span class="ln"><span class="c">%   0. 環境        この PC の MATLAB の版・製品と、動画のどの回のコードが動くか</span>
+</span><span class="ln"><span class="c">%   1. 何でも行列  2 つの行列で、どの掛け算ができるかを大きさから調べる</span>
+</span><span class="ln"><span class="c">%   2. 番号は 1 から  最大・最小・ある数に近い値が、行列の何行目・何列目にあるか</span>
+</span><span class="ln"><span class="c">%   3. グラフ      何本もの線を 1 回の計算で作り、論文に貼る大きさで保存する</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の行列で試すときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>];                         <span class="c">% 掛け算を調べる行列（動画と同じ）</span>
+</span><span class="ln hl">B = [<span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span>];
+</span><span class="ln hl">M = [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>; <span class="n">4</span> <span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span> <span class="n">9</span>];              <span class="c">% 番号で取り出す行列（動画と同じ）</span>
+</span><span class="ln hl">nearTo = <span class="n">5.2</span>;                           <span class="c">% この数にいちばん近い値の場所を探す</span>
+</span><span class="ln hl">step   = <span class="n">0.1</span>;                           <span class="c">% 横軸の刻み [rad]</span>
+</span><span class="ln hl">waves  = [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>];                       <span class="c">% sin(kx) の k</span>
+</span><span class="ln hl">figureWidth  = <span class="n">85</span>;                      <span class="c">% 図の幅 [mm]</span>
+</span><span class="ln hl">figureHeight = <span class="n">60</span>;                      <span class="c">% 図の高さ [mm]</span>
+</span><span class="ln hl">resultFolder = <span class="s">&quot;results&quot;</span>;               <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 0. この PC の環境と、動かせる回</span>
+</span><span class="ln">[info, products] = checkEnvironment();
+</span><span class="ln">fprintf(<span class="s">&quot;MATLAB %s（%s）、入っている製品 %d 個\n&quot;</span>, info.release, info.system, height(products))
+</span><span class="ln">disp(products)
+</span><span class="ln"> 
+</span><span class="ln">episodes = checkEpisodes(fullfile(<span class="s">&quot;data&quot;</span>, <span class="s">&quot;episodes.csv&quot;</span>), products.name);
+</span><span class="ln">fprintf(<span class="s">&quot;動画のコードが動く回：%d／%d\n&quot;</span>, nnz(episodes.ok), height(episodes))
+</span><span class="ln"><span class="k">if</span> ~all(episodes.ok)
+</span><span class="ln">    disp(episodes(~episodes.ok, [<span class="s">&quot;episode&quot;</span> <span class="s">&quot;title&quot;</span> <span class="s">&quot;status&quot;</span>]))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 何でも行列：どの掛け算ができるか</span>
+</span><span class="ln">fprintf(<span class="s">&quot;A は %d×%d、B は %d×%d\n&quot;</span>, size(A), size(B))
+</span><span class="ln">disp(whichProducts(A, B))
+</span><span class="ln"><span class="k">if</span> size(A, <span class="n">2</span>) == size(B, <span class="n">1</span>)
+</span><span class="ln">    disp(<span class="s">&quot;A * B（行列の掛け算）&quot;</span>)
+</span><span class="ln">    disp(A * B)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> isequal(size(A), size(B))
+</span><span class="ln">    disp(<span class="s">&quot;A .* B（同じ場所どうしの掛け算）&quot;</span>)
+</span><span class="ln">    disp(A .* B)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">disp(<span class="s">&quot;横 1 列と縦 1 列では、.* がエラーにならず、広がった表になる：&quot;</span>)
+</span><span class="ln">disp(whichProducts([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], [<span class="n">1</span>; <span class="n">2</span>; <span class="n">3</span>]))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 番号は 1 から：値のある場所</span>
+</span><span class="ln">fprintf(<span class="s">&quot;M(3,2) = %g、M(3,end) = %g\n&quot;</span>, M(<span class="n">3</span>, <span class="n">2</span>), M(<span class="n">3</span>, <span class="k">end</span>))
+</span><span class="ln">disp(<span class="s">&quot;いちばん大きい値&quot;</span>)
+</span><span class="ln">disp(locateValue(M, <span class="s">&quot;max&quot;</span>))
+</span><span class="ln">fprintf(<span class="s">&quot;%g にいちばん近い値\n&quot;</span>, nearTo)
+</span><span class="ln">disp(locateValue(M, nearTo))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. グラフがすぐ描ける：何本もの線を 1 回の計算で</span>
+</span><span class="ln">x = (<span class="n">0</span>:step:<span class="n">2</span>*pi).&#x27;;                    <span class="c">% 縦 1 列（63 個）</span>
+</span><span class="ln">Y = sin(x * waves);                     <span class="c">% 63×1 と 1×3 の掛け算で、63×3 の表になる</span>
+</span><span class="ln">fprintf(<span class="s">&quot;x は %d×%d、Y は %d×%d\n&quot;</span>, size(x), size(Y))
+</span><span class="ln">fig = plotWaves(x, Y, <span class="s">&quot;k = &quot;</span> + waves, WidthMm=figureWidth, HeightMm=figureHeight);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(resultFolder)
+</span><span class="ln">    mkdir(resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;waves.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(resultFolder, <span class="s">&quot;waves.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">writetable(products, fullfile(resultFolder, <span class="s">&quot;products.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(episodes, fullfile(resultFolder, <span class="s">&quot;episodes_check.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;図と表を %s に保存しました。\n&quot;</span>, resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<p><code>main</code> を動かすと、まず MATLAB の版と製品の一覧、続けて動く回と動かない回が出ます。次は、MATLAB・Simulink・Simscape などが入っていて、制御や信号処理のツールボックスがない PC の例です（製品の一覧は省きました）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（動く回の調べ）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">動画のコードが動く回：37／40
+</span><span class="ln">    episode                   title                                   status
+</span><span class="ln">    _______    ___________________________________    ______________________________________
+</span><span class="ln"> 
+</span><span class="ln">      36       &quot;測定データの50 Hzの電源ノイズを取り除く&quot;    &quot;Signal Processing Toolbox が要る&quot;
+</span><span class="ln">      37       &quot;伝達関数とボード線図&quot;                    &quot;Control System Toolbox が要る&quot;
+</span><span class="ln">      39       &quot;分圧とRC回路&quot;                          &quot;一部だけ、Control System Toolbox が要る&quot;
+</span></code></pre></div>
+<p>この表は、<strong>動画に出てくるコード</strong>（無料で試したい人向けのファイル）で使う製品を調べたものです。回によっては、このサイトの「MATLAB を持っている人」向けの版が、追加のツールボックスなしで書いてあります。</p>
+<p>続けて、動画の行列の掛け算と、横1列・縦1列のときの判定が出ます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">表示（1×3 と 3×1 の掛け算）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">横 1 列と縦 1 列では、.* がエラーにならず、広がった表になる：
+</span><span class="ln">    expression    possible    resultSize                 note
+</span><span class="ln">    __________    ________    __________    _______________________________
+</span><span class="ln"> 
+</span><span class="ln">    &quot;A * B&quot;        true         &quot;1×1&quot;       &quot;&quot;
+</span><span class="ln">    &quot;A.&#x27; * B&quot;      false        &quot;&quot;          &quot;左の列の数 1 と右の行の数 3 が違う&quot;
+</span><span class="ln">    &quot;A * B.&#x27;&quot;      false        &quot;&quot;          &quot;左の列の数 3 と右の行の数 1 が違う&quot;
+</span><span class="ln">    &quot;A .* B&quot;       true         &quot;3×3&quot;       &quot;1×3 と 3×1 を広げて計算する&quot;
+</span><span class="ln">    &quot;A .* B.&#x27;&quot;     true         &quot;1×3&quot;       &quot;&quot;
+</span></code></pre></div>
+<p><code>possible</code> が true でも、<code>.*</code> が思ったものとは限りません。<code>note</code> に「広げて計算する」と出たら、並びの向きを確かめてください。<code>results</code> フォルダーには、サインの3本の線の図（<code>waves.pdf</code>・<code>waves.png</code>）と、製品・動く回の表（CSV）が残ります。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">whichProducts.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/whichProducts.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matlab/whichProducts.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> R = whichProducts(A, B)
+</span><span class="ln"><span class="c">%WHICHPRODUCTS 2つの行列で、どの掛け算ができるかを大きさから調べる</span>
+</span><span class="ln"><span class="c">%   R = whichProducts(A, B) は、5 通りの書き方について、できるか（possible）・</span>
+</span><span class="ln"><span class="c">%   答えの大きさ（resultSize）・理由や注意（note）を表で返す。</span>
+</span><span class="ln"><span class="c">%   「行列の次元が正しくない」というエラーが出たときに、直し方を探すのに使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   決まり：*  は「左の列の数」と「右の行の数」が同じならできる（数 1 個との掛け算もできる）。</span>
+</span><span class="ln"><span class="c">%           .* は、行の数・列の数のそれぞれが、同じか、どちらかが 1 ならできる。</span>
+</span><span class="ln"><span class="c">%           片方が 1 のときは広げて計算するので、並びの向きを間違えてもエラーにならない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    A (:,:) double {mustBeNonempty}
+</span><span class="ln">    B (:,:) double {mustBeNonempty}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">expression = [<span class="s">&quot;A * B&quot;</span>; <span class="s">&quot;A.&#x27; * B&quot;</span>; <span class="s">&quot;A * B.&#x27;&quot;</span>; <span class="s">&quot;A .* B&quot;</span>; <span class="s">&quot;A .* B.&#x27;&quot;</span>];
+</span><span class="ln">a = size(A);
+</span><span class="ln">b = size(B);
+</span><span class="ln">left  = {a, flip(a), a, a, a};
+</span><span class="ln">right = {b, b, flip(b), b, flip(b)};
+</span><span class="ln"> 
+</span><span class="ln">n = numel(expression);
+</span><span class="ln">possible   = false(n, <span class="n">1</span>);
+</span><span class="ln">resultSize = strings(n, <span class="n">1</span>);
+</span><span class="ln">note       = strings(n, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    p = left{k};
+</span><span class="ln">    q = right{k};
+</span><span class="ln">    <span class="k">if</span> k &lt;= <span class="n">3</span>                            <span class="c">% 行列の掛け算</span>
+</span><span class="ln">        <span class="k">if</span> all(p == <span class="n">1</span>) || all(q == <span class="n">1</span>)
+</span><span class="ln">            possible(k) = true;
+</span><span class="ln">            resultSize(k) = sizeText(max(p, q));
+</span><span class="ln">            note(k) = <span class="s">&quot;数 1 個との掛け算&quot;</span>;
+</span><span class="ln">        <span class="k">elseif</span> p(<span class="n">2</span>) == q(<span class="n">1</span>)
+</span><span class="ln">            possible(k) = true;
+</span><span class="ln">            resultSize(k) = sizeText([p(<span class="n">1</span>) q(<span class="n">2</span>)]);
+</span><span class="ln">        <span class="k">else</span>
+</span><span class="ln">            note(k) = <span class="s">&quot;左の列の数 &quot;</span> + p(<span class="n">2</span>) + <span class="s">&quot; と右の行の数 &quot;</span> + q(<span class="n">1</span>) + <span class="s">&quot; が違う&quot;</span>;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">else</span>                                 <span class="c">% 同じ場所どうしの掛け算</span>
+</span><span class="ln">        <span class="k">if</span> all(p == q | p == <span class="n">1</span> | q == <span class="n">1</span>)
+</span><span class="ln">            possible(k) = true;
+</span><span class="ln">            resultSize(k) = sizeText(max(p, q));
+</span><span class="ln">            <span class="k">if</span> any(p ~= q)
+</span><span class="ln">                note(k) = sizeText(p) + <span class="s">&quot; と &quot;</span> + sizeText(q) + <span class="s">&quot; を広げて計算する&quot;</span>;
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">        <span class="k">else</span>
+</span><span class="ln">            note(k) = <span class="s">&quot;大きさ &quot;</span> + sizeText(p) + <span class="s">&quot; と &quot;</span> + sizeText(q) + <span class="s">&quot; が合わない&quot;</span>;
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">R = table(expression, possible, resultSize, note);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> s = sizeText(v)
+</span><span class="ln">s = join(string(v), <span class="s">&quot;×&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">locateValue.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/locateValue.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matlab/locateValue.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> R = locateValue(A, target)
+</span><span class="ln"><span class="c">%LOCATEVALUE 行列の中の、最大・最小・ある数に一番近い値の「行と列の番号」を探す</span>
+</span><span class="ln"><span class="c">%   R = locateValue(A, &quot;max&quot;)   いちばん大きい値</span>
+</span><span class="ln"><span class="c">%   R = locateValue(A, &quot;min&quot;)   いちばん小さい値</span>
+</span><span class="ln"><span class="c">%   R = locateValue(A, 5.2)     5.2 にいちばん近い値</span>
+</span><span class="ln"><span class="c">%   R は row・col・value の表。同じ値がいくつもあれば、全部を行の順に返す。</span>
+</span><span class="ln"><span class="c">%   欠けた値（NaN）は、ないものとして探す。番号は 1 から数える。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    A (:,:) double {mustBeNonempty, mustBeReal}
+</span><span class="ln">    target (<span class="n">1</span>,<span class="n">1</span>) {mustBeTarget}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> all(isnan(A), <span class="s">&quot;all&quot;</span>)
+</span><span class="ln">    error(<span class="s">&quot;locateValue:allMissing&quot;</span>, <span class="s">&quot;値がすべて欠けています（NaN）。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> isnumeric(target)
+</span><span class="ln">    distance = abs(A - target);
+</span><span class="ln">    hit = distance == min(distance, [], <span class="s">&quot;all&quot;</span>);   <span class="c">% 2 つの値のちょうど真ん中なら両方</span>
+</span><span class="ln"><span class="k">elseif</span> target == <span class="s">&quot;max&quot;</span>
+</span><span class="ln">    hit = A == max(A, [], <span class="s">&quot;all&quot;</span>);                 <span class="c">% max・min は NaN を飛ばす</span>
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    hit = A == min(A, [], <span class="s">&quot;all&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">[row, col] = find(hit);
+</span><span class="ln">R = table(row(:), col(:), reshape(A(hit), [], <span class="n">1</span>), VariableNames=[<span class="s">&quot;row&quot;</span> <span class="s">&quot;col&quot;</span> <span class="s">&quot;value&quot;</span>]);
+</span><span class="ln">R = sortrows(R, [<span class="s">&quot;row&quot;</span> <span class="s">&quot;col&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> mustBeTarget(target)
+</span><span class="ln">ok = (isnumeric(target) &amp;&amp; isfinite(target)) || ismember(string(target), [<span class="s">&quot;max&quot;</span> <span class="s">&quot;min&quot;</span>]);
+</span><span class="ln"><span class="k">if</span> ~ok
+</span><span class="ln">    error(<span class="s">&quot;locateValue:badTarget&quot;</span>, <span class="s">&quot;2 つ目には &quot;&quot;max&quot;&quot;・&quot;&quot;min&quot;&quot;・数のどれかを渡してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotWaves.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/plotWaves.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matlab/plotWaves.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> fig = plotWaves(x, Y, names, options)
+</span><span class="ln"><span class="c">%PLOTWAVES 行列 Y の列ごとに 1 本の線を、論文に貼る大きさで描く</span>
+</span><span class="ln"><span class="c">%   fig = plotWaves(x, Y, names) は、横軸 x（縦 1 列）に対して、Y の各列を描く。</span>
+</span><span class="ln"><span class="c">%   names は線の名前（Y の列の数だけ）。</span>
+</span><span class="ln"><span class="c">%   WidthMm・HeightMm は図の大きさ [mm]、FontSize は字の大きさ [pt]。</span>
+</span><span class="ln"><span class="c">%   2 段組みの論文の片側に入れる図は、幅 80〜90 mm くらいが多い</span>
+</span><span class="ln"><span class="c">%   （決まりは投稿先によって違うので、投稿の手引きで確かめる）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    Y (:,:) double {mustBeReal}
+</span><span class="ln">    names (<span class="n">1</span>,:) string
+</span><span class="ln">    options.WidthMm  (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">85</span>
+</span><span class="ln">    options.HeightMm (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">60</span>
+</span><span class="ln">    options.FontSize (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">9</span>
+</span><span class="ln">    options.XLabel (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;x [rad]&quot;</span>
+</span><span class="ln">    options.YLabel (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;sin(kx)&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> size(Y, <span class="n">1</span>) ~= numel(x)
+</span><span class="ln">    error(<span class="s">&quot;plotWaves:sizeMismatch&quot;</span>, <span class="s">&quot;x は %d 個、Y は %d 行です。同じ数にしてください。&quot;</span>, ...
+</span><span class="ln">        numel(x), size(Y, <span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> size(Y, <span class="n">2</span>) ~= numel(names)
+</span><span class="ln">    error(<span class="s">&quot;plotWaves:nameCount&quot;</span>, <span class="s">&quot;線は %d 本、名前は %d 個です。&quot;</span>, size(Y, <span class="n">2</span>), numel(names))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Color=<span class="s">&quot;w&quot;</span>, ...
+</span><span class="ln">    Position=[<span class="n">2</span> <span class="n">2</span> options.WidthMm/<span class="n">10</span> options.HeightMm/<span class="n">10</span>]);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">1</span>, <span class="n">1</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">curves = plot(ax, x, Y, LineWidth=<span class="n">1.2</span>);          <span class="c">% 行列を渡すと、列ごとに 1 本の線になる</span>
+</span><span class="ln">styles = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;-.&quot;</span> <span class="s">&quot;:&quot;</span>];                    <span class="c">% 色が見分けにくくても線の形でわかるように</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(curves)
+</span><span class="ln">    curves(k).LineStyle = styles(mod(k-<span class="n">1</span>, numel(styles)) + <span class="n">1</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">ax.FontSize = options.FontSize;                  <span class="c">% plot を呼ぶと元に戻るので、描いたあとに決める</span>
+</span><span class="ln">xlabel(ax, options.XLabel)
+</span><span class="ln">ylabel(ax, options.YLabel)
+</span><span class="ln">lg = legend(ax, names, Orientation=<span class="s">&quot;horizontal&quot;</span>, Box=<span class="s">&quot;off&quot;</span>);
+</span><span class="ln">lg.Layout.Tile = <span class="s">&quot;north&quot;</span>;                        <span class="c">% 凡例は枠の外（線に重ならない）</span>
+</span><span class="ln">xlim(ax, [x(<span class="n">1</span>) x(<span class="k">end</span>)])
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">checkEnvironment.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/checkEnvironment.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matlab/checkEnvironment.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> [info, products] = checkEnvironment()
+</span><span class="ln"><span class="c">%CHECKENVIRONMENT この PC の MATLAB の版と、入っている製品を調べる</span>
+</span><span class="ln"><span class="c">%   info     構造体。release（R2026b など）・version・system・date</span>
+</span><span class="ln"><span class="c">%   products 表。name（製品の名前）・version・release</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   「入っているか」を調べるだけで、ライセンスで使えるかまでは調べない。</span>
+</span><span class="ln"><span class="c">%   計算の結果といっしょに info を残すと、どの版で計算したかを後からたどれる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」（説明用の例）</span>
+</span><span class="ln"> 
+</span><span class="ln">list = ver;                              <span class="c">% 入っている製品が、構造体の配列で返る</span>
+</span><span class="ln">products = table(string({list.Name}).&#x27;, string({list.Version}).&#x27;, string({list.Release}).&#x27;, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;name&quot;</span> <span class="s">&quot;version&quot;</span> <span class="s">&quot;release&quot;</span>]);
+</span><span class="ln">products = sortrows(products, <span class="s">&quot;name&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">info.release = matlabRelease().Release;  <span class="c">% R2020b 以降</span>
+</span><span class="ln">info.version = string(version);
+</span><span class="ln">info.system  = string(computer);
+</span><span class="ln">info.date    = string(datetime(<span class="s">&quot;now&quot;</span>, Format=<span class="s">&quot;yyyy-MM-dd HH:mm:ss&quot;</span>));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">checkEpisodes.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/checkEpisodes.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matlab/checkEpisodes.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> E = checkEpisodes(file, installed)
+</span><span class="ln"><span class="c">%CHECKEPISODES 動画のコードが、この PC に入っている製品で動くかを表にする</span>
+</span><span class="ln"><span class="c">%   E = checkEpisodes(file, installed)</span>
+</span><span class="ln"><span class="c">%     file      回・題・使う製品・範囲（全部か一部か）を書いた CSV</span>
+</span><span class="ln"><span class="c">%     installed 入っている製品の名前（文字列の並び）</span>
+</span><span class="ln"><span class="c">%   E には、判定 ok（true/false）と、言葉にした status の列が足される。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string {mustBeFile}
+</span><span class="ln">    installed (:,<span class="n">1</span>) string
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">opts = detectImportOptions(file, Encoding=<span class="s">&quot;UTF-8&quot;</span>, TextType=<span class="s">&quot;string&quot;</span>);
+</span><span class="ln">wanted = [<span class="s">&quot;episode&quot;</span> <span class="s">&quot;title&quot;</span> <span class="s">&quot;product&quot;</span> <span class="s">&quot;scope&quot;</span>];
+</span><span class="ln">missingColumns = setdiff(wanted, string(opts.VariableNames), <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln"><span class="k">if</span> ~isempty(missingColumns)
+</span><span class="ln">    error(<span class="s">&quot;checkEpisodes:missingColumn&quot;</span>, <span class="s">&quot;列がありません：%s&quot;</span>, join(missingColumns, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">opts = setvartype(opts, <span class="s">&quot;episode&quot;</span>, <span class="s">&quot;double&quot;</span>);
+</span><span class="ln">opts = setvartype(opts, wanted(<span class="n">2</span>:<span class="n">4</span>), <span class="s">&quot;string&quot;</span>);
+</span><span class="ln">E = readtable(file, opts);
+</span><span class="ln"> 
+</span><span class="ln">E.ok = ismember(E.product, installed);   <span class="c">% まとめて比べると、答えも並びで返る</span>
+</span><span class="ln">E.status = repmat(<span class="s">&quot;動かせる&quot;</span>, height(E), <span class="n">1</span>);
+</span><span class="ln">part = ~E.ok &amp; E.scope == <span class="s">&quot;一部&quot;</span>;
+</span><span class="ln">E.status(~E.ok) = E.product(~E.ok) + <span class="s">&quot; が要る&quot;</span>;
+</span><span class="ln">E.status(part)  = <span class="s">&quot;一部だけ、&quot;</span> + E.status(part);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画に出した数がもう一度出るか、掛け算の判定が本当に計算した結果と合うかなどを、<code>runtests(&quot;tests&quot;)</code> で確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testBasics.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/tests/testBasics.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matlab/tests/testBasics.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> tests = testBasics
+</span><span class="ln"><span class="c">%TESTBASICS 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.episodes = fullfile(root, <span class="s">&quot;data&quot;</span>, <span class="s">&quot;episodes.csv&quot;</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画に出した数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoNumbers(testCase)
+</span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>];
+</span><span class="ln">B = [<span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span>];
+</span><span class="ln">verifyEqual(testCase, A * B, [<span class="n">19</span> <span class="n">22</span>; <span class="n">43</span> <span class="n">50</span>])
+</span><span class="ln">verifyEqual(testCase, A .* B, [<span class="n">5</span> <span class="n">12</span>; <span class="n">21</span> <span class="n">32</span>])
+</span><span class="ln">M = [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>; <span class="n">4</span> <span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span> <span class="n">9</span>];
+</span><span class="ln">verifyEqual(testCase, [M(<span class="n">3</span>,<span class="n">2</span>) M(<span class="n">3</span>,<span class="k">end</span>)], [<span class="n">8</span> <span class="n">9</span>])
+</span><span class="ln">verifyEqual(testCase, M(<span class="n">3</span>,:), [<span class="n">7</span> <span class="n">8</span> <span class="n">9</span>])
+</span><span class="ln">verifyEqual(testCase, numel(<span class="n">0</span>:<span class="n">0.1</span>:<span class="n">2</span>*pi), <span class="n">63</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 掛け算の判定が、本当に計算した結果と合うか ----</span>
+</span><span class="ln"><span class="k">function</span> testProductsAgreeWithRealCalculation(testCase)
+</span><span class="ln">sizes = {[<span class="n">2</span> <span class="n">2</span>], [<span class="n">2</span> <span class="n">3</span>], [<span class="n">3</span> <span class="n">2</span>], [<span class="n">1</span> <span class="n">3</span>], [<span class="n">3</span> <span class="n">1</span>], [<span class="n">1</span> <span class="n">1</span>], [<span class="n">4</span> <span class="n">2</span>]};
+</span><span class="ln"><span class="k">for</span> i = <span class="n">1</span>:numel(sizes)
+</span><span class="ln">    <span class="k">for</span> j = <span class="n">1</span>:numel(sizes)
+</span><span class="ln">        A = ones(sizes{i});
+</span><span class="ln">        B = ones(sizes{j});
+</span><span class="ln">        R = whichProducts(A, B);
+</span><span class="ln">        calc = {@() A*B, @() A.&#x27;*B, @() A*B.&#x27;, @() A.*B, @() A.*B.&#x27;};
+</span><span class="ln">        <span class="k">for</span> k = <span class="n">1</span>:numel(calc)
+</span><span class="ln">            <span class="k">try</span>
+</span><span class="ln">                actual = join(string(size(calc{k}())), <span class="s">&quot;×&quot;</span>);
+</span><span class="ln">            <span class="k">catch</span>
+</span><span class="ln">                actual = <span class="s">&quot;&quot;</span>;
+</span><span class="ln">            <span class="k">end</span>
+</span><span class="ln">            verifyEqual(testCase, R.resultSize(k), actual)
+</span><span class="ln">            verifyEqual(testCase, R.possible(k), actual ~= <span class="s">&quot;&quot;</span>)
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testExpansionIsNoted(testCase)
+</span><span class="ln">R = whichProducts([<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], [<span class="n">1</span>; <span class="n">2</span>; <span class="n">3</span>]);
+</span><span class="ln">row = R(R.expression == <span class="s">&quot;A .* B&quot;</span>, :);
+</span><span class="ln">verifyEqual(testCase, row.resultSize, <span class="s">&quot;3×3&quot;</span>)
+</span><span class="ln">verifySubstring(testCase, row.note, <span class="s">&quot;広げて&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 場所を探す ----</span>
+</span><span class="ln"><span class="k">function</span> testLocateMaxAndTies(testCase)
+</span><span class="ln">R = locateValue([<span class="n">1</span> <span class="n">9</span>; <span class="n">9</span> <span class="n">2</span>], <span class="s">&quot;max&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, R{:, :}, [<span class="n">1</span> <span class="n">2</span> <span class="n">9</span>; <span class="n">2</span> <span class="n">1</span> <span class="n">9</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testLocateNearestAndMissing(testCase)
+</span><span class="ln">R = locateValue([<span class="n">1</span> <span class="n">2</span> NaN; <span class="n">4</span> <span class="n">5</span> <span class="n">6</span>], <span class="n">5.2</span>);
+</span><span class="ln">verifyEqual(testCase, R{:, :}, [<span class="n">2</span> <span class="n">2</span> <span class="n">5</span>])
+</span><span class="ln">R = locateValue([<span class="n">1</span> <span class="n">2</span> NaN; <span class="n">4</span> <span class="n">5</span> <span class="n">6</span>], <span class="s">&quot;min&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, R{:, :}, [<span class="n">1</span> <span class="n">1</span> <span class="n">1</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testLocateBadInput(testCase)
+</span><span class="ln">verifyError(testCase, @() locateValue([<span class="n">1</span> <span class="n">2</span>], <span class="s">&quot;big&quot;</span>), <span class="s">&quot;locateValue:badTarget&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() locateValue([NaN NaN], <span class="s">&quot;max&quot;</span>), <span class="s">&quot;locateValue:allMissing&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 環境と回の一覧 ----</span>
+</span><span class="ln"><span class="k">function</span> testEnvironmentHasMatlab(testCase)
+</span><span class="ln">[info, products] = checkEnvironment();
+</span><span class="ln">verifyTrue(testCase, any(products.name == <span class="s">&quot;MATLAB&quot;</span>))
+</span><span class="ln">verifyTrue(testCase, startsWith(info.release, <span class="s">&quot;R20&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testEpisodesWithMatlabOnly(testCase)
+</span><span class="ln">E = checkEpisodes(testCase.TestData.episodes, <span class="s">&quot;MATLAB&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, E.episode, (<span class="n">1</span>:<span class="n">40</span>).&#x27;)
+</span><span class="ln">verifyEqual(testCase, E.episode(~E.ok), [<span class="n">4</span>; <span class="n">35</span>; <span class="n">36</span>; <span class="n">37</span>; <span class="n">39</span>])
+</span><span class="ln">verifySubstring(testCase, E.status(<span class="n">4</span>), <span class="s">&quot;Simulink&quot;</span>)
+</span><span class="ln">verifySubstring(testCase, E.status(<span class="n">39</span>), <span class="s">&quot;一部だけ&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- グラフ ----</span>
+</span><span class="ln"><span class="k">function</span> testPlotDrawsOneLinePerColumn(testCase)
+</span><span class="ln">x = (<span class="n">0</span>:<span class="n">0.1</span>:<span class="n">2</span>*pi).&#x27;;
+</span><span class="ln">fig = plotWaves(x, sin(x * [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>]), <span class="s">&quot;k = &quot;</span> + (<span class="n">1</span>:<span class="n">3</span>), WidthMm=<span class="n">85</span>);
+</span><span class="ln">testCase.addTeardown(@() close(fig))
+</span><span class="ln">curves = findobj(fig, <span class="s">&quot;Type&quot;</span>, <span class="s">&quot;line&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, numel(curves), <span class="n">3</span>)
+</span><span class="ln">verifyEqual(testCase, fig.Position(<span class="n">3</span>), <span class="n">8.5</span>, AbsTol=<span class="n">0.1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testPlotRejectsWrongSizes(testCase)
+</span><span class="ln">verifyError(testCase, @() plotWaves(<span class="n">1</span>:<span class="n">5</span>, ones(<span class="n">4</span>, <span class="n">2</span>), [<span class="s">&quot;a&quot;</span> <span class="s">&quot;b&quot;</span>]), <span class="s">&quot;plotWaves:sizeMismatch&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() plotWaves(<span class="n">1</span>:<span class="n">5</span>, ones(<span class="n">5</span>, <span class="n">2</span>), <span class="s">&quot;a&quot;</span>), <span class="s">&quot;plotWaves:nameCount&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>MATLAB R2026b で、<code>main</code> と自動テスト 10 個が、全部通ることを確かめました。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="01_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。どれも数行で、コマンドウィンドウに1行ずつ打っても同じ結果になります。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_01_octave</code> を現在のフォルダーにして、ファイルの名前（<code>matrix_ops</code> など。最後の <code>.m</code> は付けない）を打つ。</li><li>どのファイルからでも試せます。読み込むデータのファイルはありません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/matrix_ops.m" download><code>matrix_ops.m</code></a></td><td>行列を作る・転置・2通りの掛け算（特徴その1 何でも行列）</td></tr><tr><td><a href="octave/matrix_index.m" download><code>matrix_index.m</code></a></td><td>行と列の番号で数を取り出す（特徴その2 番号は 1 から）</td></tr><tr><td><a href="octave/sine_plot.m" download><code>sine_plot.m</code></a></td><td>サインのグラフを2行で描く（特徴その3 グラフがすぐ描ける）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">matrix_ops.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/matrix_ops.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 行列を作って、掛け算を2通りでする（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」</span>
 </span><span class="ln">a = [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span> <span class="n">4</span>]      <span class="c">% 横一列の行列（スペースで区切る）</span>
 </span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span>; <span class="n">3</span> <span class="n">4</span>]     <span class="c">% ; で次の行へ</span>
@@ -34,11 +441,8 @@
 </span><span class="ln">A * B              <span class="c">% 行列の掛け算 → [19 22; 43 50]</span>
 </span><span class="ln">A .* B             <span class="c">% 要素ごとの掛け算（同じ場所どうし） → [5 12; 21 32]</span>
 </span></code></pre></div>
-<p><code>A * B</code> は数学の「行列の掛け算」で <code>[19 22; 43 50]</code>、<code>A .* B</code> は同じ場所どうしの掛け算で <code>[5 12; 21 32]</code> になります。点1個で意味が変わるので注意しましょう。</p>
-<h2 id="s3">特徴その2 番号は 1 から（<code>matrix_index.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「特徴その2 番号は1から」</a></p>
-<p>かっこの中に「何行目」「何列目」の順で番号を書くと、その場所の数を取り出せます。列の番号のところに <code>:</code> を書くと「その行の全部」、<code>end</code> と書くと「最後の列」です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">matrix_index.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="matrix_index.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/matrix_index.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 行列の中の数を、行と列の番号で取り出す（説明用の例）</span>
+<p><code>A * B</code> は <code>[19 22; 43 50]</code>、<code>A .* B</code> は <code>[5 12; 21 32]</code> になります。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">matrix_index.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/matrix_index.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 行列の中の数を、行と列の番号で取り出す（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」</span>
 </span><span class="ln">A = [<span class="n">1</span> <span class="n">2</span> <span class="n">3</span>; <span class="n">4</span> <span class="n">5</span> <span class="n">6</span>; <span class="n">7</span> <span class="n">8</span> <span class="n">9</span>]
 </span><span class="ln">A(<span class="n">3</span>,<span class="n">2</span>)             <span class="c">% 3行目の2列目 → 8（番号は 1 から数える）</span>
@@ -46,27 +450,36 @@
 </span><span class="ln">A(<span class="n">3</span>,<span class="k">end</span>)           <span class="c">% 3行目の最後の列 → 9</span>
 </span></code></pre></div>
 <p><code>A(3,2)</code> は 8、<code>A(3,:)</code> は <code>[7 8 9]</code>、<code>A(3,end)</code> は 9 になります。</p>
-<h2 id="s4">特徴その3 グラフがすぐ描ける（<code>sine_plot.m</code>）</h2>
-<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=482" target="_blank" rel="noopener">▶ 動画の 8:02〜「特徴その3 グラフがすぐ描ける」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">sine_plot.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="sine_plot.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=01/sine_plot.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% サインのグラフを2行で描く（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">sine_plot.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/sine_plot.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% サインのグラフを2行で描く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 1本目「MATLABってそもそも何？」</span>
 </span><span class="ln">x = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">2</span>*pi;    <span class="c">% 0 から 2π まで 0.1 刻みの数を並べる</span>
 </span><span class="ln">plot(x, sin(x))    <span class="c">% 並べた数すべてのサインをまとめて計算して、グラフにする</span>
 </span></code></pre></div>
-<p>1行目で 0 から 2π まで 0.1 刻みの数（63 個）を並べ、2行目でそのすべてのサインをまとめて計算してグラフにします。数を1個ずつ繰り返し計算する命令を書かなくてよいのが、MATLAB の強みです。</p>
+<p>0 から 2π までの 63 個の点をつないだ、サインのグラフが出ます。</p>
+<p>MATLAB も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間までブラウザーで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">特徴その1 何でも行列</h2>
+<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=330" target="_blank" rel="noopener">▶ 動画の 5:30〜「特徴その1 何でも行列」</a></p>
+<p>角かっこの中に数を並べると行列ができます。スペースで横に区切り、<code>;</code> で次の行に移ります。<code>&#x27;</code> を付けると、縦と横を入れ替える「転置」になります。</p>
+<p><code>A * B</code> は数学の「行列の掛け算」、<code>A .* B</code> は同じ場所どうしの掛け算です。点1個で意味が変わるので注意しましょう。</p>
+<ul><li><code>*</code> は、左の列の数と、右の行の数が同じならできます（2×3 と 3×4 なら、答えは 2×4）。</li><li><code>.*</code> は、大きさが同じならできます。行か列の数が 1 のときは、その1つを広げて計算するので、横1列（1×3）と縦1列（3×1）を <code>.*</code> で掛けると、<strong>エラーにならずに 3×3 の表</strong>になります。並びの向きに気をつけてください。</li></ul>
+<h2 id="s3">特徴その2 番号は 1 から</h2>
+<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「特徴その2 番号は1から」</a></p>
+<p>かっこの中に「何行目」「何列目」の順で番号を書くと、その場所の数を取り出せます。列の番号のところに <code>:</code> を書くと「その行の全部」、<code>end</code> と書くと「最後の列」です。</p>
+<h2 id="s4">特徴その3 グラフがすぐ描ける</h2>
+<p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=482" target="_blank" rel="noopener">▶ 動画の 8:02〜「特徴その3 グラフがすぐ描ける」</a></p>
+<p><code>x = 0:0.1:2*pi;</code> で 0 から 2π まで 0.1 刻みの数（63 個）を並べ、<code>plot(x, sin(x))</code> でそのすべてのサインをまとめて計算してグラフにします。数を1個ずつ繰り返し計算する命令を書かなくてよいのが、MATLAB の強みです。</p>
 <h2 id="s5">おまけ：MATLAB の読み方のお手本（MATLAB だけ）</h2>
 <p class="time"><a href="https://youtu.be/Lgw5neGhXZ0?t=651" target="_blank" rel="noopener">▶ 動画の 10:51〜「おまけ：MATLABの読み方」</a></p>
 <p>MATLAB で次の2行を打って実行すると、英語の発音のお手本の声が流れます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">MATLAB で試す</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">load mtlb
+<div class="codebox"><div class="code-head"><div class="code-title">MATLAB で試す</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">load mtlb
 </span><span class="ln">sound(mtlb, Fs)
 </span></code></pre></div>
 <p><code>mtlb</code> は MATLAB に入っている音のデータです。GNU Octave 11.3 には入っていないので、Octave では動きません。</p>
 <h2 id="s6">続きの回</h2>
 <ul><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：次回。コマンドウィンドウでの計算・変数・行列・グラフ・スクリプトの保存を、実際に動かしながら説明</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：MATLAB とよく似た書き方ができる無料のソフト。おまけの2行のほかは、このページのコードは GNU Octave 11.3 で動きました（すべてのプログラムが同じように動くわけではありません）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/company/newsletters/articles/a-brief-history-of-matlab.html" target="_blank" rel="noopener">A Brief History of MATLAB（MathWorks）</a></li><li><a href="https://www.mathworks.com/help/matlab/learn_matlab/matrices-and-arrays.html" target="_blank" rel="noopener">Matrices and Arrays（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/math/array-indexing.html" target="_blank" rel="noopener">Array Indexing（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<h2 id="s7">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/company/newsletters/articles/a-brief-history-of-matlab.html" target="_blank" rel="noopener">A Brief History of MATLAB（MathWorks）</a></li><li><a href="https://www.mathworks.com/help/matlab/learn_matlab/matrices-and-arrays.html" target="_blank" rel="noopener">Matrices and Arrays（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/math/array-indexing.html" target="_blank" rel="noopener">Array Indexing（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/compatible-array-sizes-for-basic-operations.html" target="_blank" rel="noopener">Compatible Array Sizes for Basic Operations（MATLAB ドキュメント。大きさの違う行列の `.*`）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/matlabrelease.html" target="_blank" rel="noopener">matlabRelease（MATLAB ドキュメント）</a>・<a href="https://www.mathworks.com/help/matlab/ref/ver.html" target="_blank" rel="noopener">ver</a>・<a href="https://www.mathworks.com/help/matlab/ref/exportgraphics.html" target="_blank" rel="noopener">exportgraphics</a></li><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

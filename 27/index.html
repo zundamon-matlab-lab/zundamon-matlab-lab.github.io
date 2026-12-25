@@ -15,17 +15,475 @@
 <h1>式を integral で積分する</h1>
 <div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
 <p class="lead">MATLAB の <code>integral</code> で、式（関数）で表された量を数値積分します。x² の面積から始めて、抵抗で熱に変わるエネルギー、95% に届く時刻（<code>fzero</code> と組み合わせる）、正規分布の確率まで求めます。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/wHJMSSLU6sA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="27_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">抵抗・電流・電圧の値は、説明のために選んだ例です。結果の数値は GNU Octave 11.3 で確かめました（log x の例の数字は MathWorks の integral のページの例です）。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>energy_integral.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_27</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（<code>energy_integral</code> など）を打つと動きます。どのファイルも、ほかのファイルを使わずに1つで動きます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="energy_integral.m" download><code>energy_integral.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。0〜1 秒と全部のエネルギー、95% に届く時刻を表示します。</td></tr><tr><td><a href="integral_basics.m" download><code>integral_basics.m</code></a></td><td>無名関数を作って <code>integral</code> で積分する基本と、<code>trapz</code> とのくらべ（2〜5章）</td></tr><tr><td><a href="integral_tolerance.m" download><code>integral_tolerance.m</code></a></td><td>許容誤差を変える例（log x を 0 から 1 まで。6章）</td></tr><tr><td><a href="energy_time.m" download><code>energy_time.m</code></a></td><td>エネルギーを求め、上のはしを変えてグラフにし、<code>fzero</code> で 95% の時刻を探す（7・8章）</td></tr><tr><td><a href="normal_prob.m" download><code>normal_prob.m</code></a></td><td>正規分布の確率（68%・95%、5.05 V より大きくなる確率。9章）</td></tr><tr><td><a href="tau_change.m" download><code>tau_change.m</code></a></td><td>時定数を変えたときの、関数の作り直しと「関数のパラメーター化」（10章）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（式から計算します）。</p>
-<h2 id="s2">動画の最後の形（<code>energy_integral.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/wHJMSSLU6sA" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">抵抗・電流・電圧の値は、説明のために選んだ例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">つまずきやすい所</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="27_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>式・測ったデータ・2つの変数の積分を、<strong>答えが合っているかを確かめながら</strong>計算する版です。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト10個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>同じ積分を、1回で計算した答えと、区間を区切って計算した答えの2通りで出し、<strong>合わなければ警告する</strong></li><li>とても細い山など、<code>integral</code> が気づかずに飛ばしてしまう所も見つける</li><li><code>x^2</code> のような点の付け忘れや、いつも同じ数を返す式でも、エラーにせず計算する</li><li>測ったデータの積分（<code>trapz</code>）では、測る間隔の粗さによるずれと、値のばらつきによるずれのめやすも出す</li><li>円や三角の範囲での、2つの変数の積分を計算する</li><li>「全部の95%に届く時刻」を、探しはじめる場所を考えずに求める</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_27_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分の式や測ったデータで使うときは、下のように関数だけでも使える。例の値を変えるときは、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">関数だけで使う</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button></div></div><pre><code id="code1"><span class="ln">[Q, report] = integrateChecked(@(x) exp(-x.^<span class="n">2</span>), <span class="n">0</span>, Inf)   <span class="c">% 式の積分（0 から無限大まで）</span>
+</span><span class="ln">r = integrateSamples(t, y, Sigma=<span class="n">0.1</span>)                     <span class="c">% 測ったデータの積分（y のばらつきが 0.1 のとき）</span>
+</span></code></pre></div>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/integrateChecked.m" download><code>integrateChecked.m</code></a></td><td>式を積分し、別のやり方の答えと合うかも確かめる関数</td></tr><tr><td><a href="matlab/integrateSamples.m" download><code>integrateSamples.m</code></a></td><td>測ったデータを積分し、ずれのめやすも出す関数</td></tr><tr><td><a href="matlab/integrateRegion.m" download><code>integrateRegion.m</code></a></td><td>2つの変数の式を、決めた範囲で積分する関数</td></tr><tr><td><a href="matlab/timeToFraction.m" download><code>timeToFraction.m</code></a></td><td>全部の何割かに届く時刻を求める関数</td></tr><tr><td><a href="matlab/plotEnergy.m" download><code>plotEnergy.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/tests/testIntegrals.m" download><code>tests/testIntegrals.m</code></a></td><td>自動テスト（10個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">%% 式・測ったデータ・2 つの変数の積分を、確かめながら計算する（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 抵抗で熱になるエネルギーと、95% に届く時刻を、時定数を変えてくらべる</span>
+</span><span class="ln"><span class="c">%   2. 同じ量を「測ったデータ」から計算したときの、ずれのめやすを出す</span>
+</span><span class="ln"><span class="c">%   3. 2 つの変数の積分（丸い窓を通る光の割合）</span>
+</span><span class="ln"><span class="c">%   4. とても細い山を、integral が見のがす例と、その見つけ方</span>
+</span><span class="ln"><span class="c">%   5. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分の式で使うときは、下の「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.R        = <span class="n">10</span>;                     <span class="c">% 抵抗 [Ω]</span>
+</span><span class="ln hl">cfg.I0       = <span class="n">2</span>;                      <span class="c">% はじめの電流 [A]</span>
+</span><span class="ln hl">cfg.taus     = [<span class="n">0.25</span> <span class="n">0.5</span> <span class="n">1</span>];           <span class="c">% くらべる電流の時定数 [s]</span>
+</span><span class="ln hl">cfg.fraction = <span class="n">0.95</span>;                   <span class="c">% 全部の何割に届く時刻を調べるか</span>
+</span><span class="ln hl">cfg.spacings = [<span class="n">0.2</span> <span class="n">0.1</span> <span class="n">0.05</span> <span class="n">0.02</span> <span class="n">0.01</span>];   <span class="c">% 測る間隔 [s]（2 で使う。時定数は 0.5 秒）</span>
+</span><span class="ln hl">cfg.sigma    = <span class="n">0.1</span>;                    <span class="c">% 電力の 1 点ごとのばらつき（標準偏差）[W]</span>
+</span><span class="ln hl">cfg.beam     = <span class="n">1</span>;                      <span class="c">% 光の太さ（中心の約 13.5% になる半径）[mm]</span>
+</span><span class="ln hl">cfg.window   = [<span class="n">0.5</span> <span class="n">1</span> <span class="n">1.5</span>];            <span class="c">% 丸い窓の半径 [mm]</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln hl">power = @(t, tau) cfg.R*(cfg.I0*exp(-t/tau)).^<span class="n">2</span>;   <span class="c">% 電力 [W]</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. エネルギーと、95% に届く時刻</span>
+</span><span class="ln"><span class="k">for</span> k = numel(cfg.taus):-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    tau = cfg.taus(k);
+</span><span class="ln">    p = @(t) power(t, tau);
+</span><span class="ln">    c.tau = tau;
+</span><span class="ln">    [c.t95, c.total] = timeToFraction(p, cfg.fraction, Scale=tau);
+</span><span class="ln">    c.time = linspace(<span class="n">0</span>, <span class="n">2</span>, <span class="n">101</span>);
+</span><span class="ln">    c.energy = arrayfun(@(te) integral(p, <span class="n">0</span>, te), c.time);
+</span><span class="ln">    curves(k) = c;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">byTau = table([curves.tau]&#x27;, [curves.total]&#x27;, [curves.t95]&#x27;, cfg.R*cfg.I0^<span class="n">2</span>*[curves.tau]&#x27;/<span class="n">2</span>, ...
+</span><span class="ln">    -[curves.tau]&#x27;/<span class="n">2</span>*log(<span class="n">1</span> - cfg.fraction), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;tau_s&quot;</span> <span class="s">&quot;energy_J&quot;</span> <span class="s">&quot;t95_s&quot;</span> <span class="s">&quot;energyByHand_J&quot;</span> <span class="s">&quot;t95ByHand_s&quot;</span>]);
+</span><span class="ln">disp(byTau)
+</span><span class="ln">fprintf(<span class="s">&quot;0〜1 秒のエネルギー（時定数 0.5 秒）：%.4f J\n\n&quot;</span>, integrateChecked(@(t) power(t, <span class="n">0.5</span>), <span class="n">0</span>, <span class="n">1</span>))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 測ったデータから（0〜2 秒を、決まった間隔で測ったとき）</span>
+</span><span class="ln">exact = integrateChecked(@(t) power(t, <span class="n">0.5</span>), <span class="n">0</span>, <span class="n">2</span>);
+</span><span class="ln"><span class="k">for</span> k = numel(cfg.spacings):-<span class="n">1</span>:<span class="n">1</span>
+</span><span class="ln">    t = (<span class="n">0</span>:cfg.spacings(k):<span class="n">2</span>)&#x27;;
+</span><span class="ln">    r = integrateSamples(t, power(t, <span class="n">0.5</span>), Sigma=cfg.sigma);
+</span><span class="ln">    rows(k, :) = [cfg.spacings(k) r.value r.value-exact r.gridError r.refined-exact r.noiseError];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">spacing = array2table(rows, VariableNames= ...
+</span><span class="ln">    [<span class="s">&quot;dt&quot;</span> <span class="s">&quot;trapz_J&quot;</span> <span class="s">&quot;actualError&quot;</span> <span class="s">&quot;gridError&quot;</span> <span class="s">&quot;refinedError&quot;</span> <span class="s">&quot;noiseError&quot;</span>]);
+</span><span class="ln">disp(spacing)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 2 つの変数の積分：丸い窓を通る光の割合</span>
+</span><span class="ln">w = cfg.beam;
+</span><span class="ln">light = @(x, y) <span class="n">2</span>/(pi*w^<span class="n">2</span>)*exp(-<span class="n">2</span>*(x.^<span class="n">2</span> + y.^<span class="n">2</span>)/w^<span class="n">2</span>);   <span class="c">% 全体で 1 になる明るさ</span>
+</span><span class="ln">passed = zeros(numel(cfg.window), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(cfg.window)
+</span><span class="ln">    a = cfg.window(k);
+</span><span class="ln">    passed(k) = integrateRegion(light, [-a a], @(x) -sqrt(a^<span class="n">2</span> - x.^<span class="n">2</span>), @(x) sqrt(a^<span class="n">2</span> - x.^<span class="n">2</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">byWindow = table(cfg.window&#x27;, passed, <span class="n">1</span> - exp(-<span class="n">2</span>*cfg.window&#x27;.^<span class="n">2</span>/w^<span class="n">2</span>), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;window_mm&quot;</span> <span class="s">&quot;passed&quot;</span> <span class="s">&quot;byHand&quot;</span>]);
+</span><span class="ln">disp(byWindow)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. とても細い山（3.3 秒のまわり、幅 0.001 秒くらい）</span>
+</span><span class="ln">pulse = @(t) exp(-((t - <span class="n">3.3</span>)/<span class="n">0.001</span>).^<span class="n">2</span>);
+</span><span class="ln">[Q, report] = integrateChecked(pulse, <span class="n">0</span>, <span class="n">10</span>);     <span class="c">% 答えが合わないという警告が出る</span>
+</span><span class="ln">fprintf(<span class="s">&quot;細い山：1 回で計算 %.4g、区切って計算 %.6g、手で計算 %.6g\n&quot;</span>, report.whole, Q, <span class="n">0.001</span>*sqrt(pi))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(byTau, fullfile(cfg.resultFolder, <span class="s">&quot;energy.csv&quot;</span>))
+</span><span class="ln">writetable(spacing, fullfile(cfg.resultFolder, <span class="s">&quot;spacing.csv&quot;</span>))
+</span><span class="ln">writetable(byWindow, fullfile(cfg.resultFolder, <span class="s">&quot;window.csv&quot;</span>))
+</span><span class="ln">fig = plotEnergy(curves, spacing);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;energy.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;energy.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;%s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">時定数を変えたときのエネルギーと、95% に届く時刻</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">tau_s  energy_J   t95_s   energyByHand_J  t95ByHand_s
+</span><span class="ln"> 0.25      5     0.37447        5           0.37447
+</span><span class="ln">  0.5     10     0.74893       10           0.74893
+</span><span class="ln">    1     20      1.4979       20            1.4979
+</span><span class="ln"> 
+</span><span class="ln">0〜1 秒のエネルギー（時定数 0.5 秒）：9.8168 J
+</span></code></pre></div>
+<p><code>energyByHand_J</code> と <code>t95ByHand_s</code> は、式を手で積分して出した値です。計算した値と合っています。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">測ったデータ（0〜2 秒）を trapz で積分したときのずれ [J]</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln"> dt    trapz_J   actualError  gridError   refinedError  noiseError
+</span><span class="ln"> 0.2    10.524    0.52755      0.50643      0.021124     0.061644
+</span><span class="ln"> 0.1     10.13    0.13293      0.13154      0.0013951    0.044159
+</span><span class="ln">0.05     10.03    0.0333       0.033212     8.8438e-05   0.031425
+</span><span class="ln">0.02    10.002    0.005331     0.0053287    2.2731e-06   0.01995
+</span><span class="ln">0.01     9.998    0.0013329    0.0013327    1.4215e-07   0.014124
+</span></code></pre></div>
+<ul><li><code>actualError</code> は、正しい答えとの本当のずれです。<code>gridError</code> は、<strong>データだけから</strong>出しためやすで、本当のずれとほぼ同じになっています。</li><li>めやすは、「全部の点で計算した値」と「1つおきの点で計算した値」の差から出します。間隔を半分にすると、trapz のずれが約 4 分の 1 になる性質を使っています（変わり方がなめらかなときに使えます）。</li><li><code>refinedError</code> は、そのめやすを引いて直した値のずれです。</li><li><code>noiseError</code> は、1点ごとのばらつき（標準偏差 0.1 W の例）で答えがどのくらいばらつくかです。間隔が細かいときは、こちらのほうが大きくなります。</li></ul>
+<div class="codebox"><div class="code-head"><div class="code-title">丸い窓を通る光の割合と、とても細い山</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">window_mm   passed    byHand
+</span><span class="ln">   0.5      0.39347   0.39347
+</span><span class="ln">   1        0.86466   0.86466
+</span><span class="ln">   1.5      0.98889   0.98889
+</span><span class="ln"> 
+</span><span class="ln">[警告: 1 回で計算した答え（0）と、区切って計算した答え（0.00177245）が合いません。とがった所や切りかわる所を Breaks で渡してください。]
+</span><span class="ln">細い山：1 回で計算 0、区切って計算 0.00177245、手で計算 0.00177245
+</span></code></pre></div>
+<p>2つ目は、<code>integral</code> が<strong>警告を出さずに 0 と答えてしまう</strong>例です。0〜10 秒のうち、山があるのは 3.3 秒のまわりの 0.001 秒くらいだけなので、調べる点が山に当たりません。<code>integrateChecked</code> は、範囲を区切って計算した答えとくらべて、合わないときに知らせます。</p>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">integrateChecked.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/integrateChecked.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/matlab/integrateChecked.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> [Q, report] = integrateChecked(f, a, b, options)
+</span><span class="ln"><span class="c">%INTEGRATECHECKED 式を a から b まで積分し、別のやり方の答えと合うかも確かめる</span>
+</span><span class="ln"><span class="c">%   Q = integrateChecked(f, a, b) は、f を a から b まで積分した値を返す。</span>
+</span><span class="ln"><span class="c">%   a・b には -Inf・Inf も使える。f に点（.^ や .*）を付け忘れていても、</span>
+</span><span class="ln"><span class="c">%   いつも同じ数を返す式でも計算できる（1 つずつ渡す形に、自動で切りかえる）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   [Q, report] = integrateChecked(...) の report は構造体：</span>
+</span><span class="ln"><span class="c">%     whole       integral に 1 回で渡した答え</span>
+</span><span class="ln"><span class="c">%     split       区間を区切って、許すずれも小さくして足した答え（Q はこちら）</span>
+</span><span class="ln"><span class="c">%     difference  2 つの差</span>
+</span><span class="ln"><span class="c">%     agree       差が、RelTol と AbsTol で決めた幅より小さいか</span>
+</span><span class="ln"><span class="c">%     breaks      区切った場所</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   integral は、決まった場所の値だけを見て区間を細かくするので、とても細い山が</span>
+</span><span class="ln"><span class="c">%   あると、気づかずに飛ばすことがある。そこで、先に細かく見回して、いちばん</span>
+</span><span class="ln"><span class="c">%   大きい所でも区切る。2 つの答えが合わないときは警告を出す。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   名前で変えられる設定：</span>
+</span><span class="ln"><span class="c">%     Breaks   自分で決める区切り（切りかわる時刻、とがった所など）</span>
+</span><span class="ln"><span class="c">%     Scale    無限大までの積分で、おもに値がある幅のめやす（はじめは 1）</span>
+</span><span class="ln"><span class="c">%     RelTol, AbsTol  2 つの答えの差を、ここまで許す（はじめは 1e-6 と 1e-10）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    f (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    a (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonNan}
+</span><span class="ln">    b (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonNan}
+</span><span class="ln">    options.Breaks (<span class="n">1</span>,:) double {mustBeFinite} = zeros(<span class="n">1</span>, <span class="n">0</span>)
+</span><span class="ln">    options.Scale  (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite} = <span class="n">1</span>
+</span><span class="ln">    options.RelTol (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">1e-6</span>
+</span><span class="ln">    options.AbsTol (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">1e-10</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> a &gt;= b
+</span><span class="ln">    error(<span class="s">&quot;integrateChecked:badInterval&quot;</span>, <span class="s">&quot;a は b より小さい数にします。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">f = elementwise(f, a, b, options.Scale);
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 区切る場所：全体を 10 個に分ける所、いちばん大きい所、自分で決めた所 ----</span>
+</span><span class="ln">places = spread(a, b, options.Scale, <span class="n">20001</span>);
+</span><span class="ln">size_ = abs(f(places));
+</span><span class="ln">size_(~isfinite(size_)) = -<span class="n">1</span>;             <span class="c">% はしで Inf になる式（log x の 0 など）は、ほかの点で探す</span>
+</span><span class="ln">[~, top] = max(size_);
+</span><span class="ln">breaks = [spread(a, b, options.Scale, <span class="n">11</span>), places(top), options.Breaks];
+</span><span class="ln">breaks = unique(breaks(breaks &gt; a &amp; breaks &lt; b));
+</span><span class="ln">edges = [a breaks b];
+</span><span class="ln"> 
+</span><span class="ln">report.whole = integral(f, a, b);
+</span><span class="ln">report.split = <span class="n">0</span>;
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(edges)-<span class="n">1</span>
+</span><span class="ln">    report.split = report.split + integral(f, edges(k), edges(k+<span class="n">1</span>), RelTol=<span class="n">1e-10</span>, AbsTol=<span class="n">1e-13</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">Q = report.split;
+</span><span class="ln">report.difference = abs(report.whole - report.split);
+</span><span class="ln">report.agree = report.difference &lt;= max(options.AbsTol, options.RelTol*abs(Q));
+</span><span class="ln">report.breaks = breaks;
+</span><span class="ln"><span class="k">if</span> ~report.agree
+</span><span class="ln">    warning(<span class="s">&quot;integrateChecked:disagree&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;1 回で計算した答え（%.6g）と、区切って計算した答え（%.6g）が合いません。&quot;</span> + ...
+</span><span class="ln">        <span class="s">&quot;とがった所や切りかわる所を Breaks で渡してください。&quot;</span>, report.whole, report.split)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> g = elementwise(f, a, b, scale)
+</span><span class="ln"><span class="c">% 並びを渡して、1 つずつ渡したときと同じ答えが返るかを見る</span>
+</span><span class="ln">x = spread(a, b, scale, <span class="n">5</span>);
+</span><span class="ln">x = x(x &gt; a &amp; x &lt; b);
+</span><span class="ln">one = arrayfun(f, x);
+</span><span class="ln"><span class="k">try</span>
+</span><span class="ln">    many = f(x);
+</span><span class="ln">    good = isequal(size(many), size(x)) &amp;&amp; all(abs(many - one) &lt;= <span class="n">1e-9</span>*abs(one) | ~isfinite(one));
+</span><span class="ln"><span class="k">catch</span>
+</span><span class="ln">    good = false;                         <span class="c">% x^2 のように、並びを渡すとエラーになる式</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> good
+</span><span class="ln">    g = f;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    g = @(x) arrayfun(f, x);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> x = spread(a, b, scale, n)
+</span><span class="ln"><span class="c">% 区間の中に n 個の場所を並べる。無限大までのときは、scale のあたりを細かくする</span>
+</span><span class="ln">u = linspace(<span class="n">0</span>, <span class="n">1</span>, n);
+</span><span class="ln"><span class="k">if</span> isfinite(a) &amp;&amp; isfinite(b)
+</span><span class="ln">    x = a + (b - a)*u;
+</span><span class="ln">    <span class="k">return</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">u = u(<span class="n">2</span>:<span class="k">end</span>-<span class="n">1</span>);                           <span class="c">% 無限大そのものは入れない</span>
+</span><span class="ln"><span class="k">if</span> isfinite(a)
+</span><span class="ln">    x = a + scale*u./(<span class="n">1</span> - u);
+</span><span class="ln"><span class="k">elseif</span> isfinite(b)
+</span><span class="ln">    x = b - scale*(<span class="n">1</span> - u)./u;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    x = scale*tan(pi*(u - <span class="n">0.5</span>));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">integrateSamples.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/integrateSamples.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/matlab/integrateSamples.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> r = integrateSamples(t, y, options)
+</span><span class="ln"><span class="c">%INTEGRATESAMPLES 測ったデータを積分し、答えのずれのめやすも出す</span>
+</span><span class="ln"><span class="c">%   r = integrateSamples(t, y) の r は構造体：</span>
+</span><span class="ln"><span class="c">%     value       台形の面積を足した答え（trapz）</span>
+</span><span class="ln"><span class="c">%     refined     点を 1 つおきにした答えと組み合わせて、ずれを小さくした答え</span>
+</span><span class="ln"><span class="c">%     gridError   測る間隔が粗いことによる、value のずれのめやす</span>
+</span><span class="ln"><span class="c">%     noiseError  y のばらつきによる、value のばらつき（標準偏差）。Sigma を渡したときだけ</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   integrateSamples(t, y, Sigma=0.1) の Sigma は、y の 1 点ごとの標準偏差。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   台形の方法のずれは、間隔を半分にすると約 1/4 になる。だから</span>
+</span><span class="ln"><span class="c">%   「点を 1 つおきにした答えとの差」の 1/3 が、全部の点を使った答えのずれのめやす。</span>
+</span><span class="ln"><span class="c">%   間隔がほぼ同じで、なめらかに変わるデータのときに使える。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    t (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    y (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    options.Sigma (<span class="n">1</span>,<span class="n">1</span>) double = NaN
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = numel(t);
+</span><span class="ln"><span class="k">if</span> numel(y) ~= n || n &lt; <span class="n">5</span> || any(diff(t) &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;integrateSamples:badData&quot;</span>, <span class="s">&quot;t と y を同じ数（5 個以上）にして、t の小さい順に並べます。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">r.value = trapz(t, y);
+</span><span class="ln">m = n - mod(n + <span class="n">1</span>, <span class="n">2</span>);                    <span class="c">% 1 つおきに使えるように、奇数個の所まで</span>
+</span><span class="ln">fine   = trapz(t(<span class="n">1</span>:m), y(<span class="n">1</span>:m));
+</span><span class="ln">coarse = trapz(t(<span class="n">1</span>:<span class="n">2</span>:m), y(<span class="n">1</span>:<span class="n">2</span>:m));
+</span><span class="ln">r.refined   = r.value + (fine - coarse)/<span class="n">3</span>;
+</span><span class="ln">r.gridError = abs(fine - coarse)/<span class="n">3</span>;
+</span><span class="ln"> 
+</span><span class="ln">weight = ([diff(t); <span class="n">0</span>] + [<span class="n">0</span>; diff(t)])/<span class="n">2</span>; <span class="c">% 台形の合計は、weight と y をかけて足したものと同じ</span>
+</span><span class="ln">r.noiseError = options.Sigma*norm(weight);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">integrateRegion.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/integrateRegion.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/matlab/integrateRegion.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> [Q, report] = integrateRegion(f, xLimits, yLow, yHigh, options)
+</span><span class="ln"><span class="c">%INTEGRATEREGION 2 つの変数の式を、決めた範囲で積分する（体積・全体の量）</span>
+</span><span class="ln"><span class="c">%   Q = integrateRegion(f, [x1 x2], yLow, yHigh)</span>
+</span><span class="ln"><span class="c">%     f(x, y) は、並びを受け取って同じ形の並びを返す式（.* ./ .^ で書く）。</span>
+</span><span class="ln"><span class="c">%     yLow・yHigh は、数でも、x の式でもよい（円や三角の範囲を表せる）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   integral2 には中身のちがう 2 つの方法（tiled・iterated）がある。両方で計算して、</span>
+</span><span class="ln"><span class="c">%   合わなければ警告を出す。report に 2 つの答えと差が入る。範囲は有限にする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    f (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    xLimits (<span class="n">1</span>,<span class="n">2</span>) double {mustBeFinite}
+</span><span class="ln">    yLow  (<span class="n">1</span>,<span class="n">1</span>) {mustBeA(yLow, [<span class="s">&quot;double&quot;</span> <span class="s">&quot;function_handle&quot;</span>])}
+</span><span class="ln">    yHigh (<span class="n">1</span>,<span class="n">1</span>) {mustBeA(yHigh, [<span class="s">&quot;double&quot;</span> <span class="s">&quot;function_handle&quot;</span>])}
+</span><span class="ln">    options.RelTol (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">1e-6</span>
+</span><span class="ln">    options.AbsTol (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">1e-10</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">tolerance = {<span class="s">&quot;RelTol&quot;</span>, options.RelTol/<span class="n">100</span>, <span class="s">&quot;AbsTol&quot;</span>, options.AbsTol/<span class="n">100</span>};
+</span><span class="ln">report.tiled    = integral2(f, xLimits(<span class="n">1</span>), xLimits(<span class="n">2</span>), yLow, yHigh, <span class="s">&quot;Method&quot;</span>, <span class="s">&quot;tiled&quot;</span>, tolerance{:});
+</span><span class="ln">report.iterated = integral2(f, xLimits(<span class="n">1</span>), xLimits(<span class="n">2</span>), yLow, yHigh, <span class="s">&quot;Method&quot;</span>, <span class="s">&quot;iterated&quot;</span>, tolerance{:});
+</span><span class="ln">Q = report.iterated;
+</span><span class="ln">report.difference = abs(report.tiled - report.iterated);
+</span><span class="ln">report.agree = report.difference &lt;= max(options.AbsTol, options.RelTol*abs(Q));
+</span><span class="ln"><span class="k">if</span> ~report.agree
+</span><span class="ln">    warning(<span class="s">&quot;integrateRegion:disagree&quot;</span>, <span class="s">&quot;2 つの方法の答えが合いません（%.6g と %.6g）。&quot;</span>, report.tiled, report.iterated)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">timeToFraction.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/timeToFraction.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/matlab/timeToFraction.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> [t, total] = timeToFraction(f, fraction, options)
+</span><span class="ln"><span class="c">%TIMETOFRACTION 0 から t までの積分が、全部（0 から無限大まで）の何割かに届く時刻</span>
+</span><span class="ln"><span class="c">%   t = timeToFraction(f, 0.95) は、95% に届く時刻を返す。f は 0 以上の値の式</span>
+</span><span class="ln"><span class="c">%   （電力・流量など）で、時間がたつと 0 に近づくもの。</span>
+</span><span class="ln"><span class="c">%   Scale には、おもに変化する時間のめやすを渡す（はじめは 1）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    f (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    fraction (<span class="n">1</span>,:) double {mustBePositive, mustBeLessThan(fraction, <span class="n">1</span>)}
+</span><span class="ln">    options.Scale (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">1</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">total = integrateChecked(f, <span class="n">0</span>, Inf, Scale=options.Scale);
+</span><span class="ln"><span class="k">if</span> ~(isfinite(total) &amp;&amp; total &gt; <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;timeToFraction:noTotal&quot;</span>, <span class="s">&quot;全部の量が 0 より大きい数になりません。f を見直してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">t = zeros(size(fraction));
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(fraction)
+</span><span class="ln">    short = @(te) integral(f, <span class="n">0</span>, te, RelTol=<span class="n">1e-10</span>, AbsTol=<span class="n">1e-13</span>) - fraction(k)*total;
+</span><span class="ln">    upper = options.Scale;
+</span><span class="ln">    <span class="k">while</span> short(upper) &lt; <span class="n">0</span>                <span class="c">% 目標をこえるまで、上のはしを 2 倍ずつのばす</span>
+</span><span class="ln">        upper = <span class="n">2</span>*upper;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    t(k) = fzero(short, [<span class="n">0</span> upper]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotEnergy.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/plotEnergy.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/matlab/plotEnergy.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> fig = plotEnergy(curves, spacing)
+</span><span class="ln"><span class="c">%PLOTENERGY 時間とともにたまるエネルギー（左）と、測る間隔とずれ（右）を描く</span>
+</span><span class="ln"><span class="c">%   curves は tau・time・energy・t95・total をもつ構造体の配列、</span>
+</span><span class="ln"><span class="c">%   spacing は dt・actualError・gridError の列をもつ表（どちらも main.m が作る）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    curves struct {mustBeNonempty}
+</span><span class="ln">    spacing table
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">18</span> <span class="n">8</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">1</span>, <span class="n">2</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">colors = lines(numel(curves));
+</span><span class="ln">styles = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;-.&quot;</span> <span class="s">&quot;:&quot;</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(curves)
+</span><span class="ln">    c = curves(k);
+</span><span class="ln">    plot(ax, c.time, c.energy, styles(mod(k-<span class="n">1</span>, <span class="n">4</span>) + <span class="n">1</span>), Color=colors(k, :), LineWidth=<span class="n">1.4</span>, ...
+</span><span class="ln">        DisplayName=<span class="s">&quot;時定数 &quot;</span> + c.tau + <span class="s">&quot; 秒&quot;</span>)
+</span><span class="ln">    plot(ax, c.t95, <span class="n">0.95</span>*c.total, <span class="s">&quot;o&quot;</span>, Color=colors(k, :), MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.4</span>, HandleVisibility=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">hold(ax, <span class="s">&quot;off&quot;</span>)
+</span><span class="ln">xlabel(ax, <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;たまったエネルギー [J]&quot;</span>)
+</span><span class="ln">title(ax, <span class="s">&quot;丸：全部の 95% に届く時刻&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">legend(ax, Location=<span class="s">&quot;southeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">loglog(ax, spacing.dt, spacing.actualError, <span class="s">&quot;o-&quot;</span>, spacing.dt, spacing.gridError, <span class="s">&quot;s--&quot;</span>, ...
+</span><span class="ln">    MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.4</span>)
+</span><span class="ln">xlabel(ax, <span class="s">&quot;測る間隔 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;ずれ [J]&quot;</span>)
+</span><span class="ln">title(ax, <span class="s">&quot;測ったデータの積分（trapz）&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">legend(ax, [<span class="s">&quot;本当のずれ&quot;</span> <span class="s">&quot;データだけから出しためやす&quot;</span>], Location=<span class="s">&quot;southeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">grid(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>手で解ける積分、動画の数、わざと見のがしやすくした細い山、乱数で作ったばらつきで、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testIntegrals.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="matlab/tests/testIntegrals.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/matlab/tests/testIntegrals.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="k">function</span> tests = testIntegrals
+</span><span class="ln"><span class="c">%TESTINTEGRALS 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.p = @(t) <span class="n">10</span>*(<span class="n">2</span>*exp(-t/<span class="n">0.5</span>)).^<span class="n">2</span>;            <span class="c">% 動画の電力 [W]</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 答えのわかる積分 ----</span>
+</span><span class="ln"><span class="k">function</span> testKnownIntegrals(testCase)
+</span><span class="ln">verifyEqual(testCase, integrateChecked(@(x) x.^<span class="n">2</span>, <span class="n">0</span>, <span class="n">1</span>), <span class="n">1</span>/<span class="n">3</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, integrateChecked(@sin, <span class="n">0</span>, pi), <span class="n">2</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, integrateChecked(@log, <span class="n">0</span>, <span class="n">1</span>), -<span class="n">1</span>, AbsTol=<span class="n">1e-9</span>)      <span class="c">% 0 で -Inf になる式</span>
+</span><span class="ln">verifyEqual(testCase, integrateChecked(@(x) exp(-x.^<span class="n">2</span>/<span class="n">2</span>)/sqrt(<span class="n">2</span>*pi), -Inf, Inf), <span class="n">1</span>, AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln">verifyEqual(testCase, integrateChecked(@(x) exp(x), -Inf, <span class="n">0</span>), <span class="n">1</span>, AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoEnergy(testCase)
+</span><span class="ln">p = testCase.TestData.p;
+</span><span class="ln">verifyEqual(testCase, integrateChecked(p, <span class="n">0</span>, <span class="n">1</span>), <span class="n">10</span>*(<span class="n">1</span> - exp(-<span class="n">4</span>)), AbsTol=<span class="n">1e-10</span>)    <span class="c">% 9.8168 J</span>
+</span><span class="ln">verifyEqual(testCase, integrateChecked(p, <span class="n">0</span>, Inf), <span class="n">10</span>, AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNormalProbability(testCase)
+</span><span class="ln">g = @(v) exp(-(v - <span class="n">5</span>).^<span class="n">2</span>/(<span class="n">2</span>*<span class="n">0.02</span>^<span class="n">2</span>))/(<span class="n">0.02</span>*sqrt(<span class="n">2</span>*pi));      <span class="c">% 平均 5 V、標準偏差 0.02 V</span>
+</span><span class="ln">verifyEqual(testCase, integrateChecked(g, <span class="n">4.98</span>, <span class="n">5.02</span>), erf(<span class="n">1</span>/sqrt(<span class="n">2</span>)), AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln">verifyEqual(testCase, integrateChecked(g, <span class="n">5.05</span>, Inf, Scale=<span class="n">0.02</span>), erfc(<span class="n">2.5</span>/sqrt(<span class="n">2</span>))/<span class="n">2</span>, AbsTol=<span class="n">1e-10</span>)  <span class="c">% 0.0062</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testScalarOnlyFunctions(testCase)
+</span><span class="ln">verifyEqual(testCase, integrateChecked(@(x) x^<span class="n">2</span>, <span class="n">0</span>, <span class="n">1</span>), <span class="n">1</span>/<span class="n">3</span>, AbsTol=<span class="n">1e-12</span>)          <span class="c">% 点の付け忘れ</span>
+</span><span class="ln">verifyEqual(testCase, integrateChecked(@(t) <span class="n">5</span>, <span class="n">0</span>, <span class="n">2</span>), <span class="n">10</span>, AbsTol=<span class="n">1e-12</span>)             <span class="c">% いつも同じ数</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 見のがしを見つける ----</span>
+</span><span class="ln"><span class="k">function</span> testNarrowPeakIsFound(testCase)
+</span><span class="ln">pulse = @(t) exp(-((t - <span class="n">3.3</span>)/<span class="n">0.001</span>).^<span class="n">2</span>);
+</span><span class="ln">f = @() integrateChecked(pulse, <span class="n">0</span>, <span class="n">10</span>);
+</span><span class="ln">Q = verifyWarning(testCase, f, <span class="s">&quot;integrateChecked:disagree&quot;</span>);
+</span><span class="ln">verifyEqual(testCase, Q, <span class="n">0.001</span>*sqrt(pi), RelTol=<span class="n">1e-8</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testBreaks(testCase)
+</span><span class="ln">step = @(t) double(t &gt; <span class="n">0.37</span>);                                <span class="c">% 0.37 で急に 1 になる</span>
+</span><span class="ln">[Q, r] = integrateChecked(step, <span class="n">0</span>, <span class="n">1</span>, Breaks=<span class="n">0.37</span>);
+</span><span class="ln">verifyEqual(testCase, Q, <span class="n">0.63</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyTrue(testCase, ismember(<span class="n">0.37</span>, r.breaks))
+</span><span class="ln">verifyError(testCase, @() integrateChecked(step, <span class="n">1</span>, <span class="n">0</span>), <span class="s">&quot;integrateChecked:badInterval&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 何割かに届く時刻 ----</span>
+</span><span class="ln"><span class="k">function</span> testTimeToFraction(testCase)
+</span><span class="ln">[t, total] = timeToFraction(testCase.TestData.p, [<span class="n">0.5</span> <span class="n">0.95</span>], Scale=<span class="n">0.5</span>);
+</span><span class="ln">verifyEqual(testCase, total, <span class="n">10</span>, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, t, -<span class="n">0.25</span>*log([<span class="n">0.5</span> <span class="n">0.05</span>]), AbsTol=<span class="n">1e-8</span>)                        <span class="c">% 0.7489 秒</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 測ったデータ ----</span>
+</span><span class="ln"><span class="k">function</span> testSamplesMatchVideo(testCase)
+</span><span class="ln">x = (<span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>)&#x27;;
+</span><span class="ln">r = integrateSamples(x, x.^<span class="n">2</span>);
+</span><span class="ln">verifyEqual(testCase, r.value, <span class="n">0.335</span>, AbsTol=<span class="n">1e-12</span>)          <span class="c">% 動画の trapz</span>
+</span><span class="ln">verifyEqual(testCase, r.gridError, <span class="n">0.335</span> - <span class="n">1</span>/<span class="n">3</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, r.refined, <span class="n">1</span>/<span class="n">3</span>, AbsTol=<span class="n">1e-12</span>)          <span class="c">% 2 次式なら、ぴったりになる</span>
+</span><span class="ln">r = integrateSamples((<span class="n">0</span>:<span class="n">0.1</span>:<span class="n">0.9</span>)&#x27;, (<span class="n">0</span>:<span class="n">0.1</span>:<span class="n">0.9</span>)&#x27;.^<span class="n">2</span>);         <span class="c">% 点の数が偶数でも動く</span>
+</span><span class="ln">verifyEqual(testCase, r.value, <span class="n">0.2445</span>, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNoiseError(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">0.05</span>:<span class="n">2</span>)&#x27;;
+</span><span class="ln">r = integrateSamples(t, zeros(size(t)), Sigma=<span class="n">0.1</span>);
+</span><span class="ln">rng(<span class="n">27</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">trials = trapz(t, <span class="n">0.1</span>*randn(numel(t), <span class="n">20000</span>));               <span class="c">% ばらつきだけのデータを 2 万回</span>
+</span><span class="ln">verifyEqual(testCase, r.noiseError, std(trials), RelTol=<span class="n">0.03</span>)
+</span><span class="ln">verifyError(testCase, @() integrateSamples([<span class="n">0</span> <span class="n">1</span> <span class="n">1</span> <span class="n">2</span> <span class="n">3</span>], <span class="n">1</span>:<span class="n">5</span>), <span class="s">&quot;integrateSamples:badData&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 2 つの変数 ----</span>
+</span><span class="ln"><span class="k">function</span> testRegion(testCase)
+</span><span class="ln">circle = {@(x) -sqrt(<span class="n">1</span> - x.^<span class="n">2</span>), @(x) sqrt(<span class="n">1</span> - x.^<span class="n">2</span>)};
+</span><span class="ln">verifyEqual(testCase, integrateRegion(@(x, y) ones(size(x)), [-<span class="n">1</span> <span class="n">1</span>], circle{:}), pi, AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">light = @(x, y) <span class="n">2</span>/pi*exp(-<span class="n">2</span>*(x.^<span class="n">2</span> + y.^<span class="n">2</span>));
+</span><span class="ln">verifyEqual(testCase, integrateRegion(light, [-<span class="n">1</span> <span class="n">1</span>], circle{:}), <span class="n">1</span> - exp(-<span class="n">2</span>), AbsTol=<span class="n">1e-7</span>)
+</span><span class="ln">verifyEqual(testCase, integrateRegion(@(x, y) x.*y, [<span class="n">0</span> <span class="n">2</span>], <span class="n">0</span>, <span class="n">3</span>), <span class="n">9</span>, AbsTol=<span class="n">1e-10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコードは「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（MATLAB R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="27_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ計算の短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_27_octave</code> を現在のフォルダーにして、<code>energy_integral</code> のように、ファイルの名前（最後の <code>.m</code> は付けない）を打つ。</li><li>どのファイルも、ほかのファイルを使わずに1つで動きます。読み込むデータはありません（式から計算します）。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/energy_integral.m" download><code>energy_integral.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。0〜1 秒と全部のエネルギー、95% に届く時刻を表示します。</td></tr><tr><td><a href="octave/integral_basics.m" download><code>integral_basics.m</code></a></td><td>無名関数を作って <code>integral</code> で積分する基本と、<code>trapz</code> とのくらべ（2〜5章）</td></tr><tr><td><a href="octave/integral_tolerance.m" download><code>integral_tolerance.m</code></a></td><td>許容誤差を変える例（log x を 0 から 1 まで。6章）</td></tr><tr><td><a href="octave/energy_time.m" download><code>energy_time.m</code></a></td><td>エネルギーを求め、上のはしを変えてグラフにし、<code>fzero</code> で 95% の時刻を探す（7・8章）</td></tr><tr><td><a href="octave/normal_prob.m" download><code>normal_prob.m</code></a></td><td>正規分布の確率（68%・95%、5.05 V より大きくなる確率。9章）</td></tr><tr><td><a href="octave/tau_change.m" download><code>tau_change.m</code></a></td><td>時定数を変えたときの、関数の作り直しと「関数のパラメーター化」（10章）</td></tr></tbody></table>
+<h3>動画の最後の形（<code>energy_integral.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=1179" target="_blank" rel="noopener">▶ 動画の 19:39〜「スクリプトにまとめる」</a></p>
 <p>10 Ω の抵抗に、電流 I = 2 exp(−t / 0.5) A が流れたときに、熱に変わるエネルギーを求めます。95% の時刻は、全部のエネルギーの 0.95 倍を目標にして <code>fzero</code> で探します（<code>9.5</code> と書かないので、時定数を変えてもそのまま使えます）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">energy_integral.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="energy_integral.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/energy_integral.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% エネルギーを integral で求める（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">energy_integral.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/energy_integral.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% エネルギーを integral で求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
 </span><span class="ln">R = <span class="n">10</span>;  I0 = <span class="n">2</span>;  tau = <span class="n">0.5</span>;   <span class="c">% Ω、A、秒</span>
 </span><span class="ln">I = @(t) I0 * exp(-t / tau);
@@ -40,16 +498,15 @@
 </span><span class="ln">fprintf(<span class="s">&#x27;95%% に届く時刻：%.3f 秒\n&#x27;</span>, t95);
 </span></code></pre></div>
 <p>実行すると、次のように表示されます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">実行した結果</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">0〜1 秒：9.82 J
+<div class="codebox"><div class="code-head"><div class="code-title">実行した結果</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">0〜1 秒：9.82 J
 </span><span class="ln">全部：10.00 J
 </span><span class="ln">95% に届く時刻：0.749 秒
 </span></code></pre></div>
 <p>時定数を変えたいときは、3行目の数を変えて実行し直します。先頭から実行すれば、式も作り直されます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
 <h3>式を関数にして integral で積分する・trapz とくらべる</h3>
 <p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=163" target="_blank" rel="noopener">▶ 動画の 2:43〜「式を関数にする」</a></p>
 <p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=345" target="_blank" rel="noopener">▶ 動画の 5:45〜「trapzとくらべる」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">integral_basics.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="integral_basics.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/integral_basics.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 式を関数にして integral で積分する・trapz とくらべる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">integral_basics.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/integral_basics.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 式を関数にして integral で積分する・trapz とくらべる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
 </span><span class="ln">f = @(x) x.^<span class="n">2</span>;                 <span class="c">% x の2乗を計算する無名関数</span>
 </span><span class="ln">f(<span class="n">2</span>)                           <span class="c">% 4</span>
@@ -68,7 +525,7 @@
 <p><code>integral(f, 0, 1)</code> は 0.3333（3分の1）、<code>sin</code> の 0〜π は 2 になります。11点の <code>trapz</code> は 0.3350 で、曲線より少し上を通る直線でつなぐので、1/3 より少し大きくなります。101点にすると 0.3334 です。</p>
 <h3>答えはどのくらい正確？（許容誤差）</h3>
 <p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=394" target="_blank" rel="noopener">▶ 動画の 6:34〜「答えはどのくらい正確？」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">integral_tolerance.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="integral_tolerance.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/integral_tolerance.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% integral の許容誤差を変える：log x を 0 から 1 まで（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">integral_tolerance.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/integral_tolerance.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% integral の許容誤差を変える：log x を 0 から 1 まで（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
 </span><span class="ln">format long
 </span><span class="ln">fun = @(x) log(x);             <span class="c">% 自然対数（0〜1 の面積はちょうど -1）</span>
@@ -76,11 +533,11 @@
 </span><span class="ln">q2 = integral(fun, <span class="n">0</span>, <span class="n">1</span>, <span class="s">&#x27;AbsTol&#x27;</span>, <span class="n">1e-12</span>, <span class="s">&#x27;RelTol&#x27;</span>, <span class="n">0</span>)
 </span><span class="ln">format short
 </span></code></pre></div>
-<p>log x の 0〜1 の面積は、ちょうど −1 です。動画の <code>q1 = -1.000000010959678</code>・<code>q2 = -1.000000000000010</code> は MathWorks の integral のページの例です。GNU Octave 11.3 では <code>q1 = -0.999999986109972</code>・<code>q2 = -0.999999999999989</code> で、最後の方の桁が違いますが、どちらも許容誤差を小さくするとずれが小さくなります。</p>
+<p>log x の 0〜1 の面積は、ちょうど −1 です。動画の <code>q1 = -1.000000010959678</code>・<code>q2 = -1.000000000000010</code> は MathWorks の integral のページの例です。MATLAB R2026b では <code>q1 = -1.000000010959678</code>・<code>q2 = -1.000000000000010</code>、GNU Octave 11.3 では <code>q1 = -0.999999986109972</code>・<code>q2 = -0.999999999999989</code> で、最後の方の桁が違いますが、どちらも許容誤差を小さくするとずれが小さくなります。</p>
 <h3>エネルギーを求める・何秒でどれだけ？</h3>
 <p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=541" target="_blank" rel="noopener">▶ 動画の 9:01〜「エネルギーを求める」</a></p>
 <p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=715" target="_blank" rel="noopener">▶ 動画の 11:55〜「何秒でどれだけ？」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">energy_time.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="energy_time.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/energy_time.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 抵抗で熱に変わるエネルギーと、95% に届く時刻（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">energy_time.m</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button><a class="btn" href="octave/energy_time.m" download>ダウンロード</a></div></div><pre><code id="code16"><span class="ln"><span class="c">% 抵抗で熱に変わるエネルギーと、95% に届く時刻（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
 </span><span class="ln">R = <span class="n">10</span>;                        <span class="c">% 抵抗 [Ω]</span>
 </span><span class="ln">tau = <span class="n">0.5</span>;                     <span class="c">% 電流の時定数 [s]</span>
@@ -102,7 +559,7 @@
 <p>0〜1 秒で約 9.82 J、0〜∞ で 10 J（手計算では、最初の電力 40 W × 電力の時定数 0.25 s = 10 J）。<code>[E(0.25) E(0.5) E(0.75) E(1)]</code> は 6.3212、8.6466、9.5021、9.8168 で、9.5 J に届くのは約 0.7489 秒です（電力の時定数の約3倍）。</p>
 <h3>正規分布の確率</h3>
 <p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=832" target="_blank" rel="noopener">▶ 動画の 13:52〜「正規分布の確率」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">normal_prob.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="normal_prob.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/normal_prob.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 正規分布の確率を integral で求める（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">normal_prob.m</div><div class="code-btns"><button class="btn copy" data-target="code17" type="button">コピー</button><a class="btn" href="octave/normal_prob.m" download>ダウンロード</a></div></div><pre><code id="code17"><span class="ln"><span class="c">% 正規分布の確率を integral で求める（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
 </span><span class="ln">phi = @(z) exp(-z.^<span class="n">2</span> / <span class="n">2</span>) / sqrt(<span class="n">2</span>*pi);   <span class="c">% 平均 0、標準偏差 1 の正規分布</span>
 </span><span class="ln">integral(phi, -<span class="n">1</span>, <span class="n">1</span>)           <span class="c">% 0.6827</span>
@@ -117,7 +574,7 @@
 <p>±1 で 0.6827、±2 で 0.9545、±3 で 0.9973、全部で 1 です。平均 5 V・標準偏差 0.02 V なら、5.05 V より大きくなる確率は約 0.0062（だいたい 1000 回に 6 回）です（正規分布に従うと仮定したとき）。</p>
 <h3>条件を変える（関数の作り直し・関数のパラメーター化）</h3>
 <p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=970" target="_blank" rel="noopener">▶ 動画の 16:10〜「条件を変える」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">tau_change.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="tau_change.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=27/tau_change.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 時定数を変えてエネルギーをくらべる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">tau_change.m</div><div class="code-btns"><button class="btn copy" data-target="code18" type="button">コピー</button><a class="btn" href="octave/tau_change.m" download>ダウンロード</a></div></div><pre><code id="code18"><span class="ln"><span class="c">% 時定数を変えてエネルギーをくらべる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 27本目「式を integral で積分する」</span>
 </span><span class="ln">R = <span class="n">10</span>;
 </span><span class="ln">tau = <span class="n">0.5</span>;
@@ -137,29 +594,29 @@
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre></div>
 <p>黄色の行が、関数を作り直す所と、時定数も材料にした関数です。<code>tau = 1;</code> にしただけでは、答えは 10 J のままです（無名関数は、作ったときの値を覚えています）。<code>I</code> と <code>p</code> を作り直すと 20 J になります。時定数も材料にした <code>p = @(t, tau) …</code> なら、<code>@(t) p(t, tau)</code> のように、材料が1つの関数をその場で作って渡します。時定数 0.25・0.5・1 秒で 5・10・20 J です。</p>
-<h3>つまずきやすい所</h3>
+<h3>MATLAB と Octave の違い</h3>
+<ul><li><code>integral(@(t) 5, 0, 2)</code> は、MATLAB の既定の設定ではエラーになります（並べた t と同じ形の答えを待っているのに、5 が1つしか返ってこないため）。GNU Octave 11.3 では、このままでも 10 と計算できました。どちらでも動くように、<code>5 * ones(size(t))</code> と書いてください。</li><li>MATLAB R2026a からは <code>&#x27;Vectorized&#x27;, false</code> で x を1つずつ渡すこともできます。R2026b からは、許容誤差を <code>&#x27;RelativeTolerance&#x27;</code>・<code>&#x27;AbsoluteTolerance&#x27;</code> とも書けます（前の名前 <code>&#x27;RelTol&#x27;</code>・<code>&#x27;AbsTol&#x27;</code> も使えます）。GNU Octave 11.3 では、<code>&#x27;Vectorized&#x27;</code> と <code>&#x27;AbsoluteTolerance&#x27;</code> は使えませんでした（<code>&#x27;RelTol&#x27;</code>・<code>&#x27;AbsTol&#x27;</code> は使えます）。</li><li>log x の例の <code>q1</code>・<code>q2</code> は、最後の方の桁が MATLAB（公式ページの例）と Octave で違います。</li><li>表示の形が少し違います（GNU Octave 11.3 では、<code>ans = 10.000</code>・<code>ans = 6.2097e-03</code> のように表示されました。動画の画面は <code>10.0000</code>・<code>0.0062</code>）。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">つまずきやすい所</h2>
 <p class="time"><a href="https://youtu.be/wHJMSSLU6sA?t=1097" target="_blank" rel="noopener">▶ 動画の 18:17〜「つまずきやすい所」</a></p>
-<p>次の3つは、わざとエラーになる例です（ファイルには入れていません）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">1つ目：点を忘れる</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">g = @(x) x^<span class="n">2</span>;
+<p>次の3つは、わざとエラーになる例です（短いスクリプトには入れていません。本格版の <code>integrateChecked</code> なら、1つ目と3つ目はそのまま計算できます）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">1つ目：点を忘れる</div><div class="code-btns"><button class="btn copy" data-target="code19" type="button">コピー</button></div></div><pre><code id="code19"><span class="ln">g = @(x) x^<span class="n">2</span>;
 </span><span class="ln">integral(g, <span class="n">0</span>, <span class="n">1</span>)        <span class="c">% エラー（並べた x の2乗は .^ で）</span>
 </span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">2つ目：関数ではなく、数を渡す</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button></div></div><pre><code id="code9"><span class="ln">x = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>;
+<div class="codebox"><div class="code-head"><div class="code-title">2つ目：関数ではなく、数を渡す</div><div class="code-btns"><button class="btn copy" data-target="code20" type="button">コピー</button></div></div><pre><code id="code20"><span class="ln">x = <span class="n">0</span>:<span class="n">0.1</span>:<span class="n">1</span>;
 </span><span class="ln">integral(x.^<span class="n">2</span>, <span class="n">0</span>, <span class="n">1</span>)     <span class="c">% エラー（integral に渡すのは関数。数の並びなら trapz）</span>
 </span></code></pre></div>
-<div class="codebox"><div class="code-head"><div class="code-title">3つ目：t を使わない式</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button></div></div><pre><code id="code10"><span class="ln">integral(@(t) <span class="n">5</span>, <span class="n">0</span>, <span class="n">2</span>)                  <span class="c">% MATLAB の既定ではエラー</span>
+<div class="codebox"><div class="code-head"><div class="code-title">3つ目：t を使わない式</div><div class="code-btns"><button class="btn copy" data-target="code21" type="button">コピー</button></div></div><pre><code id="code21"><span class="ln">integral(@(t) <span class="n">5</span>, <span class="n">0</span>, <span class="n">2</span>)                  <span class="c">% MATLAB の既定ではエラー</span>
 </span><span class="ln">integral(@(t) <span class="n">5</span> * ones(size(t)), <span class="n">0</span>, <span class="n">2</span>)  <span class="c">% 10（5 W × 2 s = 10 J）</span>
 </span></code></pre></div>
-<p>4つ目は、値を変えたのに関数を作り直していないことです（<code>tau_change.m</code> の7・8行目）。答えが変わらないときは、ここを疑ってください。</p>
-<h2 id="s4">MATLAB と Octave の違い</h2>
-<ul><li><code>integral(@(t) 5, 0, 2)</code> は、MATLAB の既定の設定ではエラーになります（並べた t と同じ形の答えを待っているのに、5 が1つしか返ってこないため）。GNU Octave 11.3 では、このままでも 10 と計算できました。どちらでも動くように、<code>5 * ones(size(t))</code> と書いてください。</li><li>MATLAB R2026a からは <code>&#x27;Vectorized&#x27;, false</code> で x を1つずつ渡すこともできます。R2026b からは、許容誤差を <code>&#x27;RelativeTolerance&#x27;</code>・<code>&#x27;AbsoluteTolerance&#x27;</code> とも書けます（前の名前 <code>&#x27;RelTol&#x27;</code>・<code>&#x27;AbsTol&#x27;</code> も使えます）。GNU Octave 11.3 では、<code>&#x27;Vectorized&#x27;</code> と <code>&#x27;AbsoluteTolerance&#x27;</code> は使えませんでした（<code>&#x27;RelTol&#x27;</code>・<code>&#x27;AbsTol&#x27;</code> は使えます）。</li><li>log x の例の <code>q1</code>・<code>q2</code> は、最後の方の桁が MATLAB（公式ページの例）と Octave で違います。</li><li>表示の形が少し違います（GNU Octave 11.3 では、<code>ans = 10.000</code>・<code>ans = 6.2097e-03</code> のように表示されました。動画の画面は <code>10.0000</code>・<code>0.0062</code>）。</li></ul>
-<h2 id="s5">ポイント</h2>
+<p>4つ目は、値を変えたのに関数を作り直していないことです（無料の版の <code>tau_change.m</code> の7・8行目）。答えが変わらないときは、ここを疑ってください。</p>
+<h2 id="s3">ポイント</h2>
 <ul><li>定積分は、横の軸より上をプラス、下をマイナスとして足した面積です（log x の 0〜1 は −1）。</li><li><code>integral(関数, 下のはし, 上のはし)</code>。関数は <code>@</code> で作った関数ハンドル（計算のしかた）で渡します。数の並びを渡すとエラーです（測った値しかないときは <code>trapz</code>）。</li><li><code>integral</code> は既定で、たくさんの x をまとめて関数に入れます。並んだ値どうしのかけ算・割り算・2乗は <code>.*</code> <code>./</code> <code>.^</code> で書きます。1つだけの数とのかけ算・割り算は、点なしでかまいません。</li><li>中身は大域適応求積法です。区間ごとにずれを見積もり、ずれが大きい所を細かく分けます。許容誤差は、計算中に見積もるずれの目安で、既定は RelTol 1e-6・AbsTol 1e-10。だいたい、2つのうち大きいほう（<code>max(AbsTol, RelTol × |答え|)</code>）を目安にします。小さくすると計算に時間がかかるので、まずは既定のままで試します。</li><li>上のはしには <code>Inf</code>（無限大）も渡せます。上のはしは1つの数なので、いくつもの時刻で計算するときは <code>for</code> で1つずつ渡します。</li><li>電力 p = R I² を時間で積分すると、熱に変わるエネルギー [J] です。電力の時定数は電流の半分の 0.25 秒で、0〜∞ は 40 W × 0.25 s = 10 J。最初の1秒で、全体の約 98% が出ます。</li><li><code>fzero</code> の <code>0.5</code> は探しはじめる所、<code>energy_integral.m</code> の <code>[0, 5*tau]</code> は両はしで符号が変わる区間です。</li><li>正規分布は、山の下の面積が確率です（山の高さは確率密度）。形が正規分布に合っているかは、ヒストグラムなどで確かめます。</li><li>無名関数は、作ったときの値を覚えます。<code>tau</code> を変えたら作り直すか、<code>tau</code> も引数として受け取る関数を作り、<code>@(t) p(t, tau)</code> のように渡します（MathWorks のドキュメントの「関数のパラメーター化」と同じ書き方）。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../26/index.html">26本目「while で収束するまで繰り返す」</a>：前回</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：無名関数</li><li><a href="../12/index.html">12本目「測定データを積分・微分する」</a>：測定データの積分（trapz・cumtrapz）</li><li><a href="../17/index.html">17本目「測った値のばらつき」</a>：平均 ± 標準偏差に約 68%・95%</li><li><a href="../18/index.html">18本目「データに式を当てはめる」</a>：時定数</li><li><a href="../19/index.html">19本目「方程式を fzero で解く」</a>：fzero で式が 0 になる所を探す</li><li><a href="../25/index.html">25本目「ばねの振動を ode45 で解く」</a>：ode45 の計算の細かさ（odeset の RelTol）</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/integral.html" target="_blank" rel="noopener">integral（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/trapz.html" target="_blank" rel="noopener">trapz（MATLAB ドキュメント）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<h2 id="s5">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/integral.html" target="_blank" rel="noopener">integral（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/trapz.html" target="_blank" rel="noopener">trapz（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/integral2.html" target="_blank" rel="noopener">integral2（MATLAB ドキュメント。tiled と iterated）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

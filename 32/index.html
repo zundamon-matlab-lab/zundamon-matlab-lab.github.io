@@ -15,17 +15,440 @@
 <h1>for を使わずにまとめて計算</h1>
 <div class="tags"><span class="tag tA">プログラムの書き方</span></div>
 <p class="lead">5回測った電圧と電流から電力を計算する例で、for を使わずにたくさんの値をまとめて計算する書き方（ベクトル化）を試します。点のついた <code>.*</code>・<code>./</code>・<code>.^</code>、点を忘れたときの落とし穴、合計や条件との組み合わせ、形のつまずきまで扱います。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/tOcr2njvlYU" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="32_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">電圧と電流の値は、説明しやすいように選んだ例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>power_vec.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_32</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>power_vec</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="power_vec.m" download><code>power_vec.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。5回分の電力の合計・平均・回数を表示します。</td></tr><tr><td><a href="power_for.m" download><code>power_for.m</code></a></td><td>for で1つずつ計算して、<code>V .* I</code> のまとめた計算とくらべる</td></tr><tr><td><a href="dot_ops.m" download><code>dot_ops.m</code></a></td><td>点のついた計算（<code>.*</code> <code>./</code> <code>.^</code>）と、点を忘れたときの落とし穴</td></tr><tr><td><a href="sum_and_conditions.m" download><code>sum_and_conditions.m</code></a></td><td>sum・mean・cumsum・比べる式・any・all と組み合わせる</td></tr><tr><td><a href="replace_negative.m" download><code>replace_negative.m</code></a></td><td>マイナスの所を 0 にする：for と if で書く・まとめて書く</td></tr><tr><td><a href="formula_vec.m" download><code>formula_vec.m</code></a></td><td><code>y = x.^2 + 1</code> を式のまま書く</td></tr><tr><td><a href="shape_check.m" download><code>shape_check.m</code></a></td><td>横と縦がまじると表になる：size で形を確かめる</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません（数はスクリプトの中に書いてあります）。どのスクリプトも、ほかのファイルを使わずに1つで動きます。</p>
-<h2 id="s2">動画の最後の形（<code>power_vec.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/tOcr2njvlYU" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">電圧と電流の値は、説明しやすいように選んだ例です。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="32_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の内容を、大きなデータで使う形に広げた版です。「まとめて書くと本当に速いのか」を、<strong>自分のパソコンで測って</strong>くらべられます。追加のツールボックスは使いません（MATLAB R2021a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト10個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>for・入れ物を先に用意した for・まとめた書き方の速さを、点の数を変えて <code>timeit</code> で測る</li><li>速さをくらべる前に、どの書き方も<strong>同じ答え</strong>になるかを確かめる（違えばエラーで止まる）</li><li>横と縦の並びがまじっても 5×5 の表にならない、電力の計算の関数</li><li>一度に読めない大きなデータを、小分けにして、合計・平均・標準偏差・最大・最小を出す</li><li>点の数と時間のグラフを、図（PDF・PNG）にする</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_32_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ（速さを何度も測るので、少し時間がかかります）。</li><li>自分の計算をくらべたいときは、<code>vectorizationTasks.m</code> に、同じ形でお題を1つ足す。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/measuredPower.m" download><code>measuredPower.m</code></a></td><td>電圧と電流から、電力とまとめの表を作る関数</td></tr><tr><td><a href="matlab/vectorizationTasks.m" download><code>vectorizationTasks.m</code></a></td><td>くらべる「お題」と、その書き方の一覧</td></tr><tr><td><a href="matlab/compareSpeed.m" download><code>compareSpeed.m</code></a></td><td>同じ答えかを確かめてから、速さをくらべる関数</td></tr><tr><td><a href="matlab/summarizeInChunks.m" download><code>summarizeInChunks.m</code></a></td><td>大きなデータを、小分けにして集計する関数</td></tr><tr><td><a href="matlab/plotSpeed.m" download><code>plotSpeed.m</code></a></td><td>点の数と時間のグラフを描く関数</td></tr><tr><td><a href="matlab/tests/testVectorize.m" download><code>tests/testVectorize.m</code></a></td><td>自動テスト（10個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% for とまとめた書き方の、答えと速さをくらべる（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 測った電圧と電流から、電力をまとめて計算する（動画の例）</span>
+</span><span class="ln"><span class="c">%   2. 3 つのお題を、for・まとめた書き方で計算し、同じ答えになるかと速さをくらべる</span>
+</span><span class="ln"><span class="c">%   3. 一度に読めない大きなデータを、小分けにして集計する</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV）と図（PDF・PNG）を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ（1 分くらいかかることがある）。</span>
+</span><span class="ln"><span class="c">%         自分の計算をくらべるときは、vectorizationTasks.m にお題を足す。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2021a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.V            = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];          <span class="c">% 電圧 [V]（5 回測った例）</span>
+</span><span class="ln hl">cfg.I            = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];     <span class="c">% 電流 [A]（同じ番目が同じ 1 回）</span>
+</span><span class="ln hl">cfg.limit        = <span class="n">0.5</span>;                            <span class="c">% この電力 [W] をこえた回数を数える</span>
+</span><span class="ln hl">cfg.sizes        = [<span class="n">1e3</span> <span class="n">1e4</span> <span class="n">1e5</span> <span class="n">1e6</span>];              <span class="c">% 速さをくらべる点の数</span>
+</span><span class="ln hl">cfg.bigCount     = <span class="n">1e7</span>;                            <span class="c">% 小分けの例の点の数</span>
+</span><span class="ln hl">cfg.chunkSize    = <span class="n">1e5</span>;                            <span class="c">% 1 回に読む点の数</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 電力をまとめて計算する</span>
+</span><span class="ln">[P, S] = measuredPower(cfg.V, cfg.I, Limit=cfg.limit);
+</span><span class="ln">fprintf(<span class="s">&quot;1 回ごとの電力 [W]：%s\n&quot;</span>, join(compose(<span class="s">&quot;%.4f&quot;</span>, P&#x27;), <span class="s">&quot;  &quot;</span>))
+</span><span class="ln">disp(S)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 書き方ごとの速さ（答えが同じかも確かめる）</span>
+</span><span class="ln">rng(<span class="n">0</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">tasks = vectorizationTasks();
+</span><span class="ln">parts = cell(numel(tasks), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(tasks)
+</span><span class="ln">    parts{k} = compareSpeed(tasks(k), cfg.sizes);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T = vertcat(parts{:});
+</span><span class="ln">fprintf(<span class="s">&quot;%d 点のとき（ratio は、いちばん速い書き方の何倍か。時間はパソコンで変わる）\n&quot;</span>, max(cfg.sizes))
+</span><span class="ln">disp(T(T.n == max(cfg.sizes), :))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 大きなデータを小分けにして集計する</span>
+</span><span class="ln"><span class="c">% 例：0.1 ms ごとに測った電圧と電流（50 Hz でゆれる）から、電力を計算する</span>
+</span><span class="ln">voltage = @(i) <span class="n">5</span> + <span class="n">0.20</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*<span class="n">1e-4</span>*i);
+</span><span class="ln">current = @(i) <span class="n">0.1</span> + <span class="n">0.01</span>*cos(<span class="n">2</span>*pi*<span class="n">50</span>*<span class="n">1e-4</span>*i);
+</span><span class="ln">readPower = @(i) voltage(i).*current(i);
+</span><span class="ln">started = tic;
+</span><span class="ln">B = summarizeInChunks(readPower, cfg.bigCount, cfg.chunkSize);
+</span><span class="ln">fprintf(<span class="s">&quot;%d 点を %d 点ずつ集計（%.1f 秒）。一度に持つのは %.1f MB（全部なら 1 列で %.0f MB）\n&quot;</span>, ...
+</span><span class="ln">    cfg.bigCount, cfg.chunkSize, toc(started), <span class="n">8</span>*cfg.chunkSize/<span class="n">1e6</span>, <span class="n">8</span>*cfg.bigCount/<span class="n">1e6</span>)
+</span><span class="ln">disp(B)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 表と図を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">writetable(T, fullfile(cfg.resultFolder, <span class="s">&quot;speed.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">fig = plotSpeed(T);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;speed.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;speed.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">fprintf(<span class="s">&quot;表と図を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">main を実行したときのコマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">1 回ごとの電力 [W]：0.5000  0.5760  0.4590  0.5390  0.5200
+</span><span class="ln">    n    total     mean      max     nOver    rateOver
+</span><span class="ln">    _    _____    ______    _____    _____    ________
+</span><span class="ln"> 
+</span><span class="ln">    5    2.594    0.5188    0.576      3        0.6
+</span><span class="ln"> 
+</span><span class="ln">1000000 点のとき（ratio は、いちばん速い書き方の何倍か。時間はパソコンで変わる）
+</span><span class="ln">         task                label            n       seconds     ratio
+</span><span class="ln">    _______________    _________________    _____    _________    ______
+</span><span class="ln"> 
+</span><span class="ln">    &quot;電力 V.*I&quot;        &quot;for（入れ物なし）&quot;     1e+06      0.10398    57.017
+</span><span class="ln">    &quot;電力 V.*I&quot;        &quot;for（入れ物あり）&quot;     1e+06    0.0024753    1.3574
+</span><span class="ln">    &quot;電力 V.*I&quot;        &quot;まとめて .*&quot;          1e+06    0.0018236         1
+</span><span class="ln">    &quot;マイナスを 0 に&quot;    &quot;for と if&quot;          1e+06    0.0085352    5.7843
+</span><span class="ln">    &quot;マイナスを 0 に&quot;    &quot;x(x &lt; 0) = 0&quot;       1e+06    0.0078281    5.3051
+</span><span class="ln">    &quot;マイナスを 0 に&quot;    &quot;max(x, 0)&quot;          1e+06    0.0014756         1
+</span><span class="ln">    &quot;5 点の移動平均&quot;     &quot;for を 2 重&quot;         1e+06    0.0079049     4.847
+</span><span class="ln">    &quot;5 点の移動平均&quot;     &quot;conv&quot;               1e+06    0.0018001    1.1037
+</span><span class="ln">    &quot;5 点の移動平均&quot;     &quot;movmean&quot;            1e+06    0.0016309         1
+</span><span class="ln"> 
+</span><span class="ln">10000000 点を 100000 点ずつ集計（0.1 秒）。一度に持つのは 0.8 MB（全部なら 1 列で 80 MB）
+</span><span class="ln">      n      total    mean      std         min        max
+</span><span class="ln">    _____    _____    ____    ________    _______    _______
+</span><span class="ln"> 
+</span><span class="ln">    1e+07    5e+06    0.5     0.038085    0.44682    0.55456
+</span></code></pre></div>
+<ul><li><strong>遅いのは for そのものより、入れ物を用意しない書き方</strong>でした。答えの入れ物（<code>zeros</code>）を先に作らない for は、1回ごとに配列を大きくする手間がかかるので、100万点で、まとめた書き方の約57倍かかりました。</li><li>入れ物を先に作った for は、100万点で約1.4倍です。「for だから必ずとても遅い」とは限りません。10万点では約7倍で、点の数でも変わります。</li><li>まとめた書き方どうしでも差があります。マイナスを 0 にするのは、<code>x(x &lt; 0) = 0</code> が for とほぼ同じ、<code>max(x, 0)</code> がいちばん速い書き方でした。</li><li>これは、あるパソコンの MATLAB R2026b で1回動かした例です。同じパソコンで3回動かしても、100万点の「入れ物なし」は約30〜57倍、「入れ物あり」は約1.4〜2.5倍と変わりました。細かい倍率ではなく、どれが飛びぬけて遅いかを見てください。</li><li>まとめて書く良さは、速さだけではありません。式がそのまま1行になって短く、番号のまちがいも減ります。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">measuredPower.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="matlab/measuredPower.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/matlab/measuredPower.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="k">function</span> [P, S] = measuredPower(V, I, options)
+</span><span class="ln"><span class="c">%MEASUREDPOWER 測った電圧と電流から、1 回ごとの電力をまとめて計算する</span>
+</span><span class="ln"><span class="c">%   P = measuredPower(V, I) は、同じ番目どうしをかけた電力を、縦の並びで返す。</span>
+</span><span class="ln"><span class="c">%   [P, S] = measuredPower(V, I, Limit=0.5) の S は、まとめの表。</span>
+</span><span class="ln"><span class="c">%     n, total, mean, max   回数、電力値の合計、平均、最大</span>
+</span><span class="ln"><span class="c">%     nOver, rateOver       Limit より大きかった回数と割合</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   V と I は、横の並びでも縦の並びでもよい。arguments の (:,1) が縦にそろえるので、</span>
+</span><span class="ln"><span class="c">%   「横 × 縦」で 5×5 の表になってしまうまちがいが起きない。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    V (:,<span class="n">1</span>) double
+</span><span class="ln">    I (:,<span class="n">1</span>) double
+</span><span class="ln">    options.Limit (<span class="n">1</span>,<span class="n">1</span>) double = <span class="n">0.5</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> numel(V) ~= numel(I)
+</span><span class="ln">    error(<span class="s">&quot;measuredPower:sizeMismatch&quot;</span>, <span class="s">&quot;電圧が %d 個、電流が %d 個です。同じ回の値をそろえてください。&quot;</span>, ...
+</span><span class="ln">        numel(V), numel(I))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">P = V.*I;
+</span><span class="ln">over = P &gt; options.Limit;                    <span class="c">% 大きい所が 1、ほかが 0</span>
+</span><span class="ln">S = table(numel(P), sum(P), mean(P), max(P), nnz(over), mean(over), ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;n&quot;</span> <span class="s">&quot;total&quot;</span> <span class="s">&quot;mean&quot;</span> <span class="s">&quot;max&quot;</span> <span class="s">&quot;nOver&quot;</span> <span class="s">&quot;rateOver&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">vectorizationTasks.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/vectorizationTasks.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/matlab/vectorizationTasks.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> tasks = vectorizationTasks()
+</span><span class="ln"><span class="c">%VECTORIZATIONTASKS 速さをくらべる「お題」と、その書き方の一覧</span>
+</span><span class="ln"><span class="c">%   返すのは構造体の配列。1 つのお題は、次の中身をもつ。</span>
+</span><span class="ln"><span class="c">%     name      お題の名前</span>
+</span><span class="ln"><span class="c">%     prepare   @(n) … n 点のデータを作る関数（答えはセル配列）</span>
+</span><span class="ln"><span class="c">%     labels    書き方の名前</span>
+</span><span class="ln"><span class="c">%     variants  書き方（関数）のセル配列。最後のものを、答えの手本にする</span>
+</span><span class="ln"><span class="c">%   自分の計算をくらべたいときは、同じ形で 1 つ足せばよい。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」（説明用の例）</span>
+</span><span class="ln"> 
+</span><span class="ln">tasks(<span class="n">1</span>).name = <span class="s">&quot;電力 V.*I&quot;</span>;
+</span><span class="ln">tasks(<span class="n">1</span>).prepare = @(n) {<span class="n">5</span> + <span class="n">0.2</span>*randn(n, <span class="n">1</span>), <span class="n">0.1</span> + <span class="n">0.01</span>*randn(n, <span class="n">1</span>)};
+</span><span class="ln">tasks(<span class="n">1</span>).labels = [<span class="s">&quot;for（入れ物なし）&quot;</span> <span class="s">&quot;for（入れ物あり）&quot;</span> <span class="s">&quot;まとめて .*&quot;</span>];
+</span><span class="ln">tasks(<span class="n">1</span>).variants = {@powerGrow, @powerLoop, @(V, I) V.*I};
+</span><span class="ln"> 
+</span><span class="ln">tasks(<span class="n">2</span>).name = <span class="s">&quot;マイナスを 0 に&quot;</span>;
+</span><span class="ln">tasks(<span class="n">2</span>).prepare = @(n) {randn(n, <span class="n">1</span>)};
+</span><span class="ln">tasks(<span class="n">2</span>).labels = [<span class="s">&quot;for と if&quot;</span> <span class="s">&quot;x(x &lt; 0) = 0&quot;</span> <span class="s">&quot;max(x, 0)&quot;</span>];
+</span><span class="ln">tasks(<span class="n">2</span>).variants = {@clipLoop, @clipIndex, @(x) max(x, <span class="n">0</span>)};
+</span><span class="ln"> 
+</span><span class="ln">tasks(<span class="n">3</span>).name = <span class="s">&quot;5 点の移動平均&quot;</span>;
+</span><span class="ln">tasks(<span class="n">3</span>).prepare = @(n) {randn(n, <span class="n">1</span>)};
+</span><span class="ln">tasks(<span class="n">3</span>).labels = [<span class="s">&quot;for を 2 重&quot;</span> <span class="s">&quot;conv&quot;</span> <span class="s">&quot;movmean&quot;</span>];
+</span><span class="ln">tasks(<span class="n">3</span>).variants = {@averageLoop, @(x) conv(x, ones(<span class="n">5</span>, <span class="n">1</span>)/<span class="n">5</span>, <span class="s">&quot;valid&quot;</span>), ...
+</span><span class="ln">    @(x) movmean(x, <span class="n">5</span>, Endpoints=<span class="s">&quot;discard&quot;</span>)};
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> P = powerGrow(V, I)
+</span><span class="ln"><span class="c">% 入れ物を用意しないので、P は 1 つ増えるたびに大きくなる</span>
+</span><span class="ln">P = [];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(V)
+</span><span class="ln">    P(k, <span class="n">1</span>) = V(k)*I(k); <span class="c">%#ok&lt;AGROW&gt; わざと（遅くなる書き方の見本）</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> P = powerLoop(V, I)
+</span><span class="ln">P = zeros(size(V));                          <span class="c">% 答えの入れ物を先に用意する</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(V)
+</span><span class="ln">    P(k) = V(k)*I(k);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> x = clipLoop(x)
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(x)
+</span><span class="ln">    <span class="k">if</span> x(k) &lt; <span class="n">0</span>
+</span><span class="ln">        x(k) = <span class="n">0</span>;
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> x = clipIndex(x)
+</span><span class="ln">x(x &lt; <span class="n">0</span>) = <span class="n">0</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> y = averageLoop(x)
+</span><span class="ln">y = zeros(numel(x) - <span class="n">4</span>, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(y)
+</span><span class="ln">    total = <span class="n">0</span>;
+</span><span class="ln">    <span class="k">for</span> j = <span class="n">0</span>:<span class="n">4</span>
+</span><span class="ln">        total = total + x(k + j);
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    y(k) = total/<span class="n">5</span>;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">compareSpeed.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/compareSpeed.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/matlab/compareSpeed.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> T = compareSpeed(task, sizes)
+</span><span class="ln"><span class="c">%COMPARESPEED いくつかの書き方が同じ答えになるかを確かめてから、速さをくらべる</span>
+</span><span class="ln"><span class="c">%   T = compareSpeed(task, sizes) は、次の列をもつ表を返す。</span>
+</span><span class="ln"><span class="c">%     task, label   お題と書き方の名前</span>
+</span><span class="ln"><span class="c">%     n             点の数</span>
+</span><span class="ln"><span class="c">%     seconds       1 回にかかる時間（timeit で何度も測った代表の値）</span>
+</span><span class="ln"><span class="c">%     ratio         その点の数で、いちばん速い書き方の何倍か</span>
+</span><span class="ln"><span class="c">%   task は vectorizationTasks が返す形。答えが 1 つでも違うと、エラーで止まる。</span>
+</span><span class="ln"><span class="c">%   （速くても、答えが違えば意味がないため）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   時間は、パソコン・MATLAB の版・そのとき動いているほかのソフトで変わる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    task (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    sizes (<span class="n">1</span>,:) double {mustBeInteger, mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">m = numel(task.variants);
+</span><span class="ln">parts = cell(numel(sizes), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(sizes)
+</span><span class="ln">    n = repmat(sizes(k), m, <span class="n">1</span>);
+</span><span class="ln">    data = task.prepare(sizes(k));
+</span><span class="ln">    answer = task.variants{<span class="k">end</span>}(data{:});
+</span><span class="ln">    seconds = zeros(m, <span class="n">1</span>);
+</span><span class="ln">    <span class="k">for</span> v = <span class="n">1</span>:m
+</span><span class="ln">        compute = task.variants{v};
+</span><span class="ln">        y = compute(data{:});
+</span><span class="ln">        <span class="k">if</span> ~isequal(size(y), size(answer)) || any(abs(y - answer) &gt; <span class="n">1e-12</span>*max(<span class="n">1</span>, abs(answer)), <span class="s">&quot;all&quot;</span>)
+</span><span class="ln">            error(<span class="s">&quot;compareSpeed:differentAnswer&quot;</span>, <span class="s">&quot;%s：「%s」の答えが、「%s」と違います。&quot;</span>, ...
+</span><span class="ln">                task.name, task.labels(v), task.labels(<span class="k">end</span>))
+</span><span class="ln">        <span class="k">end</span>
+</span><span class="ln">        seconds(v) = timeit(@() compute(data{:}));
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    label = task.labels(:);
+</span><span class="ln">    ratio = seconds/min(seconds);
+</span><span class="ln">    parts{k} = table(repmat(task.name, m, <span class="n">1</span>), label, n, seconds, ratio, ...
+</span><span class="ln">        VariableNames=[<span class="s">&quot;task&quot;</span> <span class="s">&quot;label&quot;</span> <span class="s">&quot;n&quot;</span> <span class="s">&quot;seconds&quot;</span> <span class="s">&quot;ratio&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T = vertcat(parts{:});
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">summarizeInChunks.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/summarizeInChunks.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/matlab/summarizeInChunks.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> S = summarizeInChunks(readPart, n, chunkSize)
+</span><span class="ln"><span class="c">%SUMMARIZEINCHUNKS 一度に読めない大きなデータを、小分けにして集計する</span>
+</span><span class="ln"><span class="c">%   S = summarizeInChunks(readPart, n, chunkSize)</span>
+</span><span class="ln"><span class="c">%     readPart    @(index) … 番号の範囲（例：1:100000）を渡すと、その値を返す関数</span>
+</span><span class="ln"><span class="c">%     n           全部の点の数</span>
+</span><span class="ln"><span class="c">%     chunkSize   1 回に読む点の数</span>
+</span><span class="ln"><span class="c">%   返す表の列：n, total, mean, std, min, max。まとめて計算した答えと同じになる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   例：MAT ファイル（save(..., &quot;-v7.3&quot;) で保存したもの）から、少しずつ読む</span>
+</span><span class="ln"><span class="c">%     m = matfile(&quot;big.mat&quot;);</span>
+</span><span class="ln"><span class="c">%     S = summarizeInChunks(@(i) m.V(i, 1).*m.I(i, 1), size(m, &quot;V&quot;, 1), 1e6);</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    readPart (<span class="n">1</span>,<span class="n">1</span>) function_handle
+</span><span class="ln">    n (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive}
+</span><span class="ln">    chunkSize (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">count = <span class="n">0</span>;
+</span><span class="ln">average = <span class="n">0</span>;
+</span><span class="ln">squares = <span class="n">0</span>;                                 <span class="c">% 平均との差の 2 乗の合計</span>
+</span><span class="ln">low = Inf;
+</span><span class="ln">high = -Inf;
+</span><span class="ln"><span class="k">for</span> first = <span class="n">1</span>:chunkSize:n
+</span><span class="ln">    index = first:min(first + chunkSize - <span class="n">1</span>, n);
+</span><span class="ln">    x = readPart(index);
+</span><span class="ln">    x = x(:);
+</span><span class="ln">    <span class="k">if</span> numel(x) ~= numel(index)
+</span><span class="ln">        error(<span class="s">&quot;summarizeInChunks:size&quot;</span>, <span class="s">&quot;%d 個を頼んだのに、%d 個返ってきました。&quot;</span>, numel(index), numel(x))
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    <span class="c">% 「ここまで」と「今の分」の平均・ばらつきを合わせる。全部をためておかなくてよい</span>
+</span><span class="ln">    partMean = mean(x);
+</span><span class="ln">    step = partMean - average;
+</span><span class="ln">    newCount = count + numel(x);
+</span><span class="ln">    squares = squares + sum((x - partMean).^<span class="n">2</span>) + step^<span class="n">2</span>*count*numel(x)/newCount;
+</span><span class="ln">    average = average + step*numel(x)/newCount;
+</span><span class="ln">    count = newCount;
+</span><span class="ln">    low = min(low, min(x));
+</span><span class="ln">    high = max(high, max(x));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">S = table(count, average*count, average, sqrt(squares/max(count - <span class="n">1</span>, <span class="n">1</span>)), low, high, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;n&quot;</span> <span class="s">&quot;total&quot;</span> <span class="s">&quot;mean&quot;</span> <span class="s">&quot;std&quot;</span> <span class="s">&quot;min&quot;</span> <span class="s">&quot;max&quot;</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotSpeed.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/plotSpeed.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/matlab/plotSpeed.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> fig = plotSpeed(T)
+</span><span class="ln"><span class="c">%PLOTSPEED 点の数と、かかった時間の関係を、お題ごとに描く（両方とも対数の目盛り）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    T table
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">names = unique(T.task, <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln">colors = [<span class="n">0.80</span> <span class="n">0.30</span> <span class="n">0.10</span>; <span class="n">0.10</span> <span class="n">0.35</span> <span class="n">0.70</span>; <span class="n">0.10</span> <span class="n">0.55</span> <span class="n">0.35</span>; <span class="n">0.55</span> <span class="n">0.25</span> <span class="n">0.65</span>];
+</span><span class="ln">marks = [<span class="s">&quot;o&quot;</span> <span class="s">&quot;s&quot;</span> <span class="s">&quot;^&quot;</span> <span class="s">&quot;d&quot;</span>];
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">8</span>*numel(names) <span class="n">9.5</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">1</span>, numel(names), TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">ax = gobjects(numel(names), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(names)
+</span><span class="ln">    ax(k) = nexttile(layout);
+</span><span class="ln">    part = T(T.task == names(k), :);
+</span><span class="ln">    labels = unique(part.label, <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln">    <span class="k">for</span> v = <span class="n">1</span>:numel(labels)
+</span><span class="ln">        row = part(part.label == labels(v), :);
+</span><span class="ln">        i = mod(v - <span class="n">1</span>, <span class="n">4</span>) + <span class="n">1</span>;
+</span><span class="ln">        loglog(ax(k), row.n, <span class="n">1000</span>*row.seconds, <span class="s">&quot;-&quot;</span> + marks(i), Color=colors(i, :), ...
+</span><span class="ln">            MarkerFaceColor=<span class="s">&quot;w&quot;</span>, LineWidth=<span class="n">1.3</span>, DisplayName=labels(v))
+</span><span class="ln">        hold(ax(k), <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    title(ax(k), names(k), FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln">    legend(ax(k), Location=<span class="s">&quot;northwest&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">    grid(ax(k), <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">    set(ax(k), FontSize=<span class="n">10</span>, XMinorGrid=<span class="s">&quot;off&quot;</span>, YMinorGrid=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">linkaxes(ax, <span class="s">&quot;xy&quot;</span>)
+</span><span class="ln">xlim(ax(<span class="n">1</span>), [min(T.n)/<span class="n">1.5</span> <span class="n">1.5</span>*max(T.n)])                  <span class="c">% 端の点が枠にかからないように</span>
+</span><span class="ln">ylim(ax(<span class="n">1</span>), <span class="n">1000</span>*[min(T.seconds)/<span class="n">2</span> <span class="n">30</span>*max(T.seconds)])   <span class="c">% 上は凡例の場所</span>
+</span><span class="ln">set(ax, XTick=<span class="n">10.</span>^(floor(log10(min(T.n))):ceil(log10(max(T.n)))))
+</span><span class="ln">xlabel(layout, <span class="s">&quot;点の数&quot;</span>)
+</span><span class="ln">ylabel(layout, <span class="s">&quot;1 回にかかる時間 [ms]&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>動画の数、全部の書き方が同じ答えになるか、わざとまちがえた書き方で止まるか、小分けの集計がまとめた計算と同じかを確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testVectorize.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/tests/testVectorize.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/matlab/tests/testVectorize.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> tests = testVectorize
+</span><span class="ln"><span class="c">%TESTVECTORIZE 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];
+</span><span class="ln">testCase.TestData.I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testVideoNumbers(testCase)
+</span><span class="ln">[P, S] = measuredPower(testCase.TestData.V, testCase.TestData.I);
+</span><span class="ln">verifyEqual(testCase, P, [<span class="n">0.5000</span>; <span class="n">0.5760</span>; <span class="n">0.4590</span>; <span class="n">0.5390</span>; <span class="n">0.5200</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, [S.total S.mean S.max], [<span class="n">2.5940</span> <span class="n">0.5188</span> <span class="n">0.5760</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, [S.nOver S.rateOver], [<span class="n">3</span> <span class="n">0.6</span>])
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testShapeDoesNotMatter(testCase)
+</span><span class="ln"><span class="c">% 横と縦がまじっても、5×5 の表にならず、5 つの答えになる</span>
+</span><span class="ln">V = testCase.TestData.V;
+</span><span class="ln">I = testCase.TestData.I;
+</span><span class="ln">verifySize(testCase, V.*I&#x27;, [<span class="n">5</span> <span class="n">5</span>])
+</span><span class="ln">verifyEqual(testCase, measuredPower(V, I&#x27;), measuredPower(V, I))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSizeMismatch(testCase)
+</span><span class="ln">verifyError(testCase, @() measuredPower(<span class="n">1</span>:<span class="n">5</span>, <span class="n">1</span>:<span class="n">4</span>), <span class="s">&quot;measuredPower:sizeMismatch&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 書き方をくらべる ----</span>
+</span><span class="ln"><span class="k">function</span> testAllVariantsAgree(testCase)
+</span><span class="ln"><span class="k">for</span> task = vectorizationTasks()
+</span><span class="ln">    data = task.prepare(<span class="n">500</span>);
+</span><span class="ln">    answer = task.variants{<span class="k">end</span>}(data{:});
+</span><span class="ln">    <span class="k">for</span> v = <span class="n">1</span>:numel(task.variants)
+</span><span class="ln">        verifyEqual(testCase, task.variants{v}(data{:}), answer, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testKnownAnswers(testCase)
+</span><span class="ln">tasks = vectorizationTasks();
+</span><span class="ln">clip = tasks(<span class="n">2</span>).variants;
+</span><span class="ln">average = tasks(<span class="n">3</span>).variants;
+</span><span class="ln"><span class="k">for</span> v = <span class="n">1</span>:<span class="n">3</span>
+</span><span class="ln">    verifyEqual(testCase, clip{v}([<span class="n">1.2</span>; -<span class="n">0.3</span>; <span class="n">0.8</span>; -<span class="n">1.1</span>; <span class="n">0.5</span>]), [<span class="n">1.2</span>; <span class="n">0</span>; <span class="n">0.8</span>; <span class="n">0</span>; <span class="n">0.5</span>])
+</span><span class="ln">    verifyEqual(testCase, average{v}((<span class="n">1</span>:<span class="n">7</span>)&#x27;), [<span class="n">3</span>; <span class="n">4</span>; <span class="n">5</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSpeedTable(testCase)
+</span><span class="ln">tasks = vectorizationTasks();
+</span><span class="ln">T = compareSpeed(tasks(<span class="n">1</span>), [<span class="n">20000</span> <span class="n">40000</span>]);      <span class="c">% 小さすぎると、速すぎて測れないという警告が出る</span>
+</span><span class="ln">verifyEqual(testCase, height(T), <span class="n">6</span>)
+</span><span class="ln">verifyGreaterThan(testCase, T.seconds, <span class="n">0</span>)
+</span><span class="ln">verifyEqual(testCase, min(T.ratio(<span class="n">1</span>:<span class="n">3</span>)), <span class="n">1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testWrongAnswerIsFound(testCase)
+</span><span class="ln"><span class="c">% 点を付け忘れて行列の計算になった書き方は、速さを測る前に止まる</span>
+</span><span class="ln">bad.name = <span class="s">&quot;わざとまちがえた例&quot;</span>;
+</span><span class="ln">bad.prepare = @(n) {rand(n, <span class="n">1</span>), rand(n, <span class="n">1</span>)};
+</span><span class="ln">bad.labels = [<span class="s">&quot;V&#x27;*I&quot;</span> <span class="s">&quot;V.*I&quot;</span>];
+</span><span class="ln">bad.variants = {@(V, I) V&#x27;*I, @(V, I) V.*I};
+</span><span class="ln">verifyError(testCase, @() compareSpeed(bad, <span class="n">10</span>), <span class="s">&quot;compareSpeed:differentAnswer&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 小分けの集計 ----</span>
+</span><span class="ln"><span class="k">function</span> testChunksMatchWhole(testCase)
+</span><span class="ln">stream = RandStream(<span class="s">&quot;twister&quot;</span>, Seed=<span class="n">1</span>);
+</span><span class="ln">x = <span class="n">3</span> + randn(stream, <span class="n">1003</span>, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> chunk = [<span class="n">1</span> <span class="n">7</span> <span class="n">100</span> <span class="n">5000</span>]
+</span><span class="ln">    S = summarizeInChunks(@(i) x(i), numel(x), chunk);
+</span><span class="ln">    verifyEqual(testCase, S.n, numel(x))
+</span><span class="ln">    verifyEqual(testCase, [S.total S.mean S.std S.min S.max], ...
+</span><span class="ln">        [sum(x) mean(x) std(x) min(x) max(x)], RelTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testChunkReaderIsChecked(testCase)
+</span><span class="ln">verifyError(testCase, @() summarizeInChunks(@(~) <span class="n">1</span>, <span class="n">10</span>, <span class="n">5</span>), <span class="s">&quot;summarizeInChunks:size&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testFromMatFile(testCase)
+</span><span class="ln"><span class="c">% 説明に書いた使い方：MAT ファイルから少しずつ読む</span>
+</span><span class="ln">folder = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
+</span><span class="ln">file = fullfile(folder, <span class="s">&quot;big.mat&quot;</span>);
+</span><span class="ln">V = <span class="n">5</span> + <span class="n">0.1</span>*sin((<span class="n">1</span>:<span class="n">1000</span>)&#x27;);
+</span><span class="ln">I = <span class="n">0.1</span> + <span class="n">0.01</span>*cos((<span class="n">1</span>:<span class="n">1000</span>)&#x27;);
+</span><span class="ln">save(file, <span class="s">&quot;V&quot;</span>, <span class="s">&quot;I&quot;</span>, <span class="s">&quot;-v7.3&quot;</span>)
+</span><span class="ln">m = matfile(file);
+</span><span class="ln">S = summarizeInChunks(@(i) m.V(i, <span class="n">1</span>).*m.I(i, <span class="n">1</span>), size(m, <span class="s">&quot;V&quot;</span>, <span class="n">1</span>), <span class="n">300</span>);
+</span><span class="ln">verifyEqual(testCase, [S.n S.mean S.std], [<span class="n">1000</span> mean(V.*I) std(V.*I)], RelTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p>動画と同じ短いコード（<code>power_vec.m</code> など7つ）は「無料で試したい人」の方にあり、MATLAB でもそのまま動きます（R2026b で確かめました）。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="32_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。どのスクリプトも、ほかのファイルを使わずに1つで動きます。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_32_octave</code> を現在のフォルダーにして、<code>power_vec</code> と打つ。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/power_vec.m" download><code>power_vec.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。5回分の電力の合計・平均・回数を表示します。</td></tr><tr><td><a href="octave/power_for.m" download><code>power_for.m</code></a></td><td>for で1つずつ計算して、<code>V .* I</code> のまとめた計算とくらべる</td></tr><tr><td><a href="octave/dot_ops.m" download><code>dot_ops.m</code></a></td><td>点のついた計算（<code>.*</code> <code>./</code> <code>.^</code>）と、点を忘れたときの落とし穴</td></tr><tr><td><a href="octave/sum_and_conditions.m" download><code>sum_and_conditions.m</code></a></td><td>sum・mean・cumsum・比べる式・any・all と組み合わせる</td></tr><tr><td><a href="octave/replace_negative.m" download><code>replace_negative.m</code></a></td><td>マイナスの所を 0 にする：for と if で書く・まとめて書く</td></tr><tr><td><a href="octave/formula_vec.m" download><code>formula_vec.m</code></a></td><td><code>y = x.^2 + 1</code> を式のまま書く</td></tr><tr><td><a href="octave/shape_check.m" download><code>shape_check.m</code></a></td><td>横と縦がまじると表になる：size で形を確かめる</td></tr></tbody></table>
 <p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=675" target="_blank" rel="noopener">▶ 動画の 11:15〜「スクリプトにまとめる」</a></p>
-<p>電圧と電流を入れて、size で形を確かめてから、点のついたかけ算で5回分の電力を出し、電力値の合計と平均、0.5 W より大きかった回数を fprintf で表示します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">power_vec.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="power_vec.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/power_vec.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 5回分の電力をまとめて計算する（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">power_vec.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="octave/power_vec.m" download>ダウンロード</a></div></div><pre><code id="code9"><span class="ln"><span class="c">% 5回分の電力をまとめて計算する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
 </span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];       <span class="c">% 電圧 [V]</span>
 </span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];  <span class="c">% 電流 [A]</span>
@@ -36,10 +459,7 @@
 </span><span class="ln">fprintf(<span class="s">&#x27;0.5 W より大きい：%d 回\n&#x27;</span>, sum(P &gt; <span class="n">0.5</span>));
 </span></code></pre></div>
 <p>このとおりに動かすと、size はどちらも 1 5（1行5列）、電力値の合計 2.5940 W、平均 0.5188 W、0.5 W より大きいのは 3 回と表示されます。動画の画面では「合計：」と表示していましたが、時間で積分したエネルギーではないので、説明欄に合わせて「電力値の合計：」にしています。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>for で計算する</h3>
-<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=63" target="_blank" rel="noopener">▶ 動画の 1:03〜「forで計算する」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">power_for.m</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button><a class="btn" href="power_for.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/power_for.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code2"><span class="ln"><span class="c">% 5回分の電力を for で計算して、点のついた .* のまとめた計算とくらべる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">power_for.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="octave/power_for.m" download>ダウンロード</a></div></div><pre><code id="code10"><span class="ln"><span class="c">% 5回分の電力を for で計算して、点のついた .* のまとめた計算とくらべる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
 </span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];        <span class="c">% 電圧 [V]（5回測った例）</span>
 </span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];   <span class="c">% 電流 [A]（同じ番目が同じ1回の測定）</span>
@@ -53,11 +473,7 @@
 </span><span class="ln">P2 = V .* I                       <span class="c">% 同じ位置どうしをかける → 同じ答え</span>
 </span><span class="ln">isequal(P, P2)                    <span class="c">% 1（大きさも中身も同じ）</span>
 </span></code></pre></div>
-<p><code>V .* I</code> は同じ位置どうしをかけるので、for で1つずつかけたのと同じ答えになります。<code>isequal</code> が 1 なら、大きさも中身も同じです。</p>
-<h3>点のついた計算・点を忘れると</h3>
-<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=165" target="_blank" rel="noopener">▶ 動画の 2:45〜「点のついた計算」</a></p>
-<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=259" target="_blank" rel="noopener">▶ 動画の 4:19〜「点を忘れると」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">dot_ops.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="dot_ops.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/dot_ops.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 点のついた計算（.* ./ .^）と、点を忘れたときの落とし穴（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">dot_ops.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="octave/dot_ops.m" download>ダウンロード</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 点のついた計算（.* ./ .^）と、点を忘れたときの落とし穴（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
 </span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];        <span class="c">% 電圧 [V]</span>
 </span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];   <span class="c">% 電流 [A]</span>
@@ -72,10 +488,7 @@
 </span><span class="ln">Icol = I.&#x27;                        <span class="c">% 縦と横を入れかえる（5行1列）</span>
 </span><span class="ln">V * Icol                          <span class="c">% 2.5940（エラーにならずに、1つの数になる）</span>
 </span></code></pre></div>
-<p>黄色の行の <code>%</code> を消して実行すると、<code>V * I</code> がエラーになるのを確かめられます（1行5列どうしの行列のかけ算は、大きさが合わない）。こわいのは、縦にした <code>Icol</code> を使った <code>V * Icol</code> のように、エラーにならずに1つの数（2.594）が出てくるときです。</p>
-<h3>合計や条件も</h3>
-<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=336" target="_blank" rel="noopener">▶ 動画の 5:36〜「合計や条件も」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">sum_and_conditions.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="sum_and_conditions.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/sum_and_conditions.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% まとめて計算した電力を、合計・平均・比べる式と組み合わせる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">sum_and_conditions.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/sum_and_conditions.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% まとめて計算した電力を、合計・平均・比べる式と組み合わせる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
 </span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];        <span class="c">% 電圧 [V]</span>
 </span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];   <span class="c">% 電流 [A]</span>
@@ -91,10 +504,7 @@
 </span><span class="ln">any(P2 &gt; <span class="n">0.5</span>)                     <span class="c">% 1（1つでも合えば 1）</span>
 </span><span class="ln">all(P2 &gt; <span class="n">0.5</span>)                     <span class="c">% 0（全部が合わないと 0）</span>
 </span></code></pre></div>
-<p><code>P2 &gt; 0.5</code> は、0.5 より大きい所が 1（true）、ほかが 0（false）の並びです。1回目は 0.5 ちょうどなので、0.5 より大きくありません。</p>
-<h3>if のかわりに</h3>
-<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=439" target="_blank" rel="noopener">▶ 動画の 7:19〜「ifのかわりに」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">replace_negative.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="replace_negative.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/replace_negative.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% マイナスになった所を 0 にする：for と if で書く・まとめて書く（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">replace_negative.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/replace_negative.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% マイナスになった所を 0 にする：for と if で書く・まとめて書く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
 </span><span class="ln">x = [<span class="n">1.2</span> -<span class="n">0.3</span> <span class="n">0.8</span> -<span class="n">1.1</span> <span class="n">0.5</span>];
 </span><span class="ln"><span class="c">% for と if で書くと</span>
@@ -109,16 +519,12 @@
 </span><span class="ln">x &lt; <span class="n">0</span>                             <span class="c">% 0 1 0 1 0（マイナスの所が 1）</span>
 </span><span class="ln">x(x &lt; <span class="n">0</span>) = <span class="n">0</span>                      <span class="c">% 1.2 0 0.8 0 0.5（1 の所に右の 0 を入れる）</span>
 </span></code></pre></div>
-<h3>式もそのまま</h3>
-<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=504" target="_blank" rel="noopener">▶ 動画の 8:24〜「式もそのまま」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">formula_vec.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="formula_vec.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/formula_vec.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 式をそのまま書く：y = x^2 + 1 をまとめて計算する（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">formula_vec.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/formula_vec.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 式をそのまま書く：y = x^2 + 1 をまとめて計算する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
 </span><span class="ln">x = linspace(<span class="n">0</span>, <span class="n">1</span>, <span class="n">5</span>)             <span class="c">% 0 0.25 0.5 0.75 1（両はしを入れて等しい間かく）</span>
 </span><span class="ln">y = x.^<span class="n">2</span> + <span class="n">1</span>                      <span class="c">% 1 1.0625 1.25 1.5625 2</span>
 </span></code></pre></div>
-<h3>形のつまずき</h3>
-<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=550" target="_blank" rel="noopener">▶ 動画の 9:10〜「形のつまずき」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">shape_check.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="shape_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=32/shape_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 横の並びと縦の並びがまじると表になる：size で形を確かめる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">shape_check.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/shape_check.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% 横の並びと縦の並びがまじると表になる：size で形を確かめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 32本目「for を使わずにまとめて計算」</span>
 </span><span class="ln">V = [<span class="n">5.0</span> <span class="n">4.8</span> <span class="n">5.1</span> <span class="n">4.9</span> <span class="n">5.2</span>];        <span class="c">% 電圧 [V]（1行5列）</span>
 </span><span class="ln">I = [<span class="n">0.10</span> <span class="n">0.12</span> <span class="n">0.09</span> <span class="n">0.11</span> <span class="n">0.10</span>];   <span class="c">% 電流 [A]（1行5列）</span>
@@ -130,19 +536,36 @@
 </span><span class="ln">V .* Icol.&#x27;                       <span class="c">% 向きがそろうと、5回分の電力 5つ</span>
 </span><span class="ln">V(:) .* I(:)                      <span class="c">% 両方を縦にそろえても、5つ（縦に並ぶ）</span>
 </span></code></pre></div>
-<p>黄色の行は、点が付いているのに、5つではなく 5行5列の表になる例です。1行目は、1回目の電流 0.10 を電圧5つ全部にかけた結果です。最後の2行は、向きをそろえて5つの電力にする書き方です。</p>
+<h3>動画の MATLAB のコードとの違い</h3>
+<ul><li>このコードは、MATLAB と GNU Octave で同じ計算になります。違うのは表示の形です（Octave では <code>isequal</code> などの答えが <code>ans = 1</code>、小数の桁の出し方も少し違う）。</li><li><code>V * I</code> のエラーの文は、MATLAB と Octave で違います（Octave 11.3 では <code>operator *: nonconformant arguments</code>）。</li><li>横の並びと縦の並びを <code>.*</code> すると表になるのは、MATLAB R2016b 以降の「互換性のある配列サイズ」の決まりです。GNU Octave も同じです。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<h3>for で計算する</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=63" target="_blank" rel="noopener">▶ 動画の 1:03〜「forで計算する」</a></p>
+<p><code>power_for.m</code> です。<code>V .* I</code> は同じ位置どうしをかけるので、for で1つずつかけたのと同じ答えになります。<code>isequal</code> が 1 なら、大きさも中身も同じです。</p>
+<h3>点のついた計算・点を忘れると</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=165" target="_blank" rel="noopener">▶ 動画の 2:45〜「点のついた計算」</a></p>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=259" target="_blank" rel="noopener">▶ 動画の 4:19〜「点を忘れると」</a></p>
+<p><code>dot_ops.m</code> の黄色の行の <code>%</code> を消して実行すると、<code>V * I</code> がエラーになるのを確かめられます（1行5列どうしの行列のかけ算は、大きさが合わない）。こわいのは、縦にした <code>Icol</code> を使った <code>V * Icol</code> のように、エラーにならずに1つの数（2.594）が出てくるときです。</p>
+<h3>合計や条件も</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=336" target="_blank" rel="noopener">▶ 動画の 5:36〜「合計や条件も」</a></p>
+<p><code>sum_and_conditions.m</code> です。<code>P2 &gt; 0.5</code> は、0.5 より大きい所が 1（true）、ほかが 0（false）の並びです。1回目は 0.5 ちょうどなので、0.5 より大きくありません。</p>
+<h3>if のかわりに</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=439" target="_blank" rel="noopener">▶ 動画の 7:19〜「ifのかわりに」</a></p>
+<h3>式もそのまま</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=504" target="_blank" rel="noopener">▶ 動画の 8:24〜「式もそのまま」</a></p>
+<h3>形のつまずき</h3>
+<p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=550" target="_blank" rel="noopener">▶ 動画の 9:10〜「形のつまずき」</a></p>
+<p><code>shape_check.m</code> の黄色の行は、点が付いているのに、5つではなく 5行5列の表になる例です。1行目は、1回目の電流 0.10 を電圧5つ全部にかけた結果です。最後の2行は、向きをそろえて5つの電力にする書き方です。</p>
 <h3>for が向いているとき</h3>
 <p class="time"><a href="https://youtu.be/tOcr2njvlYU?t=622" target="_blank" rel="noopener">▶ 動画の 10:22〜「forが向いているとき」</a></p>
 <p>前の結果を使って次を計算するとき（26本目のニュートン法など）は、for や while が自然です。足し算を積み重ねるだけなら、<code>cumsum</code> のようにまとめてできる関数もあります（<code>sum_and_conditions.m</code>）。</p>
-<h2 id="s4">MATLAB と Octave の違い</h2>
-<ul><li>このページのコードは、MATLAB と GNU Octave で同じ計算になります。違うのは表示の形です（Octave では <code>isequal</code> などの答えが <code>ans = 1</code>、小数の桁の出し方も少し違う）。</li><li><code>V * I</code> のエラーの文は、MATLAB と Octave で違います（Octave 11.3 では <code>operator *: nonconformant arguments</code>）。</li><li>横の並びと縦の並びを <code>.*</code> すると表になるのは、MATLAB R2016b 以降の「互換性のある配列サイズ」の決まりです。GNU Octave も同じです。</li></ul>
-<h2 id="s5">ポイント</h2>
+<h2 id="s3">ポイント</h2>
 <ul><li><code>V .* I</code> は同じ位置どうしをかけます（<code>./</code> は要素ごとの割り算、<code>.^</code> は要素ごとのべき乗。<code>x.^2</code> で各要素を2乗）。1つだけの数とのかけ算・割り算（<code>V * 2</code>、<code>V / 50</code>）は点なしでかまいません。足し算と引き算は、並んだ値どうしでも <code>+</code> と <code>-</code> です。</li><li>点のない <code>V * I</code> は行列のかけ算。1行5列どうしは大きさが合わずエラーです。<code>I.&#x27;</code>（縦と横を入れかえる）で縦にした <code>Icol</code> を使うと、<code>V * Icol</code> は5つの積を全部足した1つの数（2.594）になり、エラーになりません。</li><li><code>sum(P2)</code> は5回分の電力値の合計、<code>cumsum(P2)</code> は途中までの合計です（時間で積分したエネルギーではありません）。</li><li><code>P2 &gt; 0.5</code> は、0.5 より大きい所が 1（true）、ほかが 0（false）。<code>sum</code> で回数、<code>mean</code> で割合、<code>P2(P2 &gt; 0.5)</code> で取り出せます。</li><li>for と if で書く「マイナスなら 0 にする」は、<code>x(x &lt; 0) = 0</code> の1行で書けます。</li><li>行ベクトル（1行5列）と列ベクトル（5行1列）を <code>.*</code> すると、エラーにならずに 5行5列の表になります。計算する前に <code>size</code> で形を確かめます。測定を1組ずつかけたいなら、<code>V(:) .* I(:)</code> のように向きをそろえます。</li><li>前の結果を使って次を計算する（ニュートン法など）なら、for や while が自然です。足し算を積み重ねるだけなら <code>cumsum</code> が使えます。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../31/index.html">31本目「ファイル名から条件を読む」</a>：前回</li><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：for、if</li><li><a href="../06/index.html">6本目「条件でデータを探す」</a>：比べる式、論理インデックス、any、all</li><li><a href="../12/index.html">12本目「測定データを積分・微分する」</a>：たまっていく量</li><li><a href="../26/index.html">26本目「while で収束するまで繰り返す」</a>：ニュートン法</li><li><a href="../27/index.html">27本目「式を integral で積分する」</a>：.^</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。このページのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
+<h2 id="s5">出典・参考</h2>
 <ul><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/vectorization.html" target="_blank" rel="noopener">Vectorization（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/array-vs-matrix-operations.html" target="_blank" rel="noopener">配列演算と行列演算（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/matlab_prog/compatible-array-sizes-for-basic-operations.html" target="_blank" rel="noopener">基本的な演算の互換性のある配列サイズ（MATLAB ドキュメント）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>

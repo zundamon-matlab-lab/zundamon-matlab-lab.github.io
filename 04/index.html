@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>4本目 Simulinkってなに？｜ずんだもんmatlab研究室 コード置き場</title>
-<meta name="description" content="4本目「Simulinkってなに？」で使った MATLAB のコード。Simulink のブロック線図で、DCモーターが回り始めて速くなっていく様子を計算した回です。このページでは、動画のモ">
+<meta name="description" content="4本目「Simulinkってなに？」で使った MATLAB のコード。Simulink のブロック線図で、DCモーターが回り始めて速くなっていく様子を計算した回です。動画と同じモデルを自動で">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -14,45 +14,491 @@
 <p class="badge">MATLAB入門 4本目</p>
 <h1>Simulinkってなに？</h1>
 <div class="tags"><span class="tag tG">方程式・動きの予測</span></div>
-<p class="lead">Simulink のブロック線図で、DCモーターが回り始めて速くなっていく様子を計算した回です。このページでは、動画のモデルの作り方（ブロックと設定）と、同じ計算をする MATLAB のコードを置いています。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/YkqpJ5HHofk" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="04_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
+<p class="lead">Simulink のブロック線図で、DCモーターが回り始めて速くなっていく様子を計算した回です。動画と同じモデルを自動で組み立てる MATLAB のコードと、Simulink がなくても同じ計算ができるコードを置いています。</p>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/YkqpJ5HHofk" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
 <p class="note">モーターの数字（トルク 1 N·m、慣性モーメント 0.01 kg·m²、ブレーキの係数 0.01）は、説明しやすいように選んだ例です。</p>
-<p class="note">Simulink のモデルのファイル（.slx）は置いていません。下の「Simulink でモデルを作るには」の手順で作れます。コードの結果の数は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">今回のモデルの式</a></li><li><a href="#s3">Simulink でモデルを作るには</a></li><li><a href="#s4">同じ計算を MATLAB のコードで（<code>motor_euler.m</code>）</a></li><li><a href="#s5">J を変えて比べる（<code>motor_ode45.m</code>）</a></li><li><a href="#s6">ポイント</a></li><li><a href="#s7">この回で使う内容をくわしく説明した回</a></li><li><a href="#s8">無料で試すには</a></li><li><a href="#s9">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_04</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウでファイルの名前（最後の <code>.m</code> は付けない）を打つと動きます。どちらも Simulink のモデルと同じ式を、MATLAB のコードで計算します（Simulink がなくても動きます）。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="motor_euler.m" download><code>motor_euler.m</code></a></td><td>0.01 秒ずつ時間を進めて、回転の速さを計算する（「どうやって計算している？」の章の考え方）</td></tr><tr><td><a href="motor_ode45.m" download><code>motor_ode45.m</code></a></td><td>慣性モーメント J を 0.01 と 0.02 にして、<code>ode45</code> で計算して比べる（「MATLABと組み合わせる」の章のグラフ）</td></tr></tbody></table>
-<p>この回は、読み込むデータのファイルはありません。</p>
-<h2 id="s2">今回のモデルの式</h2>
-<ul><li>止まっている DCモーターの軸を、一定のトルク T = 1 N·m で回します（ずっと一定と仮定）。回る部分の慣性モーメントは J = 0.01 kg·m²。</li><li>回転の運動の式：J × (回転の速さの増え方) = 軸にかかるトルクの合計</li><li>ブレーキなし：回転の速さ = T ÷ J × 時間（10 秒で毎秒 1000 rad、1分に約 9500 回転）</li><li>ブレーキあり：軸の摩擦のうち、速く回るほど強くなる分を、回転の速さに比例するブレーキのトルク（0.01 × 回転の速さ）として単純化。J × (回転の速さの増え方) = T − 0.01 × 回転の速さ → 毎秒 100 rad（1分に約 955 回転）に近づきます。</li><li>1回転は約 6.28 rad。1分あたりの回転数は「rad/s × 60 ÷ 2π」です。</li></ul>
-<h2 id="s3">Simulink でモデルを作るには</h2>
-<p>MATLAB のコマンドウィンドウで <code>simulink</code> と打つとスタートページが開きます。「空のモデル」を選ぶと、白い作業スペースが開きます。ブロックは、ライブラリブラウザーの棚からドラッグして置き、出口（右）から入口（左）へ線を引いてつなぎます。</p>
-<h3>ブレーキなしのモデル</h3>
-<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=195" target="_blank" rel="noopener">▶ 動画の 3:15〜「作ってみる：モーターの回転の速さ」</a></p>
-<p>左から次の順に置いて、線を3本引きます。</p>
-<ul><li><strong>Constant</strong>（Sources）：決まった数。1 を入れる（トルク 1 N·m）</li><li><strong>Gain</strong>（Math Operations）：何倍かにする。100 を入れる（慣性モーメント 0.01 で割る ＝ 100 倍）</li><li><strong>Integrator</strong>（Continuous）：増え方を時間で積み上げる（積分）。初期条件は 0（止まっている）</li><li><strong>Scope</strong>（Sinks）：回転の速さをグラフで見る</li></ul>
-<p>終了時間を 10（秒）にして「実行」を押すと、回転の速さがまっすぐ増え、10 秒で毎秒 1000 rad になります。</p>
-<h3>ブレーキを足す（フィードバック）</h3>
-<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=318" target="_blank" rel="noopener">▶ 動画の 5:18〜「ブレーキを足す（フィードバック）」</a></p>
-<ul><li>Constant と Gain の間に <strong>Sum</strong>（Math Operations）を置き、入口の符号を ＋ と − にします（Sum ブロックの List of signs に <code>+-</code> と書く。既定は <code>|++</code>）。トルクからブレーキを引きます。</li><li>Integrator の出口の線を分けて、もう一つの <strong>Gain</strong>（0.01）へつなぎ、その出口を Sum の − の入口へ戻します。</li><li>初期条件は 0 のまま、もう一度実行すると、毎秒 100 rad に近づいて落ち着きます。</li></ul>
-<p>今の回転の速さからブレーキの強さを出して戻す、この戻り道が「フィードバック」です。</p>
-<h3>MATLAB の変数を使う</h3>
-<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「MATLABと組み合わせる」</a></p>
-<p>100 倍の Gain を <code>1/J</code> に、ブレーキの Gain の 0.01 を <code>b</code> に書きかえ、コマンドウィンドウで変数を用意してから実行します。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button></div></div><pre><code id="code1"><span class="ln">J = <span class="n">0.01</span>;
-</span><span class="ln">b = <span class="n">0.01</span>;
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">今回のモデルの式</a></li><li><a href="#s3">自分の手でモデルを作るには</a></li><li><a href="#s4">ポイント</a></li><li><a href="#s5">この回で使う内容をくわしく説明した回</a></li><li><a href="#s6">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="04_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の Simulink のモデルを、プログラムで組み立てて動かす版です。MATLAB と Simulink（R2021a 以降）を使います。ほかのツールボックスは要りません。</p>
+<h3>できること</h3>
+<ul><li>動画の2つのモデル（ブレーキなし・あり）を、ブロックを置く所から線をつなぐ所まで、自動で組み立てて保存する</li><li>モデルの数（トルク・慣性モーメント・ブレーキ）を、モデルを書きかえずに変えて動かす</li><li>Simulink・<code>ode45</code>・オイラー法の答えを、手で解いた式とくらべて、つなぎまちがいがないかを確かめる</li><li>慣性モーメントを変えて、最後の速さと時定数（最後の速さの約63%に届くまでの時間）を表にする</li><li>図（PDF・PNG）、表（CSV）、使った設定とソフトの版を <code>results</code> に残す</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_04_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>できたモデルは <code>open_system(&quot;results/motor_brake.slx&quot;)</code> で開けます。動画で組み立てたものと、見くらべてみてください。</li><li>自分のモーターで使うときは、<code>main.m</code> の「設定」（黄色の行）を書きかえる。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/buildMotorModel.m" download><code>buildMotorModel.m</code></a></td><td>Simulink のモデルを組み立てて保存する関数</td></tr><tr><td><a href="matlab/runMotorModel.m" download><code>runMotorModel.m</code></a></td><td>数を渡してモデルを動かし、時刻と速さの表を返す関数</td></tr><tr><td><a href="matlab/motorParameters.m" download><code>motorParameters.m</code></a></td><td>モーターの数を確かめて、1つにまとめる関数</td></tr><tr><td><a href="matlab/motorExact.m" download><code>motorExact.m</code></a></td><td>手で解いた式の答えを返す関数</td></tr><tr><td><a href="matlab/motorEuler.m" download><code>motorEuler.m</code></a></td><td>動画の「少しずつ時間を進める」計算（オイラー法）の関数</td></tr><tr><td><a href="matlab/plotMotor.m" download><code>plotMotor.m</code></a></td><td>図を描く関数</td></tr><tr><td><a href="matlab/saveRunInfo.m" download><code>saveRunInfo.m</code></a></td><td>設定・日時・ソフトの版を JSON に残す関数</td></tr><tr><td><a href="matlab/tests/testMotorModel.m" download><code>tests/testMotorModel.m</code></a></td><td>自動テスト（11個）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% Simulink のモーターのモデルを組み立てて、式の答えとくらべる（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   J × (回転の速さの増え方) = T − b × (回転の速さ)</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   1. 動画と同じ Simulink のモデルを、プログラムで組み立てて保存する（ブレーキなし・ありの2つ）</span>
+</span><span class="ln"><span class="c">%   2. 数（トルク・慣性モーメント・ブレーキ）を変えて動かす</span>
+</span><span class="ln"><span class="c">%   3. 手で解いた式・ode45・オイラー法とくらべて、モデルのつなぎまちがいがないかを確かめる</span>
+</span><span class="ln"><span class="c">%   4. 表（CSV）・図（PDF と PNG）・使った設定を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。自分のモーターで使うときは「設定」を書きかえる。</span>
+</span><span class="ln"><span class="c">%         できたモデルは open_system(&quot;results/motor_brake.slx&quot;) で開いて、中を見られる。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB と Simulink の R2021a 以降。ほかのツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln">cfg.torque       = <span class="n">1</span>;             <span class="c">% モーターが軸を回すトルク T [N·m]（ずっと一定と仮定）</span>
+</span><span class="ln hl">cfg.inertia      = <span class="n">0.01</span>;          <span class="c">% 回る部分の慣性モーメント J [kg·m²]</span>
+</span><span class="ln hl">cfg.brake        = <span class="n">0.01</span>;          <span class="c">% ブレーキの係数 b [N·m·s/rad]</span>
+</span><span class="ln hl">cfg.compareJ     = [<span class="n">0.01</span> <span class="n">0.02</span>];   <span class="c">% くらべる慣性モーメント [kg·m²]</span>
+</span><span class="ln hl">cfg.stopTime     = <span class="n">10</span>;            <span class="c">% 終了時間 [s]</span>
+</span><span class="ln hl">cfg.eulerStep    = <span class="n">0.01</span>;          <span class="c">% オイラー法で進める時間の幅 [s]</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;     <span class="c">% 結果を入れるフォルダー（同じ名前の結果とモデルは上書きする）</span>
+</span><span class="ln hl"> 
+</span><span class="ln"><span class="k">if</span> isempty(ver(<span class="s">&quot;simulink&quot;</span>)) || ~license(<span class="s">&quot;test&quot;</span>, <span class="s">&quot;SIMULINK&quot;</span>)
+</span><span class="ln">    error(<span class="s">&quot;main:noSimulink&quot;</span>, <span class="s">&quot;Simulink が見つかりません。Simulink なしの版は、無料で試したい人向けの zip にあります。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% モデルを組み立てる</span>
+</span><span class="ln">buildMotorModel(<span class="s">&quot;motor_free&quot;</span>,  Folder=cfg.resultFolder, Brake=false);   <span class="c">% 動画の前半（ブレーキなし）</span>
+</span><span class="ln">buildMotorModel(<span class="s">&quot;motor_brake&quot;</span>, Folder=cfg.resultFolder);                <span class="c">% 動画の後半（ブレーキあり）</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% ブレーキなし・ありで動かす</span>
+</span><span class="ln">p    = motorParameters(Torque=cfg.torque, Inertia=cfg.inertia, Brake=cfg.brake);
+</span><span class="ln">free = runMotorModel(<span class="s">&quot;motor_free&quot;</span>,  p, cfg.stopTime);
+</span><span class="ln">brk  = runMotorModel(<span class="s">&quot;motor_brake&quot;</span>, p, cfg.stopTime);
+</span><span class="ln">rpm  = @(w) w*<span class="n">60</span>/(<span class="n">2</span>*pi);
+</span><span class="ln">fprintf(<span class="s">&quot;ブレーキなし：%g 秒後 %.4f rad/s（%.0f rpm）\n&quot;</span>, cfg.stopTime, free.w(<span class="k">end</span>), rpm(free.w(<span class="k">end</span>)))
+</span><span class="ln">fprintf(<span class="s">&quot;ブレーキあり：%g 秒後 %.4f rad/s（%.0f rpm）\n\n&quot;</span>, cfg.stopTime, brk.w(<span class="k">end</span>), rpm(brk.w(<span class="k">end</span>)))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 計算のしかたをくらべる（手で解いた式とのずれ）</span>
+</span><span class="ln">exactRhs = @(t, w) (p.T - p.b*w)/p.J;
+</span><span class="ln">[tOde, wOde] = ode45(exactRhs, [<span class="n">0</span> cfg.stopTime], p.w0);
+</span><span class="ln">[tEul, wEul] = motorEuler(p, cfg.stopTime, cfg.eulerStep);
+</span><span class="ln">fixed = runMotorModel(<span class="s">&quot;motor_brake&quot;</span>, p, cfg.stopTime, Solver=<span class="s">&quot;ode1&quot;</span>, FixedStep=cfg.eulerStep);
+</span><span class="ln"> 
+</span><span class="ln">runs = {<span class="s">&quot;Simulink（自動）&quot;</span>,        brk.t,   brk.w
+</span><span class="ln">        <span class="s">&quot;Simulink（ode1・固定）&quot;</span>,  fixed.t, fixed.w
+</span><span class="ln">        <span class="s">&quot;ode45（MATLAB）&quot;</span>,         tOde,    wOde
+</span><span class="ln">        <span class="s">&quot;オイラー法（MATLAB）&quot;</span>,    tEul,    wEul};
+</span><span class="ln">method   = string(runs(:, <span class="n">1</span>));
+</span><span class="ln">steps    = cellfun(@numel, runs(:, <span class="n">2</span>)) - <span class="n">1</span>;
+</span><span class="ln">wEnd     = cellfun(@(w) w(<span class="k">end</span>), runs(:, <span class="n">3</span>));
+</span><span class="ln">maxError = cellfun(@(t, w) max(abs(w - motorExact(p, t))), runs(:, <span class="n">2</span>), runs(:, <span class="n">3</span>));
+</span><span class="ln">solverTable = table(method, steps, wEnd, maxError, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;method&quot;</span> <span class="s">&quot;steps&quot;</span> <span class="s">&quot;wEnd_rad_s&quot;</span> <span class="s">&quot;maxError_rad_s&quot;</span>]);
+</span><span class="ln">disp(solverTable)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 慣性モーメント J を変えて動かす</span>
+</span><span class="ln">nJ       = numel(cfg.compareJ);
+</span><span class="ln">curves   = cell(nJ, <span class="n">1</span>);
+</span><span class="ln">wEndJ    = zeros(nJ, <span class="n">1</span>);
+</span><span class="ln">tau      = zeros(nJ, <span class="n">1</span>);
+</span><span class="ln">errorJ   = zeros(nJ, <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:nJ
+</span><span class="ln">    pk        = motorParameters(Torque=cfg.torque, Inertia=cfg.compareJ(k), Brake=cfg.brake);
+</span><span class="ln">    curves{k} = runMotorModel(<span class="s">&quot;motor_brake&quot;</span>, pk, cfg.stopTime);
+</span><span class="ln">    wEndJ(k)  = curves{k}.w(<span class="k">end</span>);
+</span><span class="ln">    tau(k)    = pk.J/pk.b;                     <span class="c">% 時定数：最後の速さの 63.2% に届くまでの時間</span>
+</span><span class="ln">    errorJ(k) = max(abs(curves{k}.w - motorExact(pk, curves{k}.t)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">inertiaTable = table(cfg.compareJ(:), tau, wEndJ, errorJ, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;J_kg_m2&quot;</span> <span class="s">&quot;tau_s&quot;</span> <span class="s">&quot;wEnd_rad_s&quot;</span> <span class="s">&quot;maxError_rad_s&quot;</span>]);
+</span><span class="ln">disp(inertiaTable)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 図・表・設定を残す</span>
+</span><span class="ln">fig = plotMotor(runs, curves, cfg.compareJ, p);
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;motor.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;motor.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">print(<span class="s">&quot;-smotor_brake&quot;</span>, <span class="s">&quot;-dpng&quot;</span>, <span class="s">&quot;-r200&quot;</span>, fullfile(cfg.resultFolder, <span class="s">&quot;model_motor_brake.png&quot;</span>))   <span class="c">% モデルの図</span>
+</span><span class="ln">writetable(solverTable,  fullfile(cfg.resultFolder, <span class="s">&quot;solvers.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">writetable(inertiaTable, fullfile(cfg.resultFolder, <span class="s">&quot;inertia.csv&quot;</span>), Encoding=<span class="s">&quot;UTF-8&quot;</span>)
+</span><span class="ln">saveRunInfo(fullfile(cfg.resultFolder, <span class="s">&quot;run_info.json&quot;</span>), cfg)
+</span><span class="ln">close_system([<span class="s">&quot;motor_free&quot;</span> <span class="s">&quot;motor_brake&quot;</span>], <span class="n">0</span>)      <span class="c">% もう保存してあるので、閉じるだけ</span>
+</span><span class="ln">fprintf(<span class="s">&quot;モデル・表・図を %s に保存しました。\n&quot;</span>, cfg.resultFolder)
 </span></code></pre></div>
-<p><code>J = 0.02;</code> と打ち直して実行すると、慣性モーメントを2倍にした結果がすぐに出ます。最後に近づく速さ（毎秒 100 rad）は同じで、そこに近づくまでの時間が長くなります。</p>
-<h3>結果を MATLAB へ渡す（To Workspace）</h3>
-<p>Integrator の出口の線を <strong>To Workspace</strong>（Sinks）にも分けてつなぎます。保存の形式（Save format）が Timeseries（既定）なら、計算のあと MATLAB で次のように描けます（既定の名前 <code>simout</code>、シミュレーションの出力 <code>out</code> の場合）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">計算のあと、コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">plot(out.simout.Time, out.simout.Data)
+<h3>結果</h3>
+<p>ブレーキなしは 10 秒後に 1000 rad/s（1分に約 9549 回転）、ブレーキありは 99.995 rad/s（1分に約 955 回転）です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">計算のしかたと、手で解いた式とのずれ（表示は簡略化しています）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">method                   steps   wEnd [rad/s]   maxError [rad/s]
+</span><span class="ln">Simulink（自動）             <span class="n">58</span>      <span class="n">99.995</span>         <span class="n">3.9e-06</span>
+</span><span class="ln">Simulink（ode1・固定）     <span class="n">1000</span>      <span class="n">99.996</span>         <span class="n">0.185</span>
+</span><span class="ln">ode45（MATLAB）              <span class="n">76</span>      <span class="n">99.995</span>         <span class="n">0.0091</span>
+</span><span class="ln">オイラー法（MATLAB）       <span class="n">1000</span>      <span class="n">99.996</span>         <span class="n">0.185</span>
 </span></code></pre></div>
-<p>名前や形式は、ブロックやモデルの設定で変わります（モデルの設定で、結果を <code>out</code> にまとめないようにしているときは <code>plot(simout.Time, simout.Data)</code> です）。</p>
-<p>ブロックが増えてきたら、まとめて選んで「サブシステム」という1つの箱にすると、図がすっきりします。</p>
-<h2 id="s4">同じ計算を MATLAB のコードで（<code>motor_euler.m</code>）</h2>
+<div class="codebox"><div class="code-head"><div class="code-title">慣性モーメント J を変えたとき</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">J [kg·m²]   tau [s]   wEnd [rad/s]   maxError [rad/s]
+</span><span class="ln"><span class="n">0.01</span>          <span class="n">1</span>          <span class="n">99.995</span>         <span class="n">3.9e-06</span>
+</span><span class="ln"><span class="n">0.02</span>          <span class="n">2</span>          <span class="n">99.326</span>         <span class="n">1.2e-07</span>
+</span></code></pre></div>
+<ul><li><code>maxError</code> は、手で解いた式の答えとの差のいちばん大きい所です（rad/s）。</li><li>「Simulink（ode1・固定）」は、ソルバーをオイラー法（<code>ode1</code>）、刻みを 0.01 秒にしたもの。MATLAB で書いたオイラー法と同じ答えになります。Simulink の中でも、動画の「少しずつ時間を進める」計算をしている、ということが数で確かめられます。</li><li>J を2倍にすると、最後に近づく速さは同じ（100 rad/s）で、時定数が2倍になります。</li></ul>
+<h3>関数</h3>
+<p>モデルを組み立てるのは <code>new_system</code>（新しいモデル）、<code>add_block</code>（ブロックを置く）、<code>add_line</code>（線をつなぐ）、<code>Simulink.BlockDiagram.arrangeSystem</code>（見やすく並べる）です。ブロックの数は <code>J</code>・<code>b</code> のような変数の名前で書いておき、動かすときに <code>Simulink.SimulationInput</code> と <code>setVariable</code> で値を渡します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">buildMotorModel.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/buildMotorModel.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/matlab/buildMotorModel.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> file = buildMotorModel(name, options)
+</span><span class="ln"><span class="c">%BUILDMOTORMODEL モーターの Simulink モデルを、プログラムで組み立てて保存する</span>
+</span><span class="ln"><span class="c">%   file = buildMotorModel(&quot;motor_brake&quot;) は、動画と同じブロック線図</span>
+</span><span class="ln"><span class="c">%       トルク T → 引き算 → ×(1/J) → 積分 → 速さ（Scope と To Workspace）</span>
+</span><span class="ln"><span class="c">%       速さ → ×b → 引き算へ戻す（ブレーキ）</span>
+</span><span class="ln"><span class="c">%   を作り、results/motor_brake.slx に保存する。モデルは開いた（読み込んだ）ままにする。</span>
+</span><span class="ln"><span class="c">%   Brake=false にすると、ブレーキのない形（動画の前半）になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   ブロックの数は T・J・b・w0 という変数で書いてあるので、動かすときに値を渡す（runMotorModel）。</span>
+</span><span class="ln"><span class="c">%   同じ場所の古いファイルは上書きする。次のときは、何もしないでエラーにする。</span>
+</span><span class="ln"><span class="c">%     保存していない変更のある同じ名前のモデルが開いている／その名前を別のファイルが使っている</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    name (<span class="n">1</span>,<span class="n">1</span>) string {mustBeValidVariableName}
+</span><span class="ln">    options.Folder (<span class="n">1</span>,<span class="n">1</span>) string {mustBeFolder} = <span class="s">&quot;results&quot;</span>
+</span><span class="ln">    options.Brake  (<span class="n">1</span>,<span class="n">1</span>) logical = true
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">file = fullfile(options.Folder, name + <span class="s">&quot;.slx&quot;</span>);
+</span><span class="ln">prepareName(name, file)
+</span><span class="ln">new_system(name, <span class="s">&quot;Model&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- ブロックを置く（ライブラリの場所は英語の名前で書く） ----</span>
+</span><span class="ln">add = @(source, block, varargin) add_block(<span class="s">&quot;simulink/&quot;</span> + source, name + <span class="s">&quot;/&quot;</span> + block, varargin{:});
+</span><span class="ln">add(<span class="s">&quot;Sources/Constant&quot;</span>,          <span class="s">&quot;Torque&quot;</span>,          <span class="s">&quot;Value&quot;</span>, <span class="s">&quot;T&quot;</span>)
+</span><span class="ln">add(<span class="s">&quot;Math Operations/Gain&quot;</span>,      <span class="s">&quot;Inverse inertia&quot;</span>, <span class="s">&quot;Gain&quot;</span>, <span class="s">&quot;1/J&quot;</span>)
+</span><span class="ln">add(<span class="s">&quot;Continuous/Integrator&quot;</span>,     <span class="s">&quot;Integrator&quot;</span>,      <span class="s">&quot;InitialCondition&quot;</span>, <span class="s">&quot;w0&quot;</span>)
+</span><span class="ln">add(<span class="s">&quot;Sinks/Scope&quot;</span>,               <span class="s">&quot;Scope&quot;</span>)
+</span><span class="ln"><span class="k">if</span> options.Brake
+</span><span class="ln">    add(<span class="s">&quot;Math Operations/Sum&quot;</span>,   <span class="s">&quot;Sum&quot;</span>,             <span class="s">&quot;Inputs&quot;</span>, <span class="s">&quot;|+-&quot;</span>)          <span class="c">% ＋がトルク、−がブレーキ</span>
+</span><span class="ln">    add(<span class="s">&quot;Math Operations/Gain&quot;</span>,  <span class="s">&quot;Brake&quot;</span>,           <span class="s">&quot;Gain&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;Orientation&quot;</span>, <span class="s">&quot;left&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 線を引く（&quot;ブロック/入口か出口の番号&quot;） ----</span>
+</span><span class="ln">connect = @(from, to) add_line(name, from, to, <span class="s">&quot;autorouting&quot;</span>, <span class="s">&quot;smart&quot;</span>);
+</span><span class="ln"><span class="k">if</span> options.Brake
+</span><span class="ln">    connect(<span class="s">&quot;Torque/1&quot;</span>, <span class="s">&quot;Sum/1&quot;</span>)
+</span><span class="ln">    connect(<span class="s">&quot;Sum/1&quot;</span>, <span class="s">&quot;Inverse inertia/1&quot;</span>)
+</span><span class="ln">    connect(<span class="s">&quot;Integrator/1&quot;</span>, <span class="s">&quot;Brake/1&quot;</span>)
+</span><span class="ln">    connect(<span class="s">&quot;Brake/1&quot;</span>, <span class="s">&quot;Sum/2&quot;</span>)
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    connect(<span class="s">&quot;Torque/1&quot;</span>, <span class="s">&quot;Inverse inertia/1&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">connect(<span class="s">&quot;Inverse inertia/1&quot;</span>, <span class="s">&quot;Integrator/1&quot;</span>)
+</span><span class="ln">connect(<span class="s">&quot;Integrator/1&quot;</span>, <span class="s">&quot;Scope/1&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">Simulink.BlockDiagram.arrangeSystem(name)      <span class="c">% 見やすい位置に並べ直す</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% 結果を MATLAB へ渡すブロックは、戻る線と重ならないように、Scope の上に置いてからつなぐ</span>
+</span><span class="ln">scope = get_param(name + <span class="s">&quot;/Scope&quot;</span>, <span class="s">&quot;Position&quot;</span>);              <span class="c">% [左 上 右 下]</span>
+</span><span class="ln">add(<span class="s">&quot;Sinks/To Workspace&quot;</span>,        <span class="s">&quot;To Workspace&quot;</span>,    <span class="s">&quot;VariableName&quot;</span>, <span class="s">&quot;w_sim&quot;</span>, <span class="s">&quot;SaveFormat&quot;</span>, <span class="s">&quot;Timeseries&quot;</span>, ...
+</span><span class="ln">    <span class="s">&quot;Position&quot;</span>, scope + [<span class="n">0</span> -<span class="n">75</span> <span class="n">40</span> -<span class="n">75</span>])
+</span><span class="ln">connect(<span class="s">&quot;Integrator/1&quot;</span>, <span class="s">&quot;To Workspace/1&quot;</span>)
+</span><span class="ln">set_param(name, <span class="s">&quot;StopTime&quot;</span>, <span class="s">&quot;10&quot;</span>)
+</span><span class="ln">save_system(name, file, <span class="s">&quot;OverwriteIfChangedOnDisk&quot;</span>, true)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> prepareName(name, file)
+</span><span class="ln"><span class="c">% 同じ名前のモデルやファイルとぶつからないかを、作る前に確かめる</span>
+</span><span class="ln"><span class="k">if</span> bdIsLoaded(name)
+</span><span class="ln">    <span class="k">if</span> get_param(name, <span class="s">&quot;Dirty&quot;</span>) == <span class="s">&quot;on&quot;</span>
+</span><span class="ln">        error(<span class="s">&quot;buildMotorModel:unsavedChanges&quot;</span>, ...
+</span><span class="ln">            <span class="s">&quot;モデル %s に、保存していない変更があります。別の名前で保存するか、close_system(&quot;&quot;%s&quot;&quot;, 0) で閉じてください。&quot;</span>, ...
+</span><span class="ln">            name, name)
+</span><span class="ln">    <span class="k">end</span>
+</span><span class="ln">    close_system(name)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">found = string(which(name));
+</span><span class="ln"><span class="k">if</span> strlength(found) &gt; <span class="n">0</span> &amp;&amp; ~endsWith(found, name + <span class="s">&quot;.slx&quot;</span>)
+</span><span class="ln">    error(<span class="s">&quot;buildMotorModel:nameInUse&quot;</span>, <span class="s">&quot;%s という名前は、もう使われています（%s）。別の名前にしてください。&quot;</span>, name, found)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> isfile(file)
+</span><span class="ln">    delete(file)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">runMotorModel.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/runMotorModel.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/matlab/runMotorModel.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> result = runMotorModel(name, p, stopTime, options)
+</span><span class="ln"><span class="c">%RUNMOTORMODEL 組み立てたモデルに数を渡して動かし、時刻と速さの表を返す</span>
+</span><span class="ln"><span class="c">%   result = runMotorModel(&quot;motor_brake&quot;, p, 10) は、表 result（変数 t・w）を返す。</span>
+</span><span class="ln"><span class="c">%     p は motorParameters で作る。モデルのファイルもワークスペースの変数も書きかえない。</span>
+</span><span class="ln"><span class="c">%   Solver=&quot;ode1&quot;, FixedStep=0.01 のように、計算のしかた（ソルバー）と刻みを選べる。</span>
+</span><span class="ln"><span class="c">%     省くと Simulink が自動で選ぶ。選ばれた名前は result.Properties.Description に入る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    name (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    stopTime (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive, mustBeFinite}
+</span><span class="ln">    options.Solver (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;auto&quot;</span>
+</span><span class="ln">    options.FixedStep (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">in = Simulink.SimulationInput(name);
+</span><span class="ln"><span class="k">for</span> field = [<span class="s">&quot;T&quot;</span> <span class="s">&quot;J&quot;</span> <span class="s">&quot;b&quot;</span> <span class="s">&quot;w0&quot;</span>]
+</span><span class="ln">    in = setVariable(in, field, p.(field));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">in = setModelParameter(in, <span class="s">&quot;StopTime&quot;</span>, sprintf(<span class="s">&quot;%.15g&quot;</span>, stopTime));
+</span><span class="ln"><span class="k">if</span> options.FixedStep &gt; <span class="n">0</span>
+</span><span class="ln">    in = setModelParameter(in, <span class="s">&quot;SolverType&quot;</span>, <span class="s">&quot;Fixed-step&quot;</span>, <span class="s">&quot;Solver&quot;</span>, options.Solver, ...
+</span><span class="ln">        <span class="s">&quot;FixedStep&quot;</span>, sprintf(<span class="s">&quot;%.15g&quot;</span>, options.FixedStep));
+</span><span class="ln"><span class="k">elseif</span> options.Solver ~= <span class="s">&quot;auto&quot;</span>
+</span><span class="ln">    in = setModelParameter(in, <span class="s">&quot;SolverType&quot;</span>, <span class="s">&quot;Variable-step&quot;</span>, <span class="s">&quot;Solver&quot;</span>, options.Solver);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">out = sim(in);
+</span><span class="ln"> 
+</span><span class="ln">result = table(out.w_sim.Time, squeeze(out.w_sim.Data), VariableNames=[<span class="s">&quot;t&quot;</span> <span class="s">&quot;w&quot;</span>]);
+</span><span class="ln">result.Properties.VariableUnits = [<span class="s">&quot;s&quot;</span> <span class="s">&quot;rad/s&quot;</span>];
+</span><span class="ln">result.Properties.Description = string(out.SimulationMetadata.ModelInfo.SolverInfo.Solver);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">motorParameters.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/motorParameters.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/matlab/motorParameters.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> p = motorParameters(options)
+</span><span class="ln"><span class="c">%MOTORPARAMETERS モーターの数を、確かめてから1つの構造体にまとめる</span>
+</span><span class="ln"><span class="c">%   p = motorParameters(Torque=1, Inertia=0.01, Brake=0.01, InitialSpeed=0)</span>
+</span><span class="ln"><span class="c">%     p.T   トルク [N·m]</span>
+</span><span class="ln"><span class="c">%     p.J   慣性モーメント [kg·m²]（0 より大きい）</span>
+</span><span class="ln"><span class="c">%     p.b   ブレーキの係数 [N·m·s/rad]（0 ならブレーキなし）</span>
+</span><span class="ln"><span class="c">%     p.w0  最初の回転の速さ [rad/s]</span>
+</span><span class="ln"><span class="c">%   何も渡さないと、動画と同じ数になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    options.Torque       (<span class="n">1</span>,<span class="n">1</span>) double {mustBeReal, mustBeFinite} = <span class="n">1</span>
+</span><span class="ln">    options.Inertia      (<span class="n">1</span>,<span class="n">1</span>) double {mustBeReal, mustBeFinite, mustBePositive} = <span class="n">0.01</span>
+</span><span class="ln">    options.Brake        (<span class="n">1</span>,<span class="n">1</span>) double {mustBeReal, mustBeFinite, mustBeNonnegative} = <span class="n">0.01</span>
+</span><span class="ln">    options.InitialSpeed (<span class="n">1</span>,<span class="n">1</span>) double {mustBeReal, mustBeFinite} = <span class="n">0</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">p = struct(<span class="s">&quot;T&quot;</span>, options.Torque, <span class="s">&quot;J&quot;</span>, options.Inertia, <span class="s">&quot;b&quot;</span>, options.Brake, <span class="s">&quot;w0&quot;</span>, options.InitialSpeed);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">motorExact.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/motorExact.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/matlab/motorExact.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> w = motorExact(p, t)
+</span><span class="ln"><span class="c">%MOTOREXACT 手で解いた式で、時刻 t の回転の速さ [rad/s] を求める</span>
+</span><span class="ln"><span class="c">%   ブレーキあり：w = T/b + (w0 − T/b) exp(−t/τ)、時定数 τ = J/b</span>
+</span><span class="ln"><span class="c">%   ブレーキなし：w = w0 + (T/J) t</span>
+</span><span class="ln"><span class="c">%   モデルのつなぎ方や計算の刻みが正しいかを確かめる「答え」に使う。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    t double {mustBeNonnegative}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> p.b == <span class="n">0</span>
+</span><span class="ln">    w = p.w0 + p.T/p.J*t;
+</span><span class="ln"><span class="k">else</span>
+</span><span class="ln">    w = p.T/p.b + (p.w0 - p.T/p.b)*exp(-p.b/p.J*t);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">motorEuler.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/motorEuler.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/matlab/motorEuler.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> [t, w] = motorEuler(p, stopTime, dt)
+</span><span class="ln"><span class="c">%MOTOREULER 同じ式を、オイラー法で dt 秒ずつ進めて解く</span>
+</span><span class="ln"><span class="c">%   次の速さ ≈ 今の速さ + 増え方 × dt を、stopTime 秒ぶんくり返す（動画の「どうやって計算している？」）。</span>
+</span><span class="ln"><span class="c">%   Simulink のソルバーを ode1、固定ステップを dt にしたときと、同じ計算になる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln">    stopTime (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    dt (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = round(stopTime/dt);
+</span><span class="ln"><span class="k">if</span> abs(n*dt - stopTime) &gt; <span class="n">1e-9</span>*stopTime
+</span><span class="ln">    error(<span class="s">&quot;motorEuler:badStep&quot;</span>, <span class="s">&quot;終了時間 %g 秒を、刻み %g 秒で割り切れません。&quot;</span>, stopTime, dt)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> p.b &gt; <span class="n">0</span> &amp;&amp; dt &gt;= <span class="n">2</span>*p.J/p.b
+</span><span class="ln">    warning(<span class="s">&quot;motorEuler:unstable&quot;</span>, <span class="s">&quot;刻みが時定数の 2 倍以上です。答えが暴れます（%g 秒より小さくする）。&quot;</span>, <span class="n">2</span>*p.J/p.b)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">t = (<span class="n">0</span>:n)&#x27;*dt;
+</span><span class="ln">w = [p.w0; zeros(n, <span class="n">1</span>)];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:n
+</span><span class="ln">    dw = (p.T - p.b*w(k))/p.J;      <span class="c">% 増え方 = (トルク − ブレーキ) ÷ J</span>
+</span><span class="ln">    w(k+<span class="n">1</span>) = w(k) + dw*dt;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">plotMotor.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/plotMotor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/matlab/plotMotor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> fig = plotMotor(runs, curves, inertia, p)
+</span><span class="ln"><span class="c">%PLOTMOTOR J を変えたときの速さ（上）と、計算のしかたごとのずれ（下）を描く</span>
+</span><span class="ln"><span class="c">%   runs は {名前, 時刻, 速さ} を縦に並べたセル配列、curves は runMotorModel の表のセル配列（main.m が作る）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    runs (:,<span class="n">3</span>) cell
+</span><span class="ln">    curves (:,<span class="n">1</span>) cell
+</span><span class="ln">    inertia (<span class="n">1</span>,:) double
+</span><span class="ln">    p (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">14</span> <span class="n">15</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">2</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln">colors = lines(max(numel(curves), height(runs)));
+</span><span class="ln"> 
+</span><span class="ln">top = nexttile(layout);
+</span><span class="ln">hold(top, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">marks = gobjects(numel(curves), <span class="n">1</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(curves)
+</span><span class="ln">    pk = p;
+</span><span class="ln">    pk.J = inertia(k);
+</span><span class="ln">    x = linspace(<span class="n">0</span>, curves{k}.t(<span class="k">end</span>), <span class="n">400</span>);
+</span><span class="ln">    plot(top, x, motorExact(pk, x), <span class="s">&quot;-&quot;</span>, Color=colors(k, :), LineWidth=<span class="n">1.2</span>)
+</span><span class="ln">    marks(k) = plot(top, curves{k}.t, curves{k}.w, <span class="s">&quot;o&quot;</span>, Color=colors(k, :), MarkerFaceColor=<span class="s">&quot;w&quot;</span>, MarkerSize=<span class="n">5</span>);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">legend(top, marks, <span class="s">&quot;J = &quot;</span> + inertia + <span class="s">&quot; kg·m²&quot;</span>, Location=<span class="s">&quot;southeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">ylabel(top, <span class="s">&quot;回転の速さ [rad/s]&quot;</span>)
+</span><span class="ln">ylim(top, [<span class="n">0</span> <span class="n">1.08</span>*p.T/p.b])
+</span><span class="ln">title(top, <span class="s">&quot;丸：Simulink、線：手で解いた式&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">bottom = nexttile(layout);
+</span><span class="ln">styles = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;-&quot;</span> <span class="s">&quot;:&quot;</span>];
+</span><span class="ln">widths = [<span class="n">1.2</span> <span class="n">3</span> <span class="n">1.2</span> <span class="n">1.6</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:height(runs)
+</span><span class="ln">    gap = abs(runs{k, <span class="n">3</span>} - motorExact(p, runs{k, <span class="n">2</span>}));
+</span><span class="ln">    gap(gap == <span class="n">0</span>) = NaN;                       <span class="c">% 対数の軸では 0 を描けない</span>
+</span><span class="ln">    semilogy(bottom, runs{k, <span class="n">2</span>}, gap, styles(mod(k-<span class="n">1</span>, <span class="n">4</span>)+<span class="n">1</span>), Color=colors(k, :), LineWidth=widths(mod(k-<span class="n">1</span>, <span class="n">4</span>)+<span class="n">1</span>))
+</span><span class="ln">    hold(bottom, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">legend(bottom, string(runs(:, <span class="n">1</span>)), Location=<span class="s">&quot;southoutside&quot;</span>, NumColumns=<span class="n">2</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln">xlabel(bottom, <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">ylabel(bottom, <span class="s">&quot;式とのずれ [rad/s]&quot;</span>)
+</span><span class="ln">ylim(bottom, [<span class="n">1e-10</span> <span class="n">10</span>])
+</span><span class="ln">title(bottom, <span class="s">&quot;計算のしかたごとの、手で解いた式とのずれ&quot;</span>, FontWeight=<span class="s">&quot;normal&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">linkaxes([top bottom], <span class="s">&quot;x&quot;</span>)
+</span><span class="ln">grid([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">box([top bottom], <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">set([top bottom], FontSize=<span class="n">10</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">saveRunInfo.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/saveRunInfo.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/matlab/saveRunInfo.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> saveRunInfo(file, cfg)
+</span><span class="ln"><span class="c">%SAVERUNINFO いつ・どの版で・どの設定で計算したかを JSON に残す</span>
+</span><span class="ln"><span class="c">%   あとで「この図は、どの設定で作ったのか」をたどれるようにする。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string
+</span><span class="ln">    cfg (<span class="n">1</span>,<span class="n">1</span>) struct
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">simulinkVersion = ver(<span class="s">&quot;simulink&quot;</span>);
+</span><span class="ln">info.date     = string(datetime(<span class="s">&quot;now&quot;</span>, Format=<span class="s">&quot;yyyy-MM-dd HH:mm:ss&quot;</span>));
+</span><span class="ln">info.matlab   = string(version);
+</span><span class="ln">info.simulink = string(simulinkVersion.Version) + <span class="s">&quot; &quot;</span> + simulinkVersion.Release;
+</span><span class="ln">info.settings = cfg;
+</span><span class="ln"> 
+</span><span class="ln">fid = fopen(file, <span class="s">&quot;w&quot;</span>, <span class="s">&quot;n&quot;</span>, <span class="s">&quot;UTF-8&quot;</span>);
+</span><span class="ln"><span class="k">if</span> fid &lt; <span class="n">0</span>
+</span><span class="ln">    error(<span class="s">&quot;saveRunInfo:cannotOpen&quot;</span>, <span class="s">&quot;%s に書けません。&quot;</span>, file)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">closeFile = onCleanup(@() fclose(fid));
+</span><span class="ln">fprintf(fid, <span class="s">&quot;%s\n&quot;</span>, jsonencode(info, PrettyPrint=true));
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>自動テスト</h3>
+<p>答えがわかっている場合や、わざと変な数を入れた場合で、モデルと関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testMotorModel.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="matlab/tests/testMotorModel.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/matlab/tests/testMotorModel.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="k">function</span> tests = testMotorModel
+</span><span class="ln"><span class="c">%TESTMOTORMODEL モデルと関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">import matlab.unittest.fixtures.PathFixture
+</span><span class="ln">import matlab.unittest.fixtures.WorkingFolderFixture
+</span><span class="ln">testCase.assumeNotEmpty(ver(<span class="s">&quot;simulink&quot;</span>), <span class="s">&quot;Simulink が必要なテスト&quot;</span>)
+</span><span class="ln">testCase.applyFixture(PathFixture(fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)))));
+</span><span class="ln">testCase.applyFixture(WorkingFolderFixture);          <span class="c">% できたモデルは、一時フォルダーに置く</span>
+</span><span class="ln">buildMotorModel(<span class="s">&quot;test_brake&quot;</span>, Folder=<span class="s">&quot;.&quot;</span>);
+</span><span class="ln">buildMotorModel(<span class="s">&quot;test_free&quot;</span>, Folder=<span class="s">&quot;.&quot;</span>, Brake=false);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> teardownOnce(~)
+</span><span class="ln">close_system([<span class="s">&quot;test_brake&quot;</span> <span class="s">&quot;test_free&quot;</span>], <span class="n">0</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testWithoutBrake(testCase)
+</span><span class="ln">r = runMotorModel(<span class="s">&quot;test_free&quot;</span>, motorParameters, <span class="n">10</span>);
+</span><span class="ln">verifyEqual(testCase, r.w(<span class="k">end</span>), <span class="n">1000</span>, RelTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testWithBrake(testCase)
+</span><span class="ln">r = runMotorModel(<span class="s">&quot;test_brake&quot;</span>, motorParameters, <span class="n">10</span>);
+</span><span class="ln">verifyEqual(testCase, r.t([<span class="n">1</span> <span class="k">end</span>]), [<span class="n">0</span>; <span class="n">10</span>])
+</span><span class="ln">verifyEqual(testCase, r.w(<span class="k">end</span>), <span class="n">100</span>*(<span class="n">1</span> - exp(-<span class="n">10</span>)), AbsTol=<span class="n">1e-2</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testHeavier(testCase)
+</span><span class="ln">p = motorParameters(Inertia=<span class="n">0.02</span>);
+</span><span class="ln">r = runMotorModel(<span class="s">&quot;test_brake&quot;</span>, p, <span class="n">10</span>);
+</span><span class="ln">verifyEqual(testCase, r.w(<span class="k">end</span>), <span class="n">99.3262</span>, AbsTol=<span class="n">1e-2</span>)
+</span><span class="ln">verifyEqual(testCase, r.w, motorExact(p, r.t), AbsTol=<span class="n">5e-2</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 同じ計算なら、同じ答えになるか ----</span>
+</span><span class="ln"><span class="k">function</span> testFixedStepEqualsEuler(testCase)
+</span><span class="ln">p = motorParameters;
+</span><span class="ln">r = runMotorModel(<span class="s">&quot;test_brake&quot;</span>, p, <span class="n">10</span>, Solver=<span class="s">&quot;ode1&quot;</span>, FixedStep=<span class="n">0.01</span>);
+</span><span class="ln">[t, w] = motorEuler(p, <span class="n">10</span>, <span class="n">0.01</span>);
+</span><span class="ln">verifyEqual(testCase, r.t, t, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, r.w, w, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, w(<span class="k">end</span>), <span class="n">99.9957</span>, AbsTol=<span class="n">5e-5</span>)   <span class="c">% 動画と同じ値</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSmallerStepIsCloser(testCase)
+</span><span class="ln">p = motorParameters;
+</span><span class="ln">gap = zeros(<span class="n">1</span>, <span class="n">2</span>);
+</span><span class="ln">steps = [<span class="n">0.02</span> <span class="n">0.01</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">2</span>
+</span><span class="ln">    [t, w] = motorEuler(p, <span class="n">5</span>, steps(k));
+</span><span class="ln">    gap(k) = max(abs(w - motorExact(p, t)));
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, gap(<span class="n">1</span>)/gap(<span class="n">2</span>), <span class="n">2</span>, RelTol=<span class="n">0.02</span>)  <span class="c">% 刻みを半分にすると、ずれも半分</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testExactFollowsTheEquation(testCase)
+</span><span class="ln">p = motorParameters(Torque=<span class="n">0.3</span>, Inertia=<span class="n">0.02</span>, Brake=<span class="n">0.05</span>, InitialSpeed=<span class="n">20</span>);
+</span><span class="ln">t = <span class="n">0.4</span>;
+</span><span class="ln">h = <span class="n">1e-5</span>;
+</span><span class="ln">slope = (motorExact(p, t+h) - motorExact(p, t-h))/(<span class="n">2</span>*h);
+</span><span class="ln">verifyEqual(testCase, p.J*slope, p.T - p.b*motorExact(p, t), RelTol=<span class="n">1e-6</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testWorkspaceIsNotChanged(testCase)
+</span><span class="ln">assignin(<span class="s">&quot;base&quot;</span>, <span class="s">&quot;J&quot;</span>, <span class="n">123</span>)
+</span><span class="ln">cleaner = onCleanup(@() evalin(<span class="s">&quot;base&quot;</span>, <span class="s">&quot;clear J&quot;</span>));
+</span><span class="ln">r = runMotorModel(<span class="s">&quot;test_brake&quot;</span>, motorParameters, <span class="n">10</span>);
+</span><span class="ln">verifyEqual(testCase, evalin(<span class="s">&quot;base&quot;</span>, <span class="s">&quot;J&quot;</span>), <span class="n">123</span>)
+</span><span class="ln">verifyEqual(testCase, r.w(<span class="k">end</span>), <span class="n">100</span>, AbsTol=<span class="n">2e-2</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった使い方 ----</span>
+</span><span class="ln"><span class="k">function</span> testZeroInertia(testCase)
+</span><span class="ln">verifyError(testCase, @() motorParameters(Inertia=<span class="n">0</span>), <span class="s">&quot;MATLAB:validators:mustBePositive&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testStepDoesNotFit(testCase)
+</span><span class="ln">verifyError(testCase, @() motorEuler(motorParameters, <span class="n">1</span>, <span class="n">0.3</span>), <span class="s">&quot;motorEuler:badStep&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testNameInUse(testCase)
+</span><span class="ln">verifyError(testCase, @() buildMotorModel(<span class="s">&quot;peaks&quot;</span>, Folder=<span class="s">&quot;.&quot;</span>), <span class="s">&quot;buildMotorModel:nameInUse&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testUnsavedChangesAreKept(testCase)
+</span><span class="ln">buildMotorModel(<span class="s">&quot;test_edit&quot;</span>, Folder=<span class="s">&quot;.&quot;</span>);
+</span><span class="ln">cleaner = onCleanup(@() close_system(<span class="s">&quot;test_edit&quot;</span>, <span class="n">0</span>));
+</span><span class="ln">set_param(<span class="s">&quot;test_edit/Brake&quot;</span>, <span class="s">&quot;Gain&quot;</span>, <span class="s">&quot;2*b&quot;</span>)
+</span><span class="ln">verifyError(testCase, @() buildMotorModel(<span class="s">&quot;test_edit&quot;</span>, Folder=<span class="s">&quot;.&quot;</span>), <span class="s">&quot;buildMotorModel:unsavedChanges&quot;</span>)
+</span><span class="ln">verifyEqual(testCase, get_param(<span class="s">&quot;test_edit/Brake&quot;</span>, <span class="s">&quot;Gain&quot;</span>), <span class="s">&#x27;2*b&#x27;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>MATLAB R2026b（Simulink つき）で、<code>main</code> と自動テスト11個が全部通ることを確かめました。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="04_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>Simulink のモデルと同じ計算を、短い MATLAB のコードで書いたものです。無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> 11.3 で動かして確かめました。MATLAB でもそのまま動きます。</p>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_04_octave</code> を現在のフォルダーにして、<code>motor_euler</code> か <code>motor_ode45</code>（最後の <code>.m</code> は付けない）と打つ。</li><li>読み込むデータのファイルはありません。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/motor_euler.m" download><code>motor_euler.m</code></a></td><td>0.01 秒ずつ時間を進めて、回転の速さを計算する（「どうやって計算している？」の章の考え方）</td></tr><tr><td><a href="octave/motor_ode45.m" download><code>motor_ode45.m</code></a></td><td>慣性モーメント J を 0.01 と 0.02 にして、<code>ode45</code> で計算して比べる（「MATLABと組み合わせる」の章のグラフ）</td></tr></tbody></table>
+<h3>少しずつ時間を進める（<code>motor_euler.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=550" target="_blank" rel="noopener">▶ 動画の 9:10〜「どうやって計算している？」</a></p>
 <p>時間を 0.01 秒ずつ進めて、「次の速さ ≈ 今の速さ ＋ 増え方 × 0.01 秒」を 10 秒ぶんくり返します（前進オイラー法）。ブレーキありのモデルと同じ式です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">motor_euler.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="motor_euler.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/motor_euler.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% DCモーターの回転の速さを、0.01 秒ずつ進めて計算する（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_euler.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/motor_euler.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% DCモーターの回転の速さを、0.01 秒ずつ進めて計算する（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」</span>
 </span><span class="ln"><span class="c">% Simulink のモデル（トルク → 引き算 → ÷J → 積分 → グラフ、積分の出力を b 倍して引き算へ戻す）と同じ式</span>
 </span><span class="ln">T = <span class="n">1</span>;          <span class="c">% モーターが軸を回すトルク [N·m]（ずっと一定と仮定）</span>
@@ -73,12 +519,12 @@
 </span></code></pre></div>
 <p>このとおりに動かすと、10 秒後の回転の速さは 99.9957 rad/s（1分に約 955 回転）です。式から求めた値 100 × (1 − e^(−10)) ＝ 99.9955 と、ほぼ同じになります。</p>
 <p>6行目をこう変えるとブレーキなしになり、10 秒後に 1000 rad/s（1分に約 9549 回転）になります。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">6行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button></div></div><pre><code id="code4"><span class="ln">b = <span class="n">0</span>;
+<div class="codebox"><div class="code-head"><div class="code-title">6行目をこう変える</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button></div></div><pre><code id="code13"><span class="ln">b = <span class="n">0</span>;
 </span></code></pre></div>
-<h2 id="s5">J を変えて比べる（<code>motor_ode45.m</code>）</h2>
+<h3>J を変えて比べる（<code>motor_ode45.m</code>）</h3>
 <p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「MATLABと組み合わせる」</a></p>
 <p><code>ode45</code> で、J = 0.01 と J = 0.02 の2通りを計算して、グラフを重ねます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">motor_ode45.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="motor_ode45.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=04/motor_ode45.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="c">% 慣性モーメント J を変えて、回転の速さを ode45 で計算して比べる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">motor_ode45.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/motor_ode45.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 慣性モーメント J を変えて、回転の速さを ode45 で計算して比べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 4本目「Simulinkってなに？」</span>
 </span><span class="ln"><span class="c">% 式：J × (回転の速さの増え方) = T − b × (回転の速さ)</span>
 </span><span class="ln">T = <span class="n">1</span>;          <span class="c">% トルク [N·m]</span>
@@ -98,14 +544,41 @@
 </span><span class="ln">grid on
 </span></code></pre></div>
 <p>10 秒後の値は、J = 0.01 で 99.9954 rad/s（式 99.9955）、J = 0.02 で 99.3262 rad/s（式 99.3262）です。<code>ode45</code> と <code>@(t, w)</code> の書き方は、9本目でくわしく説明しています。</p>
-<h2 id="s6">ポイント</h2>
+<h3>Simulink を無料で試すには</h3>
+<ul><li>GNU Octave に Simulink はありません。<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）には、Simulink も入っています（MathWorks のアカウントで月20時間まで。2026年11月時点、公式ページの記載）。下の手順でモデルを作れます。</li><li>MathWorks の自己学習コース「Simulink 入門」（Simulink Onramp）：受講完了までの目安は約 2 時間（2026年11月にコースのページで確認）。受講条件は公式ページで確かめてください。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
+</section>
+<h2 id="s2">今回のモデルの式</h2>
+<ul><li>止まっている DCモーターの軸を、一定のトルク T = 1 N·m で回します（ずっと一定と仮定）。回る部分の慣性モーメントは J = 0.01 kg·m²。</li><li>回転の運動の式：J × (回転の速さの増え方) = 軸にかかるトルクの合計</li><li>ブレーキなし：回転の速さ = T ÷ J × 時間（10 秒で毎秒 1000 rad、1分に約 9500 回転）</li><li>ブレーキあり：軸の摩擦のうち、速く回るほど強くなる分を、回転の速さに比例するブレーキのトルク（0.01 × 回転の速さ）として単純化。J × (回転の速さの増え方) = T − 0.01 × 回転の速さ → 毎秒 100 rad（1分に約 955 回転）に近づきます。</li><li>1回転は約 6.28 rad。1分あたりの回転数は「rad/s × 60 ÷ 2π」です。</li></ul>
+<h2 id="s3">自分の手でモデルを作るには</h2>
+<p>はじめての人は、一度は自分の手でブロックをつないでみるのがおすすめです。MATLAB のコマンドウィンドウで <code>simulink</code> と打つとスタートページが開きます。「空のモデル」を選ぶと、白い作業スペースが開きます。ブロックは、ライブラリブラウザーの棚からドラッグして置き、出口（右）から入口（左）へ線を引いてつなぎます。</p>
+<h3>ブレーキなしのモデル</h3>
+<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=195" target="_blank" rel="noopener">▶ 動画の 3:15〜「作ってみる：モーターの回転の速さ」</a></p>
+<p>左から次の順に置いて、線を3本引きます。</p>
+<ul><li><strong>Constant</strong>（Sources）：決まった数。1 を入れる（トルク 1 N·m）</li><li><strong>Gain</strong>（Math Operations）：何倍かにする。100 を入れる（慣性モーメント 0.01 で割る ＝ 100 倍）</li><li><strong>Integrator</strong>（Continuous）：増え方を時間で積み上げる（積分）。初期条件は 0（止まっている）</li><li><strong>Scope</strong>（Sinks）：回転の速さをグラフで見る</li></ul>
+<p>終了時間を 10（秒）にして「実行」を押すと、回転の速さがまっすぐ増え、10 秒で毎秒 1000 rad になります。</p>
+<h3>ブレーキを足す（フィードバック）</h3>
+<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=318" target="_blank" rel="noopener">▶ 動画の 5:18〜「ブレーキを足す（フィードバック）」</a></p>
+<ul><li>Constant と Gain の間に <strong>Sum</strong>（Math Operations）を置き、入口の符号を ＋ と − にします（Sum ブロックの List of signs に <code>+-</code> と書く。既定は <code>|++</code>）。トルクからブレーキを引きます。</li><li>Integrator の出口の線を分けて、もう一つの <strong>Gain</strong>（0.01）へつなぎ、その出口を Sum の − の入口へ戻します。</li><li>初期条件は 0 のまま、もう一度実行すると、毎秒 100 rad に近づいて落ち着きます。</li></ul>
+<p>今の回転の速さからブレーキの強さを出して戻す、この戻り道が「フィードバック」です。</p>
+<h3>MATLAB の変数を使う</h3>
+<p class="time"><a href="https://youtu.be/YkqpJ5HHofk?t=435" target="_blank" rel="noopener">▶ 動画の 7:15〜「MATLABと組み合わせる」</a></p>
+<p>100 倍の Gain を <code>1/J</code> に、ブレーキの Gain の 0.01 を <code>b</code> に書きかえ、コマンドウィンドウで変数を用意してから実行します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button></div></div><pre><code id="code15"><span class="ln">J = <span class="n">0.01</span>;
+</span><span class="ln">b = <span class="n">0.01</span>;
+</span></code></pre></div>
+<p><code>J = 0.02;</code> と打ち直して実行すると、慣性モーメントを2倍にした結果がすぐに出ます。最後に近づく速さ（毎秒 100 rad）は同じで、そこに近づくまでの時間が長くなります。</p>
+<h3>結果を MATLAB へ渡す（To Workspace）</h3>
+<p>Integrator の出口の線を <strong>To Workspace</strong>（Sinks）にも分けてつなぎます。保存の形式（Save format）が Timeseries（既定）なら、計算のあと MATLAB で次のように描けます（既定の名前 <code>simout</code>、シミュレーションの出力 <code>out</code> の場合）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">計算のあと、コマンドウィンドウで</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button></div></div><pre><code id="code16"><span class="ln">plot(out.simout.Time, out.simout.Data)
+</span></code></pre></div>
+<p>名前や形式は、ブロックやモデルの設定で変わります（モデルの設定で、結果を <code>out</code> にまとめないようにしているときは <code>plot(simout.Time, simout.Data)</code> です）。</p>
+<p>ブロックが増えてきたら、まとめて選んで「サブシステム」という1つの箱にすると、図がすっきりします。</p>
+<h2 id="s4">ポイント</h2>
 <ul><li>Simulink は、ブロックを線でつないで、時間とともに変わるものを計算するツールです。</li><li>ブロックの数字には MATLAB の変数が使え、結果も MATLAB に渡せます。</li><li>フィードバックのループを図でそのまま描けるのが得意なところです。</li><li>中では、ソルバーが時間を進めながら計算しています。ふつうは「自動」に任せてよく、可変ステップの方式なら、計算の誤差の見積もりに合わせて時間の刻みを調整します。0.01 秒ずつ進める方法は、考え方を説明するための、いちばん単純な方法です。</li><li>Simulink では、時間はふつう秒として扱います（終了時間も秒）。</li><li>実際のモーターの研究では、電圧をかけたときの電流の式や、回ると生まれる逆起電力の式、狙った速さに合わせる制御の式を足していきます。</li></ul>
-<h2 id="s7">この回で使う内容をくわしく説明した回</h2>
-<ul><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：前回。for で繰り返す（<code>motor_euler.m</code> で使っています）</li><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：MATLAB の紹介</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：ode45 と無名関数（<code>motor_ode45.m</code> で使っています）。同じ DCモーターに、電圧と電流の式を足して解きます</li></ul>
-<h2 id="s8">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで。Simulink も入っています（2026年11月時点、公式ページの記載）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li>MathWorks の自己学習コース「Simulink 入門」（Simulink Onramp）：受講完了までの目安は約 2 時間（2026年11月にコースのページで確認）。受講条件は公式ページで確かめてください。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。Simulink はありませんが、このページの2つのコードは GNU Octave 11.3 で動きました。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s9">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://jp.mathworks.com/products/simulink.html" target="_blank" rel="noopener">Simulink 製品ページ（MathWorks）</a></li><li><a href="https://matlabacademy.mathworks.com/jp/details/simulink-onramp/simulink" target="_blank" rel="noopener">Simulink 入門（MathWorks 自己学習コース）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/integrator.html" target="_blank" rel="noopener">Integrator（Simulink ドキュメント。初期条件）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/toworkspace.html" target="_blank" rel="noopener">To Workspace（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/simulink/gui/stoptime.html" target="_blank" rel="noopener">Stop time（Simulink ドキュメント。終了時間は秒）</a></li><li><a href="https://www.mathworks.com/help/simulink/ug/choose-a-solver.html" target="_blank" rel="noopener">Choose a Solver（Simulink ドキュメント。ソルバーの自動選択と可変ステップ）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
+<h2 id="s5">この回で使う内容をくわしく説明した回</h2>
+<ul><li><a href="../03/index.html">3本目「繰り返しと条件分岐（for・if・関数）」</a>：前回。for で繰り返す（<code>motor_euler.m</code> で使っています）</li><li><a href="../01/index.html">1本目「MATLABってそもそも何？」</a>：MATLAB の紹介</li><li><a href="../09/index.html">9本目「微分方程式を ode45 で解く」</a>：ode45 と無名関数（<code>motor_ode45.m</code> で使っています）。同じ DCモーターに、電圧と電流の式を足して解きます</li><li><a href="../35/index.html">35本目「DCモーターの速度制御を要求仕様から論文の図まで」</a>：研究実践編。電流の式や摩擦も入れた Simulink のモデルを、データから作ります</li></ul>
+<h2 id="s6">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/products/matlab-online/matlab-online-versions.html" target="_blank" rel="noopener">MATLAB Online Versions（MathWorks）</a></li><li><a href="https://jp.mathworks.com/products/simulink.html" target="_blank" rel="noopener">Simulink 製品ページ（MathWorks）</a></li><li><a href="https://matlabacademy.mathworks.com/jp/details/simulink-onramp/simulink" target="_blank" rel="noopener">Simulink 入門（MathWorks 自己学習コース）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/add_block.html" target="_blank" rel="noopener">add_block（Simulink ドキュメント。プログラムでブロックを置く）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/simulink.blockdiagram.arrangesystem.html" target="_blank" rel="noopener">Simulink.BlockDiagram.arrangeSystem（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/simulink.simulationinput.html" target="_blank" rel="noopener">Simulink.SimulationInput（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/integrator.html" target="_blank" rel="noopener">Integrator（Simulink ドキュメント。初期条件）</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/toworkspace.html" target="_blank" rel="noopener">To Workspace（Simulink ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/simulink/gui/stoptime.html" target="_blank" rel="noopener">Stop time（Simulink ドキュメント。終了時間は秒）</a></li><li><a href="https://www.mathworks.com/help/simulink/ug/choose-a-solver.html" target="_blank" rel="noopener">Choose a Solver（Simulink ドキュメント。ソルバーの自動選択と可変ステップ）</a></li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>

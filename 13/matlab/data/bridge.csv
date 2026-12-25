@@ -1,0 +1,7 @@
+name,type,from,to,value
+V1,V,P,0,5
+R1,R,P,A,350
+R2,R,A,0,350
+R3,R,P,B,350
+R4,R,B,0,350.7
+Rm,R,B,A,1000000

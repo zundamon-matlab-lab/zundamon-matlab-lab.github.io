@@ -46,6 +46,20 @@ pre code { display:block; background:none; padding:0; font-size:14px; line-heigh
   text-align:right; color:#9aa4ae; user-select:none; }
 .ln.hl { background:var(--hl); }
 .c { color:#2e7d32; } .s { color:#a626a4; } .k { color:#0b4fc2; font-weight:bold; } .n { color:#b35900; }
+.choose { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:.8em 0 0; }
+.pick { text-align:left; padding:.7em .9em; border:2px solid var(--line); border-radius:10px 10px 0 0; background:#fff;
+  color:var(--ink); font-family:inherit; font-size:.88rem; line-height:1.5; cursor:pointer; }
+.pick b { display:block; font-size:1.05rem; }
+.pick span { color:var(--sub); }
+.pick[aria-selected=true] { border-color:var(--blue); background:#eaf1fb; }
+.pick[data-panel=octave][aria-selected=true] { border-color:var(--green); background:#eef7ea; }
+.panel { border:2px solid var(--blue); border-radius:0 0 10px 10px; padding:.4em 1em 1em; margin:0 0 1em; }
+.panel.p-octave { border-color:var(--green); }
+.js .panel { margin-top:-2px; }
+.js .panel[hidden], .js .panel-name { display:none; }
+.panel-name { font-weight:bold; font-size:1.1rem; margin:.4em 0; }
+.btn.dl { background:var(--blue); border-color:var(--blue); color:#fff; }
+.p-octave .btn.dl { background:var(--green); border-color:var(--green); }
 table.files { border-collapse:collapse; width:100%; margin:.6em 0; font-size:.92rem; }
 table.files th, table.files td { border-bottom:1px solid var(--line); padding:.45em .6em; text-align:left; vertical-align:top; }
 table.files th { background:#eef1f4; font-size:.85rem; }
@@ -80,5 +94,8 @@ footer { border-top:1px solid var(--line); color:var(--sub); font-size:.82rem; p
   pre code { font-size:12.5px; }
   .ln::before { width:2.4em; padding-right:.6em; }
   .ep { flex-wrap:wrap; }
+  .pick { padding:.6em .6em; font-size:.8rem; } .pick b { font-size:.95rem; }
+  .panel { padding:.3em .6em .8em; }
+  table.files td:first-child { white-space:normal; word-break:break-all; min-width:8.5em; }
   .ep-btns { width:100%; justify-content:flex-start; padding-left:calc(2.4em + 12px); }
 }

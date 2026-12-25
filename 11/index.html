@@ -15,16 +15,502 @@
 <h1>測定データのノイズを減らす</h1>
 <div class="tags"><span class="tag tF">測定波形を調べる</span></div>
 <p class="lead">測定データのノイズを減らす「平滑化」の回です。<code>movmean</code>（移動平均）の窓の幅を変えて FFT で効き目を比べ、飛び出た値に強い <code>movmedian</code>（移動中央値）と、今と過去の点だけで平均する <code>filter</code> も試します。</p>
-<p class="actions"><a class="btn big yt" href="https://youtu.be/aIheqI_Jfyc" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a><a class="btn big" href="11_code.zip" download>ファイル一式をダウンロード（zip）</a></p>
-<p class="note">信号と飛び出た値の数字は、説明のために作った例です。結果の数値は GNU Octave 11.3 で確かめました。</p>
-<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">この回のファイル一式</a></li><li><a href="#s2">動画の最後の形（<code>smooth_check.m</code>）</a></li><li><a href="#s3">動画の各章と同じにするには</a></li><li><a href="#s4">MATLAB と Octave の違い</a></li><li><a href="#s5">ポイント</a></li><li><a href="#s6">この回で使う内容をくわしく説明した回</a></li><li><a href="#s7">無料で試すには</a></li><li><a href="#s8">出典・参考</a></li></ul></nav>
-<h2 id="s1">この回のファイル一式</h2>
-<p>zip を展開してできたフォルダー（<code>zundamon_matlab_11</code>）を MATLAB の現在のフォルダーにして、コマンドウィンドウで <code>smooth_check</code> と打てば、そのまま動きます。「MATLAB Online で開く」を押したときは、ファイルがもう MATLAB Online に入っているので、そのまま実行できます。</p>
-<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="smooth_check.m" download><code>smooth_check.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。信号を移動平均でなめらかにして、元の信号と重ねて描きます。</td></tr><tr><td><a href="smooth_fft.m" download><code>smooth_fft.m</code></a></td><td>移動平均の効き目を、FFT の振幅（5 Hz と 50 Hz）で確かめます</td></tr><tr><td><a href="smooth_spike.m" download><code>smooth_spike.m</code></a></td><td>飛び出た値を入れた波を、移動平均と移動中央値で比べます</td></tr><tr><td><a href="smooth_filter.m" download><code>smooth_filter.m</code></a></td><td>今と過去の点だけで平均する <code>filter</code> と、<code>movmean</code> を比べます</td></tr><tr><td><a href="smooth_sensor.m" download><code>smooth_sensor.m</code></a></td><td>測ったデータ（<code>sensor.csv</code>）を読み込んで、移動平均でなめらかにする版</td></tr><tr><td><a href="sensor.csv" download><code>sensor.csv</code></a></td><td><code>smooth_sensor.m</code> で読む例のデータ（time：時刻 [s]、volt：電圧。10本目と同じ信号を小数3けたにしたもの、1000 行）</td></tr></tbody></table>
-<h2 id="s2">動画の最後の形（<code>smooth_check.m</code>）</h2>
+<p class="actions"><a class="btn big yt" href="https://youtu.be/aIheqI_Jfyc" target="_blank" rel="noopener">▶ 動画を見る（YouTube）</a></p>
+<p class="note">信号と飛び出た値の数字は、説明のために作った例です。「動画の各章と同じにするには」から下の数は、GNU Octave 11.3 で確かめました。</p>
+<nav class="toc"><p>このページの内容</p><ul><li><a href="#s1">コードとファイル</a></li><li><a href="#s2">動画の各章と同じにするには</a></li><li><a href="#s3">ポイント</a></li><li><a href="#s4">この回で使う内容をくわしく説明した回</a></li><li><a href="#s5">出典・参考</a></li></ul></nav>
+<h2 id="s1">コードとファイル</h2>
+<p>使うソフトに合わせて、どちらかを選んでください。中身は別のファイルです。</p>
+<div class="choose" role="tablist"><button type="button" class="pick" role="tab" data-panel="matlab" aria-controls="p-matlab"><b>MATLAB を持っている人</b><span>学生・大学のライセンスなど。研究でそのまま使える本格版</span></button><button type="button" class="pick" role="tab" data-panel="octave" aria-controls="p-octave"><b>無料で試したい人</b><span>GNU Octave で動く、短くて読みやすい版</span></button></div>
+<section class="panel p-matlab" id="p-matlab" data-panel="matlab"><p class="panel-name">MATLAB を持っている人</p><p><a class="btn big dl" href="11_matlab.zip" download>MATLAB 用をダウンロード（zip）</a></p>
+<p>動画の内容を、測ったデータでそのまま使える形に広げた版です。窓の幅や方法を、理由をもって選べるようにしました。追加のツールボックスは使いません（MATLAB R2022a 以降）。MATLAB R2026b で、<code>main</code> と自動テスト11個が全部通ることを確かめました。</p>
+<h3>できること</h3>
+<ul><li>CSV の時刻が等間隔か、欠けた値がないかを確かめる（だめなら、何行目かを出して止まる）</li><li>飛び出た値だけを見つけて直し、<strong>どの点をどう直したか</strong>を表に残す</li><li>「5 Hz の波は 98% 以上残し、50 Hz は消す」のように条件を決めると、移動平均の<strong>窓の幅を計算で決める</strong></li><li>なめらかにする5つの方法（移動平均・ガウス・2次の曲線・移動中央値・過去だけの平均）を、残る波・ノイズ・細い山・遅れでくらべる</li><li>なめらかにした信号と表（CSV）、図（PDF・PNG）、使った設定と日時を <code>results</code> に保存する</li><li>関数が正しいかを、自動テスト（<code>runtests</code>）でいつでも確かめられる</li></ul>
+<h3>使い方</h3>
+<ul><li>zip を展開し、<code>zundamon_11_matlab</code> を現在のフォルダーにして、コマンドウィンドウで <code>main</code> と打つ。</li><li>自分のデータで使うときは、CSV を同じフォルダーに入れて、<code>main.m</code> の「設定」（黄色の行）を書きかえ、「0. 例のデータ」の、ばらつきと飛び出た値を足す3行（<code>rng</code> から）と、<code>truth</code>（本当の波）を使う行を消す。</li><li>関数を書きかえたら、<code>runtests(&quot;tests&quot;)</code> と打って、全部成功するか見る。</li></ul>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="matlab/main.m" download><code>main.m</code></a></td><td><strong>これを実行</strong>します。設定・全体の流れ</td></tr><tr><td><a href="matlab/readSignal.m" download><code>readSignal.m</code></a></td><td>CSV を読み、等間隔かを確かめて、サンプリング周波数を求める関数</td></tr><tr><td><a href="matlab/removeSpikes.m" download><code>removeSpikes.m</code></a></td><td>飛び出た値だけを見つけて直す関数</td></tr><tr><td><a href="matlab/chooseWindow.m" download><code>chooseWindow.m</code></a></td><td>残したい波と消したい波から、窓の幅を決める関数</td></tr><tr><td><a href="matlab/movingAverageGain.m" download><code>movingAverageGain.m</code></a></td><td>移動平均で、波の振幅が何倍になるかの式</td></tr><tr><td><a href="matlab/smoothSignal.m" download><code>smoothSignal.m</code></a></td><td>5つの方法でなめらかにする関数</td></tr><tr><td><a href="matlab/compareSmoothers.m" download><code>compareSmoothers.m</code></a></td><td>方法ごとの弱まり方・ノイズ・遅れを表にする関数</td></tr><tr><td><a href="matlab/tests/testSmoothing.m" download><code>tests/testSmoothing.m</code></a></td><td>自動テスト（11個）</td></tr><tr><td><a href="matlab/smooth_sensor.m" download><code>smooth_sensor.m</code></a></td><td>動画と同じ、測ったデータを読む短いスクリプト</td></tr><tr><td><a href="matlab/sensor.csv" download><code>sensor.csv</code></a></td><td>例のデータ（time：時刻 [s]、volt：電圧。10本目と同じ信号を小数3けたにしたもの、1000 行）</td></tr></tbody></table>
+<div class="codebox"><div class="code-head"><div class="code-title">main.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="matlab/main.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/matlab/main.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">%% 測定データのノイズを減らす（MATLAB 用・本格版。説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% CSV の信号を読み、次のことをする。</span>
+</span><span class="ln"><span class="c">%   1. 飛び出た値だけを見つけて直し、どの点を直したかを表に残す</span>
+</span><span class="ln"><span class="c">%   2. 残したい波と消したい波の周波数から、移動平均の窓の幅を決める</span>
+</span><span class="ln"><span class="c">%   3. なめらかにする 5 つの方法を、同じ条件でくらべる（弱まり方・ノイズ・遅れ）</span>
+</span><span class="ln"><span class="c">%   4. なめらかにした信号・表（CSV）・図（PDF と PNG）・使った設定を results に残す</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% 使い方：このフォルダーを現在のフォルダーにして main と打つ。</span>
+</span><span class="ln"><span class="c">%         自分のデータで使うときは、下の「設定」を書きかえ、「0. 例のデータ」の</span>
+</span><span class="ln"><span class="c">%         ばらつきと飛び出た値を足す 3 行と、truth（本当の波）を使う行を消す。</span>
+</span><span class="ln"><span class="c">% 必要なもの：MATLAB R2022a 以降。追加のツールボックスは使わない。</span>
+</span><span class="ln"> 
+</span><span class="ln">clearvars
+</span><span class="ln">close all
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 設定</span>
+</span><span class="ln hl">cfg.file         = <span class="s">&quot;sensor.csv&quot;</span>;    <span class="c">% 読む CSV</span>
+</span><span class="ln hl">cfg.timeColumn   = <span class="s">&quot;time&quot;</span>;          <span class="c">% 時刻の列の名前 [s]</span>
+</span><span class="ln hl">cfg.valueColumn  = <span class="s">&quot;volt&quot;</span>;          <span class="c">% 信号の列の名前 [V]</span>
+</span><span class="ln hl">cfg.keepHz       = <span class="n">5</span>;               <span class="c">% ここまでの速さの波を残したい [Hz]</span>
+</span><span class="ln hl">cfg.keepRatio    = <span class="n">0.98</span>;            <span class="c">% 残したい波の振幅を、何倍以上残すか</span>
+</span><span class="ln hl">cfg.removeHz     = <span class="n">50</span>;              <span class="c">% 消したい波 [Hz]（ないときは [] にする）</span>
+</span><span class="ln hl">cfg.spikeWindow  = <span class="n">21</span>;              <span class="c">% 飛び出た値を探す窓 [点]</span>
+</span><span class="ln hl">cfg.spikeLimit   = <span class="n">4</span>;               <span class="c">% ばらつきの何倍より離れたら、飛び出しとするか</span>
+</span><span class="ln hl">cfg.spikeMinimum = <span class="n">1</span>;               <span class="c">% これより小さい差は、飛び出しとしない [V]</span>
+</span><span class="ln hl">cfg.methods      = [<span class="s">&quot;mean&quot;</span> <span class="s">&quot;gaussian&quot;</span> <span class="s">&quot;quadratic&quot;</span> <span class="s">&quot;median&quot;</span> <span class="s">&quot;past&quot;</span>];   <span class="c">% くらべる方法</span>
+</span><span class="ln hl">cfg.peakSeconds  = <span class="n">0.02</span>;            <span class="c">% 測りたい、いちばん細い山の幅（半分の高さの所） [s]</span>
+</span><span class="ln hl">cfg.resultFolder = <span class="s">&quot;results&quot;</span>;       <span class="c">% 結果を入れるフォルダー</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 0. 例のデータ（sensor.csv に、ばらつきと、飛び出た値を 3 つ足す）</span>
+</span><span class="ln">[x, Fs, t] = readSignal(cfg.file, TimeColumn=cfg.timeColumn, ValueColumn=cfg.valueColumn);
+</span><span class="ln">rng(<span class="n">11</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">x = x + <span class="n">0.05</span>*randn(size(x));
+</span><span class="ln">x([<span class="n">201</span> <span class="n">531</span> <span class="n">801</span>]) = [<span class="n">4</span> -<span class="n">4</span> <span class="n">4</span>];
+</span><span class="ln">truth = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t);              <span class="c">% 取り出したい波（例だから答えがわかる）</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 1. 飛び出た値を直す（なめらかにするより先に）</span>
+</span><span class="ln">[clean, isSpike] = removeSpikes(x, cfg.spikeWindow, Threshold=cfg.spikeLimit, MinDeviation=cfg.spikeMinimum);
+</span><span class="ln">spikes = table(t(isSpike), x(isSpike), clean(isSpike), VariableNames=[<span class="s">&quot;time&quot;</span> <span class="s">&quot;measured&quot;</span> <span class="s">&quot;replaced&quot;</span>]);
+</span><span class="ln">fprintf(<span class="s">&quot;飛び出た値：%d 点のうち %d 点を直しました。\n&quot;</span>, numel(x), nnz(isSpike))
+</span><span class="ln">disp(spikes)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 2. 窓の幅を決めて、なめらかにする</span>
+</span><span class="ln">[window, candidates] = chooseWindow(Fs, cfg.keepHz, cfg.keepRatio, cfg.removeHz);
+</span><span class="ln">disp(candidates)
+</span><span class="ln">y = smoothSignal(clean, <span class="s">&quot;mean&quot;</span>, window);
+</span><span class="ln">fprintf(<span class="s">&quot;窓の幅は %d 点（%g 秒）にしました。\n&quot;</span>, window, window/Fs)
+</span><span class="ln"> 
+</span><span class="ln">rmse = @(z) sqrt(mean((z - truth).^<span class="n">2</span>));
+</span><span class="ln">fprintf(<span class="s">&quot;取り出したい波とのずれ（RMSE）：何もしない %.3f、平均だけ %.3f、飛び出しを直してから平均 %.3f\n&quot;</span>, ...
+</span><span class="ln">    rmse(x), rmse(smoothSignal(x, <span class="s">&quot;mean&quot;</span>, window)), rmse(y))
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 3. 方法をくらべる</span>
+</span><span class="ln">probeHz = cfg.removeHz;
+</span><span class="ln"><span class="k">if</span> isempty(probeHz)
+</span><span class="ln">    probeHz = min(<span class="n">10</span>*cfg.keepHz, <span class="n">0.4</span>*Fs);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">comparison = compareSmoothers(cfg.methods, window, Fs, cfg.keepHz, probeHz, cfg.peakSeconds);
+</span><span class="ln">disp(comparison)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 4. 図</span>
+</span><span class="ln">fig = figure(Units=<span class="s">&quot;centimeters&quot;</span>, Position=[<span class="n">2</span> <span class="n">2</span> <span class="n">15</span> <span class="n">17</span>], Color=<span class="s">&quot;w&quot;</span>);
+</span><span class="ln">layout = tiledlayout(fig, <span class="n">3</span>, <span class="n">1</span>, TileSpacing=<span class="s">&quot;compact&quot;</span>, Padding=<span class="s">&quot;compact&quot;</span>);
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout, [<span class="n">2</span> <span class="n">1</span>]);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">plot(ax, t, x, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.7</span> <span class="n">0.7</span> <span class="n">0.7</span>])
+</span><span class="ln">plot(ax, t(isSpike), x(isSpike), <span class="s">&quot;x&quot;</span>, Color=[<span class="n">0.85</span> <span class="n">0.33</span> <span class="n">0.1</span>], LineWidth=<span class="n">1.8</span>, MarkerSize=<span class="n">9</span>)
+</span><span class="ln">plot(ax, t, y, <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0</span> <span class="n">0.45</span> <span class="n">0.74</span>], LineWidth=<span class="n">1.8</span>)
+</span><span class="ln">xlim(ax, [t(<span class="n">1</span>) t(<span class="k">end</span>)])
+</span><span class="ln">ylim(ax, <span class="n">1.1</span>*max(abs(x))*[-<span class="n">1</span> <span class="n">1</span>])
+</span><span class="ln">xlabel(ax, <span class="s">&quot;時間 [s]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;電圧 [V]&quot;</span>)
+</span><span class="ln">legend(ax, [<span class="s">&quot;測った信号&quot;</span> <span class="s">&quot;直した、飛び出た値&quot;</span> <span class="s">&quot;移動平均（&quot;</span> + window + <span class="s">&quot; 点）&quot;</span>], ...
+</span><span class="ln">    Location=<span class="s">&quot;southeast&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">ax = nexttile(layout);
+</span><span class="ln">hold(ax, <span class="s">&quot;on&quot;</span>)
+</span><span class="ln">f = linspace(<span class="n">0</span>, <span class="n">100</span>, <span class="n">1001</span>);
+</span><span class="ln">widths = unique([<span class="n">5</span> window <span class="n">100</span>]);
+</span><span class="ln">styles = [<span class="s">&quot;-&quot;</span> <span class="s">&quot;--&quot;</span> <span class="s">&quot;:&quot;</span>];
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(widths)
+</span><span class="ln">    plot(ax, f, movingAverageGain(f, widths(k), Fs), styles(k), LineWidth=<span class="n">1.5</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">xline(ax, [cfg.keepHz cfg.removeHz], <span class="s">&quot;-&quot;</span>, Color=[<span class="n">0.5</span> <span class="n">0.5</span> <span class="n">0.5</span>])
+</span><span class="ln">xlabel(ax, <span class="s">&quot;周波数 [Hz]&quot;</span>)
+</span><span class="ln">ylabel(ax, <span class="s">&quot;振幅が何倍になるか&quot;</span>)
+</span><span class="ln">legend(ax, <span class="s">&quot;幅 &quot;</span> + widths + <span class="s">&quot; 点&quot;</span>, Location=<span class="s">&quot;northoutside&quot;</span>, Orientation=<span class="s">&quot;horizontal&quot;</span>, Box=<span class="s">&quot;off&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln">set(findobj(fig, Type=<span class="s">&quot;axes&quot;</span>), FontSize=<span class="n">10</span>, Box=<span class="s">&quot;on&quot;</span>, XGrid=<span class="s">&quot;on&quot;</span>, YGrid=<span class="s">&quot;on&quot;</span>)
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">%% 5. 信号・表・図・設定を残す</span>
+</span><span class="ln"><span class="k">if</span> ~isfolder(cfg.resultFolder)
+</span><span class="ln">    mkdir(cfg.resultFolder)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">smoothed = table(t, x, isSpike, y, VariableNames=[<span class="s">&quot;time&quot;</span> <span class="s">&quot;measured&quot;</span> <span class="s">&quot;isSpike&quot;</span> <span class="s">&quot;smoothed&quot;</span>]);
+</span><span class="ln">writetable(smoothed, fullfile(cfg.resultFolder, <span class="s">&quot;smoothed.csv&quot;</span>))
+</span><span class="ln">writetable(spikes, fullfile(cfg.resultFolder, <span class="s">&quot;spikes.csv&quot;</span>))
+</span><span class="ln">writetable(comparison, fullfile(cfg.resultFolder, <span class="s">&quot;comparison.csv&quot;</span>))
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;smoothing.pdf&quot;</span>), ContentType=<span class="s">&quot;vector&quot;</span>)
+</span><span class="ln">exportgraphics(fig, fullfile(cfg.resultFolder, <span class="s">&quot;smoothing.png&quot;</span>), Resolution=<span class="n">300</span>)
+</span><span class="ln">run = struct(<span class="s">&quot;date&quot;</span>, string(datetime(<span class="s">&quot;now&quot;</span>)), <span class="s">&quot;matlab&quot;</span>, string(version), <span class="s">&quot;settings&quot;</span>, cfg, <span class="s">&quot;window&quot;</span>, window);
+</span><span class="ln">writelines(jsonencode(run, PrettyPrint=true), fullfile(cfg.resultFolder, <span class="s">&quot;run_info.json&quot;</span>))
+</span><span class="ln">fprintf(<span class="s">&quot;%s に保存しました。\n&quot;</span>, cfg.resultFolder)
+</span></code></pre></div>
+<h3>結果</h3>
+<p>例の <code>sensor.csv</code> に、ばらつき（標準偏差 0.05 V）と、飛び出た値を3つ足して試します。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">main の表示（途中の表は省いています）</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">飛び出た値：<span class="n">1000</span> 点のうち <span class="n">3</span> 点を直しました。
+</span><span class="ln">    time    measured    replaced 
+</span><span class="ln">     <span class="n">0.2</span>        <span class="n">4</span>       <span class="n">0.0082733</span>
+</span><span class="ln">    <span class="n">0.53</span>       -<span class="n">4</span>        -<span class="n">0.82683</span>
+</span><span class="ln">     <span class="n">0.8</span>        <span class="n">4</span>        <span class="n">0.036155</span>
+</span><span class="ln"> 
+</span><span class="ln">窓の幅は <span class="n">20</span> 点（<span class="n">0.02</span> 秒）にしました。
+</span><span class="ln">取り出したい波とのずれ（RMSE）：何もしない <span class="n">0.410</span>、平均だけ <span class="n">0.058</span>、飛び出しを直してから平均 <span class="n">0.040</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">表 comparison（窓は 20 点。5つの方法のくらべ。けた数はそろえています）</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button></div></div><pre><code id="code3"><span class="ln">method         keep     remove    noise    peak    spike    delay
+</span><span class="ln">               [%]      [%]       [%]      [%]     [%]      [ms]
+</span><span class="ln">mean           98.4      0.0      22.4     80.9     5.0     0.5
+</span><span class="ln">gaussian       99.3     47.1      26.9     91.1    10.1     0.0
+</span><span class="ln">quadratic     100.0     76.0      33.7     98.4    11.2     0.0
+</span><span class="ln">median         98.4      0.6      27.1     84.1     0.0     0.5
+</span><span class="ln">past           98.4      0.0      22.4     80.9     5.0     9.5
+</span></code></pre></div>
+<ul><li>窓の幅：5 Hz の波を 98% 以上残せるのは 22 点まで。その中で、50 Hz の1周期ぶん（20 点）なら 50 Hz がちょうど消えるので、20 点を選びました。</li><li><code>keep</code>・<code>remove</code> は、5 Hz と 50 Hz の波が何%残るか。<code>noise</code> は、ばらばらなノイズが何%残るか。<code>peak</code> は、幅 0.02 秒の細い山の高さが何%残るか。<code>spike</code> は、1点だけ飛び出た値が何%残るか。<code>delay</code> は遅れです。</li><li>移動平均は、消したい波の周波数がわかっているときに強い方法です。そのかわり、細い山は 81% まで低くなります。</li><li>2次の曲線（<code>&quot;quadratic&quot;</code>）は山の高さをよく残しますが、同じ窓では 50 Hz がほとんど消えません。山の高さを読みたいデータ向きです。</li><li>移動中央値は、飛び出た値がまったく残りません。過去だけの平均は、9.5 ミリ秒遅れます（測りながら使うときの方法です）。</li><li>移動平均の遅れ 0.5 ミリ秒は、窓が偶数（20 点）で、真ん中が点と点の間になるためです。気になるときは、奇数の窓にします。</li><li>飛び出た値は、なめらかにする<strong>前に</strong>直します。先に平均すると、まわりの 20 点に広がってしまいます。</li><li>記録のはじめと終わりの 10 点くらいは、平均に使える点が片側しかないので、波とずれます（図でも両端が少し曲がります）。両端の値は、結論に使わないほうが安全です。</li></ul>
+<h3>関数</h3>
+<div class="codebox"><div class="code-head"><div class="code-title">readSignal.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="matlab/readSignal.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/matlab/readSignal.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="k">function</span> [x, Fs, t] = readSignal(file, options)
+</span><span class="ln"><span class="c">%READSIGNAL 等しい間隔で測った信号の CSV を読み、抜けや欠けがないかを確かめる</span>
+</span><span class="ln"><span class="c">%   [x, Fs, t] = readSignal(file) は、time 列 [s] と volt 列を読み、信号 x、</span>
+</span><span class="ln"><span class="c">%   サンプリング周波数 Fs [Hz]、時刻 t [s] を返す（x と t は縦 1 列）。</span>
+</span><span class="ln"><span class="c">%   [x, Fs, t] = readSignal(file, TimeColumn=&quot;t&quot;, ValueColumn=&quot;acc&quot;) で列の名前を変えられる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   窓の幅は点の数で決めるので、点が同じ間隔で並んでいることを前提にする。</span>
+</span><span class="ln"><span class="c">%   次のときは、理由をつけて止める。</span>
+</span><span class="ln"><span class="c">%     列がない／欠けた値がある／時刻が増えていない／途中で記録が抜けている</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    file (<span class="n">1</span>,<span class="n">1</span>) string {mustBeFile}
+</span><span class="ln">    options.TimeColumn  (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;time&quot;</span>
+</span><span class="ln">    options.ValueColumn (<span class="n">1</span>,<span class="n">1</span>) string = <span class="s">&quot;volt&quot;</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">wanted = [options.TimeColumn options.ValueColumn];
+</span><span class="ln">opts = detectImportOptions(file, VariableNamingRule=<span class="s">&quot;preserve&quot;</span>);
+</span><span class="ln">missingColumns = setdiff(wanted, string(opts.VariableNames), <span class="s">&quot;stable&quot;</span>);
+</span><span class="ln"><span class="k">if</span> ~isempty(missingColumns)
+</span><span class="ln">    error(<span class="s">&quot;readSignal:missingColumn&quot;</span>, <span class="s">&quot;列がありません：%s&quot;</span>, join(missingColumns, <span class="s">&quot;、&quot;</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">opts = setvartype(opts, wanted, <span class="s">&quot;double&quot;</span>);      <span class="c">% 数にできない文字は NaN になる</span>
+</span><span class="ln">opts.SelectedVariableNames = wanted;
+</span><span class="ln">D = readtable(file, opts);
+</span><span class="ln">t = D.(options.TimeColumn);
+</span><span class="ln">x = D.(options.ValueColumn);
+</span><span class="ln"> 
+</span><span class="ln">bad = ~isfinite(t) | ~isfinite(x);
+</span><span class="ln"><span class="k">if</span> any(bad)
+</span><span class="ln">    error(<span class="s">&quot;readSignal:missingValue&quot;</span>, <span class="s">&quot;欠けた値が %d 個あります（最初は %d 番目）。先に埋めるか、区間を分けてください。&quot;</span>, ...
+</span><span class="ln">        nnz(bad), find(bad, <span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> numel(t) &lt; <span class="n">4</span>
+</span><span class="ln">    error(<span class="s">&quot;readSignal:tooFewPoints&quot;</span>, <span class="s">&quot;点が %d 個しかありません。&quot;</span>, numel(t))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">dt = diff(t);
+</span><span class="ln"><span class="k">if</span> any(dt &lt;= <span class="n">0</span>)
+</span><span class="ln">    error(<span class="s">&quot;readSignal:timeOrder&quot;</span>, <span class="s">&quot;%d 番目で時刻が増えていません。&quot;</span>, find(dt &lt;= <span class="n">0</span>, <span class="n">1</span>) + <span class="n">1</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">step = median(dt);
+</span><span class="ln">k = find(dt &gt; <span class="n">1.5</span>*step, <span class="n">1</span>);
+</span><span class="ln"><span class="k">if</span> ~isempty(k)
+</span><span class="ln">    error(<span class="s">&quot;readSignal:gap&quot;</span>, <span class="s">&quot;%g 秒の後の記録が抜けています（間隔 %g 秒。ふつうは %g 秒）。&quot;</span>, t(k), dt(k), step)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> max(abs(dt - step)) &gt; <span class="n">0.1</span>*step
+</span><span class="ln">    warning(<span class="s">&quot;readSignal:jitter&quot;</span>, <span class="s">&quot;測る間隔が 10%% より大きくばらついています。窓の幅の時間が、場所で変わります。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">Fs = (numel(t) - <span class="n">1</span>)/(t(<span class="k">end</span>) - t(<span class="n">1</span>));            <span class="c">% 全体の長さから求めると、時刻の丸めに強い</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">removeSpikes.m</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button><a class="btn" href="matlab/removeSpikes.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/matlab/removeSpikes.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code5"><span class="ln"><span class="k">function</span> [y, isSpike] = removeSpikes(x, window, options)
+</span><span class="ln"><span class="c">%REMOVESPIKES 飛び出た値だけを見つけて直す（ほかの点は変えない）</span>
+</span><span class="ln"><span class="c">%   [y, isSpike] = removeSpikes(x, window) は、window 点の移動中央値から、ふだんのばらつきの</span>
+</span><span class="ln"><span class="c">%   3 倍より離れた点を「飛び出た値」とし、両隣の正しい点を直線でつないだ値に置きかえる。</span>
+</span><span class="ln"><span class="c">%   isSpike は、直した点が true の印。何点直したかを、かならず記録に残すこと。</span>
+</span><span class="ln"><span class="c">%   ばらつきは、窓の中の中央絶対偏差 × 1.4826（正規分布なら標準偏差と同じ大きさ）で見積もる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">%   Threshold=4 のように、何倍で飛び出しとするかを変えられる。</span>
+</span><span class="ln"><span class="c">%   MinDeviation=0.3 のようにすると、これより小さい差は直さない。ばらつきのとても小さい、</span>
+</span><span class="ln"><span class="c">%   なめらかな信号では、波の山の頂上まで飛び出しと見なされることがあるため。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    window (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBeGreaterThanOrEqual(window, <span class="n">3</span>)}
+</span><span class="ln">    options.Threshold (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive} = <span class="n">3</span>
+</span><span class="ln">    options.MinDeviation (<span class="n">1</span>,<span class="n">1</span>) double {mustBeNonnegative} = <span class="n">0</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">center = movmedian(x, window);
+</span><span class="ln">spread = -<span class="n">1</span>/(sqrt(<span class="n">2</span>)*erfcinv(<span class="n">3</span>/<span class="n">2</span>))*movmad(x, window);    <span class="c">% かける数は、およそ 1.4826</span>
+</span><span class="ln">isSpike = abs(x - center) &gt; max(options.Threshold*spread, options.MinDeviation);
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> nnz(~isSpike) &lt; <span class="n">2</span>
+</span><span class="ln">    error(<span class="s">&quot;removeSpikes:tooFewPoints&quot;</span>, <span class="s">&quot;正しい点が足りません。しきい値を見直してください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">good = find(~isSpike);
+</span><span class="ln">bad  = find(isSpike);
+</span><span class="ln">y = x;
+</span><span class="ln">y(bad) = interp1(good, x(good), min(max(bad, good(<span class="n">1</span>)), good(<span class="k">end</span>)));   <span class="c">% 両端では、いちばん近い正しい点</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">chooseWindow.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="matlab/chooseWindow.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/matlab/chooseWindow.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="k">function</span> [window, T] = chooseWindow(Fs, keepHz, keepRatio, removeHz)
+</span><span class="ln"><span class="c">%CHOOSEWINDOW 移動平均の窓の幅を、残したい波と消したい波から決める</span>
+</span><span class="ln"><span class="c">%   window = chooseWindow(Fs, keepHz, keepRatio) は、keepHz までの波の振幅を keepRatio 倍以上</span>
+</span><span class="ln"><span class="c">%   残せる、いちばん広い窓（点の数）を返す。たとえば keepRatio=0.98 なら、弱まるのは 2% まで。</span>
+</span><span class="ln"><span class="c">%   window = chooseWindow(Fs, keepHz, keepRatio, removeHz) は、その範囲の中で、</span>
+</span><span class="ln"><span class="c">%   removeHz の波の周期の整数倍（四捨五入）になる、いちばん広い窓を選ぶ。</span>
+</span><span class="ln"><span class="c">%   [window, T] = chooseWindow(...) の T は、くらべた窓の表（点の数・秒・残る割合）。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    Fs (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    keepHz (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    keepRatio (<span class="n">1</span>,<span class="n">1</span>) double {mustBeGreaterThan(keepRatio, <span class="n">0.5</span>), mustBeLessThan(keepRatio, <span class="n">1</span>)} = <span class="n">0.98</span>
+</span><span class="ln">    removeHz double {mustBeScalarOrEmpty, mustBePositive} = []
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> keepHz &gt;= Fs/<span class="n">2</span>
+</span><span class="ln">    error(<span class="s">&quot;chooseWindow:tooFast&quot;</span>, <span class="s">&quot;%g Hz の波は、1 秒に %g 回の記録ではわかりません。&quot;</span>, keepHz, Fs)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">candidates = <span class="n">1</span>:ceil(Fs/keepHz);                          <span class="c">% 1 周期ぶんより広い窓は使わない</span>
+</span><span class="ln">gain = arrayfun(@(k) movingAverageGain(keepHz, k, Fs), candidates);
+</span><span class="ln">widest = find(gain &lt; keepRatio, <span class="n">1</span>) - <span class="n">1</span>;
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> isempty(removeHz)
+</span><span class="ln">    window = widest;
+</span><span class="ln">    T = table(window, window/Fs, gain(window), VariableNames=[<span class="s">&quot;window&quot;</span> <span class="s">&quot;seconds&quot;</span> <span class="s">&quot;keep&quot;</span>]);
+</span><span class="ln">    <span class="k">return</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">options = unique(round((<span class="n">1</span>:floor(widest*removeHz/Fs + <span class="n">0.5</span>))*Fs/removeHz));
+</span><span class="ln">options = options(options &lt;= widest &amp; options &gt;= <span class="n">1</span>);
+</span><span class="ln"><span class="k">if</span> isempty(options)
+</span><span class="ln">    error(<span class="s">&quot;chooseWindow:impossible&quot;</span>, ...
+</span><span class="ln">        <span class="s">&quot;%g Hz を %g%% 残せる窓は %d 点までで、%g Hz の 1 周期（%.3g 点）に足りません。ノッチなど、別の方法が要ります。&quot;</span>, ...
+</span><span class="ln">        keepHz, <span class="n">100</span>*keepRatio, widest, removeHz, Fs/removeHz)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">remain = arrayfun(@(k) movingAverageGain(removeHz, k, Fs), options);
+</span><span class="ln">T = table(options&#x27;, options&#x27;/Fs, gain(options)&#x27;, remain&#x27;, VariableNames=[<span class="s">&quot;window&quot;</span> <span class="s">&quot;seconds&quot;</span> <span class="s">&quot;keep&quot;</span> <span class="s">&quot;remove&quot;</span>]);
+</span><span class="ln">window = options(<span class="k">end</span>);
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">movingAverageGain.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="matlab/movingAverageGain.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/matlab/movingAverageGain.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="k">function</span> g = movingAverageGain(f, window, Fs)
+</span><span class="ln"><span class="c">%MOVINGAVERAGEGAIN window 点の移動平均で、周波数 f の波の振幅が何倍になるか</span>
+</span><span class="ln"><span class="c">%   g = movingAverageGain(f, window, Fs) は、f と同じ大きさの 0〜1 の数を返す。</span>
+</span><span class="ln"><span class="c">%   1 ならそのまま残り、0 なら消える。窓がちょうど波の 1 周期の整数倍のとき、0 になる。</span>
+</span><span class="ln"><span class="c">%   （測定の両端では、窓に入る点が減るので、この式のとおりにはならない）</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    f double {mustBeNonnegative}
+</span><span class="ln">    window (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive}
+</span><span class="ln">    Fs (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">a = pi*f/Fs;
+</span><span class="ln">g = abs(sin(window*a)./(window*sin(a)));
+</span><span class="ln">g(sin(a) == <span class="n">0</span>) = <span class="n">1</span>;                      <span class="c">% 0 Hz（ずっと同じ値）は、そのまま残る</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">smoothSignal.m</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button><a class="btn" href="matlab/smoothSignal.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/matlab/smoothSignal.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code8"><span class="ln"><span class="k">function</span> y = smoothSignal(x, method, window)
+</span><span class="ln"><span class="c">%SMOOTHSIGNAL 信号をなめらかにする 5 つの方法を、同じ書き方で使う</span>
+</span><span class="ln"><span class="c">%   y = smoothSignal(x, method, window) の method は次のどれか。window は点の数。</span>
+</span><span class="ln"><span class="c">%     &quot;mean&quot;       移動平均（窓の中の平均）</span>
+</span><span class="ln"><span class="c">%     &quot;gaussian&quot;   近い点ほど重くする平均</span>
+</span><span class="ln"><span class="c">%     &quot;quadratic&quot;  窓の中の点に 2 次の曲線を当てはめる（Savitzky-Golay）。山の高さが残りやすい</span>
+</span><span class="ln"><span class="c">%     &quot;median&quot;     移動中央値。飛び出た値に強い</span>
+</span><span class="ln"><span class="c">%     &quot;past&quot;       今と過去の点だけの平均。測りながら使えるが、遅れる</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    x (:,<span class="n">1</span>) double {mustBeFinite}
+</span><span class="ln">    method (<span class="n">1</span>,<span class="n">1</span>) string {mustBeMember(method, [<span class="s">&quot;mean&quot;</span> <span class="s">&quot;gaussian&quot;</span> <span class="s">&quot;quadratic&quot;</span> <span class="s">&quot;median&quot;</span> <span class="s">&quot;past&quot;</span>])}
+</span><span class="ln">    window (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">if</span> window &gt; numel(x)
+</span><span class="ln">    error(<span class="s">&quot;smoothSignal:windowTooLong&quot;</span>, <span class="s">&quot;窓の幅 %d 点が、データの %d 点より長くなっています。&quot;</span>, window, numel(x))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">if</span> method == <span class="s">&quot;quadratic&quot;</span> &amp;&amp; window &lt; <span class="n">4</span>
+</span><span class="ln">    error(<span class="s">&quot;smoothSignal:windowTooShort&quot;</span>, <span class="s">&quot;2 次の曲線を当てはめるには、窓を 4 点以上にしてください。&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">switch</span> method
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;mean&quot;</span>
+</span><span class="ln">        y = movmean(x, window);
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;gaussian&quot;</span>
+</span><span class="ln">        y = smoothdata(x, <span class="s">&quot;gaussian&quot;</span>, window);
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;quadratic&quot;</span>
+</span><span class="ln">        y = smoothdata(x, <span class="s">&quot;sgolay&quot;</span>, window);
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;median&quot;</span>
+</span><span class="ln">        y = movmedian(x, window);
+</span><span class="ln">    <span class="k">case</span> <span class="s">&quot;past&quot;</span>
+</span><span class="ln">        y = movmean(x, [window-<span class="n">1</span> <span class="n">0</span>]);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<div class="codebox"><div class="code-head"><div class="code-title">compareSmoothers.m</div><div class="code-btns"><button class="btn copy" data-target="code9" type="button">コピー</button><a class="btn" href="matlab/compareSmoothers.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/matlab/compareSmoothers.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code9"><span class="ln"><span class="k">function</span> T = compareSmoothers(methods, window, Fs, keepHz, removeHz, peakSeconds)
+</span><span class="ln"><span class="c">%COMPARESMOOTHERS なめらかにする方法を、答えのわかる信号を通して、同じ条件でくらべる</span>
+</span><span class="ln"><span class="c">%   T = compareSmoothers(methods, window, Fs, keepHz, removeHz, peakSeconds) は、方法ごとに</span>
+</span><span class="ln"><span class="c">%   1 行の表 T を返す。_pct は「通した後 ÷ 通す前」[%]。</span>
+</span><span class="ln"><span class="c">%     keep_pct    残したい波（keepHz）の振幅。100 に近いほどよい</span>
+</span><span class="ln"><span class="c">%     remove_pct  消したい波（removeHz）の振幅。0 に近いほどよい</span>
+</span><span class="ln"><span class="c">%     noise_pct   点ごとにばらばらなノイズの標準偏差。小さいほどよい</span>
+</span><span class="ln"><span class="c">%     peak_pct    幅 peakSeconds 秒（半分の高さの所の幅）の、1 つだけの山の高さ</span>
+</span><span class="ln"><span class="c">%     spike_pct   1 点だけ飛び出た値の高さ</span>
+</span><span class="ln"><span class="c">%     delay_ms    keepHz の波の遅れ [ミリ秒]</span>
+</span><span class="ln"><span class="c">%   残したい波と消したい波は、足して一緒に通す。移動中央値の数は、波の混ざり方で変わる。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」（説明用の例）</span>
+</span><span class="ln"><span class="k">arguments</span>
+</span><span class="ln">    methods (<span class="n">1</span>,:) string {mustBeNonempty}
+</span><span class="ln">    window (<span class="n">1</span>,<span class="n">1</span>) double {mustBeInteger, mustBePositive}
+</span><span class="ln">    Fs (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    keepHz (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    removeHz (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln">    peakSeconds (<span class="n">1</span>,<span class="n">1</span>) double {mustBePositive}
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln">n = ceil(max(<span class="n">200</span>*window, <span class="n">20</span>*Fs/keepHz));
+</span><span class="ln">t = (<span class="n">0</span>:n-<span class="n">1</span>)&#x27;/Fs;
+</span><span class="ln">use = window + <span class="n">1</span>:n - window;                             <span class="c">% 両端の、窓が欠ける所は使わない</span>
+</span><span class="ln">X = [sin(<span class="n">2</span>*pi*keepHz*t) cos(<span class="n">2</span>*pi*keepHz*t) sin(<span class="n">2</span>*pi*removeHz*t) cos(<span class="n">2</span>*pi*removeHz*t)];
+</span><span class="ln">wave  = X(:, <span class="n">1</span>) + X(:, <span class="n">3</span>);                               <span class="c">% どちらも振幅 1</span>
+</span><span class="ln">noise = randn(RandStream(<span class="s">&quot;mt19937ar&quot;</span>, Seed=<span class="n">1</span>), n, <span class="n">1</span>);    <span class="c">% 毎回同じ乱数。ほかの乱数には影響しない</span>
+</span><span class="ln">middle = round(n/<span class="n">2</span>);
+</span><span class="ln">bump  = exp(-<span class="n">4</span>*log(<span class="n">2</span>)*((t - t(middle))/peakSeconds).^<span class="n">2</span>);
+</span><span class="ln">spike = zeros(n, <span class="n">1</span>);
+</span><span class="ln">spike(middle) = <span class="n">1</span>;
+</span><span class="ln"> 
+</span><span class="ln">R = nan(numel(methods), <span class="n">6</span>);
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:numel(methods)
+</span><span class="ln">    pass = @(x) smoothSignal(x, methods(k), window);
+</span><span class="ln">    y = pass(wave);
+</span><span class="ln">    c = X(use, :)\y(use);                                <span class="c">% 2 つの波の大きさを、最小二乗で読む</span>
+</span><span class="ln">    z = pass(noise);
+</span><span class="ln">    R(k, :) = [<span class="n">100</span>*hypot(c(<span class="n">1</span>), c(<span class="n">2</span>)), <span class="n">100</span>*hypot(c(<span class="n">3</span>), c(<span class="n">4</span>)), <span class="n">100</span>*std(z(use))/std(noise(use)), ...
+</span><span class="ln">        <span class="n">100</span>*max(pass(bump)), <span class="n">100</span>*max(abs(pass(spike))), <span class="n">1000</span>*atan2(-c(<span class="n">2</span>), c(<span class="n">1</span>))/(<span class="n">2</span>*pi*keepHz)];
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">T = [table(methods&#x27;, VariableNames=<span class="s">&quot;method&quot;</span>), array2table(R, ...
+</span><span class="ln">    VariableNames=[<span class="s">&quot;keep_pct&quot;</span> <span class="s">&quot;remove_pct&quot;</span> <span class="s">&quot;noise_pct&quot;</span> <span class="s">&quot;peak_pct&quot;</span> <span class="s">&quot;spike_pct&quot;</span> <span class="s">&quot;delay_ms&quot;</span>])];
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<p>飛び出た値を探すところは、MATLAB の <a href="https://www.mathworks.com/help/matlab/ref/isoutlier.html" target="_blank" rel="noopener">isoutlier</a> の <code>&quot;movmedian&quot;</code> と同じ決め方です（自動テストで同じ答えになることを確かめています）。どの点を直したかを残し、小さい差を直さない設定を足すために、自分で書きました。<code>smoothSignal</code> の <code>&quot;gaussian&quot;</code> と <code>&quot;quadratic&quot;</code> は、<code>smoothdata</code>（R2017a 以降）を使っています。</p>
+<h3>自動テスト</h3>
+<p>答えがわかっている小さな例、動画と同じ数、波の式と、長すぎる窓などのまちがった入力で、関数を確かめます。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">tests/testSmoothing.m</div><div class="code-btns"><button class="btn copy" data-target="code10" type="button">コピー</button><a class="btn" href="matlab/tests/testSmoothing.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/matlab/tests/testSmoothing.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code10"><span class="ln"><span class="k">function</span> tests = testSmoothing
+</span><span class="ln"><span class="c">%TESTSMOOTHING 関数が正しく動くかを確かめる自動テスト</span>
+</span><span class="ln"><span class="c">%   このフォルダーの 1 つ上（main.m のある所）で runtests(&quot;tests&quot;) と打つ。</span>
+</span><span class="ln"><span class="c">%   関数を書きかえたら、もう一度動かして、全部「成功」になるか見る。</span>
+</span><span class="ln"><span class="c">%</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」（説明用の例）</span>
+</span><span class="ln">tests = functiontests(localfunctions);
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> setupOnce(testCase)
+</span><span class="ln">root = fileparts(fileparts(mfilename(<span class="s">&quot;fullpath&quot;</span>)));
+</span><span class="ln">testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+</span><span class="ln">testCase.TestData.root = root;
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 動画の数 ----</span>
+</span><span class="ln"><span class="k">function</span> testSmallExample(testCase)
+</span><span class="ln">x = [<span class="n">1</span> <span class="n">2</span> <span class="n">10</span> <span class="n">3</span> <span class="n">4</span>];
+</span><span class="ln">verifyEqual(testCase, smoothSignal(x, <span class="s">&quot;mean&quot;</span>, <span class="n">3</span>), [<span class="n">1.5</span>; <span class="n">13</span>/<span class="n">3</span>; <span class="n">5</span>; <span class="n">17</span>/<span class="n">3</span>; <span class="n">3.5</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln">verifyEqual(testCase, smoothSignal(x, <span class="s">&quot;median&quot;</span>, <span class="n">3</span>), [<span class="n">1.5</span>; <span class="n">2</span>; <span class="n">3</span>; <span class="n">4</span>; <span class="n">3.5</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testVideoAmplitudes(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">999</span>)&#x27;/<span class="n">1000</span>;
+</span><span class="ln">x = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t) + <span class="n">0.5</span>*sin(<span class="n">2</span>*pi*<span class="n">50</span>*t);
+</span><span class="ln">expected = [<span class="n">5</span> <span class="n">0.999</span> <span class="n">0.452</span>; <span class="n">20</span> <span class="n">0.984</span> <span class="n">0.005</span>; <span class="n">100</span> <span class="n">0.664</span> <span class="n">0.009</span>];     <span class="c">% 窓の幅、5 Hz、50 Hz の振幅</span>
+</span><span class="ln"><span class="k">for</span> k = <span class="n">1</span>:<span class="n">3</span>
+</span><span class="ln">    P = <span class="n">2</span>*abs(fft(smoothSignal(x, <span class="s">&quot;mean&quot;</span>, expected(k, <span class="n">1</span>))))/<span class="n">1000</span>;
+</span><span class="ln">    verifyEqual(testCase, P([<span class="n">6</span> <span class="n">51</span>])&#x27;, expected(k, <span class="n">2</span>:<span class="n">3</span>), AbsTol=<span class="n">1e-3</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 窓の幅の決め方 ----</span>
+</span><span class="ln"><span class="k">function</span> testGainFormula(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">1999</span>)&#x27;/<span class="n">1000</span>;
+</span><span class="ln"><span class="k">for</span> f0 = [<span class="n">5</span> <span class="n">33</span> <span class="n">50</span>]                                    <span class="c">% 式と、本当に波を通した結果が合うか</span>
+</span><span class="ln">    y = smoothSignal(sin(<span class="n">2</span>*pi*f0*t), <span class="s">&quot;mean&quot;</span>, <span class="n">21</span>);
+</span><span class="ln">    measured = <span class="n">2</span>*abs(mean(y(<span class="n">501</span>:<span class="n">1500</span>).*exp(-<span class="n">2</span>i*pi*f0*t(<span class="n">501</span>:<span class="n">1500</span>))));
+</span><span class="ln">    verifyEqual(testCase, movingAverageGain(f0, <span class="n">21</span>, <span class="n">1000</span>), measured, AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">verifyEqual(testCase, movingAverageGain([<span class="n">0</span> <span class="n">50</span>], <span class="n">20</span>, <span class="n">1000</span>), [<span class="n">1</span> <span class="n">0</span>], AbsTol=<span class="n">1e-12</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testChooseWindow(testCase)
+</span><span class="ln">verifyEqual(testCase, chooseWindow(<span class="n">1000</span>, <span class="n">5</span>, <span class="n">0.98</span>), <span class="n">22</span>)
+</span><span class="ln">verifyEqual(testCase, chooseWindow(<span class="n">1000</span>, <span class="n">5</span>, <span class="n">0.98</span>, <span class="n">50</span>), <span class="n">20</span>)         <span class="c">% 動画と同じ幅になる</span>
+</span><span class="ln">verifyEqual(testCase, chooseWindow(<span class="n">1000</span>, <span class="n">5</span>, <span class="n">0.90</span>, <span class="n">50</span>), <span class="n">40</span>)         <span class="c">% 弱まってよいなら 2 周期ぶん</span>
+</span><span class="ln">verifyError(testCase, @() chooseWindow(<span class="n">1000</span>, <span class="n">5</span>, <span class="n">0.98</span>, <span class="n">20</span>), <span class="s">&quot;chooseWindow:impossible&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 方法のくらべ方 ----</span>
+</span><span class="ln"><span class="k">function</span> testCompareSmoothers(testCase)
+</span><span class="ln">T = compareSmoothers([<span class="s">&quot;mean&quot;</span> <span class="s">&quot;median&quot;</span> <span class="s">&quot;past&quot;</span>], <span class="n">21</span>, <span class="n">1000</span>, <span class="n">5</span>, <span class="n">50</span>, <span class="n">0.02</span>);
+</span><span class="ln">verifyEqual(testCase, T.keep_pct([<span class="n">1</span> <span class="n">3</span>]), <span class="n">100</span>*movingAverageGain(<span class="n">5</span>, <span class="n">21</span>, <span class="n">1000</span>)*[<span class="n">1</span>; <span class="n">1</span>], AbsTol=<span class="n">1e-6</span>)
+</span><span class="ln">verifyEqual(testCase, T.noise_pct(<span class="n">1</span>), <span class="n">100</span>/sqrt(<span class="n">21</span>), RelTol=<span class="n">0.05</span>)   <span class="c">% ノイズは 1/√(点の数) になる</span>
+</span><span class="ln">verifyEqual(testCase, T.spike_pct, [<span class="n">100</span>/<span class="n">21</span>; <span class="n">0</span>; <span class="n">100</span>/<span class="n">21</span>], AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln">verifyEqual(testCase, T.delay_ms([<span class="n">1</span> <span class="n">3</span>]), [<span class="n">0</span>; <span class="n">10</span>], AbsTol=<span class="n">1e-6</span>)     <span class="c">% 過去だけ：(21 - 1)/2 点の遅れ</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testQuadraticKeepsParabola(testCase)
+</span><span class="ln">x = (-<span class="n">20</span>:<span class="n">20</span>)&#x27;.^<span class="n">2</span>;
+</span><span class="ln">verifyEqual(testCase, smoothSignal(x, <span class="s">&quot;quadratic&quot;</span>, <span class="n">11</span>), x, AbsTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- 飛び出た値 ----</span>
+</span><span class="ln"><span class="k">function</span> testRemoveVideoSpikes(testCase)
+</span><span class="ln">t = (<span class="n">0</span>:<span class="n">999</span>)&#x27;/<span class="n">1000</span>;
+</span><span class="ln">s = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t);
+</span><span class="ln">x = s;
+</span><span class="ln">x([<span class="n">201</span> <span class="n">531</span> <span class="n">801</span>]) = [<span class="n">4</span> -<span class="n">4</span> <span class="n">4</span>];
+</span><span class="ln">[y, isSpike] = removeSpikes(x, <span class="n">5</span>, MinDeviation=<span class="n">0.5</span>);
+</span><span class="ln">verifyEqual(testCase, find(isSpike), [<span class="n">201</span>; <span class="n">531</span>; <span class="n">801</span>])
+</span><span class="ln">verifyLessThan(testCase, max(abs(y - s)), <span class="n">1e-3</span>)                    <span class="c">% 移動中央値だけなら 0.031 ずれる</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testSameAsIsoutlier(testCase)
+</span><span class="ln">rng(<span class="n">2</span>, <span class="s">&quot;twister&quot;</span>)
+</span><span class="ln">x = cumsum(randn(<span class="n">400</span>, <span class="n">1</span>)) + <span class="n">20</span>*(rand(<span class="n">400</span>, <span class="n">1</span>) &gt; <span class="n">0.97</span>);
+</span><span class="ln">[~, isSpike] = removeSpikes(x, <span class="n">11</span>);
+</span><span class="ln">verifyEqual(testCase, isSpike, isoutlier(x, <span class="s">&quot;movmedian&quot;</span>, <span class="n">11</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testFlatAndEdges(testCase)
+</span><span class="ln">verifyEqual(testCase, removeSpikes(ones(<span class="n">20</span>, <span class="n">1</span>), <span class="n">5</span>), ones(<span class="n">20</span>, <span class="n">1</span>))   <span class="c">% ずっと同じ値なら、何も直さない</span>
+</span><span class="ln">verifyEqual(testCase, removeSpikes([<span class="n">9</span>; ones(<span class="n">19</span>, <span class="n">1</span>)], <span class="n">5</span>), ones(<span class="n">20</span>, <span class="n">1</span>))
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="c">% ---- まちがった入力 ----</span>
+</span><span class="ln"><span class="k">function</span> testWindowTooLong(testCase)
+</span><span class="ln">verifyError(testCase, @() smoothSignal(<span class="n">1</span>:<span class="n">10</span>, <span class="s">&quot;mean&quot;</span>, <span class="n">11</span>), <span class="s">&quot;smoothSignal:windowTooLong&quot;</span>)
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"> 
+</span><span class="ln"><span class="k">function</span> testReadSensorFile(testCase)
+</span><span class="ln">[x, Fs] = readSignal(fullfile(testCase.TestData.root, <span class="s">&quot;sensor.csv&quot;</span>));
+</span><span class="ln">verifyNumElements(testCase, x, <span class="n">1000</span>)
+</span><span class="ln">verifyEqual(testCase, Fs, <span class="n">1000</span>, RelTol=<span class="n">1e-9</span>)
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre></div>
+<h3>動画と同じ短いスクリプト</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=576" target="_blank" rel="noopener">▶ 動画の 9:36〜「測ったデータで使うとき」</a></p>
+<p>読み込みの行（黄色）を、自分のファイルの名前・列の名前に替えて使います（ここでは例の <code>sensor.csv</code>）。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_sensor.m</div><div class="code-btns"><button class="btn copy" data-target="code11" type="button">コピー</button><a class="btn" href="matlab/smooth_sensor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/matlab/smooth_sensor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code11"><span class="ln"><span class="c">% 測ったデータ（sensor.csv）を移動平均でなめらかにする（説明用の例）</span>
+</span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
+</span><span class="ln"><span class="c">% 測ったデータを読み込む（ファイル名と列の名前は例）</span>
+</span><span class="ln hl">T = readtable(<span class="s">&#x27;sensor.csv&#x27;</span>);
+</span><span class="ln hl">t = T.time;
+</span><span class="ln hl">x = T.volt;
+</span><span class="ln"><span class="c">% 窓の幅（点の数）。1秒に1000回測ったデータで、0.02秒分を平均する</span>
+</span><span class="ln hl">k = <span class="n">20</span>;
+</span><span class="ln"><span class="c">% 元のデータ x は残し、なめらかにした結果は別の名前 y に入れる</span>
+</span><span class="ln">y = movmean(x, k);
+</span><span class="ln">figure
+</span><span class="ln">plot(t, x)
+</span><span class="ln">hold on
+</span><span class="ln">plot(t, y, <span class="s">&#x27;LineWidth&#x27;</span>, <span class="n">2</span>)
+</span><span class="ln">hold off
+</span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
+</span><span class="ln">legend(<span class="s">&#x27;元の信号&#x27;</span>, <span class="s">&#x27;移動平均&#x27;</span>)
+</span></code></pre></div>
+<p>信号を自分で作る <code>smooth_check.m</code>・<code>smooth_fft.m</code>・<code>smooth_spike.m</code>・<code>smooth_filter.m</code> は、「無料で試したい人」の方にあり、MATLAB でもそのまま動きます。</p>
+</section>
+<section class="panel p-octave" id="p-octave" data-panel="octave"><p class="panel-name">無料で試したい人</p><p><a class="btn big dl" href="11_octave.zip" download>Octave 用をダウンロード（zip）</a></p>
+<p>無料のソフト <a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a> で動く、動画と同じ短いスクリプトです。GNU Octave 11.3 で動かして確かめました。</p>
+<h3>使い方</h3>
+<p>zip を展開し、<code>zundamon_11_octave</code> を現在のフォルダーにして、<code>smooth_check</code> と打つと動きます。元の信号と、移動平均でなめらかにした線のグラフが出ます。</p>
+<table class="files"><thead><tr><th>ファイル</th><th>中身</th></tr></thead><tbody><tr><td><a href="octave/smooth_check.m" download><code>smooth_check.m</code></a></td><td>動画の最後の形。<strong>まずこれを実行</strong>します。信号を移動平均でなめらかにして、元の信号と重ねて描きます。</td></tr><tr><td><a href="octave/smooth_fft.m" download><code>smooth_fft.m</code></a></td><td>移動平均の効き目を、FFT の振幅（5 Hz と 50 Hz）で確かめます</td></tr><tr><td><a href="octave/smooth_spike.m" download><code>smooth_spike.m</code></a></td><td>飛び出た値を入れた波を、移動平均と移動中央値で比べます</td></tr><tr><td><a href="octave/smooth_filter.m" download><code>smooth_filter.m</code></a></td><td>今と過去の点だけで平均する <code>filter</code> と、<code>movmean</code> を比べます</td></tr><tr><td><a href="octave/smooth_sensor_octave.m" download><code>smooth_sensor_octave.m</code></a></td><td>測ったデータ（<code>sensor.csv</code>）を読み込んで、移動平均でなめらかにする版</td></tr><tr><td><a href="octave/sensor.csv" download><code>sensor.csv</code></a></td><td><code>smooth_sensor_octave.m</code> で読む例のデータ（time：時刻 [s]、volt：電圧。10本目と同じ信号を小数3けたにしたもの、1000 行）</td></tr></tbody></table>
 <p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=648" target="_blank" rel="noopener">▶ 動画の 10:48〜「スクリプトにまとめる」</a></p>
-<p>現在のフォルダーに <code>smooth_check.m</code> の名前で保存して、コマンドウィンドウで <code>smooth_check</code> と打つと動きます。元の信号と、移動平均でなめらかにした線のグラフが出ます。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">smooth_check.m</div><div class="code-btns"><button class="btn copy" data-target="code1" type="button">コピー</button><a class="btn" href="smooth_check.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_check.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code1"><span class="ln"><span class="c">% 信号を移動平均（movmean）でなめらかにして、元の信号と重ねて描く（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_check.m</div><div class="code-btns"><button class="btn copy" data-target="code12" type="button">コピー</button><a class="btn" href="octave/smooth_check.m" download>ダウンロード</a></div></div><pre><code id="code12"><span class="ln"><span class="c">% 信号を移動平均（movmean）でなめらかにして、元の信号と重ねて描く（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
 </span><span class="ln"><span class="c">% 信号を用意する（説明用の例）</span>
 </span><span class="ln">Fs = <span class="n">1000</span>;      <span class="c">% サンプリング周波数 [Hz]</span>
@@ -45,21 +531,8 @@
 </span><span class="ln">legend(<span class="s">&#x27;元の信号&#x27;</span>, <span class="s">&#x27;移動平均&#x27;</span>)
 </span></code></pre></div>
 <p>信号は、10本目と同じ 5 Hz・振幅 1 の波と 50 Hz・振幅 0.5 の波を足したもの（1秒に 1000 回・1000 点）です。1秒に1000回測ると、50 Hz の波の1回分は20点なので、窓の幅を 20 点にすると、20点そろう所では 50 Hz の山と谷が打ち消し合い、5 Hz のゆっくりした波が残ります。黄色の行（<code>k</code>）を変えるだけで、幅を試せます。</p>
-<h2 id="s3">動画の各章と同じにするには</h2>
-<h3>移動平均ってなに？</h3>
-<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=127" target="_blank" rel="noopener">▶ 動画の 2:07〜「移動平均ってなに？」</a></p>
-<p>5つの数で、幅 3 の移動平均と移動中央値を計算した例です。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code2" type="button">コピー</button></div></div><pre><code id="code2"><span class="ln">movmean([<span class="n">1</span> <span class="n">2</span> <span class="n">10</span> <span class="n">3</span> <span class="n">4</span>], <span class="n">3</span>)      <span class="c">% → 1.5  4.3333  5  5.6667  3.5</span>
-</span><span class="ln">movmedian([<span class="n">1</span> <span class="n">2</span> <span class="n">10</span> <span class="n">3</span> <span class="n">4</span>], <span class="n">3</span>)    <span class="c">% → 1.5  2  3  4  3.5</span>
-</span></code></pre></div>
-<p>1番目は、窓に入る 1 と 2 だけで平均します（端では、窓に入る点だけで計算します）。移動中央値は、窓の中を小さい順に並べた真ん中の値なので、飛び出た 10 に引っぱられません。</p>
-<h3>信号に使う・幅を変える</h3>
-<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=194" target="_blank" rel="noopener">▶ 動画の 3:14〜「信号に使ってみる」</a></p>
-<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=275" target="_blank" rel="noopener">▶ 動画の 4:35〜「幅を変えると」</a></p>
-<p><code>smooth_check.m</code> の9行目を <code>k = 5;</code>・<code>k = 20;</code>・<code>k = 100;</code> にして比べます。5点では 50 Hz の揺れが残り、100点では 5 Hz の波まで小さくなります。</p>
-<h3>fft で確かめる</h3>
 <p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=323" target="_blank" rel="noopener">▶ 動画の 5:23〜「fftで確かめる」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">smooth_fft.m</div><div class="code-btns"><button class="btn copy" data-target="code3" type="button">コピー</button><a class="btn" href="smooth_fft.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_fft.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code3"><span class="ln"><span class="c">% 移動平均の効き目を、FFT の振幅（5 Hz と 50 Hz）で確かめる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_fft.m</div><div class="code-btns"><button class="btn copy" data-target="code13" type="button">コピー</button><a class="btn" href="octave/smooth_fft.m" download>ダウンロード</a></div></div><pre><code id="code13"><span class="ln"><span class="c">% 移動平均の効き目を、FFT の振幅（5 Hz と 50 Hz）で確かめる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
 </span><span class="ln">Fs = <span class="n">1000</span>;
 </span><span class="ln">N = <span class="n">1000</span>;
@@ -74,12 +547,8 @@
 </span><span class="ln"><span class="c">% P(6) が 5 Hz、P(51) が 50 Hz の振幅</span>
 </span><span class="ln">[P(<span class="n">6</span>), P(<span class="n">51</span>)]
 </span></code></pre></div>
-<p>FFT の大きさを N で割り、片側を取り出して、0 Hz と 500 Hz 以外を2倍します（N が偶数のとき）。目盛りは <code>Fs/N</code> = 1 Hz 刻みで、<code>P(6)</code> が 5 Hz、<code>P(51)</code> が 50 Hz です。8行目の幅を変えると、次のようになりました。</p>
-<ul><li>平滑化の前（8行目を <code>y = x;</code> にする）：5 Hz が 1.000、50 Hz が 0.500</li><li>幅 5：5 Hz が 0.999、50 Hz が 0.452</li><li>幅 20：5 Hz が 0.984、50 Hz が 0.005</li><li>幅 100：5 Hz が 0.664、50 Hz が 0.009</li></ul>
-<p>幅 20 で 50 Hz が少し残るのは、両端で窓が短くなるためです。</p>
-<h3>飛び出た値には移動中央値</h3>
 <p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=372" target="_blank" rel="noopener">▶ 動画の 6:12〜「飛び出た値には移動中央値」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">smooth_spike.m</div><div class="code-btns"><button class="btn copy" data-target="code4" type="button">コピー</button><a class="btn" href="smooth_spike.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_spike.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code4"><span class="ln"><span class="c">% 飛び出た値を入れた波を、移動平均と移動中央値（movmedian）で比べる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_spike.m</div><div class="code-btns"><button class="btn copy" data-target="code14" type="button">コピー</button><a class="btn" href="octave/smooth_spike.m" download>ダウンロード</a></div></div><pre><code id="code14"><span class="ln"><span class="c">% 飛び出た値を入れた波を、移動平均と移動中央値（movmedian）で比べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
 </span><span class="ln">Fs = <span class="n">1000</span>;
 </span><span class="ln">N = <span class="n">1000</span>;
@@ -96,14 +565,8 @@
 </span><span class="ln">hold off
 </span><span class="ln">legend(<span class="s">&#x27;飛び出た値を入れた信号&#x27;</span>, <span class="s">&#x27;移動平均&#x27;</span>, <span class="s">&#x27;移動中央値&#x27;</span>)
 </span></code></pre></div>
-<p>5 Hz の波の3つの点を、4 やマイナス4 に置き換えた例です。移動平均では、飛び出た点の前後にも影響が広がります。元の波との差は、最大で移動平均が約 0.20、移動中央値が約 0.03 でした。5点そろった窓で飛び出しが2点までなら、中央値はふつうの値の範囲に収まります。短い本物の山も低くなることがあるので、測りたい現象に合わせて選んでください。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">smooth_spike の後に、差を確かめる</div><div class="code-btns"><button class="btn copy" data-target="code5" type="button">コピー</button></div></div><pre><code id="code5"><span class="ln">s0 = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t);       <span class="c">% 飛び出しのない波</span>
-</span><span class="ln">max(abs(a - s0))          <span class="c">% → 0.196</span>
-</span><span class="ln">max(abs(m - s0))          <span class="c">% → 0.0314</span>
-</span></code></pre></div>
-<h3>filter で過去だけを使う</h3>
 <p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=483" target="_blank" rel="noopener">▶ 動画の 8:03〜「filterで過去だけを使う」</a></p>
-<div class="codebox"><div class="code-head"><div class="code-title">smooth_filter.m</div><div class="code-btns"><button class="btn copy" data-target="code6" type="button">コピー</button><a class="btn" href="smooth_filter.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_filter.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code6"><span class="ln"><span class="c">% 今と過去の点だけで平均する filter と、movmean を比べる（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_filter.m</div><div class="code-btns"><button class="btn copy" data-target="code15" type="button">コピー</button><a class="btn" href="octave/smooth_filter.m" download>ダウンロード</a></div></div><pre><code id="code15"><span class="ln"><span class="c">% 今と過去の点だけで平均する filter と、movmean を比べる（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
 </span><span class="ln">Fs = <span class="n">1000</span>;
 </span><span class="ln">N = <span class="n">1000</span>;
@@ -116,16 +579,13 @@
 </span><span class="ln">plot(t, x, t, movmean(x, <span class="n">20</span>), t, y2)
 </span><span class="ln">legend(<span class="s">&#x27;元の信号&#x27;</span>, <span class="s">&#x27;移動平均&#x27;</span>, <span class="s">&#x27;filter&#x27;</span>)
 </span></code></pre></div>
-<p><code>filter(b, a, x)</code> の <code>a</code> を 1 にすると、前に出した答えを使わず、今の点と、その前の19点の平均になります。入力に対して約 9.5 点（この例で約 0.01 秒）遅れます（幅 20 の <code>movmean</code> と比べると 9 点）。最初の19点は、測り始める前を 0 として20で割ります（<code>y2(1:3)</code> は 0、0.0093、0.0271）。測り終わったデータなら、<code>movmean</code> のように前と後ろを使う方法が使えます。</p>
-<h3>測ったデータで使うとき</h3>
 <p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=576" target="_blank" rel="noopener">▶ 動画の 9:36〜「測ったデータで使うとき」</a></p>
-<p>読み込みの行（黄色）を、自分のファイルの名前・列の名前に替えて使います（ここでは例の <code>sensor.csv</code>）。</p>
-<div class="codebox"><div class="code-head"><div class="code-title">smooth_sensor.m</div><div class="code-btns"><button class="btn copy" data-target="code7" type="button">コピー</button><a class="btn" href="smooth_sensor.m" download>ダウンロード</a><a class="btn mo" href="https://matlab.mathworks.com/open/github/v1?repo=zundamon-matlab-lab/zundamon-matlab-lab.github.io&amp;file=11/smooth_sensor.m" target="_blank" rel="noopener">MATLAB Online で開く</a></div></div><pre><code id="code7"><span class="ln"><span class="c">% 測ったデータ（sensor.csv）を移動平均でなめらかにする（説明用の例）</span>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_sensor_octave.m</div><div class="code-btns"><button class="btn copy" data-target="code16" type="button">コピー</button><a class="btn" href="octave/smooth_sensor_octave.m" download>ダウンロード</a></div></div><pre><code id="code16"><span class="ln"><span class="c">% 測ったデータ（sensor.csv）を移動平均でなめらかにする：GNU Octave 用（説明用の例）</span>
 </span><span class="ln"><span class="c">% ずんだもんmatlab研究室 11本目「測定データのノイズを減らす」</span>
-</span><span class="ln"><span class="c">% 測ったデータを読み込む（ファイル名と列の名前は例）</span>
-</span><span class="ln hl">T = readtable(<span class="s">&#x27;sensor.csv&#x27;</span>);
-</span><span class="ln hl">t = T.time;
-</span><span class="ln hl">x = T.volt;
+</span><span class="ln"><span class="c">% readtable の代わりに、csvread で読む（1, 0：1行目の見出しを飛ばす。1列目が時刻、2列目が電圧）</span>
+</span><span class="ln hl">A = csvread(<span class="s">&#x27;sensor.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
+</span><span class="ln hl">t = A(:, <span class="n">1</span>);
+</span><span class="ln hl">x = A(:, <span class="n">2</span>);
 </span><span class="ln"><span class="c">% 窓の幅（点の数）。1秒に1000回測ったデータで、0.02秒分を平均する</span>
 </span><span class="ln hl">k = <span class="n">20</span>;
 </span><span class="ln"><span class="c">% 元のデータ x は残し、なめらかにした結果は別の名前 y に入れる</span>
@@ -138,21 +598,49 @@
 </span><span class="ln">xlabel(<span class="s">&#x27;時間 [s]&#x27;</span>)
 </span><span class="ln">legend(<span class="s">&#x27;元の信号&#x27;</span>, <span class="s">&#x27;移動平均&#x27;</span>)
 </span></code></pre></div>
-<p>窓の幅は点の数なので、等間隔で測ったデータなら、何秒分を平均したいかを決めて、秒数 × 1秒に測る回数 を整数にして点の数にします。元のデータは残し、平滑化した結果は別の名前に入れてください。使った関数と窓の幅も記録しておくと、あとで同じ処理ができます。</p>
-<h2 id="s4">MATLAB と Octave の違い</h2>
-<ul><li>GNU Octave 11.3 にも <code>movmean</code>・<code>movmedian</code>・<code>filter</code> があり、自作の信号の例はそのまま動きました（2026年11月に確認）。</li><li><code>readtable</code> は入っていないので、<code>smooth_sensor.m</code> は、読み込みの3行（4〜6行目）を下のように替えます（1行目が見出しで、1列目が時刻、2列目が電圧）。</li><li><code>smoothdata</code>（MATLAB R2017a 以降）は、GNU Octave 11.3 には入っていません。</li></ul>
-<div class="codebox"><div class="code-head"><div class="code-title">4〜6行目の代わり（Octave）</div><div class="code-btns"><button class="btn copy" data-target="code8" type="button">コピー</button></div></div><pre><code id="code8"><span class="ln">A = csvread(<span class="s">&#x27;sensor.csv&#x27;</span>, <span class="n">1</span>, <span class="n">0</span>);
-</span><span class="ln">t = A(:, <span class="n">1</span>);
-</span><span class="ln">x = A(:, <span class="n">2</span>);
+<p>出てくる数の意味は、下の「動画の各章と同じにするには」で説明しています。</p>
+<h3>動画の MATLAB のコードとの違い</h3>
+<ul><li>GNU Octave 11.3 にも <code>movmean</code>・<code>movmedian</code>・<code>filter</code> があり、自作の信号の例は動画と同じコードで動きます（MATLAB でもそのまま動く書き方です）。</li><li>標準の機能に <code>readtable</code> がないので、<code>smooth_sensor_octave.m</code> は、<code>csvread(…, 1, 0)</code> で1行目の見出しを飛ばして数の行列として読みます（1列目が時刻、2列目が電圧）。</li><li><code>smoothdata</code>（MATLAB R2017a 以降）は、GNU Octave 11.3 には入っていません。</li></ul>
+<p>MATLAB 用の版も、<a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）なら、MathWorks のアカウントで月20時間まで試せます（2026年11月時点。条件は公式サイトで確かめてください）。</p>
+</section>
+<h2 id="s2">動画の各章と同じにするには</h2>
+<p>行の番号は、「無料で試したい人」の方の <code>smooth_check.m</code> などの番号です（MATLAB でも同じように試せます）。</p>
+<h3>移動平均ってなに？</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=127" target="_blank" rel="noopener">▶ 動画の 2:07〜「移動平均ってなに？」</a></p>
+<p>5つの数で、幅 3 の移動平均と移動中央値を計算した例です。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">コマンドウィンドウ</div><div class="code-btns"><button class="btn copy" data-target="code17" type="button">コピー</button></div></div><pre><code id="code17"><span class="ln">movmean([<span class="n">1</span> <span class="n">2</span> <span class="n">10</span> <span class="n">3</span> <span class="n">4</span>], <span class="n">3</span>)      <span class="c">% → 1.5  4.3333  5  5.6667  3.5</span>
+</span><span class="ln">movmedian([<span class="n">1</span> <span class="n">2</span> <span class="n">10</span> <span class="n">3</span> <span class="n">4</span>], <span class="n">3</span>)    <span class="c">% → 1.5  2  3  4  3.5</span>
 </span></code></pre></div>
-<h2 id="s5">ポイント</h2>
+<p>1番目は、窓に入る 1 と 2 だけで平均します（端では、窓に入る点だけで計算します）。移動中央値は、窓の中を小さい順に並べた真ん中の値なので、飛び出た 10 に引っぱられません。</p>
+<h3>信号に使う・幅を変える</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=194" target="_blank" rel="noopener">▶ 動画の 3:14〜「信号に使ってみる」</a></p>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=275" target="_blank" rel="noopener">▶ 動画の 4:35〜「幅を変えると」</a></p>
+<p><code>smooth_check.m</code> の9行目を <code>k = 5;</code>・<code>k = 20;</code>・<code>k = 100;</code> にして比べます。5点では 50 Hz の揺れが残り、100点では 5 Hz の波まで小さくなります。</p>
+<h3>fft で確かめる</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=323" target="_blank" rel="noopener">▶ 動画の 5:23〜「fftで確かめる」</a></p>
+<p><code>smooth_fft.m</code> では、FFT の大きさを N で割り、片側を取り出して、0 Hz と 500 Hz 以外を2倍します（N が偶数のとき）。目盛りは <code>Fs/N</code> = 1 Hz 刻みで、<code>P(6)</code> が 5 Hz、<code>P(51)</code> が 50 Hz です。8行目の幅を変えると、次のようになりました。</p>
+<ul><li>平滑化の前（8行目を <code>y = x;</code> にする）：5 Hz が 1.000、50 Hz が 0.500</li><li>幅 5：5 Hz が 0.999、50 Hz が 0.452</li><li>幅 20：5 Hz が 0.984、50 Hz が 0.005</li><li>幅 100：5 Hz が 0.664、50 Hz が 0.009</li></ul>
+<p>幅 20 で 50 Hz が少し残るのは、両端で窓が短くなるためです。</p>
+<h3>飛び出た値には移動中央値</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=372" target="_blank" rel="noopener">▶ 動画の 6:12〜「飛び出た値には移動中央値」</a></p>
+<p><code>smooth_spike.m</code> は、5 Hz の波の3つの点を、4 やマイナス4 に置き換えた例です。移動平均では、飛び出た点の前後にも影響が広がります。元の波との差は、最大で移動平均が約 0.20、移動中央値が約 0.03 でした。5点そろった窓で飛び出しが2点までなら、中央値はふつうの値の範囲に収まります。短い本物の山も低くなることがあるので、測りたい現象に合わせて選んでください。</p>
+<div class="codebox"><div class="code-head"><div class="code-title">smooth_spike の後に、差を確かめる</div><div class="code-btns"><button class="btn copy" data-target="code18" type="button">コピー</button></div></div><pre><code id="code18"><span class="ln">s0 = sin(<span class="n">2</span>*pi*<span class="n">5</span>*t);       <span class="c">% 飛び出しのない波</span>
+</span><span class="ln">max(abs(a - s0))          <span class="c">% → 0.196</span>
+</span><span class="ln">max(abs(m - s0))          <span class="c">% → 0.0314</span>
+</span></code></pre></div>
+<h3>filter で過去だけを使う</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=483" target="_blank" rel="noopener">▶ 動画の 8:03〜「filterで過去だけを使う」</a></p>
+<p><code>smooth_filter.m</code> のように、<code>filter(b, a, x)</code> の <code>a</code> を 1 にすると、前に出した答えを使わず、今の点と、その前の19点の平均になります。入力に対して約 9.5 点（この例で約 0.01 秒）遅れます（幅 20 の <code>movmean</code> と比べると 9 点）。最初の19点は、測り始める前を 0 として20で割ります（<code>y2(1:3)</code> は 0、0.0093、0.0271）。測り終わったデータなら、<code>movmean</code> のように前と後ろを使う方法が使えます。</p>
+<h3>測ったデータで使うとき</h3>
+<p class="time"><a href="https://youtu.be/aIheqI_Jfyc?t=576" target="_blank" rel="noopener">▶ 動画の 9:36〜「測ったデータで使うとき」</a></p>
+<p>読み込みの行を、自分のファイルの名前・列の名前に替えて使います（MATLAB は <code>smooth_sensor.m</code>、GNU Octave は <code>smooth_sensor_octave.m</code>）。</p>
+<p>窓の幅は点の数なので、等間隔で測ったデータなら、何秒分を平均したいかを決めて、秒数 × 1秒に測る回数 を整数にして点の数にします。元のデータは残し、平滑化した結果は別の名前に入れてください。使った関数と窓の幅も記録しておくと、あとで同じ処理ができます。</p>
+<h2 id="s3">ポイント</h2>
 <ul><li><code>movmean(x, k)</code> は、k 点の窓で平均します。k が奇数なら今の点が窓の真ん中、偶数なら今の点と1つ前の点の間が真ん中です（k = 20 なら前の10点・今の1点・後ろの9点）。端では、窓に入る点だけで平均します。</li><li>窓を広くするほどなめらかになりますが、残したい波まで小さくなります。何を消して何を残したいかで、幅を決めます。</li><li>飛び出た値（スパイク）があるときは <code>movmedian</code> が向いています。</li><li><code>filter</code> は今と過去の点だけを使うので、測りながら処理するときにも使えますが、遅れが出ます。</li><li><code>movmean</code> と <code>movmedian</code> は、既定では、窓の中に NaN（欠けた値）が1つでもあると、その位置の答えも NaN になります。<code>&#x27;omitnan&#x27;</code> を付ける（<code>movmean(x, 20, &#x27;omitnan&#x27;)</code> など）と、NaN を除いて計算します。</li><li>MATLAB（R2017a 以降）には <code>smoothdata</code> という関数もあり、<code>smoothdata(x, &#x27;movmean&#x27;, 20)</code> や <code>smoothdata(x, &#x27;movmedian&#x27;, 5)</code> のように、方法と幅を選んで同じ書き方で平滑化できます。幅を書かないと自動で決まり、既定で NaN を無視します。</li></ul>
-<h2 id="s6">この回で使う内容をくわしく説明した回</h2>
+<h2 id="s4">この回で使う内容をくわしく説明した回</h2>
 <ul><li><a href="../10/index.html">10本目「FFT で周波数を調べる」</a>：前回（同じ信号、振幅スペクトル）</li><li><a href="../02/index.html">2本目「MATLABを動かしてみる」</a>：コロンで数を並べる、plot、スクリプトの保存</li><li><a href="../05/index.html">5本目「データを読み込んでグラフに」</a>：readtable、hold on、legend</li></ul>
-<h2 id="s7">無料で試すには</h2>
-<ul><li><a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a> の無料版（basic）：ブラウザーで使える MATLAB。MathWorks のアカウントで月20時間まで（2026年11月時点）。コードの枠の「MATLAB Online で開く」を押すと、そのファイルが MATLAB Online に読み込まれます。</li><li><a href="https://octave.org/" target="_blank" rel="noopener">GNU Octave</a>：無料のソフト。<code>smooth_sensor.m</code> 以外は GNU Octave 11.3 でそのまま動きました（<code>smooth_sensor.m</code> は、上の「MATLAB と Octave の違い」のように3行を替えます）。</li><li>無料版の利用条件は変わることがあります。最新の情報は公式サイトで確かめてください。</li></ul>
-<h2 id="s8">出典・参考</h2>
-<ul><li><a href="https://www.mathworks.com/help/matlab/ref/movmean.html" target="_blank" rel="noopener">movmean（MATLAB ドキュメント。窓の位置、端点、NaN の扱い）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/movmedian.html" target="_blank" rel="noopener">movmedian（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/filter.html" target="_blank" rel="noopener">filter（MATLAB ドキュメント。移動平均フィルターの例、初期状態は 0）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/smoothdata.html" target="_blank" rel="noopener">smoothdata（MATLAB ドキュメント。R2017a から、既定は movmean）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fft.html" target="_blank" rel="noopener">fft（MATLAB ドキュメント）</a></li></ul></main>
+<h2 id="s5">出典・参考</h2>
+<ul><li><a href="https://www.mathworks.com/help/matlab/ref/movmean.html" target="_blank" rel="noopener">movmean（MATLAB ドキュメント。窓の位置、端点、NaN の扱い）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/movmedian.html" target="_blank" rel="noopener">movmedian（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/filter.html" target="_blank" rel="noopener">filter（MATLAB ドキュメント。移動平均フィルターの例、初期状態は 0）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/smoothdata.html" target="_blank" rel="noopener">smoothdata（MATLAB ドキュメント。R2017a から、既定は movmean）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/fft.html" target="_blank" rel="noopener">fft（MATLAB ドキュメント）</a></li><li><a href="https://www.mathworks.com/help/matlab/ref/isoutlier.html" target="_blank" rel="noopener">isoutlier（MATLAB ドキュメント。移動中央値と、中央絶対偏差の3倍）</a></li></ul></main>
 <footer>
 <p>動画：<a href="https://www.youtube.com/channel/UCzyYnruQA4VYpMj77CiFSYA" target="_blank" rel="noopener">ずんだもんmatlab研究室（YouTube）</a> ・ <a href="https://github.com/zundamon-matlab-lab/zundamon-matlab-lab.github.io" target="_blank" rel="noopener">GitHub のリポジトリ</a></p>
 <p>コードは MIT ライセンスで、自由に使って・直して・配ってかまいません（くわしくは <a href="../LICENSE.txt">LICENSE</a>）。</p>
